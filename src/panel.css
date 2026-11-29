@@ -3057,3 +3057,4 @@ body:has(.pn-app) { background: #f6f6f3; }
 }
 .pn-app .mc-acc-head h3 { white-space: nowrap; }
 .mc-acc { border-radius: 0; }
+.mc-acc + .mc-acc .pf-inline .pn-actions { top: 16px; } /* la segunda cuenta tiene 16 px de aire arriba: el botón baja lo mismo y queda alineado con su título */
