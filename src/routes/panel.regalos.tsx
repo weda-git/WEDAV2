@@ -4,7 +4,7 @@ import { Banknote, Check, ChevronRight, Copy, Eye, Gift as GiftIcon, ImagePlus, 
 import { Field, OperationNotice, useToast } from '@/components/panel/ui';
 import { PayoutForm } from '@/components/panel/payout-form';
 import { centerChild, useScrollFade } from '@/components/panel/scroll-row';
-import { ContributionReview } from '@/components/panel/contribution-review';
+import { ContributionsBoard } from '@/components/panel/contributions-board';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { catalog, categories, setGifts, SETS, type GiftSet } from '@/lib/weda/catalog';
 import type { Gift } from '@/lib/demo-wedding';
@@ -19,7 +19,6 @@ import { openPreview } from '@/lib/weda/preview-event';
 import { update, useAppState } from '@/lib/weda/store';
 import { hasPayout } from '@/lib/weda/publish';
 import { isLive } from '@/lib/weda/payments';
-import { formatPhone, thankMessage, waLink } from '@/lib/weda/phone';
 import { api, useRemote } from '@/lib/weda/remote';
 import type { Category } from '@/lib/demo-wedding';
 import type { ListGift, PayoutAccount } from '@/lib/weda/types';
@@ -176,15 +175,6 @@ function CurrencyChip({ mode, onOpen }: { mode: ListMode; onOpen: () => void }) 
   );
 }
 
-/** Logo de WhatsApp (trazo simple, en el color del botón). */
-function WhatsAppIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z" />
-    </svg>
-  );
-}
-
 /* Foto de cada set (de las imágenes que ya usa el catálogo). */
 const SET_COVER: Record<string, string> = {
   'luna-de-miel': '/lm-santorini.webp', hogar: '/lista-de-regalos-lampara.jpg', experiencias: '/lm-globo.webp?v=2',
@@ -235,14 +225,6 @@ function AliasNudge({ onGo }: { onGo: () => void }) {
   );
 }
 
-/** Totales por moneda (BR-21, BR-53): nunca se suman monedas distintas. Siempre aparecen las de la lista, aunque sea en cero. */
-function totalsByCurrency(list: Contribution[], shown: Currency[]): [Currency, number][] {
-  const by = new Map<Currency, number>(shown.map(c => [c, 0]));
-  for (const c of list) { const k = c.currency ?? 'ARS'; by.set(k, (by.get(k) ?? 0) + c.total); }
-  return [...by.entries()];
-}
-
-const HOW_LABEL = { alias: 'Por alias', tarjeta: 'Con tarjeta' } as const;
 
 /** Aportes recibidos: con cuenta, los del servidor (con correo y comprobante); sin cuenta, los registrados en este navegador. */
 function useContributions(s: ReturnType<typeof useAppState>): { list: Contribution[]; loading: boolean; failed: boolean; setStatus: (id: string, status: Contribution['status']) => void } {
@@ -262,7 +244,6 @@ function useContributions(s: ReturnType<typeof useAppState>): { list: Contributi
   if (user) return { list: server ?? [], loading: server === null && !failed, failed, setStatus };
   return { list: contributionsFromState(s), loading: false, failed: false, setStatus };
 }
-const fmtDate = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /* Transferencia bancaria: banco, CBU y alias. Cada dato se guarda solo apenas es válido; el error aparece al salir del campo. Los tres son opcionales (el alias alcanza para cobrar); si se cargan, los invitados los ven al transferir. */
 function BankFields({ bank, cbu, alias, holder = '', currency = 'ARS' }: PayoutAccount & { currency?: Currency }) {
@@ -528,7 +509,6 @@ function GiftsModule() {
   const markThanked = (r: Contribution) => { if (!thanked(r)) setThanked(r, true); };
   // Los rechazados se siguen viendo (se pueden volver a revisar) pero no suman.
   const counted = received.filter(countsAsGift);
-  const giftCount = counted.reduce((n, c) => n + c.gifts.length, 0);
 
   // Cada cambio guarda la lista anterior para poder deshacer desde el aviso.
   const withUndo = (message: string, change: () => void) => {
@@ -701,11 +681,6 @@ function GiftsModule() {
             <div className="rg-section-head">
               <div><h2 className="pn-sr">Aportes recibidos</h2></div>
             </div>
-            {/* Los totales están siempre, también antes del primer regalo (en cero): uno por cada moneda de la lista y de lo recibido (BR-21). */}
-            {giftCount > 0 && <ul className={`gl-stats${totalsByCurrency(counted, shown).length > 1 ? '' : ' is-two'}`} aria-label="Resumen de aportes recibidos">
-              <li><span>Regalos recibidos</span><strong>{giftCount}</strong><small>{giftCount === 1 ? 'Regalo' : 'Regalos'}</small></li>
-              {totalsByCurrency(counted, shown).map(([c, n]) => <li key={c}><span>Total {CURRENCY_IN[c]}</span><strong>{formatMoney(n, c)}</strong><small>{c === 'USD' ? 'Dólares' : 'Pesos argentinos'}</small></li>)}
-            </ul>}
             {contrib.failed && <p className="pn-banner" role="alert">No pudimos traer tus aportes. Revisá tu conexión y volvé a abrir esta pestaña.</p>}
             {contrib.loading ? <p className="pn-muted" role="status">Cargando tus aportes…</p> : received.length === 0 ? (
               <div className="pn-empty is-centered">
@@ -720,46 +695,7 @@ function GiftsModule() {
                 {!operates(remote.access, 'contributions') && <OperationNotice id="rg-op" op="contributions" />}
                 <fieldset className="pn-readonly" disabled={!operates(remote.access, 'contributions')} aria-describedby={operates(remote.access, 'contributions') ? undefined : 'rg-op'}>
                 <legend className="pn-sr">Aportes recibidos</legend>
-                <ul className="rg-recs" aria-label="Aportes recibidos">
-                  {received.map(r => (
-                    <li key={r.id} className="rg-rec">
-                      <div className="rg-rec-main">
-                        <p className="rg-rec-name">{r.giver}{r.how && <span className="pn-chip">{HOW_LABEL[r.how]}</span>}{r.status === 'pending_review' && <span className="pn-chip is-todo">A revisar</span>}{r.status === 'confirmed' && <span className="pn-chip is-ok">Confirmado</span>}{r.status === 'rejected' && <span className="pn-chip is-off">Rechazado</span>}</p>
-                        {r.group && <p className="rg-rec-group">Regalo grupal · de parte de <strong>{r.group}</strong></p>}
-                        {r.email && <p className="rg-rec-mail"><a className="pn-link" href={`mailto:${r.email}`}>{r.email}</a>{r.phone && <> · {formatPhone(r.phone)}</>}</p>}
-                        <ul className="rg-rec-gifts" aria-label={`Regalos de ${r.giver}`}>
-                          {r.gifts.map((g, i) => <li key={`${g.name}-${i}`}><span>{g.name}</span><span>{formatMoney(g.amount, r.currency ?? 'ARS')}</span></li>)}
-                        </ul>
-                        {r.at && <p className="rg-rec-date">{fmtDate(r.at)}</p>}
-                        {r.message && <p className="rg-quote">«{r.message}»</p>}
-                        {r.receipt === 'missing' && r.status !== 'rejected' && (
-                          <div className="rg-rec-missing">
-                            <p className="rg-rec-proof is-missing">Falta el comprobante</p>
-                            {r.email && <button type="button" className="pn-btn is-ghost is-small" onClick={() => void remind(r)}>Pedir comprobante</button>}
-                          </div>
-                        )}
-                        {r.receipt && r.receipt !== 'missing' && <a className="pn-btn is-ghost is-small rg-rec-proof" href={r.receipt} target="_blank" rel="noopener noreferrer"><Eye size={15} aria-hidden="true" />Ver comprobante<span className="pn-sr"> (se abre en una pestaña nueva)</span></a>}
-                        {/* GIFT-15 (D5): abre WhatsApp con quien regaló y un mensaje listo; lo manda la pareja. Queda «Agradecido». */}
-                        <div className="rg-thank">
-                          {r.phone && (
-                            <a className={`pn-btn is-small rg-thank-btn${thanked(r) ? ' is-ghost' : ''}`} href={waLink(r.phone, thankMessage(r.giver, r.gifts.map(g => g.name), `${s.couple.first} y ${s.couple.second}`, r.group))}
-                              target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}>
-                              <WhatsAppIcon />{thanked(r) ? 'Volver a escribirle' : 'Agradecer por WhatsApp'}<span className="pn-sr"> (se abre WhatsApp)</span>
-                            </a>
-                          )}
-                          {/* Casilla para marcarlo (o desmarcarlo) a mano, por ejemplo si le agradecieron en persona. */}
-                          <label className={`rg-thank-check${thanked(r) ? ' is-on' : ''}`}>
-                            <input type="checkbox" checked={thanked(r)} onChange={e => setThanked(r, e.target.checked)} />
-                            <span className="rg-thank-box" aria-hidden="true"><Check size={13} strokeWidth={2.6} /></span>
-                            <span>Agradecido</span>
-                          </label>
-                        </div>
-                        <ContributionReview r={r} onChange={st => contrib.setStatus(r.id, st)} />
-                      </div>
-                      <strong className="rg-rec-amount">{formatMoney(r.total, r.currency ?? 'ARS')}</strong>
-                    </li>
-                  ))}
-                </ul>
+                <ContributionsBoard list={received} shown={shown} coupleNames={`${s.couple.first} y ${s.couple.second}`} thanked={thanked} setThanked={setThanked} markThanked={markThanked} remind={r => void remind(r)} setStatus={contrib.setStatus} />
                 </fieldset>
               </>
             )}

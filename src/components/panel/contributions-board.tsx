@@ -1,0 +1,225 @@
+// Aportes recibidos (2026-11-29, referencia de la dueña): cuatro totales arriba, filtros, una línea por aporte y el detalle al tocarla.
+// Pocas acciones y sin estados de revisión: ver el comprobante (en un visor, sin salir del panel), agradecer, marcar como agradecido
+// y eliminar (con doble confirmación) un aporte falso o duplicado. Eliminar usa el rechazo del servidor: deja de sumar y no se muestra.
+import { useMemo, useState } from 'react';
+import { Check, Eye, Receipt, Search, Trash2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { useToast } from './ui';
+import { api } from '@/lib/weda/remote';
+import { countsAsGift, type Contribution } from '@/lib/weda/logic';
+import { formatMoney, type Currency } from '@/lib/weda/money';
+import { formatPhone, thankMessage, waLink } from '@/lib/weda/phone';
+
+const HOW = { alias: 'Por alias', tarjeta: 'Con tarjeta' } as const;
+const fmtDate = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmtDateLong = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('');
+
+export function WhatsAppIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z" />
+    </svg>
+  );
+}
+
+type Props = {
+  list: Contribution[];
+  shown: Currency[];
+  coupleNames: string;
+  thanked: (r: Contribution) => boolean;
+  setThanked: (r: Contribution, on: boolean) => void;
+  markThanked: (r: Contribution) => void;
+  remind: (r: Contribution) => void;
+  setStatus: (id: string, status: Contribution['status']) => void;
+};
+
+export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus }: Props) {
+  const toast = useToast();
+  const [q, setQ] = useState('');
+  const [thankF, setThankF] = useState<'all' | 'todo' | 'done'>('all');
+  const [curF, setCurF] = useState<'all' | Currency>('all');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [receiptOf, setReceiptOf] = useState<Contribution | null>(null);
+  const [receiptFailed, setReceiptFailed] = useState(false);
+  const [del, setDel] = useState<{ r: Contribution; step: 1 | 2 } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const list = useMemo(() => all.filter(countsAsGift), [all]);
+  const total = (c: Currency) => list.filter(r => (r.currency ?? 'ARS') === c).reduce((n, r) => n + r.total, 0);
+  const doneN = list.filter(thanked).length;
+  const giftN = list.reduce((n, r) => n + r.gifts.length, 0);
+  const curs: Currency[] = shown.length ? shown : ['ARS'];
+  const showCurFilter = curs.length > 1 || list.some(r => (r.currency ?? 'ARS') !== curs[0]);
+
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const rows = useMemo(() => list.filter(r => {
+    if (curF !== 'all' && (r.currency ?? 'ARS') !== curF) return false;
+    if (thankF === 'todo' && thanked(r)) return false;
+    if (thankF === 'done' && !thanked(r)) return false;
+    if (!q.trim()) return true;
+    const hay = norm([r.giver, r.group, r.email, r.message, ...r.gifts.map(g => g.name)].filter(Boolean).join(' '));
+    return hay.includes(norm(q.trim()));
+  }), [list, curF, thankF, q, thanked]);
+  const open = list.find(r => r.id === openId) ?? null;
+  const wa = (r: Contribution) => (r.phone ? waLink(r.phone, thankMessage(r.giver, r.gifts.map(g => g.name), coupleNames, r.group)) : null);
+  const hasReceipt = (r: Contribution) => !!r.receipt && r.receipt !== 'missing';
+  const showReceipt = (r: Contribution) => { setReceiptFailed(false); setReceiptOf(r); };
+  const askDelete = (r: Contribution) => { setOpenId(null); setDel({ r, step: 1 }); };
+
+  const remove = async () => {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await api('PATCH', `/api/contributions/${encodeURIComponent(del.r.id)}`, { status: 'rejected' });
+      setStatus(del.r.id, 'rejected');
+      toast(`Eliminaste el aporte de ${del.r.giver}.`, 'ok');
+      setDel(null);
+    } catch {
+      toast('No pudimos eliminarlo. Probá de nuevo en un rato.', 'error');
+    } finally { setDeleting(false); }
+  };
+
+  return (
+    <div className="cb">
+      <ul className="cb-stats" aria-label="Resumen de aportes recibidos">
+        <li><span>Regalos recibidos</span><strong>{giftN}</strong><small>{list.length} {list.length === 1 ? 'aporte' : 'aportes'}</small></li>
+        {curs.map(c => <li key={c}><span>{c === 'USD' ? 'En dólares' : 'En pesos'}</span><strong>{formatMoney(total(c), c)}</strong><small>{c === 'USD' ? 'Dólares' : 'Pesos argentinos'}</small></li>)}
+        <li><span>Por agradecer</span><strong>{list.length - doneN}</strong><small>{doneN} {doneN === 1 ? 'agradecido' : 'agradecidos'}</small></li>
+      </ul>
+
+      <div className="cb-tools">
+        <label className="cb-search">
+          <Search size={16} aria-hidden="true" />
+          <span className="pn-sr">Buscar</span>
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por invitado, regalo o mensaje" autoComplete="off" />
+        </label>
+        <div className="cb-seg" role="group" aria-label="Agradecimiento">
+          {([['all', 'Todos'], ['todo', 'Por agradecer'], ['done', 'Agradecidos']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={thankF === v} className={thankF === v ? 'on' : ''} onClick={() => setThankF(v)}>{l}</button>)}
+        </div>
+        {showCurFilter && (
+          <div className="cb-seg" role="group" aria-label="Moneda">
+            {([['all', 'Todas'], ...curs.map(c => [c, c === 'USD' ? 'US$' : '$'] as const)] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={curF === v} className={curF === v ? 'on' : ''} onClick={() => setCurF(v as typeof curF)}>{l}</button>)}
+          </div>
+        )}
+      </div>
+
+      <div className="cb-table" role="table" aria-label="Aportes recibidos">
+        <div className="cb-head" role="row">
+          <span role="columnheader">Invitado</span><span role="columnheader">Regalo y mensaje</span><span role="columnheader" className="is-num">Importe</span><span role="columnheader">Agradecimiento</span><span role="columnheader" className="is-act">Acciones</span>
+        </div>
+        {rows.length === 0 && <p className="cb-none" role="row"><span role="cell">{list.length ? 'No hay aportes con esos filtros.' : 'Todavía no recibieron aportes.'}</span></p>}
+        {rows.map(r => {
+          const link = wa(r);
+          const done = thanked(r);
+          return (
+            <div key={r.id} role="row" className="cb-row" onClick={() => setOpenId(r.id)}>
+              <div role="cell" className="cb-who">
+                <button type="button" className="cb-open" onClick={e => { e.stopPropagation(); setOpenId(r.id); }} aria-label={`Ver el detalle del aporte de ${r.giver}`}>
+                  <strong>{r.giver}</strong>
+                </button>
+                <small>{r.group ? `De parte de ${r.group}` : [r.email, r.phone && formatPhone(r.phone)].filter(Boolean).join(' · ')}</small>
+              </div>
+              <div role="cell" className="cb-gift">
+                <span><strong>{r.gifts[0]?.name ?? 'Regalo'}{r.gifts.length > 1 ? ` y ${r.gifts.length - 1} más` : ''}</strong></span>
+                {r.message && <em>«{r.message}»</em>}
+              </div>
+              <div role="cell" className="cb-amount"><strong>{formatMoney(r.total, r.currency ?? 'ARS')}</strong>{r.at ? <small>{fmtDate(r.at)}</small> : null}</div>
+              <div role="cell" className="cb-status">
+                <span className={`cb-dot ${done ? 'is-ok' : 'is-todo'}`}>{done ? 'Agradecido' : 'Por agradecer'}</span>
+                {r.receipt === 'missing' && <small>Falta comprobante</small>}
+              </div>
+              <div role="cell" className="cb-acts" onClick={e => e.stopPropagation()}>
+                {hasReceipt(r)
+                  ? <button type="button" className="cb-btn" onClick={() => showReceipt(r)} title="Ver comprobante"><Eye size={15} aria-hidden="true" /><span className="cb-btn-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
+                  : <span className="cb-btn is-empty" aria-hidden="true"><Receipt size={15} /></span>}
+                {link
+                  ? <a className={`cb-btn is-wa${done ? '' : ' is-strong'}`} href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)} title="Agradecer por WhatsApp"><WhatsAppIcon size={15} /><span className="cb-btn-txt">WhatsApp</span><span className="pn-sr"> a {r.giver} (se abre WhatsApp)</span></a>
+                  : <span className="cb-btn is-empty" aria-hidden="true"><WhatsAppIcon size={15} /></span>}
+                <label className={`cb-check${done ? ' is-on' : ''}`} title={done ? 'Agradecido' : 'Marcar como agradecido'}>
+                  <input type="checkbox" checked={done} onChange={e => setThanked(r, e.target.checked)} aria-label={`Agradecido: ${r.giver}`} />
+                  <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+                </label>
+                {r.status && <button type="button" className="cb-bin" onClick={() => askDelete(r)} title="Eliminar aporte"><Trash2 size={15} aria-hidden="true" /><span className="pn-sr">Eliminar el aporte de {r.giver}</span></button>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Detalle: una sola tarjeta, sin cajas dentro de cajas. */}
+      <Dialog open={!!open} onOpenChange={o => { if (!o) setOpenId(null); }}>
+        {open && (
+          <DialogContent className="pn-dialog cb-detail">
+            <div className="cb-d-head">
+              <span className="cb-avatar" aria-hidden="true">{initials(open.giver)}</span>
+              <div>
+                <DialogTitle>{open.giver}</DialogTitle>
+                <DialogDescription>{open.group ? `De parte de ${open.group}` : [open.email, open.phone && formatPhone(open.phone)].filter(Boolean).join(' · ') || 'Sin datos de contacto'}</DialogDescription>
+              </div>
+            </div>
+            <div className="cb-d-amount">
+              <strong>{formatMoney(open.total, open.currency ?? 'ARS')}</strong>
+              <span className={`cb-dot ${thanked(open) ? 'is-ok' : 'is-todo'}`}>{thanked(open) ? 'Agradecido' : 'Por agradecer'}</span>
+            </div>
+            {open.message && <blockquote className="cb-d-msg">«{open.message}»</blockquote>}
+            <dl className="cb-dl">
+              {open.gifts.map((g, i) => <div key={i}><dt>{i === 0 ? (open.gifts.length > 1 ? 'Regalos' : 'Regalo') : ''}</dt><dd>{g.name}{open.gifts.length > 1 && <span>{formatMoney(g.amount, open.currency ?? 'ARS')}</span>}</dd></div>)}
+              {open.at && <div><dt>Fecha</dt><dd>{fmtDateLong(open.at)}</dd></div>}
+              {open.how && <div><dt>Pago</dt><dd>{HOW[open.how]}</dd></div>}
+              <div><dt>Comprobante</dt><dd>
+                {hasReceipt(open)
+                  ? <button type="button" className="pn-link cb-link-btn" onClick={() => showReceipt(open)}>Ver comprobante</button>
+                  : open.receipt === 'missing'
+                    ? <span className="cb-missing">Falta{open.email && <> · <button type="button" className="pn-link cb-link-btn" onClick={() => remind(open)}>Pedirlo</button></>}</span>
+                    : <span>—</span>}
+              </dd></div>
+            </dl>
+            <div className="cb-d-foot">
+              {wa(open) && <a className="pn-btn cb-wa-big" href={wa(open)!} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(open)}><WhatsAppIcon />Agradecer por WhatsApp<span className="pn-sr"> (se abre WhatsApp)</span></a>}
+              <label className={`cb-check is-wide${thanked(open) ? ' is-on' : ''}`}>
+                <input type="checkbox" checked={thanked(open)} onChange={e => setThanked(open, e.target.checked)} />
+                <Check size={15} strokeWidth={2.6} aria-hidden="true" /><span>Agradecido</span>
+              </label>
+              {open.status && <button type="button" className="cb-bin is-text" onClick={() => askDelete(open)}><Trash2 size={15} aria-hidden="true" />Eliminar</button>}
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      {/* Comprobante en un visor: se cierra con la cruz y seguís en el panel. */}
+      <Dialog open={!!receiptOf} onOpenChange={o => { if (!o) setReceiptOf(null); }}>
+        {receiptOf && hasReceipt(receiptOf) && (
+          <DialogContent className="pn-dialog cb-receipt">
+            <DialogTitle>Comprobante</DialogTitle>
+            <DialogDescription>{receiptOf.giver} · {formatMoney(receiptOf.total, receiptOf.currency ?? 'ARS')}</DialogDescription>
+            {receiptFailed
+              ? <p className="cb-receipt-pdf">Este comprobante es un PDF. <a className="pn-link" href={receiptOf.receipt!} target="_blank" rel="noopener noreferrer">Abrirlo<span className="pn-sr"> (se abre en una pestaña nueva)</span></a></p>
+              : <div className="cb-receipt-img"><img src={receiptOf.receipt!} alt={`Comprobante de ${receiptOf.giver}`} onError={() => setReceiptFailed(true)} /></div>}
+          </DialogContent>
+        )}
+      </Dialog>
+
+      {/* Eliminar: dos confirmaciones antes de sacarlo de la lista. */}
+      <Dialog open={!!del} onOpenChange={o => { if (!o && !deleting) setDel(null); }}>
+        {del && (
+          <DialogContent className="pn-dialog cb-confirm">
+            <span className="cb-confirm-ico" aria-hidden="true"><Trash2 size={20} /></span>
+            <DialogTitle>{del.step === 1 ? '¿Eliminar este aporte?' : '¿Seguro que querés eliminarlo?'}</DialogTitle>
+            <DialogDescription>
+              {del.step === 1
+                ? `El aporte de ${del.r.giver} por ${formatMoney(del.r.total, del.r.currency ?? 'ARS')}. Usalo si es un duplicado o algo que no corresponde.`
+                : 'Deja de aparecer en tu lista y no suma en tus totales.'}
+            </DialogDescription>
+            <div className="cb-confirm-acts">
+              <button type="button" className="pn-btn is-ghost" disabled={deleting} onClick={() => setDel(null)}>Cancelar</button>
+              {del.step === 1
+                ? <button type="button" className="pn-btn is-danger cb-danger" onClick={() => setDel({ ...del, step: 2 })}>Sí, eliminar</button>
+                : <button type="button" className="pn-btn is-danger cb-danger" disabled={deleting} aria-busy={deleting} onClick={() => void remove()}>{deleting ? 'Eliminando…' : 'Eliminar aporte'}</button>}
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
+  );
+}
