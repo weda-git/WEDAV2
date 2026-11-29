@@ -3141,3 +3141,18 @@ body:has(.pn-app) { background: #f6f6f3; }
   .cb-detail .cb-d-foot .cb-bin.is-text { order: 3; flex: 1 1 100%; justify-content: center; margin: 0; }
 }
 @media (max-width: 640px) { .cb-d-kicker { font-size: 11px; letter-spacing: .1em; white-space: nowrap; } .cb-box-top .cb-receipt-btn { margin-left: auto; } }
+
+/* «Guardar cuenta» arriba a la derecha solo si entra al lado del título y el estado; si no, va abajo del formulario (2026-11-29). */
+.mc-acc-head { padding-right: 0; flex-wrap: wrap; row-gap: 6px; }
+.pf-inline .pn-actions, .mc-acc + .mc-acc .pf-inline .pn-actions { position: static; margin-top: 12px; justify-content: flex-end; }
+@container (min-width: 470px) {
+  .mc-acc-head { padding-right: 170px; flex-wrap: nowrap; }
+  .pf-inline .pn-actions { position: absolute; top: 0; right: 0; margin: 0; }
+  .mc-acc + .mc-acc .pf-inline .pn-actions { position: absolute; top: 16px; margin: 0; }
+}
+@container (min-width: 400px) {
+  .mc-acc-head { padding-right: 160px; flex-wrap: nowrap; }
+  .pf-inline .pn-actions { position: absolute; top: 0; right: 0; margin: 0; }
+  .mc-acc + .mc-acc .pf-inline .pn-actions { position: absolute; top: 16px; margin: 0; }
+}
+@media (min-width: 1024px) { .mc { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
