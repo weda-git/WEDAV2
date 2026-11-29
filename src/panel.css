@@ -2974,3 +2974,62 @@ body:has(.pn-app) { background: #f6f6f3; }
   .ml-ideas-short { display: inline; }
 }
 @media (max-width: 640px) { .ml-cur, .ml-ideas { padding: 0 12px; gap: 8px; } .ml-ideas svg { display: none; } }
+
+/* Ajustes (2026-11-29, segunda ronda): sin Cormorant en el panel, logo de Weda y rayitas arriba del menú,
+   regalos más chicos (3 por fila con el menú abierto, 4 con el menú cerrado) y la cuenta a la vista en «Moneda y cobro». */
+@media (min-width: 1024px) {
+  .pn-side-top { display: flex; align-items: center; gap: 10px; height: 40px; margin: 0 0 22px; padding: 0 4px; }
+  .pn-side-top .pn-side-logo { display: inline-flex; margin: 0; }
+  .pn-app[data-side='collapsed'] .pn-side-top { justify-content: center; }
+}
+.pn-app h1.rg-title { font-family: var(--font-ui) !important; font-weight: 500 !important; font-size: clamp(30px, 3vw, 38px) !important; line-height: 1.1 !important; letter-spacing: -.02em !important; }
+.pn-app h2.mc-title { font-family: var(--font-ui) !important; font-weight: 500 !important; font-size: 21px !important; line-height: 1.25 !important; letter-spacing: -.01em !important; }
+.pn-app .rg-currency { margin-bottom: 4px; }
+
+.ml-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; }
+.ml-photo { aspect-ratio: 4 / 3; }
+.ml-card { padding: 10px; border-radius: 16px; }
+.ml-body { padding: 12px 6px 4px; }
+.pn-app h3.ml-name { font-size: 16.5px !important; }
+.ml-meta { font-size: 14px; }
+.ml-btns button { width: 36px; height: 36px; }
+.ml-price { font-size: 13px; padding: 5px 11px; }
+.ml-create { order: 3; }
+
+/* Moneda y cobro: dos columnas desde que entra el menú; la cuenta se elige con una pestaña y se ve entera sin bajar. */
+.mc { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; }
+@media (max-width: 1180px) { .mc { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
+@media (max-width: 1023px) { .mc { grid-template-columns: 1fr; } }
+.mc-card { padding: 26px; }
+.mc-text { margin-bottom: 18px; }
+.mc-option { padding: 14px 18px; }
+.pn-app h2.mc-bank-title { margin-bottom: 18px; padding-bottom: 16px; }
+.mc-acc-tabs { margin-bottom: 14px; }
+.mc-acc { padding: 18px 20px; }
+.mc-bank { container-type: inline-size; }
+.pf-grid { grid-template-columns: 1fr; gap: 12px; }
+@container (min-width: 440px) {
+  .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-grid .pf-full { grid-column: auto; }
+}
+.mc-foot { margin-top: 14px; }
+
+/* Packs: toda la tarjeta abre «qué incluye». */
+.rg-pack.is-clickable { cursor: pointer; transition: box-shadow .2s; }
+.rg-pack.is-clickable:hover { box-shadow: 0 10px 28px rgb(40 40 30 / .08); }
+
+@media (max-width: 640px) {
+  .ml-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ml-photo { aspect-ratio: 1 / 1; }
+  .ml-tools-right { flex-wrap: wrap; }
+  .ml-create { width: 100%; justify-content: center; }
+  .pn-app h3.ml-name { font-size: 15px !important; }
+}
+/* La cuenta, sin caja dentro de la caja: titular y banco, alias y CBU en dos columnas apenas entra. */
+.mc-acc { padding: 0; border: 0; background: none; }
+.mc-acc-head { margin-bottom: 14px; }
+@container (min-width: 340px) {
+  .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-grid .pf-full { grid-column: auto; }
+}
+.pf-inline .pn-actions { margin-top: 2px; }

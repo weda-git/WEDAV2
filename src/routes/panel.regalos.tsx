@@ -542,6 +542,9 @@ function GiftsModule() {
   for (const r of counted) for (const g of r.gifts) perGift.set(g.name, (perGift.get(g.name) ?? 0) + 1);
   const norm = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const filtered = q.trim() ? items.filter(g => norm(`${g.name} ${g.category}`).includes(norm(q.trim()))) : items;
+  const accs: Currency[] = payTabs.length ? payTabs : ['ARS'];
+  const [accTab, setAccTab] = useState<Currency>('ARS');
+  const accCur: Currency = accs.includes(accTab) ? accTab : accs[0]!;
   const chooseMode = (m: ListMode) => { const was = currencyChosen(s.gifts) ? mode : null; update(x => setListMode(x, m)); if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`); };
 
   // Cada cambio guarda la lista anterior para poder deshacer desde el aviso.
@@ -605,6 +608,7 @@ function GiftsModule() {
                 </label>
                 <div className="ml-tools-right">
                   <CurrencyPill mode={mode} onOpen={() => setTab('cobro')} />
+                  <button type="button" className="pn-btn rg-create ml-create" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button>
                   <button type="button" className="ml-ideas" onClick={() => setTab('catalogo')}><Sparkles size={16} aria-hidden="true" /><span className="ml-ideas-long">Ver por categorías e ideas</span><span className="ml-ideas-short">Ideas del catálogo</span></button>
                 </div>
               </div>
@@ -675,7 +679,7 @@ function GiftsModule() {
                   const cover = SET_COVER[set.id];
                   const toggle = () => (all ? withUndo(`Quitaste los regalos de «${set.name}».`, () => update(x => removeSetGifts(x, set.giftIds))) : gate(() => doAddSet(set)));
                   return (
-                    <li key={set.id} className={`rg-pack${all ? ' is-on' : ''}`}>
+                    <li key={set.id} className={`rg-pack is-clickable${all ? ' is-on' : ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('button')) setPackOpen(set); }}>
                       <div className="rg-pack-cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
                         {all && <span className="rg-pack-chip"><Check size={13} strokeWidth={2.5} aria-hidden="true" />En tu lista</span>}
                         <div><small>{gs.length} regalos</small><h3>{set.name}</h3></div>
@@ -756,7 +760,12 @@ function GiftsModule() {
             </section>
             <section className="mc-card mc-bank" aria-labelledby="mc-bank-t">
               <h2 id="mc-bank-t" className="mc-bank-title"><Landmark size={18} strokeWidth={1.6} aria-hidden="true" />Datos bancarios para transferencias</h2>
-              {(payTabs.length ? payTabs : (['ARS'] as Currency[])).map(c => <AccountBlock key={c} currency={c} needed={shown.includes(c)} />)}
+              {accs.length > 1 && (
+                <div className="cb-seg mc-acc-tabs" role="group" aria-label="Cuenta">
+                  {accs.map(c => <button key={c} type="button" aria-pressed={accCur === c} className={accCur === c ? 'on' : ''} onClick={() => setAccTab(c)}>{c === 'USD' ? 'Dólares (USD)' : 'Pesos (ARS)'}</button>)}
+                </div>
+              )}
+              <AccountBlock key={accCur} currency={accCur} needed={shown.includes(accCur)} />
               <p className="mc-foot">El alias alcanza para cobrar; el titular, el banco y el CBU son opcionales. Tus invitados ven la cuenta cuando actualizás tu sitio.</p>
             </section>
           </div>
