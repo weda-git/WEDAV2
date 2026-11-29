@@ -3058,3 +3058,50 @@ body:has(.pn-app) { background: #f6f6f3; }
 .pn-app .mc-acc-head h3 { white-space: nowrap; }
 .mc-acc { border-radius: 0; }
 .mc-acc + .mc-acc .pf-inline .pn-actions { top: 16px; } /* la segunda cuenta tiene 16 px de aire arriba: el botón baja lo mismo y queda alineado con su título */
+
+/* Aportes (2026-11-29, tercera ronda): columnas fijas para que cada título quede sobre su dato, acciones solo con íconos. */
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(140px, 1fr) minmax(0, 1.8fr) 124px 128px 172px; gap: 20px; padding-inline: 20px; }
+.pn-app .cb-head > span { white-space: nowrap; }
+.pn-app .cb-head .is-num { text-align: right; }
+.pn-app .cb-head .is-act { text-align: right; }
+.pn-app .cb-row { min-height: 68px; }
+.pn-app .cb-acts { justify-content: flex-end; gap: 6px; }
+.pn-app .cb-btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pn-app .cb-btn { width: 36px; min-height: 36px; height: 36px; padding: 0; }
+.pn-app .cb-check { width: 36px; height: 36px; }
+.pn-app .cb-check.is-wide { width: auto; height: auto; }
+.pn-app .cb-bin { width: 30px; }
+
+/* Detalle: el nombre manda; el importe solo; el mensaje largo se recorta a 4 renglones y se abre entero (con scroll si es muy largo). */
+.pn-dialog.cb-detail { max-height: min(88vh, 760px); overflow-y: auto; }
+.pn-dialog.cb-detail .cb-d-head h2 { font-size: 24px !important; }
+.cb-d-amount { margin-top: 18px; padding-bottom: 16px; }
+.cb-d-msgwrap { margin-top: 16px; }
+.cb-d-msg { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.cb-d-msg.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cb-d-msg:not(.is-clamped) { max-height: 40vh; overflow-y: auto; }
+.cb-more { margin: 6px 0 0 16px; font-size: 14px; color: var(--pn-muted); }
+.cb-dl dd { min-width: 0; overflow-wrap: anywhere; }
+.cb-contact { color: inherit; text-decoration: none; }
+.cb-contact:hover { text-decoration: underline; }
+
+@media (max-width: 1100px) {
+  .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.4fr) 112px 116px 160px; gap: 14px; }
+}
+@media (max-width: 760px) {
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+}
+.pn-app .cb-dl .pn-link, .pn-dialog .cb-dl .pn-link, .pn-dialog .cb-more { min-height: 0; padding: 0; line-height: inherit; }
+.pn-dialog.cb-detail:focus { outline: 0; }
+/* Sin columna «Estado»: el tilde de agradecido ya lo dice. Cuatro columnas que entran también con pantallas medianas. */
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(130px, 1fr) minmax(0, 2fr) 120px 172px; }
+@media (max-width: 1100px) { .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(110px, 1fr) minmax(0, 1.6fr) 108px 160px; gap: 14px; } }
+@media (min-width: 761px) { .pn-app .cb-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 761px) and (max-width: 1240px) { .pn-app .cb-stats li { padding: 16px 18px; } .pn-app .cb-stats strong { font-size: 23px; } }
+@media (max-width: 760px) {
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who amount' 'gift gift' 'acts acts'; }
+  .pn-app .cb-acts { justify-content: flex-end; }
+}
+.pn-app .cb-stats span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 761px) and (max-width: 1240px) { .pn-app .cb-stats span { letter-spacing: .1em; font-size: 11px; } }
+@media (max-width: 760px) { .pn-app .cb-stats strong { font-size: 20px; } .pn-app .cb-stats li { min-width: 0; } }
