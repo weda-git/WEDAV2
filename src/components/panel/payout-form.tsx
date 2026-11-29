@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Field } from './ui';
-import { cleanCbu, maskAlias, maskCbu, validateAlias, validateCbu } from '@/lib/weda/logic';
+import { cleanCbu, validateAlias, validateCbu } from '@/lib/weda/logic';
 import { changePayout, errorText, type PayoutData } from '@/lib/weda/remote';
 import type { Currency } from '@/lib/weda/money';
 
@@ -110,15 +110,14 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
 
   return (
     <form className="pn-form" onSubmit={e => void confirm(e)} noValidate>
-      <p className="pn-note">{first ? 'Revisá que estén bien: tus invitados van a transferir a esta cuenta.' : 'Revisá el cambio: tus invitados van a transferir a la cuenta nueva.'}</p>
       <dl className="pn-pay">
-        {!first && <div><dt>Antes</dt><dd>{maskAlias(current.alias) || 'Sin alias'}{current.cbu ? ` · CBU ${maskCbu(current.cbu)}` : ''}</dd></div>}
+        {!first && <div><dt>Antes</dt><dd>{current.alias || 'Sin alias'}{current.cbu ? ` · CBU ${current.cbu}` : ''}</dd></div>}
         <div><dt>{first ? 'Alias' : 'Ahora'}</dt><dd><code>{next.alias}</code></dd></div>
         {next.holder && <div><dt>Titular</dt><dd>{next.holder}</dd></div>}
         {next.bank && <div><dt>Banco</dt><dd>{next.bank}</dd></div>}
         {next.cbu && <div><dt>CBU</dt><dd><code>{next.cbu}</code></dd></div>}
       </dl>
-      {!first && <Field label="Tu clave actual" error={errors.password} hint="La pedimos para proteger adónde van los regalos.">
+      {!first && <Field label="Tu clave actual" error={errors.password}>
         {a => (
           <div className="pn-pass">
             <input id={a.id} ref={passRef} type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={e => { setPassword(e.target.value); setErrors({}); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />
@@ -128,7 +127,6 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
           </div>
         )}
       </Field>}
-      <p className="pn-hint">Te avisamos por correo. Tus invitados lo ven cuando actualices tu sitio.</p>
       {banner && <p className="pn-banner" role="alert">{banner}</p>}
       <div className="pn-actions is-end">
         <button type="button" className="pn-btn is-ghost" disabled={busy} onClick={() => { setStep('edit'); setPassword(''); setErrors({}); setBanner(null); }}>Volver</button>
