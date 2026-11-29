@@ -100,15 +100,17 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
           <span className="pn-sr">Buscar</span>
           <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por invitado, regalo o mensaje" autoComplete="off" />
         </label>
-        <div className="cb-seg" role="group" aria-label="Agradecimiento">
-          {([['all', 'Todos'], ['todo', 'Por agradecer'], ['done', 'Agradecidos']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={thankF === v} className={thankF === v ? 'on' : ''} onClick={() => setThankF(v)}>{l}</button>)}
-        </div>
-        <button type="button" className="cb-tpl-btn" onClick={() => { setTpl(thanksText?.trim() ? thanksText : THANKS_TEMPLATE); setTplOpen(true); }}><WhatsAppIcon size={16} />Mensaje de WhatsApp</button>
-        {showCurFilter && (
-          <div className="cb-seg" role="group" aria-label="Moneda">
-            {([['all', 'Todas'], ...curs.map(c => [c, c === 'USD' ? 'US$' : '$'] as const)] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={curF === v} className={curF === v ? 'on' : ''} onClick={() => setCurF(v as typeof curF)}>{l}</button>)}
+        <div className="cb-tools-row">
+          {showCurFilter && (
+            <div className="cb-seg" role="group" aria-label="Moneda">
+              {([['all', 'Todas'], ...curs.map(c => [c, c === 'USD' ? 'US$' : '$'] as const)] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={curF === v} className={curF === v ? 'on' : ''} onClick={() => setCurF(v as typeof curF)}>{l}</button>)}
+            </div>
+          )}
+          <div className="cb-seg" role="group" aria-label="Agradecimiento">
+            {([['all', 'Todos'], ['todo', 'Por agradecer'], ['done', 'Agradecidos']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={thankF === v} className={thankF === v ? 'on' : ''} onClick={() => setThankF(v)}>{l}</button>)}
           </div>
-        )}
+          <button type="button" className="cb-tpl-btn" onClick={() => { setTpl(thanksText?.trim() ? thanksText : THANKS_TEMPLATE); setTplOpen(true); }}><WhatsAppIcon size={16} /><span className="cb-tpl-long">Mensaje de WhatsApp</span><span className="cb-tpl-short" aria-hidden="true">Mensaje</span></button>
+        </div>
       </div>
 
       <div className="cb-table" role="table" aria-label="Aportes recibidos">
