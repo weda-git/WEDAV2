@@ -100,12 +100,13 @@ export const menus = [
 
 export const alias = 'agustina.tomas';
 
-export type Category = 'Luna de miel' | 'Hogar' | 'Experiencias' | 'Proyectos futuros' | 'Gift cards';
-export const categories: Category[] = ['Luna de miel', 'Hogar', 'Experiencias', 'Proyectos futuros', 'Gift cards'];
+export type Category = 'Casamiento' | 'Luna de miel' | 'Hogar' | 'Experiencias' | 'Proyectos futuros' | 'Gift cards';
+export const categories: Category[] = ['Casamiento', 'Luna de miel', 'Hogar', 'Experiencias', 'Proyectos futuros', 'Gift cards'];
 
 export type IconKey =
   | 'utensils' | 'bed' | 'chef' | 'plane' | 'sofa' | 'lamp' | 'wine'
-  | 'palette' | 'ticket' | 'sprout' | 'dog' | 'trees' | 'coffee' | 'sheets' | 'compass' | 'home';
+  | 'palette' | 'ticket' | 'sprout' | 'dog' | 'trees' | 'coffee' | 'sheets' | 'compass' | 'home'
+  | 'gem' | 'party' | 'cake' | 'flower' | 'heart';
 
 export type Destination = 'Europa' | 'África' | 'Estados Unidos' | 'Asia' | 'Sudamérica';
 
@@ -157,6 +158,12 @@ export const gifts: Gift[] = [
   { id: 'remodelacion', name: 'Remodelar la casa', text: 'Para las obras de la casa: paredes, instalaciones y terminaciones.', amount: 550000, amountUsd: 370, category: 'Proyectos futuros', icon: 'home', image: '/regalo-remodelacion.webp', pos: 'center 40%' },
   { id: 'parrilla', name: 'Parrilla', text: 'Para los asados con amigos, los domingos en casa.', amount: 320000, amountUsd: 220, category: 'Proyectos futuros', icon: 'home', image: '/regalo-parrilla-2.jpg', fit: 'white' },
   { id: 'fogonero', name: 'Fogonero de jardín', text: 'Para las noches de fuego y charla bajo las estrellas.', amount: 140000, amountUsd: 100, category: 'Proyectos futuros', icon: 'trees', image: '/regalo-fogonero.webp', pos: 'center 50%' },
+  // Para el casamiento (pedido de la dueña, 2026-11-29): aportes para la fiesta misma. Montos sugeridos: la pareja los cambia al agregarlos.
+  { id: 'anillos', name: 'Anillos de casamiento', text: 'Para las alianzas que vamos a llevar toda la vida.', amount: 600000, amountUsd: 400, category: 'Casamiento', icon: 'gem', image: '/regalo-casamiento-anillos.svg' },
+  { id: 'arreglos-florales', name: 'Arreglos florales', text: 'Las flores de la ceremonia y de las mesas.', amount: 200000, amountUsd: 140, category: 'Casamiento', icon: 'flower', image: '/regalo-casamiento-flores.svg' },
+  { id: 'mesa-dulce', name: 'Mesa dulce', text: 'Tortas, budines y algo rico para el final de la noche.', amount: 250000, amountUsd: 170, category: 'Casamiento', icon: 'cake', image: '/regalo-casamiento-mesa-dulce.svg' },
+  { id: 'cotillon', name: 'Cotillón', text: 'Para que la pista explote a la medianoche.', amount: 120000, amountUsd: 80, category: 'Casamiento', icon: 'party', image: '/regalo-casamiento-cotillon.svg' },
+  { id: 'aporte-fiesta', name: 'Aporte para la fiesta', text: 'Un empujón para el casamiento: música, comida y todo lo demás.', amount: 150000, amountUsd: 100, category: 'Casamiento', icon: 'heart', image: '/regalo-casamiento-aporte-fiesta.svg' },
   // Gift cards (pedido de la dueña, 2026-11-23): el invitado regala un monto fijo, para lo que la pareja quiera. Reemplazan al aporte libre en el panel.
   { id: 'gift-card-50000', name: 'Gift card', text: 'Para que lo usen en lo que quieran.', amount: 50000, amountUsd: 40, category: 'Gift cards', icon: 'ticket', image: '/gift-card-50000.svg' },
   { id: 'gift-card-100000', name: 'Gift card', text: 'Para que lo usen en lo que quieran.', amount: 100000, amountUsd: 70, category: 'Gift cards', icon: 'ticket', image: '/gift-card-100000.svg' },

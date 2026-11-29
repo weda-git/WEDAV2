@@ -51,6 +51,7 @@ export class Client {
   post = (u: string, b?: unknown, h?: Record<string, string>) => this.call('POST', u, b ?? {}, h);
   put = (u: string, b?: unknown, h?: Record<string, string>) => this.call('PUT', u, b, h);
   patch = (u: string, b?: unknown) => this.call('PATCH', u, b);
+  del = (u: string) => this.call('DELETE', u);
 }
 
 const SUPA = { url: process.env['SUPABASE_URL'] || projectUrlFromDb(process.env['SUPABASE_DB_URL']) || '', key: process.env['SUPABASE_SECRET_KEY'] ?? '', db: process.env['SUPABASE_TEST_DB_URL'] || process.env['SUPABASE_DB_URL'] || '' };

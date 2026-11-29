@@ -188,7 +188,7 @@ function WhatsAppIcon() {
 /* Foto de cada set (de las imágenes que ya usa el catálogo). */
 const SET_COVER: Record<string, string> = {
   'luna-de-miel': '/lm-santorini.webp', hogar: '/lista-de-regalos-lampara.jpg', experiencias: '/lm-globo.webp?v=2',
-  proyectos: '/regalo-casa.jpg', 'primer-hogar': '/lista-de-regalos-olla.jpg', escapada: '/regalo-cena-mar.webp', 'gift-cards': '/gift-card-pack.svg',
+  casamiento: '/regalo-casamiento-anillos.svg', proyectos: '/regalo-casa.jpg', 'primer-hogar': '/lista-de-regalos-olla.jpg', escapada: '/regalo-cena-mar.webp', 'gift-cards': '/gift-card-pack.svg',
 };
 
 /* Tarjeta única de regalo (gift-card.css): foto, nombre, monto siempre visible y una sola acción. «En tu lista»: tilde sobre la foto. */
@@ -514,13 +514,18 @@ function GiftsModule() {
   };
   const items = s.gifts.items;
   const received = contrib.list;
-  // GIFT-15 (D5): «Agradecido» se marca al tocar el botón (en el servidor, para que se vea en cualquier dispositivo).
-  const [thankedNow, setThankedNow] = useState<Set<string>>(() => new Set());
-  const thanked = (r: Contribution) => !!r.thankedAt || thankedNow.has(r.id);
-  const markThanked = (r: Contribution) => {
-    setThankedNow(x => new Set(x).add(r.id));
-    if (remote.user && !r.thankedAt) void api('POST', `/api/contributions/${encodeURIComponent(r.id)}/thanked`).catch(() => undefined);
+  // GIFT-15 (D5): «Agradecido» se marca solo al tocar «Agradecer por WhatsApp», o a mano con la casilla (2026-11-29), y se puede destildar.
+  // Se guarda en el servidor, para que se vea en cualquier dispositivo.
+  const [thankedNow, setThankedNow] = useState<Map<string, boolean>>(() => new Map());
+  const thanked = (r: Contribution) => thankedNow.get(r.id) ?? !!r.thankedAt;
+  const setThanked = (r: Contribution, on: boolean) => {
+    setThankedNow(x => new Map(x).set(r.id, on));
+    if (remote.user) void api(on ? 'POST' : 'DELETE', `/api/contributions/${encodeURIComponent(r.id)}/thanked`).catch(() => {
+      setThankedNow(x => new Map(x).set(r.id, !on));
+      toast('No pudimos guardar el cambio. Probá de nuevo.', 'error');
+    });
   };
+  const markThanked = (r: Contribution) => { if (!thanked(r)) setThanked(r, true); };
   // Los rechazados se siguen viendo (se pueden volver a revisar) pero no suman.
   const counted = received.filter(countsAsGift);
   const giftCount = counted.reduce((n, c) => n + c.gifts.length, 0);
@@ -735,15 +740,20 @@ function GiftsModule() {
                         )}
                         {r.receipt && r.receipt !== 'missing' && <a className="pn-btn is-ghost is-small rg-rec-proof" href={r.receipt} target="_blank" rel="noopener noreferrer"><Eye size={15} aria-hidden="true" />Ver comprobante<span className="pn-sr"> (se abre en una pestaña nueva)</span></a>}
                         {/* GIFT-15 (D5): abre WhatsApp con quien regaló y un mensaje listo; lo manda la pareja. Queda «Agradecido». */}
-                        {r.phone && (
-                          <div className="rg-thank">
+                        <div className="rg-thank">
+                          {r.phone && (
                             <a className={`pn-btn is-small rg-thank-btn${thanked(r) ? ' is-ghost' : ''}`} href={waLink(r.phone, thankMessage(r.giver, r.gifts.map(g => g.name), `${s.couple.first} y ${s.couple.second}`, r.group))}
                               target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}>
                               <WhatsAppIcon />{thanked(r) ? 'Volver a escribirle' : 'Agradecer por WhatsApp'}<span className="pn-sr"> (se abre WhatsApp)</span>
                             </a>
-                            {thanked(r) && <span className="pn-chip is-ok"><Check size={13} strokeWidth={2.5} aria-hidden="true" />Agradecido</span>}
-                          </div>
-                        )}
+                          )}
+                          {/* Casilla para marcarlo (o desmarcarlo) a mano, por ejemplo si le agradecieron en persona. */}
+                          <label className={`rg-thank-check${thanked(r) ? ' is-on' : ''}`}>
+                            <input type="checkbox" checked={thanked(r)} onChange={e => setThanked(r, e.target.checked)} />
+                            <span className="rg-thank-box" aria-hidden="true"><Check size={13} strokeWidth={2.6} /></span>
+                            <span>Agradecido</span>
+                          </label>
+                        </div>
                         <ContributionReview r={r} onChange={st => contrib.setStatus(r.id, st)} />
                       </div>
                       <strong className="rg-rec-amount">{formatMoney(r.total, r.currency ?? 'ARS')}</strong>
