@@ -462,7 +462,7 @@ function AccountBlock({ currency, needed }: { currency: Currency; needed: boolea
   return (
     <div className="mc-acc">
       <div className="mc-acc-head">
-        <h3>Cuenta en {CURRENCY_LABEL[currency].toLowerCase()} ({currency})</h3>
+        <h3>{CURRENCY_LABEL[currency]} ({currency})</h3>
         <span className={`mc-chip${ok ? ' is-ok' : needed ? ' is-todo' : ''}`}>{ok ? 'Configurada' : needed ? 'Falta cargarla' : 'Opcional'}</span>
       </div>
       {pending && <p className="pn-note" role="status">Cargaste un alias antes de crear tu cuenta ({remote.pendingPayout?.alias || 'sin alias'}). Guardalo para que tus invitados lo vean.</p>}

@@ -3038,3 +3038,22 @@ body:has(.pn-app) { background: #f6f6f3; }
 .mc-both { margin: -4px 0 16px; font-size: 14px; color: #8a5a17; }
 .mc-both { margin: -4px 0 20px; }
 .mc-title { margin-bottom: 18px !important; }
+
+/* Dos cuentas en una sola pantalla (2026-11-29): campos más bajos y «Guardar cuenta» arriba a la derecha de cada cuenta. */
+.mc-acc { position: relative; }
+.mc-acc-head { justify-content: flex-start; min-height: 40px; margin-bottom: 10px; padding-right: 170px; }
+.pf-inline .pn-actions { position: absolute; top: 0; right: 0; margin: 0; gap: 8px; }
+.pn-app .pf-inline .pn-actions .pn-btn { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
+.pf-grid { gap: 10px 14px; }
+.pf-inline .pn-field { gap: 4px; }
+.pf-inline .pn-field > label { font-size: 13px; }
+.pn-app .pf-inline input { min-height: 42px; height: 42px; padding-block: 0; font-size: 15px; }
+.mc-acc + .mc-acc { margin-top: 16px; padding-top: 16px; }
+.pn-app h2.mc-bank-title { margin-bottom: 14px; padding-bottom: 14px; }
+.pf-inline .pn-banner { margin: 10px 0 0; }
+@media (max-width: 640px) {
+  .mc-acc-head { padding-right: 0; flex-wrap: wrap; }
+  .pf-inline .pn-actions { position: static; margin-top: 12px; justify-content: flex-end; }
+}
+.pn-app .mc-acc-head h3 { white-space: nowrap; }
+.mc-acc { border-radius: 0; }

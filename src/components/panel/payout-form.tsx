@@ -71,7 +71,7 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
     </Field>
   );
   const fCbu = (
-    <Field key="cbu" label={currency === 'USD' ? 'CBU / cuenta en dólares' : 'CBU / CVU'} optional error={errors.cbu}>
+    <Field key="cbu" label="CBU / CVU" optional error={errors.cbu}>
       {a => <input id={a.id} className="is-mono" type="text" inputMode="numeric" value={data.cbu} placeholder="22 números" autoComplete="off" onChange={e => edit('cbu', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
     </Field>
   );
