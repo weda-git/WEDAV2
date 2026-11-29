@@ -12,7 +12,6 @@ import { formatPhone, thankMessage, waLink } from '@/lib/weda/phone';
 
 const fmtDate = (t: number) => { const d = new Date(t); return `${d.getUTCDate()} ${d.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).replace('.', '')} ${d.getUTCFullYear()}`; };
 const fmtDateLong = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('');
 
 export function WhatsAppIcon({ size = 16 }: { size?: number }) {
   return (
@@ -149,33 +148,34 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
       <Dialog open={!!open} onOpenChange={o => { if (!o) setOpenId(null); }}>
         {open && (
           <DialogContent className="pn-dialog cb-detail" onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
-            <div className="cb-d-head">
-              <span className="cb-avatar" aria-hidden="true">{initials(open.giver)}</span>
-              <div>
-                <DialogTitle>{open.giver}</DialogTitle>
-                {open.group ? <DialogDescription>De parte de {open.group}</DialogDescription> : <DialogDescription className="pn-sr">Detalle del aporte</DialogDescription>}
-              </div>
-            </div>
-            <div className="cb-d-amount"><strong>{formatMoney(open.total, open.currency ?? 'ARS')}</strong></div>
+            <p className="cb-d-kicker">Detalle del aporte · Transferencia</p>
+            <DialogTitle className="cb-d-name">{open.giver}</DialogTitle>
+            <DialogDescription className="cb-d-contact">
+              {[open.email, open.phone && formatPhone(open.phone)].filter(Boolean).join(' · ') || 'Sin datos de contacto'}
+            </DialogDescription>
             {open.message && (
-              <div className="cb-d-msgwrap">
+              <section className="cb-box">
+                <p className="cb-box-kicker">Mensaje para ustedes</p>
                 <blockquote className={`cb-d-msg${longMsg && !msgAll ? ' is-clamped' : ''}`}>«{open.message}»</blockquote>
                 {longMsg && <button type="button" className="pn-link cb-link-btn cb-more" onClick={() => setMsgAllId(msgAll ? null : open.id)}>{msgAll ? 'Ver menos' : 'Ver mensaje completo'}</button>}
-              </div>
+              </section>
             )}
-            <dl className="cb-dl">
-              {open.gifts.map((g, i) => <div key={i}><dt>{i === 0 ? (open.gifts.length > 1 ? 'Regalos' : 'Regalo') : ''}</dt><dd>{g.name}{open.gifts.length > 1 && <span>{formatMoney(g.amount, open.currency ?? 'ARS')}</span>}</dd></div>)}
-              {open.at && <div><dt>Fecha</dt><dd>{fmtDateLong(open.at)}</dd></div>}
-              <div><dt>Transferencia</dt><dd>
+            <section className="cb-box">
+              <div className="cb-box-top">
+                <span className="cb-box-title"><Receipt size={17} aria-hidden="true" />Comprobante de transferencia</span>
                 {hasReceipt(open)
-                  ? <button type="button" className="pn-link cb-link-btn" onClick={() => showReceipt(open)}>Ver comprobante</button>
+                  ? <button type="button" className="cb-receipt-btn" onClick={() => showReceipt(open)}><Eye size={15} aria-hidden="true" />Ver comprobante</button>
                   : open.receipt === 'missing'
                     ? <span className="cb-missing">Falta{open.email && <> · <button type="button" className="pn-link cb-link-btn" onClick={() => remind(open)}>Pedirlo</button></>}</span>
-                    : <span>—</span>}
-              </dd></div>
-              {open.email && <div><dt>Correo</dt><dd><a className="cb-contact" href={`mailto:${open.email}`}>{open.email}</a></dd></div>}
-              {open.phone && <div><dt>WhatsApp</dt><dd>{formatPhone(open.phone)}</dd></div>}
-            </dl>
+                    : null}
+              </div>
+              <dl className="cb-dl">
+                {open.gifts.map((g, i) => <div key={i}><dt>{i === 0 ? (open.gifts.length > 1 ? 'Regalos elegidos' : 'Regalo elegido') : ''}</dt><dd>{g.name}{open.gifts.length > 1 && <span className="cb-mono"> · {formatMoney(g.amount, open.currency ?? 'ARS')}</span>}</dd></div>)}
+                {open.group && <div><dt>De parte de</dt><dd>{open.group}</dd></div>}
+                <div className="is-total"><dt>Importe</dt><dd className="cb-mono">{formatMoney(open.total, open.currency ?? 'ARS')} ({open.currency ?? 'ARS'})</dd></div>
+                {open.at && <div><dt>Fecha</dt><dd>{fmtDateLong(open.at)}</dd></div>}
+              </dl>
+            </section>
             <div className="cb-d-foot">
               {wa(open) && <a className="pn-btn cb-wa-big" href={wa(open)!} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(open)}><WhatsAppIcon />Agradecer por WhatsApp<span className="pn-sr"> (se abre WhatsApp)</span></a>}
               <label className={`cb-check is-wide${thanked(open) ? ' is-on' : ''}`}>

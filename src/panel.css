@@ -3105,3 +3105,39 @@ body:has(.pn-app) { background: #f6f6f3; }
 .pn-app .cb-stats span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 761px) and (max-width: 1240px) { .pn-app .cb-stats span { letter-spacing: .1em; font-size: 11px; } }
 @media (max-width: 760px) { .pn-app .cb-stats strong { font-size: 20px; } .pn-app .cb-stats li { min-width: 0; } }
+
+/* Detalle del aporte (2026-11-29, referencia de la dueña): nombre, contacto en una línea, caja del mensaje y caja del comprobante con lo que regalaron. */
+.pn-dialog.cb-detail { max-width: 560px !important; padding: 30px 32px 26px; gap: 0; }
+.cb-d-kicker { margin: 0 44px 8px 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #85867f; }
+.pn-dialog.cb-detail h2.cb-d-name { margin: 0; padding-right: 40px; font-size: 26px !important; line-height: 1.2 !important; font-weight: 500 !important; letter-spacing: -.01em !important; overflow-wrap: anywhere; }
+.pn-dialog.cb-detail .cb-d-contact { margin: 6px 0 0; font-size: 14.5px; color: #85867f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-detail .cb-box { display: grid; gap: 6px; margin-top: 18px; padding: 18px 20px; border: 1px solid #ececea; border-radius: 16px; background: #fafaf8; }
+.cb-detail .cb-box + .cb-box { margin-top: 14px; }
+.cb-box-kicker { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #85867f; }
+.cb-detail .cb-d-msg { margin: 0; padding: 0; border: 0; font-size: 16.5px; font-style: italic; line-height: 1.5; color: #2f302e; }
+.cb-detail .cb-more { margin: 2px 0 0; justify-self: start; }
+.cb-box-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid #ececea; }
+.cb-box-title { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #2f302e; }
+.cb-receipt-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 14px; border: 1px solid #e0e0dc; border-radius: 999px; background: #fff; font: inherit; font-size: 14px; color: #2f302e; cursor: pointer; white-space: nowrap; }
+.cb-receipt-btn:hover { background: #f4f4f1; }
+.cb-detail .cb-dl { display: grid; gap: 8px; margin: 0; }
+.cb-detail .cb-dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0; border: 0; font-size: 14.5px; }
+.cb-detail .cb-dl dt { flex: none; color: #85867f; }
+.cb-detail .cb-dl dd { margin: 0; text-align: right; justify-content: flex-end; color: #2f302e; }
+.cb-detail .cb-dl dd span { color: #85867f; }
+.cb-detail .cb-dl .is-total dd { font-size: 17px; font-weight: 600; }
+.cb-detail .cb-d-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 0; border-top: 0; }
+.cb-detail .cb-d-foot .cb-wa-big { flex: none; order: 2; }
+.cb-detail .cb-d-foot .cb-check.is-wide { order: 1; min-height: 44px; }
+.cb-detail .cb-d-foot .cb-bin.is-text { order: 0; width: auto; margin-right: auto; padding: 0; }
+@media (max-width: 640px) {
+  .pn-dialog.cb-detail { padding: 22px 18px 18px; }
+  .pn-dialog.cb-detail h2.cb-d-name { font-size: 22px !important; }
+  .pn-dialog.cb-detail .cb-d-contact { font-size: 13px; }
+  .cb-detail .cb-box { padding: 14px 16px; }
+  .cb-box-top { flex-wrap: wrap; }
+  .cb-detail .cb-d-foot .cb-wa-big { flex: 1 1 100%; order: 1; justify-content: center; }
+  .cb-detail .cb-d-foot .cb-check.is-wide { flex: 1; order: 2; justify-content: center; }
+  .cb-detail .cb-d-foot .cb-bin.is-text { order: 3; flex: 1 1 100%; justify-content: center; margin: 0; }
+}
+@media (max-width: 640px) { .cb-d-kicker { font-size: 11px; letter-spacing: .1em; white-space: nowrap; } .cb-box-top .cb-receipt-btn { margin-left: auto; } }
