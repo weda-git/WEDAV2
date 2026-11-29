@@ -8,7 +8,7 @@ import { useToast } from './ui';
 import { api } from '@/lib/weda/remote';
 import { countsAsGift, type Contribution } from '@/lib/weda/logic';
 import { formatMoney, type Currency } from '@/lib/weda/money';
-import { formatPhone, thankMessage, waLink } from '@/lib/weda/phone';
+import { fillThanks, formatPhone, THANKS_TEMPLATE, waLink } from '@/lib/weda/phone';
 
 const fmtDate = (t: number) => { const d = new Date(t); return `${d.getUTCDate()} ${d.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).replace('.', '')} ${d.getUTCFullYear()}`; };
 const fmtDateLong = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -30,9 +30,14 @@ type Props = {
   markThanked: (r: Contribution) => void;
   remind: (r: Contribution) => void;
   setStatus: (id: string, status: Contribution['status']) => void;
+  /** Mensaje de WhatsApp que eligió la pareja (vacío = el de Weda) y cómo guardarlo. */
+  thanksText?: string | undefined;
+  onSaveThanks: (text: string) => void;
 };
 
-export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus }: Props) {
+export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus, thanksText, onSaveThanks }: Props) {
+  const [tplOpen, setTplOpen] = useState(false);
+  const [tpl, setTpl] = useState('');
   const toast = useToast();
   const [q, setQ] = useState('');
   const [thankF, setThankF] = useState<'all' | 'todo' | 'done'>('all');
@@ -63,7 +68,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
   const [msgAllId, setMsgAllId] = useState<string | null>(null);
   const msgAll = !!open && msgAllId === open.id;
   const longMsg = (open?.message.length ?? 0) > 180;
-  const wa = (r: Contribution) => (r.phone ? waLink(r.phone, thankMessage(r.giver, r.gifts.map(g => g.name), coupleNames, r.group)) : null);
+  const wa = (r: Contribution) => (r.phone ? waLink(r.phone, fillThanks(thanksText, r.giver, r.gifts.map(g => g.name), coupleNames, r.group)) : null);
   const hasReceipt = (r: Contribution) => !!r.receipt && r.receipt !== 'missing';
   const showReceipt = (r: Contribution) => { setReceiptFailed(false); setReceiptOf(r); };
   const askDelete = (r: Contribution) => { setOpenId(null); setDel({ r, step: 1 }); };
@@ -98,6 +103,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
         <div className="cb-seg" role="group" aria-label="Agradecimiento">
           {([['all', 'Todos'], ['todo', 'Por agradecer'], ['done', 'Agradecidos']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={thankF === v} className={thankF === v ? 'on' : ''} onClick={() => setThankF(v)}>{l}</button>)}
         </div>
+        <button type="button" className="cb-tpl-btn" onClick={() => { setTpl(thanksText?.trim() ? thanksText : THANKS_TEMPLATE); setTplOpen(true); }}><WhatsAppIcon size={16} />Mensaje de WhatsApp</button>
         {showCurFilter && (
           <div className="cb-seg" role="group" aria-label="Moneda">
             {([['all', 'Todas'], ...curs.map(c => [c, c === 'USD' ? 'US$' : '$'] as const)] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={curF === v} className={curF === v ? 'on' : ''} onClick={() => setCurF(v as typeof curF)}>{l}</button>)}
@@ -107,7 +113,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
 
       <div className="cb-table" role="table" aria-label="Aportes recibidos">
         <div className="cb-head" role="row">
-          <span role="columnheader">Invitado</span><span role="columnheader">Regalo y mensaje</span><span role="columnheader" className="is-num">Importe</span><span role="columnheader" className="is-act">Acciones</span>
+          <span role="columnheader">Invitado</span><span role="columnheader">Regalo y mensaje</span><span role="columnheader" className="is-num">Importe</span><span role="columnheader" className="is-act">Agradecimiento</span>
         </div>
         {rows.length === 0 && <p className="cb-none" role="row"><span role="cell">{list.length ? 'No hay aportes con esos filtros.' : 'Todavía no recibieron aportes.'}</span></p>}
         {rows.map(r => {
@@ -122,22 +128,18 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
                 {r.group && <small>De parte de {r.group}</small>}
               </div>
               <div role="cell" className="cb-gift">
-                <span><strong>{r.gifts[0]?.name ?? 'Regalo'}{r.gifts.length > 1 ? ` y ${r.gifts.length - 1} más` : ''}</strong></span>
+                <span><strong>{r.gifts[0]?.name ?? 'Regalo'}{r.gifts.length > 1 ? ` y ${r.gifts.length - 1} más` : ''}</strong>{r.at ? <small> · {fmtDate(r.at)}</small> : null}</span>
                 {r.message && <em>«{r.message}»</em>}
               </div>
-              <div role="cell" className="cb-amount"><strong className="cb-mono">{formatMoney(r.total, r.currency ?? 'ARS')}</strong>{r.at ? <small>{fmtDate(r.at)}</small> : null}</div>
+              <div role="cell" className="cb-amount"><strong className="cb-mono">{formatMoney(r.total, r.currency ?? 'ARS')}</strong></div>
               <div role="cell" className="cb-acts" onClick={e => e.stopPropagation()}>
                 {hasReceipt(r)
-                  ? <button type="button" className="cb-act" onClick={() => showReceipt(r)}><span className="cb-act-ico"><Receipt size={16} aria-hidden="true" /></span><span className="cb-act-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
-                  : <span className="cb-act is-off" title="Todavía no adjuntó el comprobante"><span className="cb-act-ico"><Receipt size={16} aria-hidden="true" /></span><span className="cb-act-txt">Sin comprob.</span></span>}
+                  ? <button type="button" className="cb-pill" onClick={() => showReceipt(r)}><Eye size={15} aria-hidden="true" />Comprobante<span className="pn-sr"> de {r.giver}</span></button>
+                  : <span className="cb-pill is-off" title="Todavía no adjuntó el comprobante"><Receipt size={15} aria-hidden="true" />Sin comprobante</span>}
                 {link
-                  ? <a className={`cb-act is-wa${done ? '' : ' is-strong'}`} href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}><span className="cb-act-ico"><WhatsAppIcon size={16} /></span><span className="cb-act-txt">Agradecer</span><span className="pn-sr"> a {r.giver} por WhatsApp (se abre WhatsApp)</span></a>
-                  : <span className="cb-act is-off" title="No dejó WhatsApp"><span className="cb-act-ico"><WhatsAppIcon size={16} /></span><span className="cb-act-txt">Sin WhatsApp</span></span>}
-                <label className={`cb-act is-check${done ? ' is-on' : ''}`}>
-                  <input type="checkbox" checked={done} onChange={e => setThanked(r, e.target.checked)} aria-label={`Agradecido: ${r.giver}`} />
-                  <span className="cb-act-ico"><Check size={16} strokeWidth={2.6} aria-hidden="true" /></span><span className="cb-act-txt">Agradecido</span>
-                </label>
-                {r.status && <button type="button" className="cb-act is-bin" onClick={() => askDelete(r)}><span className="cb-act-ico"><Trash2 size={16} aria-hidden="true" /></span><span className="cb-act-txt">Eliminar</span><span className="pn-sr"> el aporte de {r.giver}</span></button>}
+                  ? <a className={`cb-pill is-wa${done ? '' : ' is-strong'}`} href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}><WhatsAppIcon size={15} />WhatsApp<span className="pn-sr"> a {r.giver} (se abre WhatsApp)</span></a>
+                  : <span className="cb-pill is-off" title="No dejó WhatsApp"><WhatsAppIcon size={15} />WhatsApp</span>}
+                <button type="button" className={`cb-pill is-thanks${done ? ' is-on' : ''}`} aria-pressed={done} onClick={() => setThanked(r, !done)}><Check size={15} strokeWidth={2.4} aria-hidden="true" />{done ? 'Agradecido' : 'Pendiente'}<span className="pn-sr">: {r.giver}</span></button>
               </div>
             </div>
           );
@@ -183,6 +185,25 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
                 <Check size={15} strokeWidth={2.6} aria-hidden="true" /><span>Agradecido</span>
               </label>
               {open.status && <button type="button" className="cb-bin is-text" onClick={() => askDelete(open)}><Trash2 size={15} aria-hidden="true" />Eliminar</button>}
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      {/* Mensaje de WhatsApp: lo arma la pareja una vez y se usa en cada «WhatsApp». */}
+      <Dialog open={tplOpen} onOpenChange={setTplOpen}>
+        {tplOpen && (
+          <DialogContent className="pn-dialog cb-tpl">
+            <DialogTitle>Mensaje de WhatsApp</DialogTitle>
+            <DialogDescription className="pn-sr">El mensaje que se escribe solo al tocar WhatsApp en cada aporte.</DialogDescription>
+            <textarea className="cb-tpl-text" value={tpl} onChange={e => setTpl(e.target.value.slice(0, 600))} rows={5} aria-label="Mensaje" />
+            <div className="cb-tpl-tags" role="group" aria-label="Agregar al mensaje">
+              {([['{nombre}', 'Nombre'], ['{regalo}', 'Regalo'], ['{pareja}', 'Ustedes']] as const).map(([k, l]) => <button key={k} type="button" className="cb-tag" onClick={() => setTpl(t => `${t}${t.endsWith(' ') || !t ? '' : ' '}${k}`)}>+ {l}</button>)}
+            </div>
+            {list[0] && <p className="cb-tpl-preview"><span>Así le llega a {list[0].giver.split(/\s+/)[0]}</span>{fillThanks(tpl, list[0].giver, list[0].gifts.map(g => g.name), coupleNames, list[0].group)}</p>}
+            <div className="pn-actions cb-tpl-acts">
+              <button type="button" className="pn-link" onClick={() => setTpl(THANKS_TEMPLATE)}>Volver al de Weda</button>
+              <button type="button" className="pn-btn" onClick={() => { onSaveThanks(tpl.trim() === THANKS_TEMPLATE ? '' : tpl.trim()); setTplOpen(false); toast('Guardamos tu mensaje de WhatsApp.', 'ok'); }}>Guardar</button>
             </div>
           </DialogContent>
         )}

@@ -729,7 +729,8 @@ function GiftsModule() {
                 {!operates(remote.access, 'contributions') && <OperationNotice id="rg-op" op="contributions" />}
                 <fieldset className="pn-readonly" disabled={!operates(remote.access, 'contributions')} aria-describedby={operates(remote.access, 'contributions') ? undefined : 'rg-op'}>
                 <legend className="pn-sr">Aportes recibidos</legend>
-                <ContributionsBoard list={received} shown={shown} coupleNames={`${s.couple.first} y ${s.couple.second}`} thanked={thanked} setThanked={setThanked} markThanked={markThanked} remind={r => void remind(r)} setStatus={contrib.setStatus} />
+                <ContributionsBoard list={received} shown={shown} coupleNames={`${s.couple.first} y ${s.couple.second}`} thanked={thanked} setThanked={setThanked} markThanked={markThanked} remind={r => void remind(r)} setStatus={contrib.setStatus}
+                  thanksText={s.gifts.thanksText} onSaveThanks={text => update(x => ({ ...x, gifts: { ...x.gifts, thanksText: text || undefined } }))} />
                 </fieldset>
               </>
             )}

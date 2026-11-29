@@ -135,7 +135,7 @@ export type AppState = {
   /** `acceptCard`: preferencia de la pareja; en esta etapa no hay cobro real con tarjeta. */
   /** `currency`: cómo se muestra la lista, en pesos, dólares o las dos (GIFT-10 v2). Sin dato = todavía no se eligió (se muestra en pesos).
    *  `alias`/`bank`/`cbu`: la cuenta en pesos; `usd`: la cuenta en dólares (D4). Las dos las pone el servidor desde `payout_methods`. */
-  gifts: { cover: string | null; alias: string; bank: string; cbu: string; holder?: string | undefined; usd?: PayoutAccount | undefined; acceptCard: boolean; items: ListGift[]; given: GivenGift[]; freeAmount: FreeAmount; currency?: ListMode | undefined };
+  gifts: { cover: string | null; alias: string; bank: string; cbu: string; holder?: string | undefined; usd?: PayoutAccount | undefined; acceptCard: boolean; items: ListGift[]; given: GivenGift[]; freeAmount: FreeAmount; currency?: ListMode | undefined; /** Mensaje de agradecimiento por WhatsApp que eligió la pareja, con {nombre}, {regalo} y {pareja}. Vacío = el de Weda. */ thanksText?: string | undefined };
   guests: Guest[];
   groups: Group[];
   site: SiteConfig;
