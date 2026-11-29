@@ -3198,3 +3198,72 @@ body:has(.pn-app) { background: #f6f6f3; }
   .pn-app .cb-acts { grid-template-columns: repeat(4, 72px); gap: 1px; }
 }
 @media (max-width: 760px) { .pn-app .cb-acts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Aportes (2026-11-29, quinta ronda, referencia de la dueña): renglón simple — nombre, regalo · fecha, el mensaje recortado,
+   el importe y tres botones con texto: Comprobante, WhatsApp y Agradecido / Pendiente. Lo demás, al tocar la fila. */
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(130px, 1fr) minmax(0, 1.9fr) 110px 392px; gap: 18px; }
+.pn-app .cb-head .is-num { text-align: right; }
+.pn-app .cb-amount { text-align: right; justify-items: end; }
+.pn-app .cb-head .is-act { text-align: right; }
+.pn-app .cb-gift small { font-size: 13px; color: #9a9b94; }
+.pn-app .cb-acts { display: flex; grid-template-columns: none; align-items: center; justify-content: flex-end; gap: 8px; }
+.cb-pill { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 1px solid #e2e2de; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; color: #2f302e; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s; }
+.cb-pill:hover { background: #f5f5f2; }
+.cb-pill:focus-visible { outline: 2px solid var(--weda-green, #747453); outline-offset: 2px; }
+.cb-pill.is-wa { background: #f3f3f0; border-color: #ececE8; }
+.cb-pill.is-wa.is-strong { background: #4f5a33; border-color: #4f5a33; color: #fff; }
+.cb-pill.is-wa.is-strong:hover { background: #434d2b; }
+.cb-pill.is-thanks { min-width: 124px; justify-content: center; color: #6b6c66; }
+.cb-pill.is-thanks.is-on { background: #eef3e6; border-color: #b9cba0; color: #3f5a25; }
+.cb-pill.is-off { opacity: .45; cursor: default; border-style: dashed; }
+.cb-pill.is-off:hover { background: #fff; }
+.cb-tpl-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #e4e1d8; border-radius: 999px; background: #fff; font: inherit; font-size: 14.5px; color: #2f302e; cursor: pointer; white-space: nowrap; }
+.cb-tpl-btn:hover { background: #f8f8f6; }
+
+/* Pantallas medianas: los botones bajan a su propia línea, alineados a la derecha. */
+@media (max-width: 1240px) {
+  .pn-app .cb-head { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) 110px; }
+  .pn-app .cb-head .is-act { display: none; }
+  .pn-app .cb-row { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) 110px; grid-template-areas: 'who gift amount' 'acts acts acts'; row-gap: 10px; }
+  .pn-app .cb-who { grid-area: who; } .pn-app .cb-gift { grid-area: gift; } .pn-app .cb-amount { grid-area: amount; } .pn-app .cb-acts { grid-area: acts; }
+}
+@media (max-width: 760px) {
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who amount' 'gift gift' 'acts acts'; }
+  .pn-app .cb-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #f1efe9; }
+  .cb-pill { justify-content: center; padding: 0 8px; font-size: 13px; gap: 5px; }
+  .cb-pill.is-thanks { min-width: 0; }
+  .cb-pill.is-off { font-size: 12px; }
+  .cb-tpl-btn { width: 100%; justify-content: center; }
+}
+
+/* Ventana del mensaje de WhatsApp */
+.pn-dialog.cb-tpl { max-width: 520px !important; display: grid; gap: 12px; }
+.cb-tpl-text { width: 100%; min-height: 120px; padding: 14px 16px; border: 1px solid #e2e2de; border-radius: 12px; font: inherit; font-size: 15.5px; line-height: 1.5; resize: vertical; }
+.cb-tpl-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.cb-tag { height: 32px; padding: 0 12px; border: 1px solid #e2e2de; border-radius: 999px; background: #fafaf8; font: inherit; font-size: 13.5px; color: #2f302e; cursor: pointer; }
+.cb-tag:hover { background: #f0f0ec; }
+.cb-tpl-preview { display: grid; gap: 4px; margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: #eef3e6; font-size: 14.5px; line-height: 1.45; color: #2f302e; overflow-wrap: anywhere; }
+.cb-tpl-preview span { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #6b7a52; }
+.cb-tpl-acts { justify-content: space-between; align-items: center; margin-top: 4px; }
+.cb-tpl-acts .pn-link { min-height: 0; padding: 0; font-size: 14px; color: var(--pn-muted); }
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) 104px 416px; }
+.pn-app .cb-pill, .pn-app a.cb-pill { font-size: 14px; font-weight: 400; line-height: 1; }
+.cb-pill svg { flex: none; width: 15px; height: 15px; }
+.cb-pill.is-thanks.is-on svg { color: #3f5a25; }
+.cb-tpl-btn { order: 5; }
+.pn-dialog.cb-tpl h2 { font-size: 22px !important; line-height: 1.2 !important; margin: 0 0 4px; padding-right: 36px; }
+.cb-tpl-text:focus { outline: 2px solid #c9cfae; outline-offset: 0; border-color: #a9b38a; }
+@media (max-width: 1360px) {
+  .pn-app .cb-head { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) 110px; }
+  .pn-app .cb-head .is-act { display: none; }
+  .pn-app .cb-row { grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) 110px; grid-template-areas: 'who gift amount' 'acts acts acts'; row-gap: 10px; }
+  .pn-app .cb-who { grid-area: who; } .pn-app .cb-gift { grid-area: gift; } .pn-app .cb-amount { grid-area: amount; } .pn-app .cb-acts { grid-area: acts; }
+}
+@media (max-width: 760px) {
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who amount' 'gift gift' 'acts acts'; }
+  .pn-app .cb-pill, .pn-app a.cb-pill { font-size: 13px; }
+}
+@media (max-width: 760px) {
+  .pn-app .cb-acts .cb-pill { min-width: 0; height: 38px; padding: 0 6px; gap: 5px; font-size: 12.5px !important; overflow: hidden; }
+  .pn-app .cb-acts .cb-pill:not(.is-wa) svg { display: none; }
+}

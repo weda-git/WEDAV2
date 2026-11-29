@@ -74,3 +74,11 @@ export function thankMessage(giver: string, gifts: string[], couple: string, gro
   const to = group.trim() ? `a vos y a ${group.trim()} ` : '';
   return `¡Hola${first ? `, ${first}` : ''}! Muchas gracias ${to}${what}. Nos hizo muy felices. ${couple}`.trim();
 }
+
+/** Mensaje de agradecimiento que la pareja puede editar (2026-11-29): {nombre}, {regalo} y {pareja} se completan con cada aporte. */
+export const THANKS_TEMPLATE = '¡Hola, {nombre}! Muchas gracias por regalarnos {regalo}. Nos hizo muy felices. {pareja}';
+export function fillThanks(template: string | undefined, giver: string, gifts: string[], couple: string, group = ''): string {
+  if (!template?.trim()) return thankMessage(giver, gifts, couple, group);
+  const first = giver.trim().split(/\s+/)[0] || '';
+  return template.replaceAll('{nombre}', first).replaceAll('{regalo}', gifts.length ? listOf(gifts) : 'el regalo').replaceAll('{pareja}', couple).trim();
+}
