@@ -3301,3 +3301,68 @@ body:has(.pn-app) { background: #f6f6f3; }
 @container (max-width: 880px) { .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 1fr) minmax(0, 1.6fr) 92px 122px; } }
 @container (max-width: 520px) { .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; } }
 .pn-app .cb-head > span.is-num, .pn-app .cb-head > span.is-act { text-align: right; }
+/* (2026-11-29) Importe pegado al regalo y alineado a la izquierda; «Agradecimiento» centrado sobre sus botones. */
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(110px, 1fr) minmax(0, 1.25fr) 100px 360px; gap: 16px; }
+.pn-app .cb-head > span.is-num, .pn-app .cb-amount { text-align: left; justify-items: start; }
+.pn-app .cb-head > span.is-act { text-align: center; }
+.pn-app .cb-acts { justify-content: center; }
+@container (max-width: 880px) {
+  .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 1fr) minmax(0, 1.25fr) 92px 122px; }
+}
+@container (max-width: 520px) {
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .pn-app .cb-amount { text-align: right; justify-items: end; }
+}
+/* El espacio que sobra va a la columna de los botones (centrados), no entre el regalo y el importe. */
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(110px, 220px) minmax(0, 400px) 104px minmax(356px, 1fr); }
+@container (max-width: 880px) { .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 1fr) minmax(0, 1.25fr) 92px 122px; } }
+@container (max-width: 520px) { .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* Barra de aportes en UNA línea (2026-11-29): buscar, agradecimiento, moneda y «Mensaje de WhatsApp».
+   Se achica según el ancho real del tablero; en celular, el buscador arriba y el resto en una sola fila que se desliza. */
+.pn-app .cb { container-type: inline-size; container-name: cb; }
+.pn-app .cb-tools { flex-wrap: nowrap; gap: 8px; }
+.pn-app .cb-tools .cb-search { flex: 1 1 180px; min-width: 150px; }
+.pn-app .cb-tools .cb-seg, .pn-app .cb-tools .cb-tpl-btn { flex: none; }
+.cb-tpl-short { display: none; }
+.pn-app .cb-tpl-btn { order: 0; }
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 200px) minmax(170px, 400px) 104px minmax(340px, 1fr); }
+@container cb (max-width: 1000px) {
+  .pn-app .cb-tools .cb-seg button { padding: 0 11px; font-size: 13.5px; }
+  .cb-tpl-long { display: none; } .cb-tpl-short { display: inline; }
+  .pn-app .cb-tpl-btn { padding: 0 14px; font-size: 13.5px; }
+}
+@container cb (max-width: 760px) {
+  .pn-app .cb-tools .cb-search { min-width: 120px; }
+  .pn-app .cb-tools .cb-seg button { padding: 0 9px; font-size: 13px; }
+}
+@container cb (max-width: 600px) {
+  .pn-app .cb-tools { flex-wrap: wrap; row-gap: 8px; }
+  .pn-app .cb-tools .cb-search { flex: 1 1 100%; }
+  .pn-app .cb-tools > :not(.cb-search) { flex: none; }
+  .pn-app .cb-tools { overflow: visible; }
+}
+@container (max-width: 940px) {
+  .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 1fr) minmax(0, 1.3fr) 92px 122px; }
+  .pn-app .cb-acts .cb-pill, .pn-app .cb-acts .cb-pill.is-thanks { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .pn-app .cb-acts .cb-pill-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@container (max-width: 520px) {
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .pn-app .cb-acts .cb-pill, .pn-app .cb-acts .cb-pill.is-thanks { width: auto; min-width: 0; padding: 0 6px; }
+  .pn-app .cb-acts .cb-pill-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+.pn-app .cb-tools-row { display: flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.pn-app .cb-tools-row > * { flex: none; }
+@container cb (max-width: 600px) {
+  .pn-app .cb-tools { flex-wrap: wrap; }
+  .pn-app .cb-tools-row { width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .pn-app .cb-tools-row::-webkit-scrollbar { display: none; }
+}
+.pn-app .cb { grid-template-columns: minmax(0, 1fr); } /* la grilla no se estira al ancho de la fila de filtros */
+/* Celular: el botón del mensaje, solo con el ícono y primero en la fila (siempre a la vista); los filtros siguen en la misma fila y se deslizan. */
+@container cb (max-width: 600px) {
+  .pn-app .cb-tpl-btn { order: -1; width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+  .pn-app .cb-tpl-btn .cb-tpl-long, .pn-app .cb-tpl-btn .cb-tpl-short { display: none; }
+  .pn-app .cb-tools-row .cb-seg button { min-height: 34px; padding: 0 10px; font-size: 13px; }
+}
