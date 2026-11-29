@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { createFileRoute } from '@tanstack/react-router';
-import { Banknote, Check, ChevronRight, Copy, Eye, Gift as GiftIcon, ImagePlus, Landmark, Package, Pencil, Plus, X } from 'lucide-react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { Banknote, Check, ChevronRight, Eye, Gift as GiftIcon, ImagePlus, Landmark, Pencil, Plus, Search, Sparkles, X } from 'lucide-react';
 import { Field, OperationNotice, useToast } from '@/components/panel/ui';
 import { PayoutForm } from '@/components/panel/payout-form';
 import { centerChild, useScrollFade } from '@/components/panel/scroll-row';
+import { setAportesCount } from '@/lib/weda/aportes-count';
+import { asGiftTab, GIFT_TABS, type GiftTab } from '@/lib/weda/gift-tabs';
 import { ContributionsBoard } from '@/components/panel/contributions-board';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { catalog, categories, setGifts, SETS, type GiftSet } from '@/lib/weda/catalog';
@@ -11,33 +13,28 @@ import type { Gift } from '@/lib/demo-wedding';
 import { arsFrom, CURRENCY_IN, CURRENCY_LABEL, CURRENCY_SYMBOL, currencyChosen, formatMoney, LIST_MODE_LABEL, listMode, priceIn, shownCurrencies, usdFrom, type Currency, type ListMode } from '@/lib/weda/money';
 import { readImage } from '@/lib/weda/images';
 import {
-  addCatalogGift, addCustomGift, addSet, setListMode, contributionsFromServer, contributionsFromState, countsAsGift, hasCatalogGift, moveGiftTo, parseAmount, removeGift, removeSetGifts, sitePath, updateGift, type Contribution,
+  addCatalogGift, addCustomGift, addSet, setListMode, contributionsFromServer, contributionsFromState, countsAsGift, hasCatalogGift, moveGiftTo, parseAmount, removeGift, removeSetGifts, updateGift, type Contribution,
   cleanCbu, MIN_AMOUNT, validateAlias, validateCbu, validateFreeAmount, validateGift,
 } from '@/lib/weda/logic';
 import { operates } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
 import { update, useAppState } from '@/lib/weda/store';
 import { hasPayout } from '@/lib/weda/publish';
-import { isLive } from '@/lib/weda/payments';
 import { api, useRemote } from '@/lib/weda/remote';
 import type { Category } from '@/lib/demo-wedding';
 import type { ListGift, PayoutAccount } from '@/lib/weda/types';
 import '@/gift-card.css';
 
 export const Route = createFileRoute('/panel/regalos')({
-  validateSearch: (q: Record<string, unknown>): { tab?: 'cobro' } => (q['tab'] === 'cobro' ? { tab: 'cobro' } : {}),
+  validateSearch: (q: Record<string, unknown>): { tab?: GiftTab } => { const t = asGiftTab(q['tab']); return t && t !== 'lista' ? { tab: t } : {}; },
   component: GiftsModule,
 });
 
-type Tab = 'lista' | 'agregar' | 'recibidos' | 'cobro';
-/* Cuatro solapas, sin numerar (no son pasos obligatorios): mi lista · catálogo y packs · aportes recibidos · datos de cobro. Se entra siempre a «Mis regalos»:
-   si está vacía, su estado vacío lleva al catálogo. «Cómo funciona» dejó de ser una solapa: es un desplegable al pie de «Mis regalos» y un aviso del paso que falta. */
-const TABS: { id: Tab; label: string; short: string }[] = [
-  // Mismos nombres en compu y celular (auditoría 2026-11-27).
-  { id: 'lista', label: 'Mis regalos', short: 'Mis regalos' },
-  { id: 'agregar', label: 'Catálogo', short: 'Catálogo' }, { id: 'recibidos', label: 'Aportes', short: 'Aportes' },
-  { id: 'cobro', label: 'Cobro', short: 'Cobro' },
-];
+type Tab = GiftTab;
+/* Cuatro secciones (referencia de la dueña, 2026-11-29): Mi lista · Catálogo · Aportes · Moneda y cobro. Viven en la dirección (?tab=…),
+   así el menú lateral y la miga de pan llevan a cada una. */
+const TABS = GIFT_TABS;
+const MODE_LONG: Record<ListMode, string> = { ARS: 'Pesos (ARS)', USD: 'Dólares (USD)', both: 'Ambas (ARS y USD)' };
 
 /* Formulario de un regalo (para crear uno propio y para editar cualquiera de la lista): foto, monto, nombre y categoría.
    Los regalos del catálogo (con `catalogId`) mantienen su foto y su monto (pedido de la dueña, 2026-11-23): para otra foto u otro monto, se crea uno propio.
@@ -166,11 +163,11 @@ function CurrencyDialog({ mode, first, onPick, onClose }: { mode: ListMode; firs
     </Dialog>
   );
 }
-/** La moneda elegida, a la vista en «Mis regalos» y en el catálogo, con «Cambiar». */
-function CurrencyChip({ mode, onOpen }: { mode: ListMode; onOpen: () => void }) {
+/** La moneda elegida, a la vista en «Mi lista» y en el catálogo («ARS · USD  Cambiar»). Cambiar lleva a «Moneda y cobro». */
+function CurrencyPill({ mode, onOpen }: { mode: ListMode; onOpen: () => void }) {
   return (
-    <button type="button" className="cur-chip" onClick={onOpen} aria-label={`Moneda de tu lista: ${LIST_MODE_LABEL[mode]}. Cambiar`}>
-      <Coins mode={mode} small /><span>{LIST_MODE_LABEL[mode]}</span><span className="cur-chip-change">Cambiar</span>
+    <button type="button" className="ml-cur" onClick={onOpen} aria-label={`Moneda de tu lista: ${LIST_MODE_LABEL[mode]}. Cambiar`}>
+      <span className="ml-mono">{shownCurrencies(mode).join(' · ')}</span><span className="ml-cur-change">Cambiar</span>
     </button>
   );
 }
@@ -303,7 +300,7 @@ function FreeAmountDialog({ min, onClose }: { min: number | null; onClose: () =>
    Fluidez: la tarjeta que se lleva sigue al puntero por transform directo (sin pasar por el render), las demás se deslizan a su nuevo lugar (FLIP) y al soltar la tarjeta se asienta en su hueco.
    El lugar nuevo se decide con la grilla sin transformaciones (offsets), no con lo que se ve en pantalla, para que las animaciones no la confundan. */
 const SETTLE_MS = 170;
-function SortableGrid({ items, onMove, onOpen, renderCard, tail }: { tail?: ReactNode; items: ListGift[]; onMove: (id: string, to: number) => void; onOpen: (g: ListGift) => void; renderCard: (g: ListGift, i: number) => React.ReactNode }) {
+function SortableGrid({ items, onMove, onOpen, renderCard, tail, listClass = 'rg-grid', itemClass = 'rg-card gc' }: { tail?: ReactNode; items: ListGift[]; onMove: (id: string, to: number) => void; onOpen: (g: ListGift) => void; renderCard: (g: ListGift, i: number) => React.ReactNode; listClass?: string; itemClass?: string }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
@@ -428,9 +425,9 @@ function SortableGrid({ items, onMove, onOpen, renderCard, tail }: { tail?: Reac
   return (
     <>
       <p id="pn-sort-help" className="pn-sr">Para cambiar el orden con el teclado, mantené Alt y usá las flechas.</p>
-      <ul ref={listRef} className={`rg-grid rg-sortable${dragId ? ' is-dragging' : ''}`} aria-label="Regalos de tu lista (podés ordenarlos arrastrando)">
+      <ul ref={listRef} className={`${listClass} rg-sortable${dragId ? ' is-dragging' : ''}`} aria-label="Regalos de tu lista (podés ordenarlos arrastrando)">
         {shown.map((g, i) => (
-          <li key={g.id} data-id={g.id} className={`rg-card gc${dragId === g.id ? ' is-drag' : ''}`} tabIndex={0}
+          <li key={g.id} data-id={g.id} className={`${itemClass}${dragId === g.id ? ' is-drag' : ''}`} tabIndex={0}
             aria-roledescription="elemento ordenable" aria-describedby="pn-sort-help"
             onPointerDown={e => onPointerDown(e, g.id)} onPointerMove={onPointerMove} onPointerUp={() => finish(true)} onPointerCancel={() => finish(false)}
             onContextMenu={e => { if (st.current?.touch) e.preventDefault(); }}
@@ -447,18 +444,51 @@ function SortableGrid({ items, onMove, onOpen, renderCard, tail }: { tail?: Reac
 
 /* Resumen de la selección: panel lateral en desktop y barra inferior en el celular. Siempre a mano mientras se explora el catálogo. */
 
+const MC_OPTIONS: { id: ListMode; title: string; text: string }[] = [
+  { id: 'ARS', title: 'Solo pesos (ARS)', text: 'Precios en $ y cuenta bancaria en pesos.' },
+  { id: 'USD', title: 'Solo dólares (USD)', text: 'Precios en US$ y cuenta bancaria en dólares.' },
+  { id: 'both', title: 'Ambas monedas (ARS y USD)', text: 'Cada invitado elige si regala en pesos o en dólares.' },
+];
+
+/* Una cuenta (pesos o dólares) dentro de «Datos bancarios». Con cuenta en Weda se carga y se cambia con PayoutForm (las mismas reglas:
+   la primera vez se revisa, después pide la clave y avisa por correo); sin cuenta, se guarda sola en este navegador. */
+function AccountBlock({ currency, needed }: { currency: Currency; needed: boolean }) {
+  const s = useAppState();
+  const remote = useRemote();
+  const toast = useToast();
+  const server = currency === 'USD' ? (remote.user ? remote.payoutUsd : null) : (remote.user ? remote.payout : null);
+  const acc: PayoutAccount = currency === 'USD' ? (s.gifts.usd ?? { alias: '', bank: '', cbu: '' }) : s.gifts;
+  const ok = !!(server ? server.alias : acc.alias).trim();
+  const pending = currency === 'ARS' && server && remote.pendingPayout;
+  return (
+    <div className="mc-acc">
+      <div className="mc-acc-head">
+        <h3>Cuenta en {CURRENCY_LABEL[currency].toLowerCase()} ({currency})</h3>
+        <span className={`mc-chip${ok ? ' is-ok' : needed ? ' is-todo' : ''}`}>{ok ? 'Configurada' : needed ? 'Falta cargarla' : 'Opcional'}</span>
+      </div>
+      {pending && <p className="pn-note" role="status">Cargaste un alias antes de crear tu cuenta ({remote.pendingPayout?.alias || 'sin alias'}). Guardalo para que tus invitados lo vean.</p>}
+      {server
+        ? <PayoutForm inline key={`${server.alias}|${server.bank}|${server.cbu}|${server.holder ?? ''}`} currency={currency} current={server} initial={currency === 'ARS' ? remote.pendingPayout : null} onCancel={() => undefined}
+            onDone={() => toast('Listo: guardamos tu cuenta. Tus invitados la ven cuando actualices tu sitio.')} />
+        : <BankFields key={currency} currency={currency} bank={acc.bank} cbu={acc.cbu} alias={acc.alias} holder={acc.holder ?? ''} />}
+    </div>
+  );
+}
+
 function GiftsModule() {
   const s = useAppState();
   const toast = useToast();
   const search = Route.useSearch();
-  const [tab, setTab] = useState<Tab>(() => search.tab ?? 'lista');
+  const navigate = useNavigate();
+  const tab: Tab = search.tab ?? 'lista';
+  const setTab = (t: Tab) => { void navigate({ to: '/panel/regalos', search: (t === 'lista' ? {} : { tab: t }) as never, replace: true }); };
+  const [q, setQ] = useState('');
   const tabsRef = useScrollFade<HTMLDivElement>();
   // Al cambiar de pestaña (o entrar directo a una), la activa se centra: con 5 pestañas en una pantalla angosta, las de los extremos quedan fuera de vista.
   useEffect(() => { centerChild(tabsRef.current, tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')); }, [tab, tabsRef]);
   const [catView, setCatView] = useState<'packs' | 'singles'>('packs');
   const [packOpen, setPackOpen] = useState<GiftSet | null>(null);
   const [creating, setCreating] = useState(false);
-  const [cfg, setCfg] = useState<'bank' | null>(null);
   // Con cuenta, el destino de cobro solo cambia con la clave (PayoutForm); sin cuenta se carga en este navegador y se confirma al crearla.
   const remote = useRemote();
   const payout = remote.user ? remote.payout : null;
@@ -475,10 +505,7 @@ function GiftsModule() {
     update(x => setListMode(x, m));
     if (ask?.then) ask.then(); else if (m !== mode) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`);
   };
-  // Pestaña de la cuenta que se está mirando en «Datos de cobro» (D4).
-  const [payCur, setPayCur] = useState<Currency>(() => (mode === 'USD' ? 'USD' : 'ARS'));
   const payTabs = (['ARS', 'USD'] as Currency[]).filter(c => shownCurrencies(mode).includes(c) || !!(c === 'USD' ? s.gifts.usd?.alias.trim() : s.gifts.alias.trim()));
-  useEffect(() => { if (payTabs.length && !payTabs.includes(payCur)) setPayCur(payTabs[0]!); }, [payTabs.join(), payCur]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggleFree = (on: boolean) => { saveFree({ enabled: on }); toast(on ? 'Agregaste el aporte libre.' : 'Quitaste el aporte libre.', 'ok', { label: 'Deshacer', onClick: () => saveFree({ enabled: !on }) }); };
   // El botón de la barra superior (panel.tsx) pide abrir la vista previa de la lista.
 
@@ -509,6 +536,13 @@ function GiftsModule() {
   const markThanked = (r: Contribution) => { if (!thanked(r)) setThanked(r, true); };
   // Los rechazados se siguen viendo (se pueden volver a revisar) pero no suman.
   const counted = received.filter(countsAsGift);
+  useEffect(() => { setAportesCount(contrib.loading ? null : counted.length); }, [contrib.loading, counted.length]);
+  // Cuántos aportes recibió cada regalo (por nombre: así lo guarda cada aporte).
+  const perGift = new Map<string, number>();
+  for (const r of counted) for (const g of r.gifts) perGift.set(g.name, (perGift.get(g.name) ?? 0) + 1);
+  const norm = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const filtered = q.trim() ? items.filter(g => norm(`${g.name} ${g.category}`).includes(norm(q.trim()))) : items;
+  const chooseMode = (m: ListMode) => { const was = currencyChosen(s.gifts) ? mode : null; update(x => setListMode(x, m)); if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`); };
 
   // Cada cambio guarda la lista anterior para poder deshacer desde el aviso.
   const withUndo = (message: string, change: () => void) => {
@@ -530,104 +564,104 @@ function GiftsModule() {
 
   const alias = s.gifts.alias.trim();
   const paid = hasPayout(s);
-  const copyLink = () => { void navigator.clipboard?.writeText(`${window.location.origin}${sitePath(s)}/regalos`).catch(() => undefined); toast('Enlace de la lista copiado.'); };
 
   return (
     <div className="pn-page">
-      <header className="pn-page-head is-compact rg-head">
-        <div>
-          <h1>Lista de regalos</h1>
-        </div>
-        <div className="rg-head-actions">
-          {isLive(s) && <button type="button" className="pn-btn is-ghost" onClick={copyLink} title="Copiar el enlace de tu lista de regalos"><Copy size={16} aria-hidden="true" />Copiar enlace</button>}
-          <button type="button" className="pn-btn" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button>
-        </div>
+      <header className="rg-top">
+        <h1 className="rg-title">Lista de regalos</h1>
+        {currencyChosen(s.gifts) && <p className="rg-currency">Moneda: <button type="button" className="pn-link" onClick={() => setTab('cobro')}>{MODE_LONG[mode]}</button></p>}
       </header>
 
-      <div className="pn-tabs pn-fade" role="tablist" aria-label="Lista de regalos" ref={tabsRef}>
-        {TABS.map((t, i) => (
-          <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="pn-tabpanel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}
-            onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); setTab(TABS[(i + 1) % TABS.length]!.id); } if (e.key === 'ArrowLeft') { e.preventDefault(); setTab(TABS[(i + TABS.length - 1) % TABS.length]!.id); } }}>
-            <span className="pn-tab-long">{t.label}</span><span className="pn-tab-short">{t.short}</span>
-            {t.id === 'lista' && items.length > 0 && <span className="pn-count">{items.length}</span>}
-            {t.id === 'cobro' && !paid && <><span className="pn-dot-todo" aria-hidden="true" /><span className="pn-sr">(pendiente, opcional por ahora)</span></>}
-            {t.id === 'recibidos' && counted.length > 0 && <span className="pn-count">{counted.length}</span>}
-          </button>
-        ))}
+      <div className="pn-tabs rg-tabs pn-fade" role="tablist" aria-label="Lista de regalos" ref={tabsRef}>
+        {TABS.map((t, i) => {
+          const n = t.id === 'lista' ? items.length : t.id === 'aportes' ? counted.length : 0;
+          return (
+            <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="pn-tabpanel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}
+              onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); setTab(TABS[(i + 1) % TABS.length]!.id); } if (e.key === 'ArrowLeft') { e.preventDefault(); setTab(TABS[(i + TABS.length - 1) % TABS.length]!.id); } }}>
+              <span>{t.label}{n > 0 ? ` (${n})` : ''}</span>
+              {t.id === 'cobro' && !paid && <><span className="pn-dot-todo" aria-hidden="true" /><span className="pn-sr">(pendiente)</span></>}
+            </button>
+          );
+        })}
       </div>
 
       <div id="pn-tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="pn-tabpanel">
         {tab === 'lista' && (
           <>
           {items.length === 0 ? (
-            <>
             <div className="pn-empty is-centered">
               <span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span>
               <h2>Todavía no hay regalos en tu lista</h2>
-              <p>Agregá de nuestro catálogo un montón de regalos o creá tus propios regalos para tu lista.</p>
-              <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('agregar')}>Agregar del catálogo</button><button type="button" className="pn-btn is-ghost" onClick={() => gate(() => setCreating(true))}>Crear un regalo propio</button></div>
+              <p>Elegí del catálogo o creá tus propios regalos.</p>
+              <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('catalogo')}>Ir al catálogo</button></div>
             </div>
-            </>
           ) : (
             <>
-              <div className="rg-section-head">
-                <div><h2 className="pn-sr">Mis regalos ({items.length})</h2></div>
-                <div className="rg-head-actions">
-                  <CurrencyChip mode={mode} onOpen={() => setCurAsk({ first: false })} />
-                  <button type="button" className="pn-btn is-ghost" onClick={() => { setCatView('packs'); setTab('agregar'); }}><Package size={16} aria-hidden="true" />Explorar packs sugeridos</button>
+              <div className="ml-tools">
+                <label className="ml-search">
+                  <Search size={17} aria-hidden="true" />
+                  <span className="pn-sr">Buscar en mi lista</span>
+                  <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar en mi lista" autoComplete="off" />
+                </label>
+                <div className="ml-tools-right">
+                  <CurrencyPill mode={mode} onOpen={() => setTab('cobro')} />
+                  <button type="button" className="ml-ideas" onClick={() => setTab('catalogo')}><Sparkles size={16} aria-hidden="true" /><span className="ml-ideas-long">Ver por categorías e ideas</span><span className="ml-ideas-short">Ideas del catálogo</span></button>
                 </div>
               </div>
               {items.length >= ALIAS_NUDGE_FROM && !paid && <AliasNudge onGo={() => setTab('cobro')} />}
-              <SortableGrid items={items} onMove={(id, to) => update(x => moveGiftTo(x, id, to))} onOpen={setEditing} renderCard={g => (
-                <>
-                  <div className="rg-photo gc-photo">
-                    {g.image ? <img src={g.image} alt="" loading="lazy" draggable={false} style={g.pos ? { objectPosition: g.pos } : undefined} /> : <GiftIcon size={34} strokeWidth={1.3} aria-hidden="true" />}
-                    <div className="rg-actions gc-tools">
-                      <button type="button" onClick={() => setEditing(g)} aria-label={`Editar ${g.name}`}><Pencil size={15} aria-hidden="true" /></button>
-                      <button type="button" onClick={() => rm(g)} aria-label={`Quitar ${g.name}`}><X size={15} aria-hidden="true" /></button>
-                    </div>
-                    <PriceTag g={g} mode={mode} />
-                  </div>
-                  <h3 className="gc-name">{g.name}</h3>
-                </>
-              )} tail={free.enabled && (
-                <li className="rg-card gc gc-free" tabIndex={0} onClick={e => { if (!(e.target as HTMLElement).closest('.rg-actions')) setFreeOpen(true); }}
+              {filtered.length === 0 && <p className="ml-none">No hay regalos que coincidan con «{q.trim()}».</p>}
+              <SortableGrid listClass="ml-grid" itemClass="ml-card" items={filtered}
+                onMove={(id, to) => { const target = filtered[to]?.id; const full = target ? items.findIndex(g => g.id === target) : to; update(x => moveGiftTo(x, id, full)); }}
+                onOpen={setEditing} renderCard={g => {
+                  const n = perGift.get(g.name) ?? 0;
+                  return (
+                    <>
+                      <div className="ml-photo">
+                        {g.image ? <img src={g.image} alt="" loading="lazy" draggable={false} style={g.pos ? { objectPosition: g.pos } : undefined} /> : <GiftIcon size={34} strokeWidth={1.3} aria-hidden="true" />}
+                        <div className="rg-actions ml-btns">
+                          <button type="button" onClick={() => setEditing(g)} aria-label={`Editar ${g.name}`}><Pencil size={15} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => rm(g)} aria-label={`Quitar ${g.name}`}><X size={15} aria-hidden="true" /></button>
+                        </div>
+                        <span className="ml-price">{shown.map((c, k) => <span key={c}>{k > 0 && <i aria-hidden="true"> · </i>}{formatMoney(priceIn(g, c), c)}</span>)}</span>
+                      </div>
+                      <div className="ml-body">
+                        <h3 className="ml-name">{g.name}</h3>
+                        <p className="ml-meta">{g.category}{n > 0 ? ` · ${n} ${n === 1 ? 'aporte' : 'aportes'}` : ''}</p>
+                      </div>
+                    </>
+                  );
+                }} tail={free.enabled && !q.trim() && (
+                <li className="ml-card is-free" tabIndex={0} onClick={e => { if (!(e.target as HTMLElement).closest('.rg-actions')) setFreeOpen(true); }}
                   onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setFreeOpen(true); } }}>
-                  <div className="rg-photo gc-photo">
+                  <div className="ml-photo">
                     <FreeFace />
-                    <div className="rg-actions gc-tools">
+                    <div className="rg-actions ml-btns">
                       <button type="button" onClick={() => setFreeOpen(true)} aria-label="Editar el aporte libre"><Pencil size={15} aria-hidden="true" /></button>
                       <button type="button" onClick={() => toggleFree(false)} aria-label="Quitar el aporte libre"><X size={15} aria-hidden="true" /></button>
                     </div>
-                    <span className="gc-price">{freePrice(free.min)}</span>
+                    <span className="ml-price">{freePrice(free.min)}</span>
                   </div>
-                  <h3 className="gc-name">Aporte libre</h3>
+                  <div className="ml-body"><h3 className="ml-name">Aporte libre</h3><p className="ml-meta">El monto que quieran</p></div>
                 </li>
               )} />
             </>
           )}
-          <details className="rg-help">
-            <summary>¿Cómo funciona la lista de regalos?</summary>
-            <ol>
-              <li>Elegís o creás los regalos de tu lista (sets completos o de a uno).</li>
-              <li>Cargás tu alias en «Datos de cobro»: ahí te llegan los aportes.</li>
-              <li>Compartís el enlace de la lista. El enlace se activa al publicar.</li>
-              <li>Tus invitados eligen un regalo y lo ves en «Aportes recibidos», con su nombre y su mensaje, para agradecerles.</li>
-            </ol>
-          </details>
           </>
         )}
 
-        {tab === 'agregar' && (
+        {tab === 'catalogo' && (
           <div className="rg-catalog">
             {items.length > 0 && !paid && <AliasNudge onGo={() => setTab('cobro')} />}
             <div className="rg-section-head">
               <div><h2 className="pn-sr">Catálogo</h2></div>
               <div className="rg-head-actions">
-              {currencyChosen(s.gifts) && <CurrencyChip mode={mode} onOpen={() => setCurAsk({ first: false })} />}
               <div className="pn-switch is-small" role="group" aria-label="Qué querés ver">
                 <button type="button" className={catView === 'packs' ? 'on' : ''} aria-pressed={catView === 'packs'} onClick={() => setCatView('packs')}>Packs armados ({SETS.length})</button>
                 <button type="button" className={catView === 'singles' ? 'on' : ''} aria-pressed={catView === 'singles'} onClick={() => setCatView('singles')}>Regalos individuales</button>
+              </div>
+              <div className="rg-cat-right">
+                {currencyChosen(s.gifts) && <CurrencyPill mode={mode} onOpen={() => setTab('cobro')} />}
+                <button type="button" className="pn-btn rg-create" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button>
               </div>
               </div>
             </div>
@@ -676,7 +710,7 @@ function GiftsModule() {
           </div>
         )}
 
-        {tab === 'recibidos' && (
+        {tab === 'aportes' && (
           <>
             <div className="rg-section-head">
               <div><h2 className="pn-sr">Aportes recibidos</h2></div>
@@ -703,81 +737,31 @@ function GiftsModule() {
         )}
 
         {tab === 'cobro' && (
-          <div className="pn-config">
-            <div className="rg-section-head">
-              <div><h2 className="pn-sr">Datos de cobro</h2></div>
-            </div>
-            {/* GIFT-10 v2 (D4): una cuenta por moneda, cada una con sus datos y sus protecciones. */}
-            {/* Solo las monedas que usa la lista (o que ya tienen cuenta cargada); con una sola, no hay pestañas (auditoría 2026-11-27). */}
-            {payTabs.length > 1 && <div className="cur-tabs" role="tablist" aria-label="Cuenta">
-              {payTabs.map(c => {
-                const acc = c === 'USD' ? s.gifts.usd : s.gifts;
-                const needed = shown.includes(c) && !acc?.alias.trim();
-                return (
-                  <button key={c} type="button" role="tab" aria-selected={payCur === c} className={`cur-tab${payCur === c ? ' is-on' : ''}`} onClick={() => setPayCur(c)}>
-                    <span className={`cur-coin is-${c.toLowerCase()}`} aria-hidden="true">{CURRENCY_SYMBOL[c]}</span>
-                    <span>Cuenta en {CURRENCY_LABEL[c].toLowerCase()}</span>
-                    {acc?.alias.trim() ? <Check size={15} strokeWidth={2.4} className="cur-tab-ok" aria-label="(configurada)" /> : needed ? <><span className="pn-dot-todo" aria-hidden="true" /><span className="pn-sr">(falta configurarla)</span></> : null}
-                  </button>
-                );
-              })}
-            </div>}
-            <div className="pn-cfg-two">
-              {(() => {
-                const acc: PayoutAccount = payCur === 'USD' ? (s.gifts.usd ?? { alias: '', bank: '', cbu: '' }) : s.gifts;
-                const a = acc.alias.trim();
-                const usedByList = shown.includes(payCur);
-                const server = payCur === 'USD' ? (remote.user ? remote.payoutUsd : null) : payout;
-                const pending = payCur === 'ARS' && payout && remote.pendingPayout;
-                return (
-              <section className="pn-cfg-block" aria-labelledby="cfg-alias">
-                <div className="pn-cfg-head"><h2 id="cfg-alias">Transferencia en {CURRENCY_LABEL[payCur].toLowerCase()}</h2><span className={`pn-chip${a ? ' is-ok' : usedByList ? ' is-todo' : ''}`}>{a ? 'Configurada' : usedByList ? 'Sin configurar' : 'Opcional'}</span></div>
-                {a ? (
-                  <dl className="pn-cfg-sum">
-                    <div><dt>Alias</dt><dd>{a}</dd></div>
-                    {acc.holder?.trim() && <div><dt>Titular</dt><dd>{acc.holder.trim()}</dd></div>}
-                    {acc.bank.trim() && <div><dt>Banco</dt><dd>{acc.bank.trim()}</dd></div>}
-                    {acc.cbu.trim() && <div><dt>CBU</dt><dd>{acc.cbu.trim()}</dd></div>}
-                  </dl>
-                ) : <p className="pn-muted">{payCur === 'USD' ? 'Cargá una cuenta que reciba dólares' : 'Cargá tu cuenta en pesos'} para que tus invitados te transfieran ahí.{usedByList ? '' : ` Tu lista hoy no se muestra ${CURRENCY_IN[payCur]}: la cuenta se usa si la cambiás.`}</p>}
-                {pending && <p className="pn-note" role="status">Cargaste un alias antes de crear tu cuenta ({remote.pendingPayout?.alias || 'sin alias'}). Confirmalo con tu clave para que tus invitados lo vean.</p>}
-                {server && a && <p className="pn-hint">Por seguridad, cambiarla pide tu clave y te avisamos por correo.</p>}
-                <div className="pn-cfg-actions">
-                  <button type="button" className={`pn-btn${!a || pending ? ' is-primary' : ''}`} onClick={() => setCfg('bank')}>{pending ? 'Confirmar' : a ? (server ? 'Cambiar' : 'Editar') : 'Configurar'}</button>
-                  {a && <button type="button" className="pn-link" onClick={() => { void navigator.clipboard?.writeText(a).catch(() => undefined); toast('Alias copiado.'); }}><Copy size={14} aria-hidden="true" />Copiar alias</button>}
-                </div>
-              </section>
-                );
-              })()}
-            </div>
+          <div className="mc">
+            <section className="mc-card" aria-labelledby="mc-cur-t">
+              <p className="mc-kicker">Configuración de moneda</p>
+              <h2 id="mc-cur-t" className="mc-title">¿En qué moneda querés recibir regalos?</h2>
+              <p className="mc-text">Elegí si tus invitados ven los regalos y los datos para transferir en pesos, en dólares o en las dos monedas.</p>
+              <div className="mc-options" role="radiogroup" aria-label="Moneda de tu lista">
+                {MC_OPTIONS.map(o => {
+                  const on = currencyChosen(s.gifts) && mode === o.id;
+                  return (
+                    <button key={o.id} type="button" role="radio" aria-checked={on} className={`mc-option${on ? ' is-on' : ''}`} onClick={() => chooseMode(o.id)}>
+                      <span className="mc-option-copy"><strong>{o.title}</strong><small>{o.text}</small></span>
+                      <span className="mc-radio" aria-hidden="true">{on && <Check size={13} strokeWidth={3} />}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            <section className="mc-card mc-bank" aria-labelledby="mc-bank-t">
+              <h2 id="mc-bank-t" className="mc-bank-title"><Landmark size={18} strokeWidth={1.6} aria-hidden="true" />Datos bancarios para transferencias</h2>
+              {(payTabs.length ? payTabs : (['ARS'] as Currency[])).map(c => <AccountBlock key={c} currency={c} needed={shown.includes(c)} />)}
+              <p className="mc-foot">El alias alcanza para cobrar; el titular, el banco y el CBU son opcionales. Tus invitados ven la cuenta cuando actualizás tu sitio.</p>
+            </section>
           </div>
         )}
       </div>
-
-      {cfg === 'bank' && (() => {
-        const server = payCur === 'USD' ? (remote.user ? remote.payoutUsd : null) : payout;
-        const acc: PayoutAccount = payCur === 'USD' ? (s.gifts.usd ?? { alias: '', bank: '', cbu: '' }) : s.gifts;
-        return (
-        <Dialog open onOpenChange={o => { if (!o) setCfg(null); }}>
-          <DialogContent className="pn-dialog">
-            <DialogTitle>Cuenta en {CURRENCY_LABEL[payCur].toLowerCase()}</DialogTitle>
-            {server ? (
-              <>
-                <DialogDescription>{payCur === 'USD' ? 'Tiene que ser una cuenta que reciba dólares. ' : ''}El alias alcanza para cobrar; el titular, el banco y el CBU son opcionales.{server.alias || server.bank || server.cbu || server.holder ? ' Para cambiarlos te pedimos tu clave.' : ''}</DialogDescription>
-                <PayoutForm currency={payCur} current={server} initial={payCur === 'ARS' ? remote.pendingPayout : null} onCancel={() => setCfg(null)}
-                  onDone={() => { setCfg(null); toast('Listo: guardamos tu cuenta. Tus invitados la ven cuando actualices tu sitio.'); }} />
-              </>
-            ) : (
-              <>
-                <DialogDescription>Se guarda sola mientras escribís. {payCur === 'USD' ? 'Tiene que ser una cuenta que reciba dólares. ' : ''}El alias alcanza para cobrar; el titular, el banco y el CBU son opcionales.{remote.user ? '' : ' Al crear tu cuenta, vas a confirmarlos con tu clave.'}</DialogDescription>
-                <BankFields key={payCur} currency={payCur} bank={acc.bank} cbu={acc.cbu} alias={acc.alias} holder={acc.holder ?? ''} />
-                <div className="pn-actions is-end"><button type="button" className="pn-btn" onClick={() => setCfg(null)}>Listo</button></div>
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
-        );
-      })()}
 
       {creating && (
         <Dialog open onOpenChange={o => { if (!o) setCreating(false); }}>

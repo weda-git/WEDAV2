@@ -3,6 +3,8 @@ import { giftsStage, siteStage } from '@/lib/weda/journey';
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { ChevronDown, CircleHelp, Eye, Gift, Globe, Heart, House, Mail, Users } from 'lucide-react';
+import { useAportesCount } from '@/lib/weda/aportes-count';
+import { asGiftTab, GIFT_TABS } from '@/lib/weda/gift-tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SideMenuIcon } from '@/components/panel/side-menu-icon';
 import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/components/panel/ui';
@@ -41,6 +43,8 @@ function Profile({ compact = false }: { compact?: boolean }) {
   const couple = useAppSelector(s => s.couple);
   const online = !!useRemote().user;
   const status = useAppSelector(s => isLive(s)) && online ? 'Publicado' : 'Borrador';
+  const date = useAppSelector(s => s.date);
+  const when = date ? new Date(`${date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : status;
   const img = <img className="pn-profile-img" src={resolvePhoto(photo)} alt="" />;
   if (compact) return (
     <Link to="/panel/perfil" className="pn-top-avatar" activeProps={{ 'aria-current': 'page' }} aria-label={`Perfil de ${coupleLabel(couple)}`}>
@@ -53,9 +57,62 @@ function Profile({ compact = false }: { compact?: boolean }) {
       {img}
       <span className="pn-profile-text">
         <span className="pn-profile-names">{coupleLabel(couple)}</span>
-        <span className="pn-profile-meta"><span>{status}</span></span>
+        <span className="pn-profile-meta"><span>{when}</span></span>
       </span>
     </Link>
+  );
+}
+
+/* Arriba del menú (referencia de la dueña, 2026-11-29): las iniciales de la pareja y el estado de su sitio. */
+function SideBrand() {
+  const couple = useAppSelector(s => s.couple);
+  const online = !!useRemote().user;
+  const live = useAppSelector(s => isLive(s)) && online;
+  const ini = (v: string) => v.trim().charAt(0).toUpperCase() || '·';
+  return (
+    <Link to="/panel" className="pn-brand" aria-label={`${coupleLabel(couple)}, ir al inicio`}>
+      <span className="pn-brand-mono" aria-hidden="true">{ini(couple.first)} &amp; {ini(couple.second)}</span>
+      <span className={`pn-brand-status${live ? ' is-live' : ''}`}><span aria-hidden="true" />{live ? 'Publicado' : 'Borrador'}</span>
+    </Link>
+  );
+}
+
+const PAGE_NAMES: Record<string, string> = { '/panel/regalos': 'Regalos', '/panel/sitio': 'Tu sitio', '/panel/invitados': 'Invitados', '/panel/mesas': 'Mesas', '/panel/perfil': 'Perfil', '/panel/pago': 'Plan', '/panel/vista-previa': 'Vista previa' };
+/* Miga de pan de la barra de arriba: Inicio / sección / pestaña. */
+function Crumbs() {
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  const tab = useRouterState({ select: s => asGiftTab((s.location.search as Record<string, unknown>)['tab']) });
+  const page = PAGE_NAMES[pathname.replace(/\/$/, '')];
+  const sub = pathname.startsWith('/panel/regalos') ? GIFT_TABS.find(t => t.id === (tab ?? 'lista'))?.label : undefined;
+  return (
+    <nav className="pn-crumbs" aria-label="Estás en">
+      <ol>
+        <li>{page ? <Link to="/panel">Inicio</Link> : <span aria-current="page">Inicio</span>}</li>
+        {page && <li>{sub ? <Link to={pathname as never}>{page}</Link> : <span aria-current="page">{page}</span>}</li>}
+        {sub && <li><span aria-current="page">{sub}</span></li>}
+      </ol>
+    </nav>
+  );
+}
+
+/* Debajo de «Regalos», sus cuatro secciones (con cuántos regalos y aportes hay). */
+function GiftsSubnav() {
+  const items = useAppSelector(s => s.gifts.items.length);
+  const aportes = useAportesCount();
+  const tab = useRouterState({ select: s => asGiftTab((s.location.search as Record<string, unknown>)['tab']) }) ?? 'lista';
+  return (
+    <ul className="pn-subnav">
+      {GIFT_TABS.map(t => {
+        const n = t.id === 'lista' ? items : t.id === 'aportes' ? aportes : null;
+        return (
+          <li key={t.id}>
+            <Link to="/panel/regalos" search={(t.id === 'lista' ? {} : { tab: t.id }) as never} className="pn-subnav-link" aria-current={tab === t.id ? 'page' : undefined}>
+              <span>{t.label}</span>{n ? <small>{n}</small> : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -232,6 +289,10 @@ function PanelLayout() {
         <a className="skip-link" href="#main">Ir al contenido</a>
         <header className="pn-top">
           <Link to="/panel" className="seed-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link>
+          <div className="pn-top-left">
+            <button type="button" className="pn-side-toggle pn-top-toggle" onClick={toggleSide} aria-expanded={!collapsed} aria-controls="pn-side-nav" aria-label={collapsed ? 'Abrir el menú' : 'Recoger el menú'} title={collapsed ? 'Abrir el menú' : 'Recoger el menú'}><SideMenuIcon size={18} /></button>
+            <Crumbs />
+          </div>
           {/* Vista previa en todas las secciones: abre la página pública en un pop-up. «Regalos» va directo a la lista; el resto, al inicio de la invitación. */}
           <Profile compact />
           <div className="pn-top-actions">
@@ -242,19 +303,21 @@ function PanelLayout() {
 
         <aside className="pn-side">
           <div className="pn-side-top">
-            <button type="button" className="pn-side-toggle" onClick={toggleSide} aria-expanded={!collapsed} aria-controls="pn-side-nav" aria-label={collapsed ? 'Abrir el menú' : 'Recoger el menú'} title={collapsed ? 'Abrir el menú' : 'Recoger el menú'}><SideMenuIcon /></button>
-            <Link to="/panel" className="seed-logo pn-side-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link>
+            <SideBrand />
           </div>
           <Profile />
           <nav aria-label="Secciones del panel" className="pn-nav" id="pn-side-nav">
             <div className="pn-nav-group">
               {NAV.map(n => {
-                return (
+                const link = (
                   <Link key={n.to} to={n.to as never} activeOptions={{ exact: !!n.end }} activeProps={{ 'aria-current': 'page' }} className="pn-nav-link" title={n.label}>
                     <n.icon size={20} strokeWidth={1.5} aria-hidden="true" />
                     <span>{n.label}</span>
+                    {n.to === '/panel/regalos' && <ChevronDown size={16} className="pn-nav-caret" aria-hidden="true" />}
                   </Link>
                 );
+                if (n.to !== '/panel/regalos' || !onGifts) return link;
+                return <div key={n.to} className="pn-nav-tree">{link}<GiftsSubnav /></div>;
               })}
             </div>
           </nav>

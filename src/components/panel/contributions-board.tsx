@@ -83,9 +83,9 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
   return (
     <div className="cb">
       <ul className="cb-stats" aria-label="Resumen de aportes recibidos">
-        <li><span>Regalos recibidos</span><strong>{giftN}</strong><small>{list.length} {list.length === 1 ? 'aporte' : 'aportes'}</small></li>
-        {curs.map(c => <li key={c}><span>{c === 'USD' ? 'En dólares' : 'En pesos'}</span><strong>{formatMoney(total(c), c)}</strong><small>{c === 'USD' ? 'Dólares' : 'Pesos argentinos'}</small></li>)}
-        <li><span>Por agradecer</span><strong>{list.length - doneN}</strong><small>{doneN} {doneN === 1 ? 'agradecido' : 'agradecidos'}</small></li>
+        {curs.map(c => <li key={c}><span>Recaudado {c}</span><strong className="cb-mono">{formatMoney(total(c), c)}</strong><small>{c === 'USD' ? 'Dólares recibidos' : 'Pesos recibidos'}</small></li>)}
+        <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong><small>{list.length} {list.length === 1 ? 'aporte' : 'aportes'}</small></li>
+        <li><span>Por agradecer</span><strong className="cb-mono">{list.length - doneN}</strong><small>{doneN} {doneN === 1 ? 'agradecido' : 'agradecidos'}</small></li>
       </ul>
 
       <div className="cb-tools">
@@ -124,7 +124,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
                 <span><strong>{r.gifts[0]?.name ?? 'Regalo'}{r.gifts.length > 1 ? ` y ${r.gifts.length - 1} más` : ''}</strong></span>
                 {r.message && <em>«{r.message}»</em>}
               </div>
-              <div role="cell" className="cb-amount"><strong>{formatMoney(r.total, r.currency ?? 'ARS')}</strong>{r.at ? <small>{fmtDate(r.at)}</small> : null}</div>
+              <div role="cell" className="cb-amount"><strong className="cb-mono">{formatMoney(r.total, r.currency ?? 'ARS')}</strong>{r.at ? <small>{fmtDate(r.at)}</small> : null}</div>
               <div role="cell" className="cb-status">
                 <span className={`cb-dot ${done ? 'is-ok' : 'is-todo'}`}>{done ? 'Agradecido' : 'Por agradecer'}</span>
                 {r.receipt === 'missing' && <small>Falta comprobante</small>}
