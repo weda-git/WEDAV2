@@ -3267,3 +3267,37 @@ body:has(.pn-app) { background: #f6f6f3; }
   .pn-app .cb-acts .cb-pill { min-width: 0; height: 38px; padding: 0 6px; gap: 5px; font-size: 12.5px !important; overflow: hidden; }
   .pn-app .cb-acts .cb-pill:not(.is-wa) svg { display: none; }
 }
+
+/* Aportes (2026-11-29, sexta ronda): cada aporte en UNA línea, con el menú abierto o cerrado. El ancho lo decide la tabla (container query):
+   ancha → botones con texto; mediana → botones solo con ícono (con su nombre al pasar el mouse); angosta (celular) → tarjeta. */
+.pn-app .cb-table { container-type: inline-size; }
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(110px, 1fr) minmax(0, 1.7fr) 96px auto; grid-template-areas: none; gap: 14px; row-gap: 0; }
+.pn-app .cb-who, .pn-app .cb-gift, .pn-app .cb-amount, .pn-app .cb-acts { grid-area: auto; }
+.pn-app .cb-head .is-act { display: block; }
+.pn-app .cb-row { min-height: 64px; }
+.pn-app .cb-acts { display: flex; gap: 6px; justify-content: flex-end; margin: 0; padding: 0; border: 0; }
+.pn-app .cb-acts .cb-pill { height: 34px; padding: 0 11px; gap: 6px; font-size: 13.5px !important; min-width: 0; }
+.pn-app .cb-acts .cb-pill.is-thanks { min-width: 112px; }
+.pn-app .cb-acts .cb-pill svg { display: block; }
+@container (max-width: 880px) {
+  .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 1fr) minmax(0, 1.6fr) 92px 122px; }
+  .pn-app .cb-acts .cb-pill, .pn-app .cb-acts .cb-pill.is-thanks { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .pn-app .cb-acts .cb-pill-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@container (max-width: 520px) {
+  .pn-app .cb-head { display: none; }
+  .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who amount' 'gift gift' 'acts acts'; row-gap: 6px; }
+  .pn-app .cb-who { grid-area: who; } .pn-app .cb-gift { grid-area: gift; } .pn-app .cb-amount { grid-area: amount; } .pn-app .cb-acts { grid-area: acts; }
+  .pn-app .cb-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #f1efe9; }
+  .pn-app .cb-acts .cb-pill, .pn-app .cb-acts .cb-pill.is-thanks { width: auto; min-width: 0; padding: 0 6px; justify-content: center; font-size: 12.5px !important; }
+  .pn-app .cb-acts .cb-pill-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .pn-app .cb-acts .cb-pill:not(.is-wa) svg { display: none; }
+}
+/* La barra de búsqueda deja lugar: «Mensaje de WhatsApp» entra en la misma fila. */
+.pn-app .cb-search { flex: 1 1 200px; }
+/* La columna de botones tiene ancho fijo: así cada título queda sobre su columna en todas las filas. */
+.pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(110px, 1fr) minmax(0, 1.7fr) 96px 360px; }
+.pn-app .cb-acts a.cb-pill .cb-pill-txt, .pn-app .cb-acts .cb-pill .cb-pill-txt { font-size: 13.5px; }
+@container (max-width: 880px) { .pn-app .cb-head, .pn-app .cb-row { grid-template-columns: minmax(100px, 1fr) minmax(0, 1.6fr) 92px 122px; } }
+@container (max-width: 520px) { .pn-app .cb-row { grid-template-columns: minmax(0, 1fr) auto; } }
+.pn-app .cb-head > span.is-num, .pn-app .cb-head > span.is-act { text-align: right; }

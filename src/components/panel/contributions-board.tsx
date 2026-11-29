@@ -134,12 +134,12 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
               <div role="cell" className="cb-amount"><strong className="cb-mono">{formatMoney(r.total, r.currency ?? 'ARS')}</strong></div>
               <div role="cell" className="cb-acts" onClick={e => e.stopPropagation()}>
                 {hasReceipt(r)
-                  ? <button type="button" className="cb-pill" onClick={() => showReceipt(r)}><Eye size={15} aria-hidden="true" />Comprobante<span className="pn-sr"> de {r.giver}</span></button>
-                  : <span className="cb-pill is-off" title="Todavía no adjuntó el comprobante"><Receipt size={15} aria-hidden="true" />Sin comprobante</span>}
+                  ? <button type="button" className="cb-pill" title="Ver comprobante" onClick={() => showReceipt(r)}><Eye size={15} aria-hidden="true" /><span className="cb-pill-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
+                  : <span className="cb-pill is-off" title="Todavía no adjuntó el comprobante"><Receipt size={15} aria-hidden="true" /><span className="cb-pill-txt">Sin comprobante</span></span>}
                 {link
-                  ? <a className={`cb-pill is-wa${done ? '' : ' is-strong'}`} href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}><WhatsAppIcon size={15} />WhatsApp<span className="pn-sr"> a {r.giver} (se abre WhatsApp)</span></a>
-                  : <span className="cb-pill is-off" title="No dejó WhatsApp"><WhatsAppIcon size={15} />WhatsApp</span>}
-                <button type="button" className={`cb-pill is-thanks${done ? ' is-on' : ''}`} aria-pressed={done} onClick={() => setThanked(r, !done)}><Check size={15} strokeWidth={2.4} aria-hidden="true" />{done ? 'Agradecido' : 'Pendiente'}<span className="pn-sr">: {r.giver}</span></button>
+                  ? <a className={`cb-pill is-wa${done ? '' : ' is-strong'}`} title="Agradecer por WhatsApp" href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}><WhatsAppIcon size={15} /><span className="cb-pill-txt">WhatsApp</span><span className="pn-sr"> a {r.giver} (se abre WhatsApp)</span></a>
+                  : <span className="cb-pill is-off" title="No dejó WhatsApp"><WhatsAppIcon size={15} /><span className="cb-pill-txt">WhatsApp</span></span>}
+                <button type="button" className={`cb-pill is-thanks${done ? ' is-on' : ''}`} aria-pressed={done} title={done ? 'Agradecido' : 'Marcar como agradecido'} onClick={() => setThanked(r, !done)}><Check size={15} strokeWidth={2.4} aria-hidden="true" /><span className="cb-pill-txt">{done ? 'Agradecido' : 'Pendiente'}</span><span className="pn-sr">: {r.giver}</span></button>
               </div>
             </div>
           );
