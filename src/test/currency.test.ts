@@ -78,7 +78,7 @@ describe('GIFT-10 v2 · moneda de la lista', () => {
     expect(hasPayout(s)).toBe(true);
     s = setListMode(s, 'both');
     expect(hasPayout(s)).toBe(false);
-    expect(publishSummary(s, 'regalos').todo.map(t => t.text)).toContain('Configurá tu cuenta en dólares (alias).');
+    expect(publishSummary(s, 'regalos').blockers.map(t => t.text)).toContain('Configurá tu cuenta en dólares (alias).');
     s = { ...s, gifts: { ...s.gifts, usd: { alias: 'ana.leo.usd', bank: '', cbu: '' } } };
     expect(hasPayout(s)).toBe(true);
     s = setListMode({ ...s, gifts: { ...s.gifts, alias: '' } }, 'USD');
