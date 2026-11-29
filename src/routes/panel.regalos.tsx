@@ -112,7 +112,6 @@ function GiftForm({ initial, submitLabel, onSubmit, onCancel, mode = 'ARS' }: { 
           </Field>
         ))}
       </div>
-      {mode === 'both' && !preset && <p className="pn-hint cur-hint">Escribí un monto y completamos el otro a $ 1.500 por dólar, redondeado. Lo podés cambiar.</p>}
       <Field label="Nombre del regalo" error={errors.name}>{a => <input id={a.id} type="text" value={name} placeholder="Auriculares para nuestros viajes" onChange={e => { setName(e.target.value); setErrors(x => ({ ...x, name: undefined })); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}</Field>
       <Field label="Categoría" optional>{a => <select id={a.id} value={category} onChange={e => setCategory(e.target.value as Category)}>{categories.map(c => <option key={c} value={c}>{c}</option>)}</select>}</Field>
       <div className="pn-actions is-end">
@@ -444,10 +443,10 @@ function SortableGrid({ items, onMove, onOpen, renderCard, tail, listClass = 'rg
 
 /* Resumen de la selección: panel lateral en desktop y barra inferior en el celular. Siempre a mano mientras se explora el catálogo. */
 
-const MC_OPTIONS: { id: ListMode; title: string; text: string }[] = [
-  { id: 'ARS', title: 'Solo pesos (ARS)', text: 'Precios en $ y cuenta bancaria en pesos.' },
-  { id: 'USD', title: 'Solo dólares (USD)', text: 'Precios en US$ y cuenta bancaria en dólares.' },
-  { id: 'both', title: 'Ambas monedas (ARS y USD)', text: 'Cada invitado elige si regala en pesos o en dólares.' },
+const MC_OPTIONS: { id: ListMode; title: string }[] = [
+  { id: 'ARS', title: 'Pesos (ARS)' },
+  { id: 'USD', title: 'Dólares (USD)' },
+  { id: 'both', title: 'Ambas monedas (ARS y USD)' },
 ];
 
 /* Una cuenta (pesos o dólares) dentro de «Datos bancarios». Con cuenta en Weda se carga y se cambia con PayoutForm (las mismas reglas:
@@ -505,7 +504,6 @@ function GiftsModule() {
     update(x => setListMode(x, m));
     if (ask?.then) ask.then(); else if (m !== mode) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`);
   };
-  const payTabs = (['ARS', 'USD'] as Currency[]).filter(c => shownCurrencies(mode).includes(c) || !!(c === 'USD' ? s.gifts.usd?.alias.trim() : s.gifts.alias.trim()));
   const toggleFree = (on: boolean) => { saveFree({ enabled: on }); toast(on ? 'Agregaste el aporte libre.' : 'Quitaste el aporte libre.', 'ok', { label: 'Deshacer', onClick: () => saveFree({ enabled: !on }) }); };
   // El botón de la barra superior (panel.tsx) pide abrir la vista previa de la lista.
 
@@ -542,9 +540,7 @@ function GiftsModule() {
   for (const r of counted) for (const g of r.gifts) perGift.set(g.name, (perGift.get(g.name) ?? 0) + 1);
   const norm = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const filtered = q.trim() ? items.filter(g => norm(`${g.name} ${g.category}`).includes(norm(q.trim()))) : items;
-  const accs: Currency[] = payTabs.length ? payTabs : ['ARS'];
-  const [accTab, setAccTab] = useState<Currency>('ARS');
-  const accCur: Currency = accs.includes(accTab) ? accTab : accs[0]!;
+  const accs: Currency[] = currencyChosen(s.gifts) ? shown : ['ARS'];
   const chooseMode = (m: ListMode) => { const was = currencyChosen(s.gifts) ? mode : null; update(x => setListMode(x, m)); if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`); };
 
   // Cada cambio guarda la lista anterior para poder deshacer desde el aviso.
@@ -745,13 +741,12 @@ function GiftsModule() {
             <section className="mc-card" aria-labelledby="mc-cur-t">
               <p className="mc-kicker">Configuración de moneda</p>
               <h2 id="mc-cur-t" className="mc-title">¿En qué moneda querés recibir regalos?</h2>
-              <p className="mc-text">Elegí si tus invitados ven los regalos y los datos para transferir en pesos, en dólares o en las dos monedas.</p>
               <div className="mc-options" role="radiogroup" aria-label="Moneda de tu lista">
                 {MC_OPTIONS.map(o => {
                   const on = currencyChosen(s.gifts) && mode === o.id;
                   return (
                     <button key={o.id} type="button" role="radio" aria-checked={on} className={`mc-option${on ? ' is-on' : ''}`} onClick={() => chooseMode(o.id)}>
-                      <span className="mc-option-copy"><strong>{o.title}</strong><small>{o.text}</small></span>
+                      <span className="mc-option-copy"><strong>{o.title}</strong></span>
                       <span className="mc-radio" aria-hidden="true">{on && <Check size={13} strokeWidth={3} />}</span>
                     </button>
                   );
@@ -760,13 +755,8 @@ function GiftsModule() {
             </section>
             <section className="mc-card mc-bank" aria-labelledby="mc-bank-t">
               <h2 id="mc-bank-t" className="mc-bank-title"><Landmark size={18} strokeWidth={1.6} aria-hidden="true" />Datos bancarios para transferencias</h2>
-              {accs.length > 1 && (
-                <div className="cb-seg mc-acc-tabs" role="group" aria-label="Cuenta">
-                  {accs.map(c => <button key={c} type="button" aria-pressed={accCur === c} className={accCur === c ? 'on' : ''} onClick={() => setAccTab(c)}>{c === 'USD' ? 'Dólares (USD)' : 'Pesos (ARS)'}</button>)}
-                </div>
-              )}
-              <AccountBlock key={accCur} currency={accCur} needed={shown.includes(accCur)} />
-              <p className="mc-foot">El alias alcanza para cobrar; el titular, el banco y el CBU son opcionales. Tus invitados ven la cuenta cuando actualizás tu sitio.</p>
+              {/* La moneda elegida a la izquierda decide qué cuentas se ven: pesos, dólares o las dos, una debajo de la otra. */}
+              {accs.map(c => <AccountBlock key={c} currency={c} needed />)}
             </section>
           </div>
         )}
@@ -776,7 +766,7 @@ function GiftsModule() {
         <Dialog open onOpenChange={o => { if (!o) setCreating(false); }}>
           <DialogContent className="pn-dialog">
             <DialogTitle>Crear un regalo propio</DialogTitle>
-            <DialogDescription>Una foto, el monto y el nombre alcanzan.</DialogDescription>
+            <DialogDescription className="pn-sr">Foto, monto y nombre del regalo.</DialogDescription>
             <GiftForm mode={mode} submitLabel="Agregar a mi lista" onCancel={() => setCreating(false)} onSubmit={v => { update(x => addCustomGift(x, v)); setCreating(false); setTab('lista'); toast('Regalo agregado a tu lista.'); }} />
           </DialogContent>
         </Dialog>
@@ -786,7 +776,7 @@ function GiftsModule() {
         <Dialog open onOpenChange={o => { if (!o) setEditing(null); }}>
           <DialogContent className="pn-dialog">
             <DialogTitle>Editar regalo</DialogTitle>
-            <DialogDescription>Los cambios se ven al instante en la vista previa.</DialogDescription>
+            <DialogDescription className="pn-sr">Foto, monto y nombre del regalo.</DialogDescription>
             <div className="pn-form">
               <GiftForm mode={mode} initial={editing} submitLabel="Guardar" onCancel={() => setEditing(null)} onSubmit={v => { update(x => updateGift(x, editing.id, { name: v.name, amount: v.amount, amountUsd: v.amountUsd, category: v.category, image: v.image })); setEditing(null); toast('Regalo actualizado.'); }} />
             </div>

@@ -3033,3 +3033,8 @@ body:has(.pn-app) { background: #f6f6f3; }
   .pf-grid .pf-full { grid-column: auto; }
 }
 .pf-inline .pn-actions { margin-top: 2px; }
+/* Las dos cuentas, una debajo de la otra (ambas monedas). */
+.mc-acc + .mc-acc { margin-top: 20px; padding-top: 20px; border-top: 1px solid #ececea; }
+.mc-both { margin: -4px 0 16px; font-size: 14px; color: #8a5a17; }
+.mc-both { margin: -4px 0 20px; }
+.mc-title { margin-bottom: 18px !important; }
