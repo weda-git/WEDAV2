@@ -19,14 +19,15 @@ const useEmbedded = () => useSyncExternalStore(() => () => {}, () => window.self
 // true cuando la página se carga como «ventana» del editor (`?ventana`): la misma página real, recortada, sin barra, pie ni accesos.
 const useWindowMode = () => useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).has('ventana'), () => false);
 
-// Navegación de arriba, como en la landing: texto sobre la foto y, al scrollear, una burbuja de cristal que queda pegada arriba.
+// Barra de arriba (SITE-08, D2): transparente sobre la portada, con las iniciales a la izquierda y «Regalos» y «RSVP» a la derecha;
+// al bajar se vuelve blanca y queda fija para que nada se pierda. En el celular, los mismos dos botones, más chicos; el resto, en el menú.
 function SiteNav() {
   const rsvp = useRsvp();
   const site = useSite();
   const ref = useRef<HTMLElement>(null);
   const embedded = useEmbedded();
-  // Mobile: las secciones viven detrás de un botón de tres líneas (arriba a la derecha) y se despliegan al tocarlo.
   const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
@@ -37,13 +38,9 @@ function SiteNav() {
   }, [open]);
   useEffect(() => {
     const onScroll = () => {
-      const el = ref.current;
-      if (!el) return;
-      el.style.setProperty('--p', String(Math.min(1, Math.max(0, window.scrollY / 56))));
-      // Pasada la portada, la barra queda sobre fondo claro: se vuelve gris translúcida para que los botones no se pierdan.
       const cover = document.querySelector('.iv-cover');
       const edge = cover ? cover.getBoundingClientRect().bottom : 0;
-      el.classList.toggle('is-over-light', edge < 64);
+      setSolid(edge < 72);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -53,23 +50,27 @@ function SiteNav() {
   const showInvitation = site.blocks.invitation;
   const showRsvp = site.blocks.rsvp;
   const showGifts = hasGiftsPage(site);
+  const initials = site.names.split('&').map(n => n.trim().charAt(0).toUpperCase()).filter(Boolean).join(' & ');
   return (
-    <header className={`ej-bar${embedded ? ' is-embedded' : ''}`} ref={ref}>
-      <nav className="ej-bar-inner" aria-label="Secciones del sitio">
-        <div className="ej-bar-pill ej-bar-close">
-          <Link to={to(site.exit.href)} className="ej-bar-link" aria-label={site.exit.label}><ArrowLeft size={16} aria-hidden="true" /><span>{site.exit.label}</span></Link>
+    <header className={`sv-nav${solid || open ? ' is-solid' : ''}${embedded ? ' is-embedded' : ''}`} ref={ref}>
+      <nav className="sv-nav-inner" aria-label="Secciones del sitio">
+        <div className="sv-nav-left">
+          {!embedded && <Link to={to(site.exit.href)} className="sv-nav-exit" aria-label={site.exit.label} title={site.exit.label}><ArrowLeft size={16} aria-hidden="true" /></Link>}
+          {showInvitation
+            ? <Link to={to(site.homePath)} hash="top" className="sv-mono" aria-label="Invitación">{initials}</Link>
+            : <span className="sv-mono" aria-hidden="true">{initials}</span>}
         </div>
-        <div className="ej-bar-pill ej-bar-links">
-          {showInvitation && <Link to={to(site.homePath)} hash="nos-casamos" className="ej-bar-link" activeOptions={{ exact: true }} activeProps={{ 'aria-current': 'page' }}>Invitación</Link>}
-          {showGifts && <Link to={to(site.giftsPath)} className="ej-bar-link" activeProps={{ 'aria-current': 'page' }}>Regalos</Link>}
-          {showRsvp && <button type="button" className="ej-bar-link" onClick={rsvp.open}>RSVP</button>}
-          <button type="button" className="ej-bar-link ej-bar-burger" aria-label={open ? 'Cerrar el menú' : 'Abrir el menú'} aria-expanded={open} aria-controls="ej-bar-menu" onClick={() => setOpen(o => !o)}>{open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}</button>
+        <div className="sv-nav-right">
+          {showGifts && <Link to={to(site.giftsPath)} className="sv-nav-btn" activeProps={{ 'aria-current': 'page' }}>Regalos</Link>}
+          {showRsvp && <button type="button" className="sv-nav-btn is-fill" onClick={rsvp.open}>RSVP</button>}
+          {(showInvitation || showGifts || showRsvp) && <button type="button" className="sv-nav-burger" aria-label={open ? 'Cerrar el menú' : 'Abrir el menú'} aria-expanded={open} aria-controls="ej-bar-menu" onClick={() => setOpen(o => !o)}>{open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}</button>}
         </div>
       </nav>
-      <div id="ej-bar-menu" className="ej-bar-menu" hidden={!open}>
-        {showInvitation && <Link to={to(site.homePath)} hash="nos-casamos" className="menu-row" activeOptions={{ exact: true }} activeProps={{ 'aria-current': 'page' }} onClick={() => setOpen(false)}><span className="menu-tile"><Mail size={30} strokeWidth={1.4} aria-hidden="true" /></span><span><small>Los detalles</small><strong>Invitación</strong></span></Link>}
-        {showGifts && <Link to={to(site.giftsPath)} className="menu-row" activeProps={{ 'aria-current': 'page' }} onClick={() => setOpen(false)}><span className="menu-tile"><Gift size={30} strokeWidth={1.4} aria-hidden="true" /></span><span><small>Lista de regalos</small><strong>Regalos</strong></span></Link>}
-        {showRsvp && <button type="button" className="menu-row" onClick={() => { setOpen(false); rsvp.open(); }}><span className="menu-tile"><CalendarCheck size={30} strokeWidth={1.4} aria-hidden="true" /></span><span><small>{site.rsvp.deadline ? `Antes del ${site.rsvp.deadline}` : 'Contanos si venís'}</small><strong>RSVP</strong></span></button>}
+      <div id="ej-bar-menu" className="sv-menu" hidden={!open}>
+        {showInvitation && <Link to={to(site.homePath)} hash="top" className="menu-row" onClick={() => setOpen(false)}><span className="menu-tile"><Mail size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>Los detalles</small><strong>Invitación</strong></span></Link>}
+        {showGifts && <Link to={to(site.giftsPath)} className="menu-row" onClick={() => setOpen(false)}><span className="menu-tile"><Gift size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>Lista de regalos</small><strong>Regalos</strong></span></Link>}
+        {showRsvp && <button type="button" className="menu-row" onClick={() => { setOpen(false); rsvp.open(); }}><span className="menu-tile"><CalendarCheck size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>{site.rsvp.deadline ? `Antes del ${site.rsvp.deadline}` : 'Contanos si venís'}</small><strong>RSVP</strong></span></button>}
+        <Link to={to(site.exit.href)} className="menu-row is-exit" onClick={() => setOpen(false)}><span className="menu-tile"><ArrowLeft size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><strong>{site.exit.label}</strong></span></Link>
       </div>
     </header>
   );
