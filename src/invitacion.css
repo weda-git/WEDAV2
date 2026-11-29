@@ -777,3 +777,38 @@ html:has(.dm-root.is-window)::-webkit-scrollbar { display: none; }
 /* Playlist conectada (auditoría 2026-11-27): el reproductor de Spotify sin otra caja alrededor. */
 .dm-root .iv-playlist:has(.iv-spotify) { border: 0; padding: 0; }
 .dm-root .iv-playlist .iv-spotify { margin-top: 24px; border: 0; border-radius: 16px; }
+
+/* ---------- Barra de arriba del sitio (2026-11-28, referencia de la dueña) ----------
+   Transparente sobre la portada, con las iniciales a la izquierda y «Regalos» y «RSVP» a la derecha; al bajar, blanca y sólida. */
+.dm-root { --sv-ink: #1d1d1b; --sv-muted: #76766f; --sv-soft: #f7f6f3; --sv-hair: #e7e5df; --sv-serif: 'Cormorant Garamond', Georgia, serif; --sv-sans: var(--font-ui, 'Geist', system-ui, sans-serif); }
+/* ---------- Barra de arriba ---------- */
+.dm-root .sv-nav { position: fixed; inset: 0 0 auto; z-index: 40; color: #fff; transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
+.dm-root .sv-nav.is-solid { background: rgb(255 255 255 / .96); color: var(--sv-ink); box-shadow: 0 1px 0 var(--sv-hair); backdrop-filter: blur(10px); }
+.dm-root .sv-nav.is-embedded { position: sticky; }
+.dm-root .sv-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; height: 64px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.dm-root .sv-nav-left, .dm-root .sv-nav-right { display: flex; align-items: center; gap: 10px; }
+.dm-root .sv-mono { font: 400 22px/1 var(--sv-serif); letter-spacing: .04em; color: inherit; text-decoration: none; }
+.dm-root .sv-nav-exit { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: inherit; opacity: .8; }
+.dm-root .sv-nav-exit:hover { opacity: 1; }
+.dm-root .sv-nav-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 16px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: 500 11px/1 var(--sv-sans); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.dm-root .sv-nav-btn.is-fill { background: #fff; border-color: #fff; color: var(--sv-ink); }
+.dm-root .sv-nav.is-solid .sv-nav-btn.is-fill { background: var(--sv-ink); border-color: var(--sv-ink); color: #fff; }
+.dm-root .sv-nav-burger { display: none; place-items: center; width: 36px; height: 36px; border: 0; background: none; color: inherit; cursor: pointer; }
+.dm-root .sv-menu { position: absolute; top: 64px; right: 12px; display: grid; gap: 4px; width: min(300px, calc(100vw - 24px)); padding: 8px; border-radius: 12px; background: #fff; color: var(--sv-ink); box-shadow: 0 16px 40px rgb(0 0 0 / .14); }
+.dm-root .sv-menu[hidden] { display: none; }
+.dm-root .sv-menu .menu-row { display: flex; align-items: center; gap: 12px; padding: 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.dm-root .sv-menu .menu-row:hover { background: var(--sv-soft); }
+.dm-root .sv-menu .menu-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--sv-soft); }
+.dm-root .sv-menu small { display: block; font-size: 12px; color: var(--sv-muted); }
+.dm-root .sv-menu strong { font-weight: 500; }
+.dm-root .sv-nav :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .dm-root .sv-nav-inner { height: 56px; }
+  .dm-root .sv-nav-btn { min-height: 30px; padding: 0 10px; font-size: 10px; letter-spacing: .12em; }
+  .dm-root .sv-nav-exit { display: none; }
+  .dm-root .sv-nav-burger { display: grid; }
+  .dm-root .sv-menu { top: 56px; }
+}
+
+
+.dm-root .sv-nav.is-solid { background: #fff; backdrop-filter: none; }
