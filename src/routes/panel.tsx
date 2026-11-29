@@ -63,20 +63,6 @@ function Profile({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/* Arriba del menú (referencia de la dueña, 2026-11-29): las iniciales de la pareja y el estado de su sitio. */
-function SideBrand() {
-  const couple = useAppSelector(s => s.couple);
-  const online = !!useRemote().user;
-  const live = useAppSelector(s => isLive(s)) && online;
-  const ini = (v: string) => v.trim().charAt(0).toUpperCase() || '·';
-  return (
-    <Link to="/panel" className="pn-brand" aria-label={`${coupleLabel(couple)}, ir al inicio`}>
-      <span className="pn-brand-mono" aria-hidden="true">{ini(couple.first)} &amp; {ini(couple.second)}</span>
-      <span className={`pn-brand-status${live ? ' is-live' : ''}`}><span aria-hidden="true" />{live ? 'Publicado' : 'Borrador'}</span>
-    </Link>
-  );
-}
-
 const PAGE_NAMES: Record<string, string> = { '/panel/regalos': 'Regalos', '/panel/sitio': 'Tu sitio', '/panel/invitados': 'Invitados', '/panel/mesas': 'Mesas', '/panel/perfil': 'Perfil', '/panel/pago': 'Plan', '/panel/vista-previa': 'Vista previa' };
 /* Miga de pan de la barra de arriba: Inicio / sección / pestaña. */
 function Crumbs() {
@@ -289,10 +275,7 @@ function PanelLayout() {
         <a className="skip-link" href="#main">Ir al contenido</a>
         <header className="pn-top">
           <Link to="/panel" className="seed-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link>
-          <div className="pn-top-left">
-            <button type="button" className="pn-side-toggle pn-top-toggle" onClick={toggleSide} aria-expanded={!collapsed} aria-controls="pn-side-nav" aria-label={collapsed ? 'Abrir el menú' : 'Recoger el menú'} title={collapsed ? 'Abrir el menú' : 'Recoger el menú'}><SideMenuIcon size={18} /></button>
-            <Crumbs />
-          </div>
+          <div className="pn-top-left"><Crumbs /></div>
           {/* Vista previa en todas las secciones: abre la página pública en un pop-up. «Regalos» va directo a la lista; el resto, al inicio de la invitación. */}
           <Profile compact />
           <div className="pn-top-actions">
@@ -303,7 +286,8 @@ function PanelLayout() {
 
         <aside className="pn-side">
           <div className="pn-side-top">
-            <SideBrand />
+            <button type="button" className="pn-side-toggle" onClick={toggleSide} aria-expanded={!collapsed} aria-controls="pn-side-nav" aria-label={collapsed ? 'Abrir el menú' : 'Recoger el menú'} title={collapsed ? 'Abrir el menú' : 'Recoger el menú'}><SideMenuIcon /></button>
+            <Link to="/panel" className="seed-logo pn-side-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link>
           </div>
           <Profile />
           <nav aria-label="Secciones del panel" className="pn-nav" id="pn-side-nav">
