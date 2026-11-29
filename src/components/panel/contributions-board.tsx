@@ -128,16 +128,16 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
               <div role="cell" className="cb-amount"><strong className="cb-mono">{formatMoney(r.total, r.currency ?? 'ARS')}</strong>{r.at ? <small>{fmtDate(r.at)}</small> : null}</div>
               <div role="cell" className="cb-acts" onClick={e => e.stopPropagation()}>
                 {hasReceipt(r)
-                  ? <button type="button" className="cb-btn" onClick={() => showReceipt(r)} title="Ver comprobante"><Eye size={15} aria-hidden="true" /><span className="cb-btn-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
-                  : <span className="cb-btn is-empty" aria-hidden="true"><Receipt size={15} /></span>}
+                  ? <button type="button" className="cb-act" onClick={() => showReceipt(r)}><span className="cb-act-ico"><Receipt size={16} aria-hidden="true" /></span><span className="cb-act-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
+                  : <span className="cb-act is-off" title="Todavía no adjuntó el comprobante"><span className="cb-act-ico"><Receipt size={16} aria-hidden="true" /></span><span className="cb-act-txt">Sin comprob.</span></span>}
                 {link
-                  ? <a className={`cb-btn is-wa${done ? '' : ' is-strong'}`} href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)} title="Agradecer por WhatsApp"><WhatsAppIcon size={15} /><span className="cb-btn-txt">WhatsApp</span><span className="pn-sr"> a {r.giver} (se abre WhatsApp)</span></a>
-                  : <span className="cb-btn is-empty" aria-hidden="true"><WhatsAppIcon size={15} /></span>}
-                <label className={`cb-check${done ? ' is-on' : ''}`} title={done ? 'Agradecido' : 'Marcar como agradecido'}>
+                  ? <a className={`cb-act is-wa${done ? '' : ' is-strong'}`} href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}><span className="cb-act-ico"><WhatsAppIcon size={16} /></span><span className="cb-act-txt">Agradecer</span><span className="pn-sr"> a {r.giver} por WhatsApp (se abre WhatsApp)</span></a>
+                  : <span className="cb-act is-off" title="No dejó WhatsApp"><span className="cb-act-ico"><WhatsAppIcon size={16} /></span><span className="cb-act-txt">Sin WhatsApp</span></span>}
+                <label className={`cb-act is-check${done ? ' is-on' : ''}`}>
                   <input type="checkbox" checked={done} onChange={e => setThanked(r, e.target.checked)} aria-label={`Agradecido: ${r.giver}`} />
-                  <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+                  <span className="cb-act-ico"><Check size={16} strokeWidth={2.6} aria-hidden="true" /></span><span className="cb-act-txt">Agradecido</span>
                 </label>
-                {r.status && <button type="button" className="cb-bin" onClick={() => askDelete(r)} title="Eliminar aporte"><Trash2 size={15} aria-hidden="true" /><span className="pn-sr">Eliminar el aporte de {r.giver}</span></button>}
+                {r.status && <button type="button" className="cb-act is-bin" onClick={() => askDelete(r)}><span className="cb-act-ico"><Trash2 size={16} aria-hidden="true" /></span><span className="cb-act-txt">Eliminar</span><span className="pn-sr"> el aporte de {r.giver}</span></button>}
               </div>
             </div>
           );
