@@ -44,6 +44,10 @@ describe('GIFT-15 · WhatsApp en el servidor', () => {
     const again = await c.post(`/api/contributions/${id}/thanked`);
     expect(again.body.thankedAt).toBe(first.body.thankedAt);
     expect((await c.get('/api/contributions')).body.contributions[0].thankedAt).toBe(first.body.thankedAt);
+    // Se puede destildar a mano (2026-11-29); otra pareja no puede.
+    expect((await otra.del(`/api/contributions/${id}/thanked`)).status).toBe(404);
+    expect((await c.del(`/api/contributions/${id}/thanked`)).body.thankedAt).toBeNull();
+    expect((await c.get('/api/contributions')).body.contributions[0].thankedAt).toBeNull();
   });
 
   it('CA-5: ningún WhatsApp llega a la página publicada', async () => {

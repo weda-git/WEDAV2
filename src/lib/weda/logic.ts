@@ -85,8 +85,8 @@ export function validName(v: string, label: string): string | undefined {
 
 export function validateOnboarding(i: { first: string; second: string; date: string; noDate: boolean }, today = todayIso()): FieldErrors<'first' | 'second' | 'date'> {
   const e: FieldErrors<'first' | 'second' | 'date'> = {};
-  const f = validName(i.first, 'el nombre de la primera persona'); if (f) e.first = f;
-  const s = validName(i.second, 'el nombre de la segunda persona'); if (s) e.second = s;
+  const f = validName(i.first, 'tu nombre'); if (f) e.first = f;
+  const s = validName(i.second, 'su nombre'); if (s) e.second = s;
   if (!i.noDate) {
     if (!i.date) e.date = 'Elegí la fecha o marcá «Todavía no tenemos fecha».';
     else if (!parseDate(i.date)) e.date = 'Esa fecha no existe. Revisala.';

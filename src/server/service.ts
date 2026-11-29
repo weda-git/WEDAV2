@@ -748,6 +748,13 @@ export class Service {
     return { thankedAt: at };
   }
 
+  /** La pareja destilda «Agradecido» (2026-11-29): vuelve a quedar pendiente de agradecer. */
+  async unmarkThanked(userId: string, id: string): Promise<{ thankedAt: null }> {
+    (await this.ownedContribution(userId, id));
+    (await this.db.run('UPDATE contributions SET thanked_at = NULL WHERE id = ?', id));
+    return { thankedAt: null };
+  }
+
   private async ownedContribution(userId: string, id: string): Promise<Row> {
     const row = (await this.db.get('SELECT c.* FROM contributions c JOIN weddings w ON w.id = c.wedding_id WHERE c.id = ? AND w.owner_id = ?', id, userId)) as Row | undefined;
     if (!row) throw notFound(); // existe pero es de otra pareja = mismo 404

@@ -36,7 +36,8 @@ function PhotoStep() {
     catch (e) { setError(e instanceof Error ? e.message : 'No pudimos cargar la foto.'); }
     finally { setLoading(false); if (fileRef.current) fileRef.current.value = ''; }
   };
-  const goPanel = () => void navigate({ to: '/panel' });
+  // Recién termina el alta: el Inicio la recibe con «¡Bienvenidos!» (2026-11-29).
+  const goPanel = () => { try { sessionStorage.setItem('weda-just-onboarded', '1'); } catch { /* sin almacenamiento */ } void navigate({ to: '/panel' }); };
   if (!hydrated || !state.onboarded) return <p className="pn-loading" role="status">Cargando…</p>;
 
   return (
