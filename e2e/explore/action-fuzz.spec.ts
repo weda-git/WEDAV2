@@ -129,7 +129,7 @@ const actions: Action[] = [
   } },
   { name: 'quitar un regalo y deshacer', run: async ({ page, r }) => {
     await nav(page, 'Regalos').click(); await settle(page);
-    await page.getByRole('tab', { name: /Mis regalos/ }).click().catch(() => undefined);
+    await page.getByRole('tab', { name: /Mi lista/ }).click().catch(() => undefined);
     const rm = page.getByRole('button', { name: /^Quitar / }).first(); need(await visible(rm), 'no hay regalos');
     const n0 = (await stored(page)).gifts.items.length; await rm.click();
     await storedSoon(page, x => x.gifts.items.length === n0 - 1); expect((await stored(page)).gifts.items.length).toBe(n0 - 1);

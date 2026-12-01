@@ -460,7 +460,7 @@ function AccountBlock({ currency, needed }: { currency: Currency; needed: boolea
   const ok = !!(server ? server.alias : acc.alias).trim();
   const pending = currency === 'ARS' && server && remote.pendingPayout;
   return (
-    <div className="mc-acc">
+    <section className="mc-acc" aria-label={`Cuenta en ${CURRENCY_LABEL[currency].toLowerCase()}`}>
       <div className="mc-acc-head">
         <h3>{CURRENCY_LABEL[currency]} ({currency})</h3>
         <span className={`mc-chip${ok ? ' is-ok' : needed ? ' is-todo' : ''}`}>{ok ? 'Configurada' : needed ? 'Falta cargarla' : 'Opcional'}</span>
@@ -470,7 +470,7 @@ function AccountBlock({ currency, needed }: { currency: Currency; needed: boolea
         ? <PayoutForm inline key={`${server.alias}|${server.bank}|${server.cbu}|${server.holder ?? ''}`} currency={currency} current={server} initial={currency === 'ARS' ? remote.pendingPayout : null} onCancel={() => undefined}
             onDone={() => toast('Listo: guardamos tu cuenta. Tus invitados la ven cuando actualices tu sitio.')} />
         : <BankFields key={currency} currency={currency} bank={acc.bank} cbu={acc.cbu} alias={acc.alias} holder={acc.holder ?? ''} />}
-    </div>
+    </section>
   );
 }
 
@@ -592,7 +592,7 @@ function GiftsModule() {
               <span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span>
               <h2>Todavía no hay regalos en tu lista</h2>
               <p>Elegí del catálogo o creá tus propios regalos.</p>
-              <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('catalogo')}>Ir al catálogo</button></div>
+              <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('catalogo')}>Ir al catálogo</button><button type="button" className="pn-btn is-ghost" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button></div>
             </div>
           ) : (
             <>

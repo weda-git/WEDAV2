@@ -29,7 +29,7 @@ for (const width of [320, 390, 1280]) {
       await dlg.getByLabel(/Monto|Valor/).first().fill('45000');
       await dlg.getByRole('button', { name: /Crear|Guardar|Agregar/ }).last().click();
       await expect(dlg).toHaveCount(0);
-      await page.getByRole('tab', { name: /Mis regalos/ }).click();
+      await page.getByRole('tab', { name: /Mi lista/ }).click();
       await page.getByRole('button', { name: `Quitar ${LONG}` }).click();
       await insideViewport(page, 'Deshacer');
       await page.locator('.pn-toast').getByRole('button', { name: 'Deshacer' }).click();      // un clic real: falla si el botón está fuera de la pantalla
