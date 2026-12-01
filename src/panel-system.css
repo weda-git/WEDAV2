@@ -1,0 +1,113 @@
+/* =========================================================================
+   Sistema del panel · Weda mobile (2026-12-01, docs/auditoria-ux-mobile-2026-12-01.md §4)
+   Una sola escala de tipos, espacios, radios, íconos y controles, aplicada encima de las capas viejas de panel.css.
+   Mobile first: los valores base son de celular; la compu los agranda en el media query del final.
+   ========================================================================= */
+.pn-app, .pn-dialog {
+  --ws-ink: #2f3326; --ws-ink-2: #6b6c64; --ws-line: #ecebe6; --ws-soft: #f3f3f0; --ws-bg-2: #f7f7f5;
+  --ws-brand: #747453; --ws-brand-h: #646446; --ws-red: #a2493c; --ws-red-bg: #f7e6e2;
+  --ws-r-card: 16px; --ws-r-ctl: 12px; --ws-r-ico: 10px;
+  --ws-pad: 14px; --ws-gap: 16px; --ws-gap-in: 12px;
+  --ws-t-page: 22px; --ws-t-block: 17px; --ws-t-body: 15px; --ws-t-2: 13px; --ws-t-label: 12px; --ws-t-metric: 24px;
+  --ws-shadow: 0 1px 2px rgb(40 42 30 / .05), 0 4px 14px rgb(40 42 30 / .05);
+}
+
+/* ---------- Tipografía ---------- */
+.pn-app .pn-main h1 { font-size: var(--ws-t-page) !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: -.015em !important; }
+.pn-app .pn-main h2:not(.pn-sr) { font-size: var(--ws-t-block) !important; line-height: 1.3 !important; font-weight: 600 !important; letter-spacing: -.005em !important; }
+.pn-app .pn-main h3 { line-height: 1.3 !important; }
+.pn-app .pn-main h1 + .pn-sub, .pn-app .pn-main .pn-sub { font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+
+/* ---------- Íconos: una familia (Lucide), un trazo, tamaños por contexto ---------- */
+.pn-app svg.lucide, .pn-dialog svg.lucide { stroke-width: 1.75; }
+.pn-app .pn-nav-link svg.lucide { width: 20px; height: 20px; }
+.pn-app .pn-btn svg.lucide, .pn-dialog .pn-btn svg.lucide { width: 18px; height: 18px; }
+/* Contenedor de ícono único: 36 px, radio 10, gris claro. */
+.pn-app :is(.hm-ico, .ed-tile-ico, .mc-ico, .rg-alias-ico, .pn-empty-ico, .gl-ico, .hx-icon) {
+  width: 36px !important; height: 36px !important; min-width: 36px; border-radius: var(--ws-r-ico) !important;
+  background: var(--ws-soft) !important; color: var(--ws-ink) !important; box-shadow: none !important; display: grid; place-items: center;
+}
+.pn-app :is(.hm-ico, .ed-tile-ico, .mc-ico, .rg-alias-ico, .pn-empty-ico, .hx-icon) svg.lucide { width: 20px; height: 20px; }
+.pn-app .pn-empty.is-centered .pn-empty-ico { width: 44px !important; height: 44px !important; }
+
+/* ---------- Superficies ---------- */
+.pn-app :is(.ml-card, .cb-table, .cb-stats, .mc-card, .hs, .hm-tile, .gl-stats li, .ed-card, .rg-pack, .gl-list, .pn-card, .rg-alias-banner) {
+  border-radius: var(--ws-r-card) !important; border-color: var(--ws-line) !important; box-shadow: var(--ws-shadow) !important; background: #fff !important;
+}
+.pn-app :is(.mc-card, .ed-card, .pn-card) { padding: var(--ws-pad) !important; }
+
+/* ---------- Controles ---------- */
+.pn-app .pn-btn, .pn-dialog .pn-btn { border-radius: var(--ws-r-ctl); min-height: 44px; font-size: 15px; }
+.pn-app .pn-btn.is-small, .pn-dialog .pn-btn.is-small { min-height: 36px; font-size: 14px; }
+.pn-app input:not([type=checkbox]):not([type=radio]), .pn-app select, .pn-app textarea, .pn-dialog input:not([type=checkbox]):not([type=radio]), .pn-dialog select, .pn-dialog textarea { border-radius: var(--ws-r-ctl); font-size: 16px; }
+/* Un solo estilo de segmentado (pestañas de Regalos, packs/individuales, lista/mesas, filtros). */
+.pn-app :is(.pn-tabs.rg-tabs, .pn-switch, .cb-seg, .gl-tabs) { background: var(--ws-soft) !important; border: 0 !important; border-radius: var(--ws-r-ctl) !important; padding: 3px !important; gap: 2px !important; box-shadow: none !important; }
+.pn-app :is(.pn-tabs.rg-tabs, .pn-switch, .cb-seg, .gl-tabs) button { min-height: 38px !important; border-radius: 9px !important; border: 0 !important; background: transparent !important; color: var(--ws-ink-2) !important; font-size: 14px !important; font-weight: 500 !important; box-shadow: none !important; }
+.pn-app :is(.pn-tabs.rg-tabs, .pn-switch, .cb-seg, .gl-tabs) button:is(.on, [aria-pressed='true'], [aria-selected='true']) { background: #fff !important; color: var(--ws-ink) !important; box-shadow: 0 1px 3px rgb(40 42 30 / .12) !important; }
+.pn-app :is(.pn-tabs.rg-tabs, .gl-tabs) button .pn-count { background: transparent !important; color: inherit !important; padding: 0 !important; min-width: 0 !important; }
+
+/* ---------- Badges de estado: ícono + texto, 12 px ---------- */
+.pn-app :is(.ed-chip, .mc-chip, .pn-gchip, .gl-tag, .pn-chip, .rg-pack-count, .hm-tag) { font-size: var(--ws-t-label) !important; border-radius: 999px !important; }
+
+/* ---------- Encabezados de sección compactos ---------- */
+.pn-app .pn-page { row-gap: var(--ws-gap) !important; }
+.pn-app .rg-top { align-items: center !important; gap: 8px 12px !important; }
+.pn-app .rg-top .rg-currency { margin: 0 !important; font-size: var(--ws-t-2) !important; }
+.pn-app .pn-page-head { margin: 0 !important; padding: 0 !important; }
+.pn-app .pn-empty.is-centered { padding: 28px 16px !important; }
+.pn-app .pn-empty.is-centered h2 { font-size: var(--ws-t-block) !important; }
+.pn-app .pn-empty.is-centered p { font-size: var(--ws-t-2) !important; }
+
+@media (min-width: 1024px) {
+  .pn-app, .pn-dialog { --ws-t-page: 28px; --ws-t-block: 18px; --ws-t-metric: 28px; --ws-pad: 18px; --ws-gap: 24px; }
+}
+
+/* =========================================================================
+   Inicio como tablero (etapa 2)
+   ========================================================================= */
+.hd-home { row-gap: var(--ws-gap) !important; }
+.hd-head { display: grid; gap: 6px; }
+.pn-app .hd-head h1 { margin: 0; }
+.hd-head h1 span { color: var(--ws-brand); }
+.hd-date { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+
+/* Progreso: tres puntos arriba y lo que sigue abajo, en una sola tarjeta verde. */
+.gp { display: grid; gap: 14px; padding: 16px; border-radius: var(--ws-r-card); background: var(--ws-brand); color: #fff; box-shadow: 0 8px 22px rgb(116 116 83 / .28); }
+.gp-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; position: relative; }
+.gp-steps li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: var(--ws-t-label); color: rgb(255 255 255 / .7); }
+.gp-steps li:not(:last-child)::after { content: ''; position: absolute; top: 12px; left: calc(50% + 16px); right: calc(-50% + 16px); height: 2px; border-radius: 2px; background: rgb(255 255 255 / .28); }
+.gp-steps li.is-done:not(:last-child)::after { background: #fff; }
+.gp-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .45); font-size: 12px; font-weight: 600; color: #fff; }
+.gp-steps li.is-done .gp-dot { background: #fff; border-color: #fff; color: var(--ws-brand); }
+.gp-steps li.is-current .gp-dot { background: rgb(255 255 255 / .18); border-color: #fff; }
+.gp-steps li.is-current, .gp-steps li.is-done { color: #fff; font-weight: 500; }
+.gp-now { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .2); }
+.gp-kicker { margin: 0; font-size: var(--ws-t-label); letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .75); }
+.pn-app .gp h2 { margin: 0; color: #fff; font-size: 19px !important; }
+.gp-text { margin: 0; font-size: 14px; line-height: 1.4; color: rgb(255 255 255 / .88); }
+.gp-link { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.gp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pn-app .gp .pn-btn:not(.is-ghost) { background: #fff !important; border-color: #fff !important; color: var(--ws-brand) !important; }
+.pn-app .gp .pn-btn.is-ghost { background: transparent !important; border-color: rgb(255 255 255 / .55) !important; color: #fff !important; }
+.pn-app .gp .pn-btn { flex: 1 1 auto; justify-content: center; }
+
+/* Números: tres en una fila, cada uno lleva a su pantalla. */
+.hd-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hd-metrics a { display: grid; gap: 2px; align-content: start; height: 100%; padding: 12px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); color: inherit; text-decoration: none; }
+.hd-metrics strong { font-size: 20px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ws-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-metrics span { font-size: var(--ws-t-label); line-height: 1.3; color: var(--ws-ink-2); }
+
+/* Accesos rápidos: ícono + una palabra, grilla de 4. */
+.hd-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hd-q { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: var(--ws-r-card); background: var(--ws-bg-2); color: var(--ws-ink); font-size: var(--ws-t-label); font-weight: 500; text-align: center; text-decoration: none; line-height: 1.2; }
+.hd-q:hover { background: var(--ws-soft); }
+.hd-q-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: var(--ws-shadow); }
+.hd-q:focus-visible, .hd-metrics a:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .hd-home { max-width: 880px; }
+  .gp { grid-template-columns: 280px 1fr; align-items: center; padding: 22px 24px; gap: 24px; }
+  .gp-now { padding-top: 0; padding-left: 24px; border-top: 0; border-left: 1px solid rgb(255 255 255 / .2); }
+  .hd-metrics { gap: 14px; } .hd-metrics a { padding: 16px 18px; } .hd-metrics strong { font-size: 26px; }
+  .hd-quick { gap: 14px; } .hd-q { grid-auto-flow: column; justify-content: start; align-items: center; gap: 12px; padding: 14px 16px; font-size: 14px; text-align: left; }
+}
