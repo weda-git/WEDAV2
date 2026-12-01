@@ -14,11 +14,6 @@ import { update, useAppState } from '@/lib/weda/store';
 import type { Group, Guest, GuestStatus } from '@/lib/weda/types';
 
 /* Sin Celebración publicada y vigente la sección se ve pero no se opera (BR-62): estas filas muestran cómo se ve la lista con datos. */
-const SAMPLE: Guest[] = [
-  { id: 'ej-1', first: 'Sofía', last: 'Martínez', status: 'confirmed', menu: 'vegetariano', groupId: null, source: 'rsvp' },
-  { id: 'ej-2', first: 'Julián', last: 'Pérez', status: 'pending', menu: '', groupId: null, source: 'manual' },
-  { id: 'ej-3', first: 'Carla', last: 'Gómez', status: 'declined', menu: '', groupId: null, source: 'rsvp' },
-];
 
 export const Route = createFileRoute('/panel/invitados')({
   validateSearch: (s: Record<string, unknown>): { vista?: 'mesas' } => (s['vista'] === 'mesas' ? { vista: 'mesas' } : {}),
@@ -155,37 +150,14 @@ function GuestsModule() {
       </div>}
       {st.total > 0 && withRestr > 0 && <p className="gl-restr-note"><UtensilsCrossed size={14} aria-hidden="true" />{withRestr} con menú especial</p>}
 
-      {st.total === 0 && !canGuests ? (
-        <fieldset className="pn-readonly" disabled aria-describedby="gl-op">
-          <legend className="pn-sr">Ejemplo de cómo se ve la lista, solo lectura</legend>
-          <ul className="gl-list is-sample" aria-label="Ejemplo de lista de invitados">
-            {SAMPLE.map(g => (
-              <li key={g.id} className="gl-row">
-                <span className="gl-main">
-                  <span className="pn-avatar" aria-hidden="true">{g.first[0]}</span>
-                  <span className="gl-body">
-                    <span className="gl-top">
-                      <span className="gl-name">{guestName(g)}</span>
-                      <span className="gl-tags">
-                        <span className={`pn-gchip is-${g.status}`}>{STATUS_LABEL[g.status]}</span>
-                        <span className="gl-tag">Ejemplo</span>
-                      </span>
-                    </span>
-                    <span className="gl-sub">{g.source === 'rsvp' ? 'Respondió en el sitio' : 'Cargado por ustedes'}</span>
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
-      ) : st.total === 0 ? (
+      {st.total === 0 ? (
         <div className="pn-empty is-centered">
           <span className="pn-empty-ico" aria-hidden="true"><Users size={22} strokeWidth={1.6} /></span>
           <h2>Todavía no hay invitados</h2>
           <p>Sumalos de a uno o importá tu planilla. Las confirmaciones de tu sitio también llegan acá.</p>
           <div className="pn-actions is-center">
-            <button type="button" className="pn-btn" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />Agregar invitado</button>
-            <button type="button" className="pn-btn is-ghost" onClick={() => setImporting(true)}><Upload size={15} aria-hidden="true" />Importar desde Excel</button>
+            <button type="button" className="pn-btn" disabled={!canGuests} onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />Agregar invitado</button>
+            <button type="button" className="pn-btn is-ghost" disabled={!canGuests} onClick={() => setImporting(true)}><Upload size={15} aria-hidden="true" />Importar desde Excel</button>
           </div>
           {publishes(s.planId, 'rsvp') && <Link to="/panel/vista-previa" className="pn-link">Probar el formulario de confirmación</Link>}
         </div>

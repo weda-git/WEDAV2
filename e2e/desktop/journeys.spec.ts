@@ -80,10 +80,10 @@ test.describe('Perfil C · pareja que empieza desde cero', () => {
     await onboard(page);
     await nav(page, 'Invitados').click();
     // CA-8 (BR-62): sin Celebración publicada se ve cómo funciona, con las acciones deshabilitadas y el aviso de qué las desbloquea.
-    await expect(page.getByText('Se habilita al publicar con Celebración')).toBeVisible();
+    await expect(page.getByText('Invitados y mesas vienen con Celebración.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Agregar invitado' }).first()).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Importar', exact: true })).toBeDisabled();
-    await expect(page.getByRole('list', { name: 'Ejemplo de lista de invitados' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Todavía no hay invitados' })).toBeVisible();   // sin invitados de ejemplo (2026-12-01)
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
     await expect(page.getByRole('button', { name: 'Crear mesa' })).toBeDisabled();
     await nav(page, 'Regalos').click();
@@ -259,7 +259,7 @@ test.describe('Perfil D/E · regalos: elegir, quitar y ver el resultado en la p�
     await onboard(page);
     await nav(page, 'Regalos').click();
     await page.getByRole('tab', { name: 'Catálogo' }).click();
-    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: 'Agregar' }).click();
+    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: /^Agregar el pack/ }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Agregaste 8 regalos.' })).toBeVisible();
     await page.getByRole('tab', { name: /Mi lista/ }).click();
     await page.getByRole('button', { name: 'Quitar Pasaje luna de miel' }).click();
@@ -405,9 +405,11 @@ test.describe('Perfil G · cambia de idea', () => {
   test('elegir un plan, volver atrás y elegir otro no publica nada hasta confirmar, y nunca dice «Pagar» sin proveedor de pagos', async ({ page }) => {
     await onboard(page);
     await topPublish(page).click();
+    await publishDialog(page).getByRole('radio', { name: /^Regalos/ }).click();   // los dos planes a la vista: se elige uno y se publica ese
     await publishDialog(page).getByRole('button', { name: 'Publicar Regalos' }).click();
     await expect(publishDialog(page).getByText('ARS 120.000 · pago único', { exact: false }).first()).toBeVisible();
     await publishDialog(page).getByRole('button', { name: 'Volver', exact: true }).click();
+    await publishDialog(page).getByRole('radio', { name: /^Celebración/ }).click();
     await publishDialog(page).getByRole('button', { name: 'Publicar Celebración' }).click();
     await expect(publishDialog(page).getByRole('button', { name: 'Publicar', exact: true })).toBeVisible();
     await expect(publishDialog(page).getByRole('button', { name: /Pagar/ })).toHaveCount(0);

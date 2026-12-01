@@ -128,7 +128,7 @@ export function OperationNotice({ id, op }: { id: string; op: Operation }) {
           ? `Terminó tu período gratuito. Se habilita al contratar y publicar con ${plan?.name ?? 'Celebración'}.`
           : paidWaiting
             ? `Tu pago está confirmado: se habilita cuando publiques tu sitio.`
-            : `Se habilita con ${plan?.name ?? 'Celebración'}.`}
+            : <><strong>{op === 'guests' || op === 'groups' ? 'Invitados y mesas vienen' : 'Esto viene'} con {plan?.name ?? 'Celebración'}.</strong> Se activa al publicar con ese plan.</>}
       </p>
       <button type="button" className="pn-link" onClick={plans.open}>{paidWaiting ? 'Publicar' : paused ? 'Elegir plan' : 'Ver qué incluye'}</button>
     </div>
