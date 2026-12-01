@@ -33,9 +33,11 @@ type Props = {
   /** Mensaje de WhatsApp que eligió la pareja (vacío = el de Weda) y cómo guardarlo. */
   thanksText?: string | undefined;
   onSaveThanks: (text: string) => void;
+  /** Sin aportes todavía: los totales en cero y este aviso en lugar de la tabla. */
+  empty?: React.ReactNode;
 };
 
-export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus, thanksText, onSaveThanks }: Props) {
+export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus, thanksText, onSaveThanks, empty }: Props) {
   const [tplOpen, setTplOpen] = useState(false);
   const [tpl, setTpl] = useState('');
   const toast = useToast();
@@ -88,12 +90,18 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
 
   return (
     <div className="cb">
-      <ul className="cb-stats" aria-label="Resumen de aportes recibidos">
-        {curs.map(c => <li key={c}><span>Recaudado {c}</span><strong className="cb-mono">{formatMoney(total(c), c)}</strong><small>{c === 'USD' ? 'Dólares recibidos' : 'Pesos recibidos'}</small></li>)}
-        <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong><small>{list.length} {list.length === 1 ? 'aporte' : 'aportes'}</small></li>
-        <li><span>Por agradecer</span><strong className="cb-mono">{list.length - doneN}</strong><small>{doneN} {doneN === 1 ? 'agradecido' : 'agradecidos'}</small></li>
-      </ul>
+      {/* Resumen (docs/auditoria-ux-mobile-2026-12-01.md §5): lo recaudado grande, por moneda, y debajo los regalos y lo que falta agradecer. */}
+      <section className="cb-sum" aria-label="Resumen de aportes recibidos">
+        <p className="cb-sum-k">Recaudado</p>
+        <div className="cb-sum-totals">{curs.map(c => <strong key={c} className="cb-mono">{formatMoney(total(c), c)}</strong>)}</div>
+        <ul className="cb-sum-mini">
+          <li><strong>{giftN}</strong> {giftN === 1 ? 'regalo' : 'regalos'} · {list.length} {list.length === 1 ? 'aporte' : 'aportes'}</li>
+          <li><strong>{list.length - doneN}</strong> por agradecer</li>
+          <li><strong>{doneN}</strong> {doneN === 1 ? 'agradecido' : 'agradecidos'}</li>
+        </ul>
+      </section>
 
+      {empty ? empty : <>
       <div className="cb-tools">
         <label className="cb-search">
           <Search size={16} aria-hidden="true" />
@@ -147,6 +155,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
           );
         })}
       </div>
+      </>}
 
       {/* Detalle: una sola tarjeta, sin cajas dentro de cajas. */}
       <Dialog open={!!open} onOpenChange={o => { if (!o) setOpenId(null); }}>

@@ -105,7 +105,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     const mesa = page.getByRole('list', { name: 'Mesas y grupos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Mesa 1' }) });
     await expect(summary.getByRole('listitem').filter({ hasText: 'Sin mesa asignada' })).toContainText('1');
     await expect(summary.getByRole('listitem').filter({ hasText: 'Invitados sentados' })).toContainText('0');
-    await expect(mesa).toContainText('Mesa vacía');
+    await expect(mesa).toContainText('0 personas');
     await mesa.getByLabel('Sentar un invitado en Mesa 1').selectOption({ label: 'Ana Paz' });
     await expect(mesa).toContainText('Ana Paz');
     await expect(mesa).toContainText('1 persona');

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Banknote, Check, ChevronRight, Coins as CoinsIcon, Eye, Gift as GiftIcon, ImagePlus, Landmark, LayoutGrid, Pencil, Plus, Search, Sparkles, X } from 'lucide-react';
+import { Banknote, Check, ChevronRight, Wallet, Eye, Gift as GiftIcon, ImagePlus, Landmark, LayoutGrid, Pencil, Plus, Search, Sparkles, X } from 'lucide-react';
 import { Field, OperationNotice, useToast } from '@/components/panel/ui';
 import { PayoutForm } from '@/components/panel/payout-form';
 import { centerChild, useScrollFade } from '@/components/panel/scroll-row';
@@ -122,12 +122,6 @@ function GiftForm({ initial, submitLabel, onSubmit, onCancel, mode = 'ARS' }: { 
   );
 }
 
-/** Precio de un regalo en la moneda de la lista. Con «Las dos», pesos arriba y dólares abajo, en el mismo globito (GIFT-10 v2). */
-function PriceTag({ g, mode }: { g: { amount: number; amountUsd?: number | undefined }; mode: ListMode }) {
-  const cs = shownCurrencies(mode);
-  return <span className={`gc-price${cs.length > 1 ? ' is-two' : ''}`}>{cs.map(c => <span key={c}>{formatMoney(priceIn(g, c), c)}</span>)}</span>;
-}
-
 /** Los círculos de moneda (referencia de la dueña: «AR$» y «US$»). */
 function Coins({ mode, small }: { mode: ListMode; small?: boolean }) {
   return <span className={`cur-coins${small ? ' is-small' : ''}${mode === 'both' ? ' is-both' : ''}`} aria-hidden="true">{shownCurrencies(mode).map(c => <span key={c} className={`cur-coin is-${c.toLowerCase()}`}>{CURRENCY_SYMBOL[c]}</span>)}</span>;
@@ -177,19 +171,15 @@ const SET_COVER: Record<string, string> = {
   casamiento: '/regalo-casamiento-anillos.svg', proyectos: '/regalo-casa.jpg', 'primer-hogar': '/lista-de-regalos-olla.jpg', escapada: '/regalo-cena-mar.webp', 'gift-cards': '/gift-card-pack.svg',
 };
 
-/* Tarjeta única de regalo (gift-card.css): foto, nombre, monto siempre visible y una sola acción. «En tu lista»: tilde sobre la foto. */
-function CatalogCard({ gift, inList, onAdd, onRemove, mode }: { gift: Gift; inList: boolean; onAdd: () => void; onRemove: () => void; mode: ListMode }) {
+/* Regalo individual del catálogo en una fila compacta (docs/auditoria-ux-mobile-2026-12-01.md §5): miniatura, nombre, precio y una acción. */
+function CatalogRow({ gift, inList, onAdd, onRemove, mode }: { gift: Gift; inList: boolean; onAdd: () => void; onRemove: () => void; mode: ListMode }) {
   return (
-    <li className={`pn-gcard gc${inList ? ' is-in' : ''}`}>
-      <div className="pn-gphoto gc-photo">
-        {gift.image ? <img src={gift.image} alt="" loading="lazy" style={gift.pos ? { objectPosition: gift.pos } : undefined} /> : <GiftIcon size={34} strokeWidth={1.3} aria-hidden="true" />}
-        {inList && <span className="gc-check" aria-hidden="true"><Check size={16} strokeWidth={2.5} /></span>}
-        <PriceTag g={gift} mode={mode} />
-      </div>
-      <h3 className="gc-name" title={gift.name}>{gift.name}</h3>
+    <li className={`cr-row${inList ? ' is-in' : ''}`}>
+      <span className="cr-thumb">{gift.image ? <img src={gift.image} alt="" loading="lazy" style={gift.pos ? { objectPosition: gift.pos } : undefined} /> : <GiftIcon size={20} aria-hidden="true" />}</span>
+      <span className="cr-text"><strong>{gift.name}</strong><small>{shownCurrencies(mode).map(c => formatMoney(priceIn(gift, c), c)).join(' · ')}</small></span>
       {inList
-        ? <button type="button" className="pn-btn is-small is-ghost gc-action" onClick={onRemove} aria-label={`Quitar ${gift.name} de tu lista`}><Check size={15} aria-hidden="true" />En tu lista</button>
-        : <button type="button" className="pn-btn is-small gc-action" onClick={onAdd} aria-label={`Agregar ${gift.name} a tu lista`}><Plus size={15} aria-hidden="true" />Agregar</button>}
+        ? <button type="button" className="cr-btn is-in" onClick={onRemove} aria-label={`Quitar ${gift.name} de tu lista`}><Check size={16} aria-hidden="true" />En tu lista</button>
+        : <button type="button" className="cr-btn" onClick={onAdd} aria-label={`Agregar ${gift.name} a tu lista`}><Plus size={16} aria-hidden="true" />Agregar</button>}
     </li>
   );
 }
@@ -444,14 +434,14 @@ function SortableGrid({ items, onMove, onOpen, renderCard, tail, listClass = 'rg
 /* Resumen de la selección: panel lateral en desktop y barra inferior en el celular. Siempre a mano mientras se explora el catálogo. */
 
 const MC_OPTIONS: { id: ListMode; title: string }[] = [
-  { id: 'ARS', title: 'Pesos (ARS)' },
-  { id: 'USD', title: 'Dólares (USD)' },
-  { id: 'both', title: 'Ambas monedas (ARS y USD)' },
+  { id: 'ARS', title: 'Pesos' },
+  { id: 'USD', title: 'Dólares' },
+  { id: 'both', title: 'Ambas' },
 ];
 
 /* Una cuenta (pesos o dólares) dentro de «Datos bancarios». Con cuenta en Weda se carga y se cambia con PayoutForm (las mismas reglas:
    la primera vez se revisa, después pide la clave y avisa por correo); sin cuenta, se guarda sola en este navegador. */
-function AccountBlock({ currency, needed }: { currency: Currency; needed: boolean }) {
+function AccountBlock({ currency, needed, onSaved }: { currency: Currency; needed: boolean; onSaved?: () => void }) {
   const s = useAppState();
   const remote = useRemote();
   const toast = useToast();
@@ -468,7 +458,7 @@ function AccountBlock({ currency, needed }: { currency: Currency; needed: boolea
       {pending && <p className="pn-note" role="status">Cargaste un alias antes de crear tu cuenta ({remote.pendingPayout?.alias || 'sin alias'}). Guardalo para que tus invitados lo vean.</p>}
       {server
         ? <PayoutForm inline key={`${server.alias}|${server.bank}|${server.cbu}|${server.holder ?? ''}`} currency={currency} current={server} initial={currency === 'ARS' ? remote.pendingPayout : null} onCancel={() => undefined}
-            onDone={() => toast('Listo: guardamos tu cuenta. Tus invitados la ven cuando actualices tu sitio.')} />
+            onDone={() => { toast('Guardamos tu cuenta.'); onSaved?.(); }} />
         : <BankFields key={currency} currency={currency} bank={acc.bank} cbu={acc.cbu} alias={acc.alias} holder={acc.holder ?? ''} />}
     </section>
   );
@@ -486,6 +476,7 @@ function GiftsModule() {
   // Al cambiar de pestaña (o entrar directo a una), la activa se centra: con 5 pestañas en una pantalla angosta, las de los extremos quedan fuera de vista.
   useEffect(() => { centerChild(tabsRef.current, tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')); }, [tab, tabsRef]);
   const [catView, setCatView] = useState<'packs' | 'singles'>('packs');
+  const [cat, setCat] = useState<string>('Todas');
   const [packOpen, setPackOpen] = useState<GiftSet | null>(null);
   const [creating, setCreating] = useState(false);
   // Con cuenta, el destino de cobro solo cambia con la clave (PayoutForm); sin cuenta se carga en este navegador y se confirma al crearla.
@@ -541,22 +532,26 @@ function GiftsModule() {
   const norm = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const filtered = q.trim() ? items.filter(g => norm(`${g.name} ${g.category}`).includes(norm(q.trim()))) : items;
   const accs: Currency[] = currencyChosen(s.gifts) ? shown : ['ARS'];
+  // Lleva a la cuenta de esa moneda y deja el cursor en el alias (lo único obligatorio). Sin recuadros de color (2026-12-01).
+  const goToAccount = (c: Currency) => {
+    toast(`Cargá tu cuenta en ${CURRENCY_LABEL[c].toLowerCase()}.`);
+    window.setTimeout(() => {
+      const box = document.querySelector<HTMLElement>(`.mc-acc[data-currency="${c}"]`);
+      if (!box) return;
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (box.querySelector<HTMLInputElement>('input.is-mono') ?? box.querySelector<HTMLInputElement>('input'))?.focus({ preventScroll: true });
+    }, 150);
+  };
+  // Al guardar una cuenta, si falta la otra moneda, sigue a esa.
+  const afterSave = (c: Currency) => { const next = shownCurrencies(mode).find(x => x !== c && !hasAccount(x)); if (next) goToAccount(next); };
+  const hasAccount = (c: Currency) => !!(c === 'USD' ? (remote.user ? remote.payoutUsd?.alias : s.gifts.usd?.alias) : (remote.user ? remote.payout?.alias : s.gifts.alias))?.trim();
   // Al elegir la moneda, si falta la cuenta de alguna, se va directo a cargarla (2026-12-01): es obligatoria para publicar y abajo no se veía.
   const chooseMode = (m: ListMode) => {
     const was = currencyChosen(s.gifts) ? mode : null;
     update(x => setListMode(x, m));
-    const has = (c: Currency) => !!(c === 'USD' ? (remote.user ? remote.payoutUsd?.alias : s.gifts.usd?.alias) : (remote.user ? remote.payout?.alias : s.gifts.alias))?.trim();
-    const missing = shownCurrencies(m).find(c => !has(c));
-    if (missing) {
-      toast(`Cargá tu cuenta en ${CURRENCY_LABEL[missing].toLowerCase()}.`);
-      window.setTimeout(() => {
-        const box = document.querySelector<HTMLElement>(`.mc-acc[data-currency="${missing}"]`);
-        if (!box) return;
-        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        box.classList.add('is-attention'); window.setTimeout(() => box.classList.remove('is-attention'), 1800);
-        box.querySelector<HTMLInputElement>('input.is-mono, input')?.focus({ preventScroll: true });
-      }, 120);
-    } else if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`);
+    const missing = shownCurrencies(m).find(c => !hasAccount(c));
+    if (missing) goToAccount(missing);
+    else if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`);
   };
 
   // Cada cambio guarda la lista anterior para poder deshacer desde el aviso.
@@ -708,13 +703,13 @@ function GiftsModule() {
                 })}
               </ul>
             ) : (
-              <div className="pn-pick">
-                <div className="pn-catalog">
-                  <ul className="pn-ggrid">
-                    {catalog.map(g => <CatalogCard key={g.id} gift={g} mode={mode} inList={hasCatalogGift(s, g.id)} onAdd={() => gate(() => addOne(g.id))} onRemove={() => rmCatalog(g.id)} />)}
-                  </ul>
-                  <p className="pn-status-line" aria-live="polite" role="status">{catalog.length} {catalog.length === 1 ? 'regalo' : 'regalos'}</p>
+              <div className="cr">
+                <div className="cr-chips" role="group" aria-label="Categoría">
+                  {(['Todas', ...categories] as const).map(c => <button key={c} type="button" aria-pressed={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>)}
                 </div>
+                <ul className="cr-list" aria-label="Regalos del catálogo">
+                  {catalog.filter(g => cat === 'Todas' || g.category === cat).map(g => <CatalogRow key={g.id} gift={g} mode={mode} inList={hasCatalogGift(s, g.id)} onAdd={() => gate(() => addOne(g.id))} onRemove={() => rmCatalog(g.id)} />)}
+                </ul>
               </div>
             )}
           </div>
@@ -727,12 +722,9 @@ function GiftsModule() {
             </div>
             {contrib.failed && <p className="pn-banner" role="alert">No pudimos traer tus aportes. Revisá tu conexión y volvé a abrir esta pestaña.</p>}
             {contrib.loading ? <p className="pn-muted" role="status">Cargando tus aportes…</p> : received.length === 0 ? (
-              <div className="pn-empty is-centered">
-                <span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span>
-                <h2>Todavía no recibiste regalos</h2>
-                <p>Acá vas a ver quién te regaló, cuánto y su mensaje.</p>
-                <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => openPreview('gifts')}><Eye size={16} aria-hidden="true" />Ver la lista como invitado</button></div>
-              </div>
+              <ContributionsBoard list={[]} shown={shown} coupleNames={`${s.couple.first} y ${s.couple.second}`} thanked={thanked} setThanked={setThanked} markThanked={markThanked} remind={r => void remind(r)} setStatus={contrib.setStatus}
+                thanksText={s.gifts.thanksText} onSaveThanks={text => update(x => ({ ...x, gifts: { ...x.gifts, thanksText: text || undefined } }))}
+                empty={<div className="pn-empty is-centered cb-empty"><span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span><h2>Todavía no recibiste regalos</h2><p>Acá vas a ver quién te regaló, cuánto y su mensaje.</p><div className="pn-actions is-center"><button type="button" className="pn-btn is-ghost" onClick={() => openPreview('gifts')}><Eye size={16} aria-hidden="true" />Ver la lista como invitado</button></div></div>} />
             ) : (
               <>
                 {/* Ver es libre; confirmar, rechazar y pedir comprobante exigen el plan publicado y vigente (BR-62). El servidor también lo exige. */}
@@ -750,7 +742,7 @@ function GiftsModule() {
         {tab === 'cobro' && (
           <div className="mc">
             <section className="mc-card" aria-labelledby="mc-cur-t">
-              <span className="mc-ico" aria-hidden="true"><CoinsIcon size={22} strokeWidth={1.5} /></span>
+              <span className="mc-ico" aria-hidden="true"><Wallet size={22} strokeWidth={1.5} /></span>
               <p className="mc-kicker">Configuración de moneda</p>
               <h2 id="mc-cur-t" className="mc-title">¿En qué moneda querés recibir regalos?</h2>
               <div className="mc-options" role="radiogroup" aria-label="Moneda de tu lista">
@@ -768,7 +760,7 @@ function GiftsModule() {
             <section className="mc-card mc-bank" aria-labelledby="mc-bank-t">
               <h2 id="mc-bank-t" className="mc-bank-title"><Landmark size={18} strokeWidth={1.6} aria-hidden="true" />Datos bancarios para transferencias</h2>
               {/* La moneda elegida a la izquierda decide qué cuentas se ven: pesos, dólares o las dos, una debajo de la otra. */}
-              {accs.map(c => <AccountBlock key={c} currency={c} needed />)}
+              {accs.map(c => <AccountBlock key={c} currency={c} needed onSaved={() => afterSave(c)} />)}
             </section>
           </div>
         )}

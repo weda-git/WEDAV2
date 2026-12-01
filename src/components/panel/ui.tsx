@@ -10,6 +10,7 @@ import { PublishDialog } from '@/components/panel/publish-dialog';
 import { update, useAppState } from '@/lib/weda/store';
 // Estilos del panel: viajan con el código de las pantallas que usan estos componentes, no con la landing (auditoría F-06).
 import '@/panel.css';
+import '@/panel-system.css';
 
 /* ------------------------------------------------------------------ campos */
 
@@ -127,7 +128,7 @@ export function OperationNotice({ id, op }: { id: string; op: Operation }) {
           ? `Terminó tu período gratuito. Se habilita al contratar y publicar con ${plan?.name ?? 'Celebración'}.`
           : paidWaiting
             ? `Tu pago está confirmado: se habilita cuando publiques tu sitio.`
-            : `Se habilita al publicar con ${plan?.name ?? 'Celebración'}. Mientras tanto podés ver cómo funciona.`}
+            : `Se habilita con ${plan?.name ?? 'Celebración'}.`}
       </p>
       <button type="button" className="pn-link" onClick={plans.open}>{paidWaiting ? 'Publicar' : paused ? 'Elegir plan' : 'Ver qué incluye'}</button>
     </div>
