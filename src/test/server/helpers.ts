@@ -48,7 +48,13 @@ export class Client {
     return { status: raw.status, body: parsed, headers: raw.headers, raw };
   }
   get = (u: string, h?: Record<string, string>) => this.call('GET', u, undefined, h);
-  post = (u: string, b?: unknown, h?: Record<string, string>) => this.call('POST', u, b ?? {}, h);
+  /** Publicar o pagar una lista de regalos exige la cuenta de cada moneda (2026-11-29). Como una pareja que ya la cargó, el cliente de prueba la
+   *  carga sola (primera vez, sin clave) antes de esas llamadas. Las pruebas de la regla misma lo apagan con `autoPayout = false`. */
+  autoPayout = true;
+  post = async (u: string, b?: unknown, h?: Record<string, string>) => {
+    if (this.autoPayout && /^\/api\/(wedding\/publish|checkout|orders)$/.test(u)) await fillMissingPayout(this);
+    return this.call('POST', u, b ?? {}, h);
+  };
   put = (u: string, b?: unknown, h?: Record<string, string>) => this.call('PUT', u, b, h);
   patch = (u: string, b?: unknown) => this.call('PATCH', u, b);
   del = (u: string) => this.call('DELETE', u);
@@ -174,4 +180,18 @@ export const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x
 export async function setPayout(c: Client, data: { alias?: string; bank?: string; cbu?: string; holder?: string }, password = PASSWORD) {
   const w = await c.get('/api/wedding');
   return c.post('/api/wedding/payout', { currentPassword: password, baseVersion: w.body.payout.version, ...data });
+}
+
+/** Carga la cuenta de cada moneda que muestra la lista, si falta (como la primera carga de una pareja: sin clave). */
+export async function fillMissingPayout(c: Client) {
+  const w = await c.get('/api/wedding');
+  if (w.status !== 200 || !w.body?.draft?.gifts?.items?.length) return;
+  const mode = w.body.draft.gifts.currency ?? 'ARS';
+  for (const cur of (mode === 'both' ? ['ARS', 'USD'] : [mode]) as ('ARS' | 'USD')[]) {
+    const p = cur === 'USD' ? w.body.payoutUsd : w.body.payout;
+    if (!p || p.alias) continue;
+    const r = await c.call('POST', '/api/wedding/payout', { currency: cur, baseVersion: p.version ?? 0, alias: cur === 'USD' ? 'pareja.dolares' : 'pareja.pesos', bank: '', cbu: '' });
+    if (r.status === 403) return;   // en pausa no se puede cargar: la prueba sigue y verifica lo que corresponda
+    if (r.status !== 200) throw new Error(`cuenta de cobro falló: ${r.status} ${JSON.stringify(r.body)}`);
+  }
 }

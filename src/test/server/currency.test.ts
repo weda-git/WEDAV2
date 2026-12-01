@@ -1,7 +1,7 @@
 // @vitest-environment node
 // GIFT-10 v2 · Moneda de la lista en el servidor (specs/GIFT-10-moneda-de-la-lista/spec.md): CA-5, CA-6, CA-8, CA-9.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { draftFor, eventually, makeEnv, PASSWORD, PNG, publishWith, setPayout, signUp, type Env } from './helpers';
+import { draftFor, eventually, makeEnv, PASSWORD, PNG, publishWith, saveDraft, setPayout, signUp, type Env } from './helpers';
 import type { AppState } from '@/lib/weda/types';
 
 let env: Env;
@@ -13,9 +13,20 @@ const contribution = (key: string, extra: Record<string, unknown> = {}) => ({ id
 const both = (d: AppState): AppState => ({ ...d, gifts: { ...d.gifts, currency: 'both', items: d.gifts.items.map(g => ({ ...g, amountUsd: g.id === 'g1' ? 120 : 200 })) } });
 
 describe('GIFT-10 v2 · moneda de la lista en el servidor', () => {
+  it('sin la cuenta de cada moneda no se publica ni se paga una lista de regalos (2026-11-29)', async () => {
+    const c = env.client(); await signUp(c, 'sincuenta@correo.com');
+    c.autoPayout = false;
+    await saveDraft(c, both(draftFor('Sin', 'Cuenta')));
+    expect((await c.post('/api/wedding/publish')).body.error).toBe('payout_required');
+    expect((await setPayout(c, { alias: 'sin.cuenta.pesos' })).status).toBe(200);
+    expect((await c.post('/api/wedding/publish')).body.error).toBe('payout_required');   // falta la de dólares
+    expect((await c.post('/api/wedding/payout', { currency: 'USD', baseVersion: 0, alias: 'sin.cuenta.usd', bank: '', cbu: '' })).status).toBe(200);
+    expect((await c.post('/api/wedding/publish')).status).toBe(200);
+  });
+
   it('CA-6: una cuenta por moneda, cada una con sus versiones; la de dólares llega al borrador y a la página publicada', async () => {
     const c = env.client(); await signUp(c, 'cuentas@correo.com');
-    await publishWith(c, both(draftFor('Dana', 'Leo')));
+    await saveDraft(c, both(draftFor('Dana', 'Leo')));
     expect((await setPayout(c, { alias: 'dana.leo.pesos' })).status).toBe(200);
     const w0 = (await c.get('/api/wedding')).body;
     expect(w0.payoutUsd.version).toBe(0);
