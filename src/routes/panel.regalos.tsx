@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Banknote, Check, ChevronRight, Coins as CoinsIcon, Eye, Gift as GiftIcon, ImagePlus, Landmark, LayoutGrid, Pencil, Plus, Search, Sparkles, X } from 'lucide-react';
-import { OliveBranch } from '@/components/panel/olive-branch';
 import { Field, OperationNotice, useToast } from '@/components/panel/ui';
 import { PayoutForm } from '@/components/panel/payout-form';
 import { centerChild, useScrollFade } from '@/components/panel/scroll-row';
@@ -461,7 +460,7 @@ function AccountBlock({ currency, needed }: { currency: Currency; needed: boolea
   const ok = !!(server ? server.alias : acc.alias).trim();
   const pending = currency === 'ARS' && server && remote.pendingPayout;
   return (
-    <section className="mc-acc" aria-label={`Cuenta en ${CURRENCY_LABEL[currency].toLowerCase()}`}>
+    <section className="mc-acc" data-currency={currency} aria-label={`Cuenta en ${CURRENCY_LABEL[currency].toLowerCase()}`}>
       <div className="mc-acc-head">
         <h3>{CURRENCY_LABEL[currency]} ({currency})</h3>
         <span className={`mc-chip${ok ? ' is-ok' : needed ? ' is-todo' : ''}`}>{ok ? 'Configurada' : needed ? 'Falta cargarla' : 'Opcional'}</span>
@@ -542,7 +541,23 @@ function GiftsModule() {
   const norm = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const filtered = q.trim() ? items.filter(g => norm(`${g.name} ${g.category}`).includes(norm(q.trim()))) : items;
   const accs: Currency[] = currencyChosen(s.gifts) ? shown : ['ARS'];
-  const chooseMode = (m: ListMode) => { const was = currencyChosen(s.gifts) ? mode : null; update(x => setListMode(x, m)); if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`); };
+  // Al elegir la moneda, si falta la cuenta de alguna, se va directo a cargarla (2026-12-01): es obligatoria para publicar y abajo no se veía.
+  const chooseMode = (m: ListMode) => {
+    const was = currencyChosen(s.gifts) ? mode : null;
+    update(x => setListMode(x, m));
+    const has = (c: Currency) => !!(c === 'USD' ? (remote.user ? remote.payoutUsd?.alias : s.gifts.usd?.alias) : (remote.user ? remote.payout?.alias : s.gifts.alias))?.trim();
+    const missing = shownCurrencies(m).find(c => !has(c));
+    if (missing) {
+      toast(`Cargá tu cuenta en ${CURRENCY_LABEL[missing].toLowerCase()}.`);
+      window.setTimeout(() => {
+        const box = document.querySelector<HTMLElement>(`.mc-acc[data-currency="${missing}"]`);
+        if (!box) return;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        box.classList.add('is-attention'); window.setTimeout(() => box.classList.remove('is-attention'), 1800);
+        box.querySelector<HTMLInputElement>('input.is-mono, input')?.focus({ preventScroll: true });
+      }, 120);
+    } else if (was !== m) toast(`Tu lista ahora se muestra en ${LIST_MODE_LABEL[m].toLowerCase()}.`);
+  };
 
   // Cada cambio guarda la lista anterior para poder deshacer desde el aviso.
   const withUndo = (message: string, change: () => void) => {
@@ -578,7 +593,7 @@ function GiftsModule() {
           return (
             <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="pn-tabpanel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}
               onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); setTab(TABS[(i + 1) % TABS.length]!.id); } if (e.key === 'ArrowLeft') { e.preventDefault(); setTab(TABS[(i + TABS.length - 1) % TABS.length]!.id); } }}>
-              <span>{t.label}{n > 0 ? ` (${n})` : ''}</span>
+              <span>{t.id === 'cobro' ? <><span className="rg-tab-long">{t.label}</span><span className="rg-tab-short" aria-hidden="true">Cobro</span></> : t.label}{n > 0 ? <span className="rg-tab-n"> ({n})</span> : null}</span>
               {t.id === 'cobro' && !paid && <><span className="pn-dot-todo" aria-hidden="true" /><span className="pn-sr">(pendiente)</span></>}
             </button>
           );
@@ -590,7 +605,7 @@ function GiftsModule() {
           <>
           {items.length === 0 ? (
             <div className="pn-empty is-centered rg-empty-warm">
-              <span className="rg-empty-art" aria-hidden="true"><GiftIcon size={44} strokeWidth={1.2} /><OliveBranch className="rg-empty-branch" /></span>
+              <span className="rg-empty-art" aria-hidden="true"><GiftIcon size={44} strokeWidth={1.2} /></span>
               <h2>Todavía no hay regalos en tu lista</h2>
               <p>Elegí del catálogo o creá tus propios regalos.</p>
               <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('catalogo')}><LayoutGrid size={16} aria-hidden="true" />Explorar catálogo</button><button type="button" className="pn-btn is-ghost" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button></div>
@@ -661,7 +676,6 @@ function GiftsModule() {
                 <button type="button" className={catView === 'singles' ? 'on' : ''} aria-pressed={catView === 'singles'} onClick={() => setCatView('singles')}>Regalos individuales</button>
               </div>
               <div className="rg-cat-right">
-                {currencyChosen(s.gifts) && <CurrencyPill mode={mode} onOpen={() => setTab('cobro')} />}
                 <button type="button" className="pn-btn rg-create" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button>
               </div>
               </div>
@@ -677,11 +691,12 @@ function GiftsModule() {
                   const toggle = () => (all ? withUndo(`Quitaste los regalos de «${set.name}».`, () => update(x => removeSetGifts(x, set.giftIds))) : gate(() => doAddSet(set)));
                   return (
                     <li key={set.id} className={`rg-pack is-clickable${all ? ' is-on' : ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('button')) setPackOpen(set); }}>
-                      <div className="rg-pack-cover" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
+                      <div className="rg-pack-cover is-photo" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
                         {all && <span className="rg-pack-chip"><Check size={13} strokeWidth={2.5} aria-hidden="true" />En tu lista</span>}
-                        <div><small>{gs.length} regalos</small><h3>{set.name}</h3></div>
                       </div>
                       <div className="rg-pack-body">
+                        <span className="rg-pack-count">{gs.length} regalos</span>
+                        <h3 className="rg-pack-title">{set.name}</h3>
                         <p className="rg-text">{set.description}</p>
                         <div className="rg-pack-actions">
                           <button type="button" className="pn-btn is-ghost" onClick={() => setPackOpen(set)} aria-label={`Ver qué incluye el pack ${set.name}`}>Ver qué incluye</button>
@@ -696,12 +711,6 @@ function GiftsModule() {
               <div className="pn-pick">
                 <div className="pn-catalog">
                   <ul className="pn-ggrid">
-                    <li className="pn-gown">
-                      <button type="button" onClick={() => gate(() => setCreating(true))}>
-                        <span className="pn-owndot" aria-hidden="true"><Plus size={28} strokeWidth={1.6} /></span>
-                        <strong>Crear regalo</strong>
-                      </button>
-                    </li>
                     {catalog.map(g => <CatalogCard key={g.id} gift={g} mode={mode} inList={hasCatalogGift(s, g.id)} onAdd={() => gate(() => addOne(g.id))} onRemove={() => rmCatalog(g.id)} />)}
                   </ul>
                   <p className="pn-status-line" aria-live="polite" role="status">{catalog.length} {catalog.length === 1 ? 'regalo' : 'regalos'}</p>

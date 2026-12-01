@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowRight, ChevronRight, Gift, LayoutGrid, Lock, Users } from 'lucide-react';
+import { ArrowRight, ChevronRight, Gift, Heart, LayoutGrid, Lock, Users } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
-import { coupleLabel, resolvePhoto } from '@/lib/weda/logic';
-import { OliveBranch } from '@/components/panel/olive-branch';
+import { coupleLabel } from '@/lib/weda/logic';
 import { operates, planForOperation, type Operation } from '@/lib/weda/plans';
 import { useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
@@ -26,12 +25,15 @@ function Home() {
   // «¡Bienvenidos!» la primera vez de cada cuenta (2026-11-29): al terminar el alta, o la primera vez que esa cuenta entra al Inicio en este
   // navegador. Desde la segunda, «Hola de nuevo». La marca va por cuenta (antes era una sola por navegador y una cuenta nueva podía recibir
   // «Hola de nuevo»). El Inicio se arma recién en el cliente (el panel espera la sesión), así que se puede leer al montar.
+  // La decisión vale para toda la primera visita (2026-12-01): el Inicio puede armarse dos veces al entrar y la segunda ya no veía la marca.
+  const userEmail = useRemote().user?.email ?? s.email;
   const [firstVisit] = useState(() => {
     try {
-      const key = `weda-welcomed:${(s.email || 'sin-cuenta').toLowerCase()}`;
-      const just = sessionStorage.getItem('weda-just-onboarded') === '1';
-      const first = just || !localStorage.getItem(key);
+      const key = `weda-welcomed:${(userEmail || 'sin-cuenta').toLowerCase()}`;
+      if (sessionStorage.getItem('weda-welcome-session') === key) return true;
+      const first = sessionStorage.getItem('weda-just-onboarded') === '1' || !localStorage.getItem(key);
       localStorage.setItem(key, '1');
+      if (first) sessionStorage.setItem('weda-welcome-session', key);
       return first;
     } catch { return false; }
   });
@@ -52,7 +54,7 @@ function Home() {
   /* Administración de fondo. No se publica y no hace falta para publicar. */
   const manage: Tile[] = [
     { key: 'invitados', title: 'Invitados', text: 'Cargá tu lista y seguí las confirmaciones.', Icon: Users, tone: 'sage', to: '/panel/invitados', op: 'guests' },
-    { key: 'mesas', title: 'Mesas y grupos', text: 'Organizá dónde se sienta cada persona.', Icon: LayoutGrid, tone: 'lilac', to: '/panel/invitados', search: { vista: 'mesas' }, op: 'groups' },
+    { key: 'mesas', title: 'Mesas y grupos', text: 'Organizá dónde se sienta cada persona.', Icon: LayoutGrid, tone: 'sage', to: '/panel/invitados', search: { vista: 'mesas' }, op: 'groups' },
   ];
 
   const renderTile = ({ title, text, Icon, tone, to, search, op, onClick }: Tile) => {
@@ -80,8 +82,7 @@ function Home() {
       {/* Encabezado con calidez (2026-12-01, referencias de la dueña): la foto de la pareja, el saludo con sus nombres, la fecha con
           cuántos días faltan y una ramita de olivo. */}
       <header className="hx-hero hx-warm">
-        <OliveBranch className="hx-branch" />
-        <img className="hx-photo" src={resolvePhoto(s.photo)} alt="" />
+        <span className="hx-icon" aria-hidden="true"><Heart size={22} strokeWidth={1.8} /></span>
         <div className="hx-hero-copy">
           <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola de nuevo,'}<br /><span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
           {s.date && <p className="hx-date">{fmtLong(s.date)}{daysTo(s.date) > 0 ? <span> · faltan {daysTo(s.date)} días</span> : null}</p>}
