@@ -3372,3 +3372,52 @@ body:has(.pn-app) { background: #f6f6f3; }
 .pn-flow.is-overlay .pn-flow-veil { pointer-events: auto; }
 @keyframes pn-ov-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pn-flow.is-overlay { animation: none; } }
+/* =========================================================================
+   Panel en celular (2026-12-01, auditoría con la skill ui-ux-pro-max): zonas para tocar de 44 px, menos alto antes del contenido
+   y nada escondido. Solo cambia el celular; la compu queda igual.
+   ========================================================================= */
+@media (max-width: 760px) {
+  /* Pestañas de Regalos: 44 px de alto para tocar (antes 30). */
+  .pn-app .pn-tabs.rg-tabs button { min-height: 44px; padding: 12px 0 10px; }
+  /* «Moneda: …»: el enlace es chico a la vista pero se toca en 44 px. */
+  .pn-app .rg-currency .pn-link { display: inline-block; padding: 11px 0; margin: -11px 0; }
+
+  /* Mi lista: buscador y «+» en una fila; moneda e ideas en la otra. Los regalos aparecen antes. */
+  .ml-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; grid-template-areas: 'search search create' 'cur ideas ideas'; gap: 8px; margin-bottom: 16px; }
+  .ml-tools .ml-search { grid-area: search; min-height: 48px; max-width: none; }
+  .ml-tools .ml-tools-right { display: contents; }
+  .ml-tools .ml-cur { grid-area: cur; justify-content: center; min-height: 44px; }
+  .ml-tools .ml-ideas { grid-area: ideas; justify-content: center; min-height: 44px; }
+  .pn-app .ml-tools .ml-create { grid-area: create; width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0; justify-content: center; border-radius: 12px; }
+  .ml-tools .ml-create-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* Editar y quitar en cada regalo: se ven chicos pero se tocan en 44 px. */
+  .ml-btns { gap: 8px; }
+  .ml-btns button { position: relative; width: 34px; height: 34px; }
+  .ml-btns button::after { content: ''; position: absolute; inset: -5px; }
+
+  /* Aviso «Cargá tu cuenta»: una sola fila compacta. */
+  .rg-alias-banner { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .rg-alias-copy p { display: none; }
+  .rg-alias-ico svg { width: 18px; height: 18px; }
+  .pn-app .rg-alias-cta { grid-column: auto; width: auto; min-height: 40px; padding: 0 14px; font-size: 14px; }
+
+  /* Catálogo: «Ver qué incluye» se toca cómodo. */
+  .pn-app .rg-pack-actions .pn-link, .pn-app .rg-pack .pn-btn.is-ghost { min-height: 44px; }
+
+  /* Tu sitio: subir, bajar y quitar cada sección en 40 px. */
+  .pn-app .ed-mini { width: 40px; height: 40px; min-width: 40px; }
+}
+/* Onboarding sin subtítulo (2026-12-01): el aire que daba el texto queda debajo del título. */
+.ob-form h1:not(:has(+ .ob-sub)) { margin-bottom: clamp(24px, 4svh, 40px); }
+.rg-alias-cta-short { display: none; }
+@media (max-width: 760px) {
+  .ml-tools { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 48px; grid-template-areas: 'search search create' 'cur ideas ideas'; }
+  .rg-alias-cta-long { display: none; } .rg-alias-cta-short { display: inline; }
+  .rg-alias-copy h2 { white-space: nowrap; }
+  .pn-app .ed-mini { min-height: 40px; height: 40px; }
+  .pn-app .rg-pack-actions > button { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .pn-app .hs-side { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .pn-app .rg-pack-actions .pn-btn.is-ghost { display: inline-flex; align-items: center; min-height: 44px; }
+}

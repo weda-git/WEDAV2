@@ -216,7 +216,7 @@ function AliasNudge({ onGo }: { onGo: () => void }) {
         <h2 id="rg-alias-title">Cargá tu cuenta</h2>
         <p>Para que tus invitados sepan a dónde transferir.</p>
       </div>
-      <button type="button" className="pn-btn rg-alias-cta" onClick={onGo}>Cargar mi cuenta<ChevronRight size={16} aria-hidden="true" /></button>
+      <button type="button" className="pn-btn rg-alias-cta" onClick={onGo}><span className="rg-alias-cta-long">Cargar mi cuenta</span><span className="rg-alias-cta-short" aria-hidden="true">Cargar</span><ChevronRight size={16} aria-hidden="true" /></button>
     </section>
   );
 }
@@ -604,7 +604,7 @@ function GiftsModule() {
                 </label>
                 <div className="ml-tools-right">
                   <CurrencyPill mode={mode} onOpen={() => setTab('cobro')} />
-                  <button type="button" className="pn-btn rg-create ml-create" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button>
+                  <button type="button" className="pn-btn rg-create ml-create" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" /><span className="ml-create-txt">Crear regalo</span></button>
                   <button type="button" className="ml-ideas" onClick={() => setTab('catalogo')}><Sparkles size={16} aria-hidden="true" /><span className="ml-ideas-long">Ver por categorías e ideas</span><span className="ml-ideas-short">Ideas del catálogo</span></button>
                 </div>
               </div>

@@ -9,7 +9,7 @@ import { WedaLogo } from '@/components/weda-logo';
 export type OnboardingStep = 1 | 2 | 3;
 
 export function OnboardingShell({ step, title, sub, big = false, back, formId, onNext, nextLabel = 'Continuar', side, children }: {
-  step: OnboardingStep; title: string; sub: ReactNode; /** La imagen de la derecha tiene más protagonismo (pantalla de la foto). */ big?: boolean; back: '/crear/cuenta' | '/crear' | '/crear/fecha';
+  step: OnboardingStep; title: string; sub?: ReactNode; /** La imagen de la derecha tiene más protagonismo (pantalla de la foto). */ big?: boolean; back: '/crear/cuenta' | '/crear' | '/crear/fecha';
   /** Si hay formulario, el botón principal lo envía; si no, usa onNext. */
   formId?: string; onNext?: () => void; nextLabel?: string; side: ReactNode; children: ReactNode;
 }) {
@@ -24,7 +24,7 @@ export function OnboardingShell({ step, title, sub, big = false, back, formId, o
       <div className={`ob-body${big ? ' is-big' : ''}`}>
         <section className="ob-form" aria-labelledby="ob-title">
           <h1 id="ob-title">{title}</h1>
-          <p className="ob-sub">{sub}</p>
+          {sub && <p className="ob-sub">{sub}</p>}
           {children}
         </section>
         {side}
