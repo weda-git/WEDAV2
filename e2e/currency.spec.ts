@@ -29,7 +29,7 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   await shot(page, '2-lista');
   // Cambiar: la moneda lleva a «Moneda y cobro», con la actual elegida.
   await page.getByRole('button', { name: /Moneda de tu lista: Pesos y dólares/ }).click();
-  await expect(page.getByRole('radio', { name: 'Ambas monedas (ARS y USD)' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: 'Ambas' })).toHaveAttribute('aria-checked', 'true');
   await shot(page, '3-cambiar');
   await page.getByRole('tab', { name: /Mi lista/ }).click();
   // Regalo propio con «Las dos»: el otro monto se completa redondeado.

@@ -111,3 +111,59 @@
   .hd-metrics { gap: 14px; } .hd-metrics a { padding: 16px 18px; } .hd-metrics strong { font-size: 26px; }
   .hd-quick { gap: 14px; } .hd-q { grid-auto-flow: column; justify-content: start; align-items: center; gap: 12px; padding: 14px 16px; font-size: 14px; text-align: left; }
 }
+
+/* =========================================================================
+   Regalos (etapa 3)
+   ========================================================================= */
+/* Catálogo · individuales: chips de categoría y filas de 72 px. */
+.cr { display: grid; gap: 12px; }
+.cr-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+.cr-chips::-webkit-scrollbar { display: none; }
+.cr-chips button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--ws-line); border-radius: 999px; background: #fff; color: var(--ws-ink-2); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.cr-chips button.on { background: var(--ws-ink); border-color: var(--ws-ink); color: #fff; }
+.cr-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); overflow: hidden; }
+.cr-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 10px 12px; border-top: 1px solid var(--ws-line); }
+.cr-row:first-child { border-top: 0; }
+.cr-thumb { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: var(--ws-soft); color: var(--ws-ink-2); }
+.cr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cr-text { display: grid; gap: 2px; min-width: 0; }
+.cr-text strong { font-size: 15px; font-weight: 500; color: var(--ws-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-text small { font-size: 13px; color: var(--ws-ink-2); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-btn { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ws-brand); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.cr-btn::after { content: ''; position: absolute; inset: -4px; }
+.cr-btn:hover { background: var(--ws-brand-h); }
+.cr-btn.is-in { background: var(--ws-soft); color: var(--ws-ink); }
+.cr-btn:focus-visible, .cr-chips button:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+
+/* Catálogo · packs: carrusel horizontal en celular, grilla en compu. */
+@media (max-width: 760px) {
+  .pn-app .rg-packs { display: grid !important; grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none !important; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 10px; gap: 12px !important; scrollbar-width: none; }
+  .pn-app .rg-packs::-webkit-scrollbar { display: none; }
+  .pn-app .rg-pack { scroll-snap-align: start; }
+}
+
+/* Mi lista: aviso de cuenta como fila compacta; fotos 4:3 en celular. */
+.pn-app .rg-alias-banner { min-height: 56px; padding: 8px 10px 8px 12px !important; }
+@media (max-width: 640px) { .ml-photo { aspect-ratio: 4 / 3 !important; } }
+
+/* Aportes: lo recaudado como número protagonista. */
+.cb-sum { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); }
+.cb-sum-k { margin: 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+.cb-sum-totals { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.cb-sum-totals strong { font-size: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ws-ink); }
+.cb-sum-totals strong + strong { font-size: 20px; color: var(--ws-ink-2); }
+.cb-sum-mini { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.cb-sum-mini li { padding: 4px 10px; border-radius: 999px; background: var(--ws-soft); font-size: var(--ws-t-label); color: var(--ws-ink-2); }
+.cb-sum-mini strong { color: var(--ws-ink); font-weight: 600; }
+
+/* Moneda: las tres opciones como un segmentado de una fila. */
+.pn-app .mc-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px !important; padding: 3px; border-radius: var(--ws-r-ctl); background: var(--ws-soft); }
+.pn-app .mc-option { justify-content: center !important; min-height: 44px; padding: 6px 6px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; box-shadow: none !important; text-align: center !important; }
+.pn-app .mc-option.is-on { background: #fff !important; box-shadow: 0 1px 3px rgb(40 42 30 / .12) !important; }
+.pn-app .mc-option .mc-radio { display: none; }
+.pn-app .mc-option-copy strong { font-size: 14px !important; font-weight: 500 !important; }
+.pn-app .mc-card { padding: var(--ws-pad) !important; }
+.pn-app .mc-ico { display: none !important; }
+.pn-app .mc-kicker { margin-bottom: 4px !important; }
+.pn-app .mc-title { margin-bottom: 12px !important; }
+@media (min-width: 1024px) { .pn-app .cb-sum-totals strong { font-size: 34px; } }

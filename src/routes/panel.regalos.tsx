@@ -122,12 +122,6 @@ function GiftForm({ initial, submitLabel, onSubmit, onCancel, mode = 'ARS' }: { 
   );
 }
 
-/** Precio de un regalo en la moneda de la lista. Con «Las dos», pesos arriba y dólares abajo, en el mismo globito (GIFT-10 v2). */
-function PriceTag({ g, mode }: { g: { amount: number; amountUsd?: number | undefined }; mode: ListMode }) {
-  const cs = shownCurrencies(mode);
-  return <span className={`gc-price${cs.length > 1 ? ' is-two' : ''}`}>{cs.map(c => <span key={c}>{formatMoney(priceIn(g, c), c)}</span>)}</span>;
-}
-
 /** Los círculos de moneda (referencia de la dueña: «AR$» y «US$»). */
 function Coins({ mode, small }: { mode: ListMode; small?: boolean }) {
   return <span className={`cur-coins${small ? ' is-small' : ''}${mode === 'both' ? ' is-both' : ''}`} aria-hidden="true">{shownCurrencies(mode).map(c => <span key={c} className={`cur-coin is-${c.toLowerCase()}`}>{CURRENCY_SYMBOL[c]}</span>)}</span>;
@@ -177,19 +171,15 @@ const SET_COVER: Record<string, string> = {
   casamiento: '/regalo-casamiento-anillos.svg', proyectos: '/regalo-casa.jpg', 'primer-hogar': '/lista-de-regalos-olla.jpg', escapada: '/regalo-cena-mar.webp', 'gift-cards': '/gift-card-pack.svg',
 };
 
-/* Tarjeta única de regalo (gift-card.css): foto, nombre, monto siempre visible y una sola acción. «En tu lista»: tilde sobre la foto. */
-function CatalogCard({ gift, inList, onAdd, onRemove, mode }: { gift: Gift; inList: boolean; onAdd: () => void; onRemove: () => void; mode: ListMode }) {
+/* Regalo individual del catálogo en una fila compacta (docs/auditoria-ux-mobile-2026-12-01.md §5): miniatura, nombre, precio y una acción. */
+function CatalogRow({ gift, inList, onAdd, onRemove, mode }: { gift: Gift; inList: boolean; onAdd: () => void; onRemove: () => void; mode: ListMode }) {
   return (
-    <li className={`pn-gcard gc${inList ? ' is-in' : ''}`}>
-      <div className="pn-gphoto gc-photo">
-        {gift.image ? <img src={gift.image} alt="" loading="lazy" style={gift.pos ? { objectPosition: gift.pos } : undefined} /> : <GiftIcon size={34} strokeWidth={1.3} aria-hidden="true" />}
-        {inList && <span className="gc-check" aria-hidden="true"><Check size={16} strokeWidth={2.5} /></span>}
-        <PriceTag g={gift} mode={mode} />
-      </div>
-      <h3 className="gc-name" title={gift.name}>{gift.name}</h3>
+    <li className={`cr-row${inList ? ' is-in' : ''}`}>
+      <span className="cr-thumb">{gift.image ? <img src={gift.image} alt="" loading="lazy" style={gift.pos ? { objectPosition: gift.pos } : undefined} /> : <GiftIcon size={20} aria-hidden="true" />}</span>
+      <span className="cr-text"><strong>{gift.name}</strong><small>{shownCurrencies(mode).map(c => formatMoney(priceIn(gift, c), c)).join(' · ')}</small></span>
       {inList
-        ? <button type="button" className="pn-btn is-small is-ghost gc-action" onClick={onRemove} aria-label={`Quitar ${gift.name} de tu lista`}><Check size={15} aria-hidden="true" />En tu lista</button>
-        : <button type="button" className="pn-btn is-small gc-action" onClick={onAdd} aria-label={`Agregar ${gift.name} a tu lista`}><Plus size={15} aria-hidden="true" />Agregar</button>}
+        ? <button type="button" className="cr-btn is-in" onClick={onRemove} aria-label={`Quitar ${gift.name} de tu lista`}><Check size={16} aria-hidden="true" />En tu lista</button>
+        : <button type="button" className="cr-btn" onClick={onAdd} aria-label={`Agregar ${gift.name} a tu lista`}><Plus size={16} aria-hidden="true" />Agregar</button>}
     </li>
   );
 }
@@ -444,9 +434,9 @@ function SortableGrid({ items, onMove, onOpen, renderCard, tail, listClass = 'rg
 /* Resumen de la selección: panel lateral en desktop y barra inferior en el celular. Siempre a mano mientras se explora el catálogo. */
 
 const MC_OPTIONS: { id: ListMode; title: string }[] = [
-  { id: 'ARS', title: 'Pesos (ARS)' },
-  { id: 'USD', title: 'Dólares (USD)' },
-  { id: 'both', title: 'Ambas monedas (ARS y USD)' },
+  { id: 'ARS', title: 'Pesos' },
+  { id: 'USD', title: 'Dólares' },
+  { id: 'both', title: 'Ambas' },
 ];
 
 /* Una cuenta (pesos o dólares) dentro de «Datos bancarios». Con cuenta en Weda se carga y se cambia con PayoutForm (las mismas reglas:
@@ -486,6 +476,7 @@ function GiftsModule() {
   // Al cambiar de pestaña (o entrar directo a una), la activa se centra: con 5 pestañas en una pantalla angosta, las de los extremos quedan fuera de vista.
   useEffect(() => { centerChild(tabsRef.current, tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')); }, [tab, tabsRef]);
   const [catView, setCatView] = useState<'packs' | 'singles'>('packs');
+  const [cat, setCat] = useState<string>('Todas');
   const [packOpen, setPackOpen] = useState<GiftSet | null>(null);
   const [creating, setCreating] = useState(false);
   // Con cuenta, el destino de cobro solo cambia con la clave (PayoutForm); sin cuenta se carga en este navegador y se confirma al crearla.
@@ -712,13 +703,13 @@ function GiftsModule() {
                 })}
               </ul>
             ) : (
-              <div className="pn-pick">
-                <div className="pn-catalog">
-                  <ul className="pn-ggrid">
-                    {catalog.map(g => <CatalogCard key={g.id} gift={g} mode={mode} inList={hasCatalogGift(s, g.id)} onAdd={() => gate(() => addOne(g.id))} onRemove={() => rmCatalog(g.id)} />)}
-                  </ul>
-                  <p className="pn-status-line" aria-live="polite" role="status">{catalog.length} {catalog.length === 1 ? 'regalo' : 'regalos'}</p>
+              <div className="cr">
+                <div className="cr-chips" role="group" aria-label="Categoría">
+                  {(['Todas', ...categories] as const).map(c => <button key={c} type="button" aria-pressed={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>)}
                 </div>
+                <ul className="cr-list" aria-label="Regalos del catálogo">
+                  {catalog.filter(g => cat === 'Todas' || g.category === cat).map(g => <CatalogRow key={g.id} gift={g} mode={mode} inList={hasCatalogGift(s, g.id)} onAdd={() => gate(() => addOne(g.id))} onRemove={() => rmCatalog(g.id)} />)}
+                </ul>
               </div>
             )}
           </div>
