@@ -30,7 +30,7 @@ function PlanCard({ plan }: { plan: Plan }) {
           <strong>{formatPriceWithSign(plan.price)}</strong>
           <span><b>Pago único</b> · sin renovaciones</span>
         </div>
-        <Link to="/crear/cuenta" className="pl-cta">Empezar<ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link to="/" search={{ cuenta: 'crear' }} resetScroll={false} className="pl-cta">Empezar<ArrowRight size={16} aria-hidden="true" /></Link>
       </footer>
     </article>
   );

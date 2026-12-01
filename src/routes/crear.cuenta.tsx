@@ -1,7 +1,7 @@
 import { track } from '@/lib/analytics';
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { Eye, EyeOff, TriangleAlert } from 'lucide-react';
+import { Eye, EyeOff, TriangleAlert, X } from 'lucide-react';
 import { Field, FlowClose } from '@/components/panel/ui';
 import { accountDestination, hasEvent } from '@/lib/weda/account';
 import { isEmail, strongPassword } from '@/lib/weda/logic';
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/crear/cuenta')({
   component: Account,
 });
 
-type Mode = 'signup' | 'login';
+export type Mode = 'signup' | 'login';
 
 const GoogleMark = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -33,8 +33,14 @@ const GoogleMark = () => (
    no está habilitado y que se use el correo. Cuando exista el OAuth, este botón lo inicia.
    Sin avisos: la pantalla no menciona el evento guardado. */
 function Account() {
-  const navigate = useNavigate();
   const { modo } = Route.useSearch();
+  return <AccountForm initial={modo === 'ingresar' ? 'login' : 'signup'} />;
+}
+
+/** El formulario de cuenta. En /crear/cuenta va sobre la landing de fondo; en la landing se abre encima, sin recargarla (`onClose`, 2026-12-01). */
+export function AccountForm({ initial, onClose }: { initial: Mode; onClose?: () => void }) {
+  const navigate = useNavigate();
+  const modo = initial === 'login' ? 'ingresar' : undefined;
   const state = useAppState();
   const hydrated = useHydrated();
   const [mode, setMode] = useState<Mode>(modo === 'ingresar' ? 'login' : 'signup');
@@ -83,7 +89,7 @@ function Account() {
 
   return (
     <div className="pn-account">
-      <FlowClose />
+      {onClose ? <button type="button" className="pn-flow-close" onClick={onClose} aria-label="Cerrar"><X size={18} strokeWidth={1.6} aria-hidden="true" /></button> : <FlowClose />}
       <header className="pn-account-head">
         <h1>¡Bienvenidos!</h1>
         <p>{signup ? 'Registrate en Weda' : 'Ingresá a Weda'}</p>
