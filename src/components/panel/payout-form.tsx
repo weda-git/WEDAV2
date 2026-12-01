@@ -88,7 +88,7 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
       </div>
       {banner && <p className="pn-banner" role="alert">{banner}</p>}
       <div className="pn-actions is-end">
-        {dirty && !first && <button type="button" className="pn-btn is-ghost" onClick={() => { setData({ ...current, holder: current.holder ?? '' }); setErrors({}); setBanner(null); }}>Descartar</button>}
+        {!first && <button type="button" className="pn-btn is-ghost" onClick={() => { setData({ ...current, holder: current.holder ?? '' }); setErrors({}); setBanner(null); onCancel(); }}>Cancelar</button>}
         <button type="submit" className="pn-btn pf-save" disabled={!dirty && !first}>Guardar cuenta</button>
       </div>
     </form>

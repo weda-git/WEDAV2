@@ -94,11 +94,11 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
       <section className="cb-sum" aria-label="Resumen de aportes recibidos">
         <p className="cb-sum-k">Recaudado</p>
         <div className="cb-sum-totals">{curs.map(c => <strong key={c} className="cb-mono">{formatMoney(total(c), c)}</strong>)}</div>
-        <ul className="cb-sum-mini">
+        {list.length > 0 && <ul className="cb-sum-mini">
           <li><strong>{giftN}</strong> {giftN === 1 ? 'regalo' : 'regalos'} · {list.length} {list.length === 1 ? 'aporte' : 'aportes'}</li>
           <li><strong>{list.length - doneN}</strong> por agradecer</li>
           <li><strong>{doneN}</strong> {doneN === 1 ? 'agradecido' : 'agradecidos'}</li>
-        </ul>
+        </ul>}
       </section>
 
       {empty ? empty : <>
