@@ -56,7 +56,7 @@ for (const w of WIDTHS) {
       await pack.getByRole('button', { name: 'Agregar' }).click();
       await expect(pack.getByText('En tu lista')).toBeVisible();
       await expect(pack.getByRole('button', { name: 'Quitar pack' })).toBeVisible();
-      await page.getByRole('tab', { name: /Mis regalos/ }).click();
+      await page.getByRole('tab', { name: /Mi lista/ }).click();
       await page.getByRole('button', { name: 'Editar Pasaje luna de miel' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await page.keyboard.press('Escape');
@@ -163,7 +163,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar Excursión en barco a tu lista' }).click();
     await expect(page.getByRole('button', { name: 'Quitar Excursión en barco de tu lista' })).toBeVisible();   // antes: la pregunta de la moneda (la contesta el ayudante)
     await expect.poll(async () => (await stored(page)).gifts.items.map((g: { name: string }) => g.name)).toEqual(['Excursión en barco']);
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     await expect(page.getByRole('heading', { name: 'Excursión en barco' })).toBeVisible();
     await page.getByRole('button', { name: 'Quitar Excursión en barco' }).click();
     await expect.poll(async () => (await stored(page)).gifts.items).toHaveLength(0);
