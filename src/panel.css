@@ -2619,3 +2619,24 @@ body:has(.pn-app) { background: #f6f6f3; }
 .pn-app .rg-pack .rg-pack-actions > .pn-btn.is-ghost:first-child { flex: 0 0 auto; justify-content: flex-start; }
 /* Cobro con una sola cuenta (sin Mercado Pago, decisión de la dueña 2026-11-27): la tarjeta a un ancho cómodo, no estirada. */
 .pn-app .pn-cfg-two { grid-template-columns: minmax(0, 560px); }
+/* Alta en el celular (2026-11-29, análisis pedido por la dueña): el contenido arranca debajo de la barra de avance (antes quedaba flotando en el
+   medio con un hueco arriba), el «&» ocupa menos y los tres pasos alinean igual. */
+@media (max-width: 899px) {
+  .ob-body { align-content: start; padding-block: 28px 24px; }
+  .ob-amp { font-size: 24px; margin: -2px 0; color: var(--pn-muted); }
+  .ob-body.is-big { justify-content: flex-start; }
+  .ob-body.is-big h1, .ob-body.is-big .ob-sub { text-align: left; }
+}
+/* Packs: «Ver qué incluye» y «Agregar» entran en la tarjeta (antes «Agregar» se salía del borde en compu con 4 columnas). */
+.pn-app .rg-pack .rg-pack-actions { flex-wrap: wrap; gap: 8px 10px; min-width: 0; }
+.pn-app .rg-pack .rg-pack-actions > .pn-btn:last-child { padding: 0 14px; gap: 6px; font-size: 14px; }
+.pn-app .rg-pack .rg-pack-actions > .pn-btn.is-ghost:first-child { font-size: 13.5px; }
+/* Aportes: casilla «Agradecido» para marcarlo a mano (2026-11-29). */
+.rg-thank { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.rg-thank-check { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 999px; font-size: 14px; color: var(--pn-muted); cursor: pointer; user-select: none; }
+.rg-thank-check:hover { background: var(--pn-surface, #f6f5f1); }
+.rg-thank-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rg-thank-box { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px #c9c6bb; color: transparent; background: #fff; transition: background .15s, color .15s; }
+.rg-thank-check.is-on { color: #4f5a33; }
+.rg-thank-check.is-on .rg-thank-box { background: #747453; box-shadow: none; color: #fff; }
+.rg-thank-check input:focus-visible + .rg-thank-box { outline: 2px solid var(--weda-green, #747453); outline-offset: 2px; }

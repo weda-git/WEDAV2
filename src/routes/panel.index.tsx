@@ -19,11 +19,19 @@ export const Route = createFileRoute('/panel/')({
    Sin la foto en arco (2026-11-21): repetía la del perfil y se metía en el bloque de pasos. */
 function Home() {
   const s = useAppState();
-  // Primera visita al Inicio en este navegador: «¡Bienvenidos!»; después, «Hola de nuevo» (auditoría 2026-11-27). Se lee después de montar para no romper la hidratación.
-  const [firstVisit, setFirstVisit] = useState(false);
-  useEffect(() => {
-    try { if (!localStorage.getItem('weda-welcomed')) { setFirstVisit(true); localStorage.setItem('weda-welcomed', '1'); } } catch { /* sin almacenamiento: queda «Hola de nuevo» */ }
-  }, []);
+  // «¡Bienvenidos!» la primera vez de cada cuenta (2026-11-29): al terminar el alta, o la primera vez que esa cuenta entra al Inicio en este
+  // navegador. Desde la segunda, «Hola de nuevo». La marca va por cuenta (antes era una sola por navegador y una cuenta nueva podía recibir
+  // «Hola de nuevo»). El Inicio se arma recién en el cliente (el panel espera la sesión), así que se puede leer al montar.
+  const [firstVisit] = useState(() => {
+    try {
+      const key = `weda-welcomed:${(s.email || 'sin-cuenta').toLowerCase()}`;
+      const just = sessionStorage.getItem('weda-just-onboarded') === '1';
+      const first = just || !localStorage.getItem(key);
+      localStorage.setItem(key, '1');
+      return first;
+    } catch { return false; }
+  });
+  useEffect(() => { try { sessionStorage.removeItem('weda-just-onboarded'); } catch { /* sin almacenamiento */ } }, []);
   const access = useRemote().access;
   const navigate = useNavigate();
   const { editar } = Route.useSearch();

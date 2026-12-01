@@ -5,6 +5,7 @@ import { Link } from '@tanstack/react-router';
 import {
   ArrowRight, Banknote, User, Users, BedDouble, BedSingle, Check, ChefHat, Coffee, Compass, Copy, Dog, House, Lamp,
   Palette, Plane, Sofa, Sprout, Ticket, Trees, Upload, Utensils, Wine, X, type LucideIcon,
+  Gem, PartyPopper, CakeSlice, Flower2, HeartHandshake,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRsvp } from '@/components/rsvp-dialog';
@@ -57,6 +58,7 @@ function CurrencyAsk({ open, cur, onPick }: { open: boolean; cur: Currency; onPi
 const icons: Record<IconKey, LucideIcon> = {
   utensils: Utensils, bed: BedDouble, chef: ChefHat, plane: Plane, sofa: Sofa, lamp: Lamp, wine: Wine,
   palette: Palette, ticket: Ticket, sprout: Sprout, dog: Dog, trees: Trees, coffee: Coffee, sheets: BedSingle, compass: Compass, home: House,
+  gem: Gem, party: PartyPopper, cake: CakeSlice, flower: Flower2, heart: HeartHandshake,
 };
 
 /* Misma tarjeta que la escena "Lista de regalos" de la landing: foto cuadrada, monto sobre la foto,

@@ -7,6 +7,7 @@ export type GiftSet = { id: string; name: string; description: string; giftIds: 
 const byCategory = (c: Category) => gifts.filter(g => g.category === c).map(g => g.id);
 
 export const SETS: GiftSet[] = [
+  { id: 'casamiento', name: 'Para el casamiento', description: 'Anillos, flores, mesa dulce y aportes para la fiesta.', giftIds: byCategory('Casamiento') },
   { id: 'luna-de-miel', name: 'Luna de miel', description: 'Viajes y estadías para el primer viaje juntos.', giftIds: byCategory('Luna de miel') },
   { id: 'hogar', name: 'Hogar', description: 'Cosas de la casa para estrenar juntos.', giftIds: byCategory('Hogar') },
   { id: 'experiencias', name: 'Experiencias', description: 'Planes y momentos para vivir de a dos.', giftIds: byCategory('Experiencias') },
