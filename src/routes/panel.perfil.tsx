@@ -53,14 +53,13 @@ function Profile() {
             </dl>
             {pass === 'open' && <PasswordForm onDone={() => setPass('done')} onCancel={() => setPass('closed')} />}
             {pass === 'done' && <p className="pn-note" role="status">Listo: cambiaste tu clave. Cerramos las sesiones abiertas en otros dispositivos; en este seguís adentro.</p>}
-            <p className="pn-hint">¿Olvidaste tu clave? <Link to="/clave" className="pn-link">Pedí un enlace por correo</Link>. Para cambiar el correo, escribinos a <a className="pn-link" href="mailto:hola@weda.app">hola@weda.app</a>.</p>
+            <p className="pn-hint pf-links"><Link to="/clave" className="pn-link">Olvidé mi clave</Link><a className="pn-link" href="mailto:hola@weda.app">Cambiar el correo</a></p>
           </>
         ) : (
           <p className="pn-note">Todavía no tenés una cuenta. Creá una para guardar tu casamiento en Weda, abrirlo desde cualquier dispositivo y publicarlo.</p>
         )}
         <div className="pf-out">
           <button type="button" className="pn-btn is-ghost" onClick={() => { void (remote.user ? logout() : Promise.resolve()).then(() => navigate({ to: '/crear/cuenta', search: { modo: 'ingresar' } })); }}><LogOut size={16} aria-hidden="true" />{remote.user ? 'Cerrar sesión' : 'Ingresar con una cuenta'}</button>
-          {remote.user && <p className="pn-hint">Al cerrar sesión se borra de este dispositivo la copia de tu casamiento; en tu cuenta sigue guardado.</p>}
         </div>
       </section>
 

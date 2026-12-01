@@ -1,0 +1,280 @@
+/* =========================================================================
+   Sistema del panel · Weda mobile (2026-12-01, docs/auditoria-ux-mobile-2026-12-01.md §4)
+   Una sola escala de tipos, espacios, radios, íconos y controles, aplicada encima de las capas viejas de panel.css.
+   Mobile first: los valores base son de celular; la compu los agranda en el media query del final.
+   ========================================================================= */
+.pn-app, .pn-dialog {
+  --ws-ink: #2f3326; --ws-ink-2: #6b6c64; --ws-line: #ecebe6; --ws-soft: #f3f3f0; --ws-bg-2: #f7f7f5;
+  --ws-brand: #747453; --ws-brand-h: #646446; --ws-red: #a2493c; --ws-red-bg: #f7e6e2;
+  --ws-r-card: 16px; --ws-r-ctl: 12px; --ws-r-ico: 10px;
+  --ws-pad: 14px; --ws-gap: 16px; --ws-gap-in: 12px;
+  --ws-t-page: 22px; --ws-t-block: 17px; --ws-t-body: 15px; --ws-t-2: 13px; --ws-t-label: 12px; --ws-t-metric: 24px;
+  --ws-shadow: 0 1px 2px rgb(40 42 30 / .05), 0 4px 14px rgb(40 42 30 / .05);
+}
+
+/* ---------- Tipografía ---------- */
+.pn-app .pn-main h1 { font-size: var(--ws-t-page) !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: -.015em !important; }
+.pn-app .pn-main h2:not(.pn-sr) { font-size: var(--ws-t-block) !important; line-height: 1.3 !important; font-weight: 600 !important; letter-spacing: -.005em !important; }
+.pn-app .pn-main h3 { line-height: 1.3 !important; }
+.pn-app .pn-main h1 + .pn-sub, .pn-app .pn-main .pn-sub { font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+
+/* ---------- Íconos: una familia (Lucide), un trazo, tamaños por contexto ---------- */
+.pn-app svg.lucide, .pn-dialog svg.lucide { stroke-width: 1.75; }
+.pn-app .pn-nav-link svg.lucide { width: 20px; height: 20px; }
+.pn-app .pn-btn svg.lucide, .pn-dialog .pn-btn svg.lucide { width: 18px; height: 18px; }
+/* Contenedor de ícono único: 36 px, radio 10, gris claro. */
+.pn-app :is(.hm-ico, .ed-tile-ico, .mc-ico, .rg-alias-ico, .pn-empty-ico, .gl-ico, .hx-icon) {
+  width: 36px !important; height: 36px !important; min-width: 36px; border-radius: var(--ws-r-ico) !important;
+  background: var(--ws-soft) !important; color: var(--ws-ink) !important; box-shadow: none !important; display: grid; place-items: center;
+}
+.pn-app :is(.hm-ico, .ed-tile-ico, .mc-ico, .rg-alias-ico, .pn-empty-ico, .hx-icon) svg.lucide { width: 20px; height: 20px; }
+.pn-app .pn-empty.is-centered .pn-empty-ico { width: 44px !important; height: 44px !important; }
+
+/* ---------- Superficies ---------- */
+.pn-app :is(.ml-card, .cb-table, .cb-stats, .mc-card, .hs, .hm-tile, .gl-stats li, .ed-card, .rg-pack, .gl-list, .pn-card, .rg-alias-banner) {
+  border-radius: var(--ws-r-card) !important; border-color: var(--ws-line) !important; box-shadow: var(--ws-shadow) !important; background: #fff !important;
+}
+.pn-app :is(.mc-card, .ed-card, .pn-card) { padding: var(--ws-pad) !important; }
+
+/* ---------- Controles ---------- */
+.pn-app .pn-btn, .pn-dialog .pn-btn { border-radius: var(--ws-r-ctl); min-height: 44px; font-size: 15px; }
+.pn-app .pn-btn.is-small, .pn-dialog .pn-btn.is-small { min-height: 36px; font-size: 14px; }
+.pn-app input:not([type=checkbox]):not([type=radio]), .pn-app select, .pn-app textarea, .pn-dialog input:not([type=checkbox]):not([type=radio]), .pn-dialog select, .pn-dialog textarea { border-radius: var(--ws-r-ctl); font-size: 16px; }
+/* Un solo estilo de segmentado (pestañas de Regalos, packs/individuales, lista/mesas, filtros). */
+.pn-app :is(.pn-tabs.rg-tabs, .pn-switch, .cb-seg, .gl-tabs) { background: var(--ws-soft) !important; border: 0 !important; border-radius: var(--ws-r-ctl) !important; padding: 3px !important; gap: 2px !important; box-shadow: none !important; }
+.pn-app :is(.pn-tabs.rg-tabs, .pn-switch, .cb-seg, .gl-tabs) button { min-height: 38px !important; border-radius: 9px !important; border: 0 !important; background: transparent !important; color: var(--ws-ink-2) !important; font-size: 14px !important; font-weight: 500 !important; box-shadow: none !important; }
+.pn-app :is(.pn-tabs.rg-tabs, .pn-switch, .cb-seg, .gl-tabs) button:is(.on, [aria-pressed='true'], [aria-selected='true']) { background: #fff !important; color: var(--ws-ink) !important; box-shadow: 0 1px 3px rgb(40 42 30 / .12) !important; }
+.pn-app :is(.pn-tabs.rg-tabs, .gl-tabs) button .pn-count { background: transparent !important; color: inherit !important; padding: 0 !important; min-width: 0 !important; }
+
+/* ---------- Badges de estado: ícono + texto, 12 px ---------- */
+.pn-app :is(.ed-chip, .mc-chip, .pn-gchip, .gl-tag, .pn-chip, .rg-pack-count, .hm-tag) { font-size: var(--ws-t-label) !important; border-radius: 999px !important; }
+
+/* ---------- Encabezados de sección compactos ---------- */
+.pn-app .pn-page { row-gap: var(--ws-gap) !important; }
+.pn-app .rg-top { align-items: center !important; gap: 8px 12px !important; }
+.pn-app .rg-top .rg-currency { margin: 0 !important; font-size: var(--ws-t-2) !important; }
+.pn-app .pn-page-head { margin: 0 !important; padding: 0 !important; }
+.pn-app .pn-empty.is-centered { padding: 28px 16px !important; }
+.pn-app .pn-empty.is-centered h2 { font-size: var(--ws-t-block) !important; }
+.pn-app .pn-empty.is-centered p { font-size: var(--ws-t-2) !important; }
+
+@media (min-width: 1024px) {
+  .pn-app, .pn-dialog { --ws-t-page: 28px; --ws-t-block: 18px; --ws-t-metric: 28px; --ws-pad: 18px; --ws-gap: 24px; }
+}
+
+/* =========================================================================
+   Inicio como tablero (etapa 2)
+   ========================================================================= */
+.hd-home { row-gap: var(--ws-gap) !important; }
+.hd-head { display: grid; gap: 6px; }
+.pn-app .hd-head h1 { margin: 0; }
+.hd-head h1 span { color: var(--ws-brand); }
+.hd-date { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+
+/* Progreso: tres puntos arriba y lo que sigue abajo, en una sola tarjeta verde. */
+.gp { display: grid; gap: 14px; padding: 16px; border-radius: var(--ws-r-card); background: var(--ws-brand); color: #fff; box-shadow: 0 8px 22px rgb(116 116 83 / .28); }
+.gp-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; position: relative; }
+.gp-steps li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: var(--ws-t-label); color: rgb(255 255 255 / .7); }
+.gp-steps li:not(:last-child)::after { content: ''; position: absolute; top: 12px; left: calc(50% + 16px); right: calc(-50% + 16px); height: 2px; border-radius: 2px; background: rgb(255 255 255 / .28); }
+.gp-steps li.is-done:not(:last-child)::after { background: #fff; }
+.gp-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .45); font-size: 12px; font-weight: 600; color: #fff; }
+.gp-steps li.is-done .gp-dot { background: #fff; border-color: #fff; color: var(--ws-brand); }
+.gp-steps li.is-current .gp-dot { background: rgb(255 255 255 / .18); border-color: #fff; }
+.gp-steps li.is-current, .gp-steps li.is-done { color: #fff; font-weight: 500; }
+.gp-now { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .2); }
+.gp-kicker { margin: 0; font-size: var(--ws-t-label); letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .75); }
+.pn-app .gp h2 { margin: 0; color: #fff; font-size: 19px !important; }
+.gp-text { margin: 0; font-size: 14px; line-height: 1.4; color: rgb(255 255 255 / .88); }
+.gp-link { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.gp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pn-app .gp .pn-btn:not(.is-ghost) { background: #fff !important; border-color: #fff !important; color: var(--ws-brand) !important; }
+.pn-app .gp .pn-btn.is-ghost { background: transparent !important; border-color: rgb(255 255 255 / .55) !important; color: #fff !important; }
+.pn-app .gp .pn-btn { flex: 1 1 auto; justify-content: center; }
+
+/* Números: tres en una fila, cada uno lleva a su pantalla. */
+.hd-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hd-metrics a { display: grid; gap: 2px; align-content: start; height: 100%; padding: 12px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); color: inherit; text-decoration: none; }
+.hd-metrics strong { font-size: 20px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ws-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-metrics span { font-size: var(--ws-t-label); line-height: 1.3; color: var(--ws-ink-2); }
+
+/* Accesos rápidos: ícono + una palabra, grilla de 4. */
+.hd-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hd-q { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: var(--ws-r-card); background: var(--ws-bg-2); color: var(--ws-ink); font-size: var(--ws-t-label); font-weight: 500; text-align: center; text-decoration: none; line-height: 1.2; }
+.hd-q:hover { background: var(--ws-soft); }
+.hd-q-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: var(--ws-shadow); }
+.hd-q:focus-visible, .hd-metrics a:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .hd-home { max-width: 880px; }
+  .gp { grid-template-columns: 280px 1fr; align-items: center; padding: 22px 24px; gap: 24px; }
+  .gp-now { padding-top: 0; padding-left: 24px; border-top: 0; border-left: 1px solid rgb(255 255 255 / .2); }
+  .hd-metrics { gap: 14px; } .hd-metrics a { padding: 16px 18px; } .hd-metrics strong { font-size: 26px; }
+  .hd-quick { gap: 14px; } .hd-q { grid-auto-flow: column; justify-content: start; align-items: center; gap: 12px; padding: 14px 16px; font-size: 14px; text-align: left; }
+}
+
+/* =========================================================================
+   Regalos (etapa 3)
+   ========================================================================= */
+/* Catálogo · individuales: chips de categoría y filas de 72 px. */
+.cr { display: grid; gap: 12px; }
+.cr-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+.cr-chips::-webkit-scrollbar { display: none; }
+.cr-chips button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--ws-line); border-radius: 999px; background: #fff; color: var(--ws-ink-2); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.cr-chips button.on { background: var(--ws-ink); border-color: var(--ws-ink); color: #fff; }
+.cr-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); overflow: hidden; }
+.cr-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 10px 12px; border-top: 1px solid var(--ws-line); }
+.cr-row:first-child { border-top: 0; }
+.cr-thumb { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: var(--ws-soft); color: var(--ws-ink-2); }
+.cr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cr-text { display: grid; gap: 2px; min-width: 0; }
+.cr-text strong { font-size: 15px; font-weight: 500; color: var(--ws-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-text small { font-size: 13px; color: var(--ws-ink-2); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-btn { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ws-brand); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.cr-btn::after { content: ''; position: absolute; inset: -4px; }
+.cr-btn:hover { background: var(--ws-brand-h); }
+.cr-btn.is-in { background: var(--ws-soft); color: var(--ws-ink); }
+.cr-btn:focus-visible, .cr-chips button:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+
+/* Catálogo · packs: carrusel horizontal en celular, grilla en compu. */
+@media (max-width: 760px) {
+  .pn-app .rg-packs { display: grid !important; grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none !important; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 10px; gap: 12px !important; scrollbar-width: none; }
+  .pn-app .rg-packs::-webkit-scrollbar { display: none; }
+  .pn-app .rg-pack { scroll-snap-align: start; }
+}
+
+/* Mi lista: aviso de cuenta como fila compacta; fotos 4:3 en celular. */
+.pn-app .rg-alias-banner { min-height: 56px; padding: 8px 10px 8px 12px !important; }
+@media (max-width: 640px) { .ml-photo { aspect-ratio: 4 / 3 !important; } }
+
+/* Aportes: lo recaudado como número protagonista. */
+.cb-sum { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); }
+.cb-sum-k { margin: 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+.cb-sum-totals { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.cb-sum-totals strong { font-size: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ws-ink); }
+.cb-sum-totals strong + strong { font-size: 20px; color: var(--ws-ink-2); }
+.cb-sum-mini { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.cb-sum-mini li { padding: 4px 10px; border-radius: 999px; background: var(--ws-soft); font-size: var(--ws-t-label); color: var(--ws-ink-2); }
+.cb-sum-mini strong { color: var(--ws-ink); font-weight: 600; }
+
+/* Moneda: las tres opciones como un segmentado de una fila. */
+.pn-app .mc-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px !important; padding: 3px; border-radius: var(--ws-r-ctl); background: var(--ws-soft); }
+.pn-app .mc-option { justify-content: center !important; min-height: 44px; padding: 6px 6px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; box-shadow: none !important; text-align: center !important; }
+.pn-app .mc-option.is-on { background: #fff !important; box-shadow: 0 1px 3px rgb(40 42 30 / .12) !important; }
+.pn-app .mc-option .mc-radio { display: none; }
+.pn-app .mc-option-copy strong { font-size: 14px !important; font-weight: 500 !important; }
+.pn-app .mc-card { padding: var(--ws-pad) !important; }
+.pn-app .mc-ico { display: none !important; }
+.pn-app .mc-kicker { margin-bottom: 4px !important; }
+.pn-app .mc-title { margin-bottom: 12px !important; }
+@media (min-width: 1024px) { .pn-app .cb-sum-totals strong { font-size: 34px; } }
+
+/* =========================================================================
+   Invitados y Mesas (etapa 4)
+   ========================================================================= */
+/* Aviso de plan: una fila con candado y el enlace a la derecha. */
+.pn-app .pn-opnotice { display: flex !important; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px !important; border-radius: var(--ws-r-ctl) !important; background: var(--ws-bg-2) !important; border: 1px solid var(--ws-line) !important; color: var(--ws-ink) !important; }
+.pn-app .pn-opnotice p { flex: 1; margin: 0; font-size: 14px; }
+.pn-app .pn-opnotice .pn-link { flex: none; white-space: nowrap; font-size: 14px; }
+.pn-app .pn-opnotice svg { color: var(--ws-ink-2) !important; }
+/* Cabecera: en celular «Importar» y «Exportar» solo con ícono; «Agregar invitado» queda con texto. */
+.pn-app .pn-page-head.is-compact { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pn-app .gl-actions { display: flex; gap: 8px; margin: 0; }
+@media (max-width: 760px) {
+  .pn-app .gl-actions .pn-btn.is-ghost { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .pn-app .gl-actions .pn-btn.is-ghost .gl-btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pn-app .gl-actions .gl-add { padding: 0 14px; }
+}
+/* Números que filtran. */
+.gl-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.gl-num { display: grid; gap: 2px; justify-items: start; padding: 10px 10px 9px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-ctl); background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.gl-num strong { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ws-ink); }
+.gl-num span { font-size: 12px; line-height: 1.2; color: var(--ws-ink-2); }
+.gl-num.on { border-color: var(--ws-ink); box-shadow: inset 0 0 0 1px var(--ws-ink); }
+.gl-num.is-confirmed strong { color: #3a5a2a; }
+.gl-num.is-declined strong { color: var(--ws-red); }
+.gl-num:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+.gl-restr-note { display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+/* Filas de invitados más bajas. */
+.pn-app .gl-row { padding-top: 10px !important; padding-bottom: 10px !important; }
+.pn-app .gl-row .pn-avatar { width: 36px; height: 36px; font-size: 14px; }
+.pn-app .gl-list { border-radius: var(--ws-r-card) !important; }
+/* Lista / Mesas: segmentado a todo el ancho. */
+.pn-app .gl-tabs { display: grid !important; grid-template-columns: 1fr 1fr; }
+.pn-app .gl-tabs button { justify-content: center; }
+/* Mesas: la mesa en una tarjeta baja con su ocupación en una línea. */
+.pn-app .mg-head { margin-bottom: 0 !important; }
+.pn-app .mg-head .pn-muted { font-size: var(--ws-t-2); }
+.mg-occ-line { margin: 2px 0 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+.pn-app .mg-card { gap: 10px !important; padding: 12px 14px !important; border-radius: var(--ws-r-card) !important; }
+.pn-app .mg-seat { min-height: 40px; }
+@media (max-width: 760px) { .gl-num strong { font-size: 18px; } .gl-num { padding: 8px; } }
+/* Cabecera de Invitados: título y botones en una sola fila. */
+@media (max-width: 760px) {
+  .pn-app .pn-page-head.is-compact { flex-wrap: nowrap; }
+  .pn-app .pn-page-head.is-compact > div:first-child { flex: 1; min-width: 0; }
+  .pn-app .gl-actions .gl-add .gl-btn-txt { font-size: 14px; }
+  .pn-app .gl-actions .gl-add { min-height: 40px; }
+  .pn-app .gl-actions .pn-btn.is-ghost { width: 40px; min-width: 40px; min-height: 40px; }
+}
+.pn-app .gl-row .gl-sub { font-size: 13px; }
+@media (max-width: 760px) {
+  .pn-app .pn-page-head.is-compact > div:first-child { flex: 0 0 auto; }
+  .pn-app .pn-page-head.is-compact .gl-actions { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+  .pn-app .gl-actions .gl-add .gl-btn-txt { white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .gl-btn-long { display: none; }
+  .pn-app .gl-actions .gl-add { padding: 0 12px; gap: 4px; }
+  .pn-app .gl-actions .gl-add, .pn-app .gl-actions .pn-btn { flex: none; }
+  .pn-app .pn-page-head.is-compact .gl-actions { flex: none; }
+}
+@media (max-width: 760px) { .pn-app .gl-actions .gl-add { width: auto !important; min-width: 0 !important; } .pn-app .gl-actions { width: auto !important; } }
+
+/* =========================================================================
+   Tu sitio (etapa 5)
+   ========================================================================= */
+.pn-app .ed-head { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; }
+.pn-app .pn-btn.ed-see { width: auto !important; min-height: 38px !important; padding: 0 14px !important; }
+/* Filas de secciones más bajas. */
+.pn-app .ed-item { min-height: 56px; padding-top: 6px !important; padding-bottom: 6px !important; }
+.pn-app .ed-card-head { margin-bottom: 6px !important; }
+/* «Sumá más secciones»: chips de una línea en vez de tarjetas altas. */
+.pn-app .ed-tiles { display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+.pn-app .ed-tiles > li { flex: none; }
+.pn-app .ed-tile { display: inline-flex !important; align-items: center; gap: 8px !important; min-height: 44px !important; padding: 4px 12px 4px 4px !important; border: 1px solid var(--ws-line) !important; border-style: solid !important; border-radius: 999px !important; background: #fff !important; }
+.pn-app .ed-tile .ed-tile-ico { width: 34px !important; height: 34px !important; min-width: 34px; border-radius: 50% !important; }
+.pn-app .ed-tile .ed-tile-ico svg { width: 18px; height: 18px; }
+.pn-app .ed-tile-text strong { font-size: 14px; font-weight: 500; }
+.pn-app .ed-tile-plus { width: auto !important; height: auto !important; background: none !important; color: var(--ws-ink-2); }
+
+/* Perfil: dos grupos compactos, filas etiqueta-valor, enlaces juntos. */
+.pn-app .pf { row-gap: var(--ws-gap) !important; }
+.pn-app .pf-card { padding: var(--ws-pad) !important; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); }
+.pn-app .pf-head { margin-bottom: 10px !important; }
+.pn-app .pf-row { min-height: 52px; padding: 8px 0 !important; }
+.pn-app .pf-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0 !important; font-size: 14px; }
+.pn-app .pf-out { margin-top: 12px !important; }
+
+/* Publicar: las dos opciones lado a lado en compu y compactas en celular (mismos datos y acciones). */
+.pn-dialog .pn-prods { gap: 10px !important; }
+.pn-dialog .pn-prod { padding: 14px !important; gap: 8px !important; border-radius: var(--ws-r-card) !important; }
+.pn-dialog .pn-prod-head { gap: 10px !important; }
+.pn-dialog .pn-prod-ico { width: 36px !important; height: 36px !important; border-radius: var(--ws-r-ico) !important; background: var(--ws-soft) !important; }
+.pn-dialog .pn-prod-ico svg { width: 20px; height: 20px; }
+.pn-dialog .pn-prod-head h3 { font-size: 17px !important; }
+.pn-dialog .pn-prod-what { font-size: 13px; margin: 0; }
+.pn-dialog .pn-prod-price { margin: 2px 0 0 !important; }
+.pn-dialog .pn-prod-price strong { font-size: 22px !important; }
+.pn-dialog .pn-prod-facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 !important; font-size: 13px; }
+.pn-dialog .pn-feats { display: flex; flex-wrap: wrap; gap: 6px !important; margin: 4px 0 0 !important; }
+.pn-dialog .pn-feats li { padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--ws-soft); font-size: 13px; gap: 6px !important; }
+.pn-dialog .pn-feats li svg { width: 15px; height: 15px; }
+.pn-dialog .pn-prod-more summary { font-size: 14px; }
+.pn-dialog .pn-prod-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; margin-top: 4px; }
+.pn-dialog .pn-prod-actions .pn-btn { min-height: 42px; font-size: 14px; justify-content: center; }
+@media (min-width: 760px) { .pn-dialog .pn-prods { display: grid !important; grid-template-columns: 1fr 1fr; } }
+.pn-app .ed-page .ed-head { display: flex !important; flex-direction: row !important; text-align: left !important; justify-items: initial; }
+.pn-app .ed-page .ed-head > div { flex: 1; text-align: left; }
+.pn-app .ed-page .ed-head h1 { text-align: left !important; }
+.pn-dialog .pn-prods .pn-prod > hr, .pn-dialog .pn-prod-facts { border: 0; }
+.pn-app .ed-tile-text { display: flex !important; align-items: center; } .pn-app .ed-tile-text strong { line-height: 1.2 !important; margin: 0 !important; }

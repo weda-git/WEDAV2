@@ -61,8 +61,8 @@ export function GroupsView() {
   return (
     <div className="pn-groups-view mg">
       <div className="mg-head">
-        <p className="pn-muted">{s.guests.length ? 'Ubicá a cada invitado en su mesa.' : 'Cargá a tus invitados para poder sentarlos.'}</p>
-        <button type="button" className="pn-btn" onClick={openNew}><Plus size={16} aria-hidden="true" />Crear mesa</button>
+        <p className="pn-muted">{s.groups.length} {s.groups.length === 1 ? 'mesa' : 'mesas'}{s.guests.length ? ` · ${unassigned.length} sin lugar` : ''}</p>
+        <button type="button" className="pn-btn is-small" onClick={openNew}><Plus size={16} aria-hidden="true" />Crear mesa</button>
       </div>
 
       {/* Los cuatro totales están siempre, también sin mesas (en cero): así se entiende qué se va a controlar. */}
@@ -87,21 +87,16 @@ export function GroupsView() {
                 <header className="mg-card-head">
                   <div>
                     <h3>{g.name}</h3>
-                    {g.note && <p className="pn-muted">{g.note}</p>}
+                    <p className="mg-occ-line">{g.capacity ? `${members.length} de ${g.capacity} lugares` : `${members.length} ${members.length === 1 ? 'persona' : 'personas'}`}{g.note ? ` · ${g.note}` : ''}</p>
                   </div>
                   <div className="pn-gactions">
                     <button type="button" className="pn-icon" aria-label={`Editar ${g.name}`} onClick={() => openEdit(g)}><Pencil size={16} aria-hidden="true" /></button>
                     <button type="button" className="pn-icon" aria-label={`Eliminar ${g.name}`} onClick={() => setRemoving(g)}><Trash2 size={16} aria-hidden="true" /></button>
                   </div>
                 </header>
-                <div className="mg-occ">
-                  <span>Ocupación</span>
-                  <strong>{g.capacity ? `${members.length} / ${g.capacity} lugares` : `${members.length} ${members.length === 1 ? 'persona' : 'personas'}`}</strong>
-                </div>
                 {g.capacity ? <div className="mg-bar" role="img" aria-label={`${pct}% de ocupación`}><i className={full ? 'is-full' : ''} style={{ width: `${pct}%` }} /></div> : null}
-                <p className="rg-label">Invitados ({members.length})</p>
                 {members.length === 0
-                  ? <p className="mg-empty">Mesa vacía. Podés sentar invitados abajo.</p>
+                  ? null
                   : (
                     <ul className="mg-members">
                       {members.map(m => (

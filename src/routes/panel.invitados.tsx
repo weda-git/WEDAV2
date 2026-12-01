@@ -129,9 +129,9 @@ function GuestsModule() {
         </div>
         {(st.total > 0 || !canGuests) && (
           <div className="pn-head-actions gl-actions">
-            {st.total > 0 && <button type="button" className="pn-btn is-ghost" onClick={() => downloadXlsx(exportRows(s), 'invitados-weda.xlsx')}><Download size={16} aria-hidden="true" />Exportar</button>}
-            <button type="button" className="pn-btn is-ghost" disabled={!canGuests} aria-describedby={canGuests ? undefined : 'gl-op'} onClick={() => setImporting(true)}><Upload size={16} aria-hidden="true" />Importar</button>
-            <button type="button" className="pn-btn" disabled={!canGuests} aria-describedby={canGuests ? undefined : 'gl-op'} onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />Agregar invitado</button>
+            {st.total > 0 && <button type="button" className="pn-btn is-ghost" onClick={() => downloadXlsx(exportRows(s), 'invitados-weda.xlsx')}><Download size={16} aria-hidden="true" /><span className="gl-btn-txt">Exportar</span></button>}
+            <button type="button" className="pn-btn is-ghost gl-imp" disabled={!canGuests} aria-describedby={canGuests ? undefined : 'gl-op'} onClick={() => setImporting(true)}><Upload size={16} aria-hidden="true" /><span className="gl-btn-txt">Importar</span></button>
+            <button type="button" className="pn-btn gl-add" disabled={!canGuests} aria-describedby={canGuests ? undefined : 'gl-op'} onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /><span className="gl-btn-txt">Agregar<span className="gl-btn-long"> invitado</span></span></button>
           </div>
         )}
       </header>
@@ -147,12 +147,13 @@ function GuestsModule() {
       {vista === 'mesas' ? null : (
         <>
       {/* Los totales aparecen cuando hay invitados (refinamiento 2026-11-27: en cero solo hacían ruido). */}
-      {st.total > 0 && <ul className="gl-stats" aria-label="Resumen de invitados">
-        <li><span>Total en lista</span><strong>{st.total}</strong><small>{st.total === 1 ? 'Invitado' : 'Invitados'}</small></li>
-        <li><span>Confirmados</span><strong>{st.confirmed}</strong><small>de {st.total} {st.total === 1 ? 'invitado' : 'invitados'}</small></li>
-        <li><span>Sin responder</span><strong>{st.pending}</strong><small>{st.declined > 0 ? `${st.declined} no ${st.declined === 1 ? 'asiste' : 'asisten'}` : 'Todavía sin respuesta'}</small></li>
-        <li><span>Con restricción</span><strong>{withRestr}</strong><small>Menú especial</small></li>
-      </ul>}
+      {/* Números que filtran al tocarlos (docs/auditoria-ux-mobile-2026-12-01.md §5). */}
+      {st.total > 0 && <div className="gl-nums" role="group" aria-label="Filtrar por respuesta">
+        {([['all', 'Total', st.total], ['confirmed', 'Confirmados', st.confirmed], ['pending', 'Sin responder', st.pending], ['declined', 'No asisten', st.declined]] as const).map(([v, l, n]) => (
+          <button key={v} type="button" className={`gl-num is-${v}${fStatus === v ? ' on' : ''}`} aria-pressed={fStatus === v} onClick={() => setFStatus(v)}><strong>{n}</strong><span>{l}</span></button>
+        ))}
+      </div>}
+      {st.total > 0 && withRestr > 0 && <p className="gl-restr-note"><UtensilsCrossed size={14} aria-hidden="true" />{withRestr} con menú especial</p>}
 
       {st.total === 0 && !canGuests ? (
         <fieldset className="pn-readonly" disabled aria-describedby="gl-op">
