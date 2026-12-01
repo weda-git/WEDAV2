@@ -3546,3 +3546,105 @@ body:has(.pn-app) { background: var(--wd-bg, #f5efe6); }
 .pn-app .gl-tabs { background: #ece4d6; }
 .pn-app .gl-tabs button.on { background: var(--wd-deep) !important; color: #fff !important; }
 .pn-app .gl-tabs button.on .pn-count { background: rgb(255 255 255 / .22); color: #fff; }
+
+/* =========================================================================
+   Panel claro (2026-12-01, segunda ronda): base BLANCA (no crema), un solo color de marca —el verde Weda— con sus tonos,
+   sin violeta. Las superficies se separan con sombras suaves. Ámbar para lo que falta y rosado para «No asiste».
+   ========================================================================= */
+.pn-app, .pn-dialog {
+  --wd-bg: #ffffff; --wd-card: #ffffff; --wd-line: #ecebe6; --wd-ink: #2f3326; --wd-mute: #77786d;
+  --wd-deep: #747453; --wd-deep-h: #646446;           /* verde Weda */
+  --wd-sage: #eef0e4; --wd-sage-ink: #56603a;          /* tono claro del verde Weda */
+  --wd-lilac: #eef0e4; --wd-lilac-ink: #56603a;        /* el lila pasa a ser verde */
+  --wd-shadow: 0 1px 2px rgb(40 42 30 / .05), 0 6px 20px rgb(40 42 30 / .06);
+}
+body:has(.pn-app), .pn-app { background: #fff; }
+@media (min-width: 1024px) {
+  body:has(.pn-app), .pn-app, .pn-app .pn-main { background: #fff; }
+  .pn-side { background: #f8f8f5; border-right-color: #ecebe6; }
+  .pn-app .pn-top { background: rgb(255 255 255 / .95); border-bottom-color: #ecebe6; }
+  .pn-app .pn-nav-link:hover, .pn-subnav-link:hover { background: #efefea; }
+  .pn-subnav-link[aria-current='page'] { background: var(--wd-sage); color: var(--wd-sage-ink); }
+}
+@media (max-width: 1023px) {
+  .pn-app .pn-top { background: rgb(255 255 255 / .95); }
+  .pn-side { background: rgb(255 255 255 / .96); }
+  .pn-app .pn-nav-link[aria-current='page'] { background: var(--wd-sage); color: var(--wd-sage-ink); }
+}
+/* Tarjetas blancas separadas por sombra, no por un fondo de color. */
+.pn-app .ml-card, .pn-app .cb-table, .pn-app .cb-stats, .pn-app .mc-card, .pn-app .hs, .pn-app .hm-tile, .pn-app .gl-stats li,
+.pn-app .ed-card, .pn-app .rg-pack, .pn-app .gl-list { background: #fff; border-color: #efeee9; box-shadow: var(--wd-shadow); }
+.pn-app .mc-card:first-child { background: #fff; border-color: #efeee9; }
+.pn-app .cb-head { background: #fafaf7; }
+.pn-app .ml-search, .pn-app .ml-cur, .pn-app .ml-ideas, .pn-app .cb-search, .pn-app .cb-tpl-btn { background: #fff; border-color: #e6e5df; }
+.pn-app .cb-seg, .pn-app .pn-switch { background: #f1f1ec; }
+.pn-app .pn-btn.is-ghost { background: #fff; border-color: #dedcd4; }
+.pn-app .pn-btn:disabled { background: #efefea !important; border-color: #efefea !important; color: #9c9c92 !important; }
+.pn-app .gl-stats li:nth-child(n) { background: #fff; border-color: #efeee9; }
+.pn-app .gl-stats li:nth-child(1) strong { color: var(--wd-deep); }
+.pn-app .pn-opnotice { background: var(--wd-sage); border-color: #dfe3cd; color: #3f4728; }
+.pn-app .pn-opnotice svg { color: var(--wd-sage-ink); }
+
+/* «Agregar» del catálogo: el botón se veía blanco sobre blanco (la regla del verde le ganaba solo al color del texto). */
+.pn-app .gc-action:not(.is-ghost) { background: var(--wd-deep) !important; border-color: var(--wd-deep) !important; color: #fff !important; }
+.pn-app .gc-action.is-ghost { background: var(--wd-sage) !important; border-color: #dfe3cd !important; color: var(--wd-sage-ink) !important; }
+
+/* ---------- Inicio: bienvenida en verde Weda claro, con un ícono; el paso que sigue en verde Weda. ---------- */
+.pn-app .hx-hero.hx-warm { gap: 14px; padding: 18px; border: 0; border-radius: 22px; background: var(--wd-sage); box-shadow: none; }
+.hx-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--wd-deep); color: #fff; }
+.hx-warm .hx-hero-copy { padding-right: 0; }
+.hx-warm h1 span { color: var(--wd-deep); }
+.hx-date { background: #fff; }
+.pn-app .hs-item.is-current { background: var(--wd-deep); box-shadow: 0 10px 24px rgb(116 116 83 / .3); }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { color: var(--wd-deep) !important; }
+.pn-app .hs-item.is-done .hs-mark { background: var(--wd-deep); }
+.pn-app .hs-item.is-done:not(:last-child)::after { background: #c3c7ab; }
+.pn-app .hs-item.is-next .hs-mark { background: #f3f3ef; }
+.pn-app .hs-ring-fill { stroke: var(--wd-deep); }
+
+/* ---------- Pestañas de Regalos: un grupo de 4 botones parejos; el activo en verde Weda. Sin rayas. ---------- */
+.pn-app .pn-tabs.rg-tabs { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px; padding: 4px; border: 0; border-radius: 14px; background: #f1f1ec; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.pn-app .pn-tabs.rg-tabs button { min-height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 10px; font-size: 15px; color: #5f6055; background: transparent; }
+.pn-app .pn-tabs.rg-tabs button:hover { background: #e7e7e0; color: var(--wd-ink); }
+.pn-app .pn-tabs.rg-tabs button.on { background: var(--wd-deep); color: #fff; font-weight: 500; box-shadow: 0 2px 8px rgb(116 116 83 / .3); }
+.pn-app .pn-tabs.rg-tabs button .pn-dot-todo { background: #d7a24a; }
+@media (max-width: 760px) {
+  .pn-app .pn-tabs.rg-tabs { grid-template-columns: auto auto auto 1fr; width: 100%; gap: 2px; padding: 3px; }
+  .pn-app .pn-tabs.rg-tabs button { min-height: 42px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+}
+
+/* ---------- Catálogo ---------- */
+/* «Packs armados / Regalos individuales»: dos mitades parejas, a todo el ancho. */
+.pn-app .rg-catalog .rg-section-head .rg-head-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; width: 100%; }
+.pn-app .rg-catalog .pn-switch { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 460px; }
+.pn-app .rg-catalog .pn-switch button { justify-content: center; text-align: center; }
+@media (max-width: 760px) {
+  .pn-app .rg-catalog .rg-section-head .rg-head-actions { grid-template-columns: 1fr; }
+  .pn-app .rg-catalog .pn-switch { max-width: none; }
+  .rg-cat-right { margin-left: 0; }
+  .rg-cat-right .rg-create { width: 100%; justify-content: center; }
+}
+/* Packs como globos: la foto arriba con las puntas redondeadas y el texto abajo, con la cantidad como etiqueta. */
+.pn-app .rg-pack { padding: 10px; border-radius: 22px; }
+.pn-app .rg-pack-cover.is-photo { min-height: 0; aspect-ratio: 16 / 9; padding: 10px; border-radius: 16px; align-items: flex-start; }
+.pn-app .rg-pack-cover.is-photo::before { display: none; }
+.pn-app .rg-pack-body { gap: 6px; padding: 14px 8px 6px; }
+.rg-pack-count { justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--wd-sage); color: var(--wd-sage-ink); font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.pn-app h3.rg-pack-title { margin: 4px 0 0; font-size: 20px !important; line-height: 1.2 !important; color: var(--wd-ink); }
+.pn-app .rg-pack .rg-text { margin: 0; color: var(--wd-mute); }
+.pn-app .rg-pack-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.pn-app .rg-pack-actions .pn-btn.is-ghost { background: transparent; border-color: transparent; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; color: var(--wd-ink); }
+.pn-app .rg-pack.is-on { box-shadow: 0 0 0 2px var(--wd-deep), var(--wd-shadow); }
+
+/* ---------- Moneda y cobro: la cuenta que falta se marca al elegir la moneda. ---------- */
+.mc-acc { transition: box-shadow .3s, background-color .3s; border-radius: 14px; }
+.mc-acc.is-attention { background: #fbf6ea; box-shadow: 0 0 0 2px #e4c88c; }
+@media (prefers-reduced-motion: reduce) { .mc-acc { transition: none; } }
+@media (max-width: 760px) {
+  .pn-app .pn-tabs.rg-tabs { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .pn-app .pn-tabs.rg-tabs button { padding: 0 9px; font-size: 13px; }
+  .rg-tab-n { display: none; }
+  .pn-app .rg-catalog .pn-switch button { padding: 0 6px; font-size: 14px; white-space: nowrap; }
+}
+.rg-tab-short { display: none; }
+@media (max-width: 420px) { .rg-tab-long { display: none; } .rg-tab-short { display: inline; } .pn-app .pn-tabs.rg-tabs button { padding: 0 12px; font-size: 14px; } }
