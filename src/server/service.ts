@@ -9,7 +9,8 @@ import { newId, newToken, RateLimiter, sha256 } from './security';
 import type { Accounts, Authenticated } from './accounts';
 import type { ServerConfig } from './config';
 import { cleanCbu, emptyState, FREE_AMOUNT_LABEL, isEmail, maskAlias, maskCbu, MAX_AMOUNT, MIN_AMOUNT, slugify, strongPassword, validateAlias, validateCbu } from '@/lib/weda/logic';
-import { planById, isPlanId, normalizePlanId, operates, planForOperation, planRank, TRIAL_DAYS, type Access, type Operation } from '@/lib/weda/plans';
+import { planById, isPlanId, normalizePlanId, operates, planForOperation, planRank, publishes, TRIAL_DAYS, type Access, type Operation } from '@/lib/weda/plans';
+import { hasPayout } from '@/lib/weda/publish';
 import type { Guest, PlanId } from '@/lib/weda/types';
 import type { SiteData } from '@/lib/weda/site-model';
 import { MARKETING_CONSENT_VERSION } from '@/lib/weda/consent';
@@ -414,14 +415,24 @@ export class Service {
   }
 
   async publish(userId: string) {
-    return (await this.publishWedding((await this.ensureWedding(userId))['id'] as string));
+    return (await this.publishWedding((await this.ensureWedding(userId))['id'] as string, { requirePayout: true }));
+  }
+
+  /**
+   * Sin la cuenta de cada moneda que muestra la lista no se publica una lista de regalos (decisión de la dueña, 2026-11-29): los invitados no
+   * sabrían a dónde transferir. Se exige al publicar y antes de cobrar el plan; no al confirmarse un pago (ese ya se cobró y se publica igual).
+   */
+  private async assertPayoutReady(wid: string, planId: PlanId, draft?: DraftState) {
+    if (!publishes(planId, 'gifts')) return;
+    const d = draft ?? (await this.withPayout(JSON.parse(((await this.db.get('SELECT draft FROM weddings WHERE id = ?', wid)) as Row)['draft'] as string) as DraftState, wid));
+    if (d.gifts.items.length > 0 && !hasPayout(d)) throw conflict('payout_required');
   }
 
   /**
    * Publica (o publica los cambios de) una celebración. La usan la pareja y, al confirmarse un pago, el propio servidor (BR-01: contratar y publicar
    * son un único momento). Todo o nada: si falla, no escribe y se puede reintentar sin volver a cobrar (DP-25).
    */
-  private async publishWedding(wid: string) {
+  private async publishWedding(wid: string, opts: { requirePayout?: boolean } = {}) {
     return this.db.tx('weda', async () => {
       const w = (await this.db.get('SELECT * FROM weddings WHERE id = ?', wid)) as Row;
       const draft = (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid));
@@ -429,6 +440,7 @@ export class Service {
       // Con el trial vencido solo se publica contratando: con la compuerta, la orden pagada ya saca de la pausa; sin ella, no se publica (BR-64).
       (await this.assertNotPaused(wid));
       const planId = (await this.entitledPlan(wid, draft.planId));
+      if (opts.requirePayout) (await this.assertPayoutReady(wid, planId, draft));
       let slug = w['slug'] as string | null;
       if (!slug) {
         const base = slugify(draft.couple.first, draft.couple.second) || 'casamiento';
@@ -794,6 +806,7 @@ export class Service {
     const w = (await this.ensureWedding(userId));
     const plan = planById(planIdRaw)!;
     (await this.assertNoPlanChange(w['id'] as string, plan.id));
+    (await this.assertPayoutReady(w['id'] as string, plan.id));
     const id = newId('ord');
     const t = now();
     (await this.db.run("INSERT INTO orders (id,wedding_id,plan_id,amount,status,created_at,updated_at) VALUES (?,?,?,?,'pending',?,?)", id, w['id'] as string, plan.id, plan.price, t, t));
@@ -838,6 +851,7 @@ export class Service {
       const wid = w['id'] as string;
       const plan = planById(planIdRaw)!;
       (await this.assertNoPlanChange(wid, plan.id));
+      (await this.assertPayoutReady(wid, plan.id));
       // Sin mejoras ni cobros adicionales (D-05): se cobra el precio completo del plan, una sola vez.
       const amount = plan.price;
       const open = (await this.db.get("SELECT id FROM orders WHERE wedding_id = ? AND plan_id = ? AND amount = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1", wid, plan.id, amount)) as Row | undefined;

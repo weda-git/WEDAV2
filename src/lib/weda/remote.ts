@@ -475,6 +475,7 @@ export const ERROR_TEXT: Record<string, string> = {
   already_paid: 'Ese plan ya está pagado.',
   incomplete: 'Completá los nombres de la pareja para publicar.',
   no_plan: 'Elegí un plan para publicar.',
+  payout_required: 'Para publicar tu lista de regalos, cargá la cuenta de cada moneda en «Moneda y cobro».',
   invalid_or_expired_token: 'El enlace venció o ya se usó. Pedí uno nuevo.',
   too_many_requests: 'Hiciste demasiados pedidos seguidos. Esperá un rato y probá de nuevo.',
   invalid_alias: 'El alias tiene entre 6 y 20 caracteres: letras, números, puntos o guiones.',
