@@ -3366,3 +3366,9 @@ body:has(.pn-app) { background: #f6f6f3; }
   .pn-app .cb-tpl-btn .cb-tpl-long, .pn-app .cb-tpl-btn .cb-tpl-short { display: none; }
   .pn-app .cb-tools-row .cb-seg button { min-height: 34px; padding: 0 10px; font-size: 13px; }
 }
+
+/* Cuenta abierta encima de la landing (2026-12-01): la portada sigue viva de fondo, oscurecida; nada se recarga. */
+.pn-flow.is-overlay { position: fixed; inset: 0; z-index: 80; min-height: 0; overflow-y: auto; background: transparent; animation: pn-ov-in .22s ease-out; }
+.pn-flow.is-overlay .pn-flow-veil { pointer-events: auto; }
+@keyframes pn-ov-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pn-flow.is-overlay { animation: none; } }

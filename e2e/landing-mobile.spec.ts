@@ -90,7 +90,7 @@ test.describe('Landing · celular 390 px', () => {
     for (let i = 0; i < 2; i++) {
       const card = cards.nth(i);
       const cta = card.getByRole('link', { name: 'Empezar', exact: true });
-      await expect(cta).toHaveAttribute('href', '/crear/cuenta');
+      await expect(cta).toHaveAttribute('href', '/?cuenta=crear');   // el registro se abre encima de la landing (2026-12-01)
       const m = await card.evaluate(c => { const cr = c.getBoundingClientRect(), b = c.querySelector('.pl-cta')!.getBoundingClientRect(); return { gapBottom: cr.bottom - b.bottom, btnH: b.height, btnW: b.width, cardW: cr.width }; });
       expect(m.gapBottom).toBeLessThan(40);                 // «Empezar» cierra la tarjeta
       expect(m.btnH).toBeGreaterThanOrEqual(44); expect(m.btnW).toBeGreaterThan(m.cardW * 0.8);   // a todo el ancho en celular
