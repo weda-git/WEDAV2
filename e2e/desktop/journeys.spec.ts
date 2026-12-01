@@ -18,7 +18,7 @@ test.describe('Perfil A · pareja apurada: de la landing al panel en el menor n�
     await page.goto('/', { waitUntil: 'networkidle' });
     // La acción principal de la landing lleva al registro.
     await page.getByRole('link', { name: 'Crear mi evento' }).first().click();
-    await expect(page).toHaveURL(/\/crear\/cuenta/);
+    await expect(page).toHaveURL(/cuenta=crear/);   // se abre encima de la landing, sin recargarla (2026-12-01)
     await page.fill('#ac-email', 'apurados@example.com');
     await page.fill('#ac-pass', 'Clave1234');
     await page.getByRole('button', { name: 'Registrarme', exact: true }).click();

@@ -53,16 +53,19 @@ export function FloatNav({ onLanding = false, back = false }: { onLanding?: bool
           </div>
         ) : (
           <div className="float-pill float-right">
-            <Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="float-link float-desktop">Iniciar sesión</Link>
-            <Link to="/crear/cuenta" className="float-cta">Crear mi evento</Link>
+            {onLanding
+              ? <><Link to="/" search={{ cuenta: 'ingresar' }} resetScroll={false} className="float-link float-desktop">Iniciar sesión</Link>
+                <Link to="/" search={{ cuenta: 'crear' }} resetScroll={false} className="float-cta">Crear mi evento</Link></>
+              : <><Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="float-link float-desktop">Iniciar sesión</Link>
+                <Link to="/crear/cuenta" className="float-cta">Crear mi evento</Link></>}
             <button type="button" className="float-burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls="float-menu" onClick={() => setOpen(o => !o)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
         )}
       </nav>
       <div id="float-menu" ref={panelRef} className="float-menu" hidden={!open}>
         <Link to="/encontrar" className="menu-row" onClick={close}><span className="menu-tile"><Gift size={30} strokeWidth={1.4} /></span><span><small>Para invitados</small><strong>Hacé un regalo</strong></span></Link>
-        <Link to="/crear/cuenta" className="menu-row" onClick={close}><span className="menu-tile"><CalendarHeart size={30} strokeWidth={1.4} /></span><span><small>Para novios</small><strong>Crear mi evento</strong></span></Link>
-        <Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="menu-row" onClick={close}><span className="menu-tile"><LogIn size={30} strokeWidth={1.4} /></span><span><small>Ya tengo cuenta</small><strong>Iniciar sesión</strong></span></Link>
+        <Link {...(onLanding ? { to: '/', search: { cuenta: 'crear' as const }, resetScroll: false } : { to: '/crear/cuenta' })} className="menu-row" onClick={close}><span className="menu-tile"><CalendarHeart size={30} strokeWidth={1.4} /></span><span><small>Para novios</small><strong>Crear mi evento</strong></span></Link>
+        <Link {...(onLanding ? { to: '/', search: { cuenta: 'ingresar' as const }, resetScroll: false } : { to: '/crear/cuenta', search: { modo: 'ingresar' as const } })} className="menu-row" onClick={close}><span className="menu-tile"><LogIn size={30} strokeWidth={1.4} /></span><span><small>Ya tengo cuenta</small><strong>Iniciar sesión</strong></span></Link>
       </div>
     </header>
   );

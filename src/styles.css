@@ -1686,3 +1686,10 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
   .closing-section h2 { text-align: center; max-width: 14ch; margin-inline: auto; }
   .closing-actions { justify-content: center; }
 }
+
+/* Landing (2026-12-01): los títulos de las tres tarjetas, más finos (en compu y celular); en el celular, «Todo para compartir su casamiento.» en un renglón.
+   Le ganan a la regla global de títulos (typography.css, con !important). */
+.products-section .feat-card h3 { font-weight: 400 !important; }
+@media (max-width: 767px) {
+  .products-section .feat-head h2 { max-width: none; white-space: nowrap; font-size: min(5.5vw, 26px) !important; letter-spacing: -.02em !important; text-wrap: nowrap; }
+}
