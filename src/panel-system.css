@@ -167,3 +167,65 @@
 .pn-app .mc-kicker { margin-bottom: 4px !important; }
 .pn-app .mc-title { margin-bottom: 12px !important; }
 @media (min-width: 1024px) { .pn-app .cb-sum-totals strong { font-size: 34px; } }
+
+/* =========================================================================
+   Invitados y Mesas (etapa 4)
+   ========================================================================= */
+/* Aviso de plan: una fila con candado y el enlace a la derecha. */
+.pn-app .pn-opnotice { display: flex !important; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px !important; border-radius: var(--ws-r-ctl) !important; background: var(--ws-bg-2) !important; border: 1px solid var(--ws-line) !important; color: var(--ws-ink) !important; }
+.pn-app .pn-opnotice p { flex: 1; margin: 0; font-size: 14px; }
+.pn-app .pn-opnotice .pn-link { flex: none; white-space: nowrap; font-size: 14px; }
+.pn-app .pn-opnotice svg { color: var(--ws-ink-2) !important; }
+/* Cabecera: en celular «Importar» y «Exportar» solo con ícono; «Agregar invitado» queda con texto. */
+.pn-app .pn-page-head.is-compact { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pn-app .gl-actions { display: flex; gap: 8px; margin: 0; }
+@media (max-width: 760px) {
+  .pn-app .gl-actions .pn-btn.is-ghost { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .pn-app .gl-actions .pn-btn.is-ghost .gl-btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pn-app .gl-actions .gl-add { padding: 0 14px; }
+}
+/* Números que filtran. */
+.gl-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.gl-num { display: grid; gap: 2px; justify-items: start; padding: 10px 10px 9px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-ctl); background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.gl-num strong { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ws-ink); }
+.gl-num span { font-size: 12px; line-height: 1.2; color: var(--ws-ink-2); }
+.gl-num.on { border-color: var(--ws-ink); box-shadow: inset 0 0 0 1px var(--ws-ink); }
+.gl-num.is-confirmed strong { color: #3a5a2a; }
+.gl-num.is-declined strong { color: var(--ws-red); }
+.gl-num:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+.gl-restr-note { display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+/* Filas de invitados más bajas. */
+.pn-app .gl-row { padding-top: 10px !important; padding-bottom: 10px !important; }
+.pn-app .gl-row .pn-avatar { width: 36px; height: 36px; font-size: 14px; }
+.pn-app .gl-list { border-radius: var(--ws-r-card) !important; }
+/* Lista / Mesas: segmentado a todo el ancho. */
+.pn-app .gl-tabs { display: grid !important; grid-template-columns: 1fr 1fr; }
+.pn-app .gl-tabs button { justify-content: center; }
+/* Mesas: la mesa en una tarjeta baja con su ocupación en una línea. */
+.pn-app .mg-head { margin-bottom: 0 !important; }
+.pn-app .mg-head .pn-muted { font-size: var(--ws-t-2); }
+.mg-occ-line { margin: 2px 0 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
+.pn-app .mg-card { gap: 10px !important; padding: 12px 14px !important; border-radius: var(--ws-r-card) !important; }
+.pn-app .mg-seat { min-height: 40px; }
+@media (max-width: 760px) { .gl-num strong { font-size: 18px; } .gl-num { padding: 8px; } }
+/* Cabecera de Invitados: título y botones en una sola fila. */
+@media (max-width: 760px) {
+  .pn-app .pn-page-head.is-compact { flex-wrap: nowrap; }
+  .pn-app .pn-page-head.is-compact > div:first-child { flex: 1; min-width: 0; }
+  .pn-app .gl-actions .gl-add .gl-btn-txt { font-size: 14px; }
+  .pn-app .gl-actions .gl-add { min-height: 40px; }
+  .pn-app .gl-actions .pn-btn.is-ghost { width: 40px; min-width: 40px; min-height: 40px; }
+}
+.pn-app .gl-row .gl-sub { font-size: 13px; }
+@media (max-width: 760px) {
+  .pn-app .pn-page-head.is-compact > div:first-child { flex: 0 0 auto; }
+  .pn-app .pn-page-head.is-compact .gl-actions { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+  .pn-app .gl-actions .gl-add .gl-btn-txt { white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .gl-btn-long { display: none; }
+  .pn-app .gl-actions .gl-add { padding: 0 12px; gap: 4px; }
+  .pn-app .gl-actions .gl-add, .pn-app .gl-actions .pn-btn { flex: none; }
+  .pn-app .pn-page-head.is-compact .gl-actions { flex: none; }
+}
+@media (max-width: 760px) { .pn-app .gl-actions .gl-add { width: auto !important; min-width: 0 !important; } .pn-app .gl-actions { width: auto !important; } }
