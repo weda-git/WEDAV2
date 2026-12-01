@@ -81,18 +81,18 @@ test('WhatsApp: el alta lo pide (y la fecha), quien regala lo deja y la pareja l
   // CA-4: la pareja le agradece por WhatsApp con el mensaje listo; queda «Agradecido».
   await page.goto('/panel/regalos', { waitUntil: 'networkidle' });
   await page.getByRole('tab', { name: /Aportes/ }).click();
-  const thank = page.getByRole('link', { name: /Agradecer por WhatsApp/ });
+  const thank = page.getByRole('link', { name: /WhatsApp a Nora/ });
   await expect(thank).toBeVisible();
   const href = new URL((await thank.getAttribute('href'))!);
   expect(href.pathname).toBe('/5491166667777');
   expect(href.searchParams.get('text')).toBe('¡Hola, Nora! Muchas gracias a vos y a Los primos Díaz por regalarnos Excursión en barco. Nos hizo muy felices. Ana y Leo');
-  await expect(page.getByText('Regalo grupal · de parte de')).toBeVisible();
+  await expect(page.getByText('De parte de Los primos Díaz')).toBeVisible();
   expect((await (await page.request.get('/api/contributions')).json()).contributions[0]).toMatchObject({ groupNames: 'Los primos Díaz', message: '¡Que sean muy felices!' });
   await shot(page, '4-agradecer');
   await context.route('https://wa.me/**', r => r.fulfill({ status: 200, body: 'wa' }));
   const [popup] = await Promise.all([page.waitForEvent('popup'), thank.click()]);
   await popup.close();
-  await expect(page.getByText('Agradecido')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Agradecido/ })).toBeVisible();
   await expect.poll(async () => (await (await page.request.get('/api/contributions')).json()).contributions[0].thankedAt).not.toBeNull();
   await shot(page, '5-agradecido');
 });

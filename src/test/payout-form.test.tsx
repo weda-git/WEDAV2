@@ -30,13 +30,13 @@ describe('cambiar los datos de cobro', () => {
     expect(screen.queryByLabelText('Tu clave actual')).toBeNull();
   });
 
-  it('confirma mostrando lo anterior enmascarado y lo nuevo completo; con la clave guarda', async () => {
+  it('confirma mostrando lo anterior y lo nuevo completos (sin enmascarar, 2026-11-29); con la clave guarda', async () => {
     change.mockResolvedValue({ ok: true });
     const onDone = setup();
     type('Alias', 'Nuevo.Alias.MP');
     type(/CBU/, '');
     click('Revisar');
-    expect(screen.getByText('an•••mp · CBU ••••7370')).toBeInTheDocument();
+    expect(screen.getByText('ana.leo.mp · CBU 0170099220000067797370')).toBeInTheDocument();
     expect(screen.getByText('nuevo.alias.mp')).toBeInTheDocument();
     click('Confirmar cambio');
     expect(screen.getByText('Escribí tu clave actual.')).toBeInTheDocument();

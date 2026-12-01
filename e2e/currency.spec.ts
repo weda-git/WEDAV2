@@ -22,17 +22,16 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   // CA-2, CA-3: en la lista, los dos precios; el segundo regalo ya no pregunta.
   await page.getByRole('button', { name: 'Agregar Cena frente al mar a tu lista' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('tab', { name: /Mis regalos/ }).click();
+  await page.getByRole('tab', { name: /Mi lista/ }).click();
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Excursión en barco' }) });
   await expect(card).toContainText('$ 250.000');
   await expect(card).toContainText('US$ 170');
   await shot(page, '2-lista');
-  // Cambiar: el chip abre el mismo selector, con la moneda actual.
+  // Cambiar: la moneda lleva a «Moneda y cobro», con la actual elegida.
   await page.getByRole('button', { name: /Moneda de tu lista: Pesos y dólares/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Moneda de tu lista' })).toContainText('Moneda actual');
-  await page.waitForTimeout(500);
+  await expect(page.getByRole('radio', { name: 'Ambas monedas (ARS y USD)' })).toHaveAttribute('aria-checked', 'true');
   await shot(page, '3-cambiar');
-  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: /Mi lista/ }).click();
   // Regalo propio con «Las dos»: el otro monto se completa redondeado.
   await page.getByRole('button', { name: 'Crear regalo' }).first().click();
   const form = page.getByRole('dialog', { name: 'Crear un regalo propio' });
@@ -42,10 +41,9 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   await form.getByLabel('Nombre del regalo').fill('Auriculares');
   await form.getByRole('button', { name: 'Agregar a mi lista' }).click();
   // CA-6: una pestaña de cuenta por moneda.
-  await page.getByRole('tab', { name: /Cobro/ }).click();
-  await expect(page.getByRole('tab', { name: /Cuenta en pesos/ })).toBeVisible();
-  await page.getByRole('tab', { name: /Cuenta en dólares/ }).click();
-  await expect(page.getByRole('heading', { name: 'Transferencia en dólares' })).toBeVisible();
+  await page.getByRole('tab', { name: /Moneda y cobro/ }).click();
+  await expect(page.getByRole('region', { name: 'Cuenta en pesos' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Cuenta en dólares' })).toBeVisible();
   await shot(page, '5-cobro');
 
   // Publicada y con las dos cuentas (la primera carga no pide clave), el invitado elige la moneda.

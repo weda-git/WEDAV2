@@ -261,7 +261,7 @@ test.describe('Perfil D/E Â· regalos: elegir, quitar y ver el resultado en la pÃ
     await page.getByRole('tab', { name: 'CatÃ¡logo' }).click();
     await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: 'Agregar' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Agregaste 8 regalos.' })).toBeVisible();
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     await page.getByRole('button', { name: 'Quitar Pasaje luna de miel' }).click();
     await expect.poll(async () => (await stored(page)).gifts.items.length).toBe(7);
     await openPreview(page);
@@ -286,7 +286,7 @@ test.describe('Perfil D/E Â· regalos: elegir, quitar y ver el resultado en la pÃ
     await dlg.getByLabel(/Monto|Valor/).first().fill('45.000');
     await dlg.getByRole('button', { name: /Crear|Guardar|Agregar/ }).last().click();
     await expect(dlg).toHaveCount(0);
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     await expect(page.getByRole('heading', { name: 'Clases de tango' })).toBeVisible();
     await page.getByRole('button', { name: 'Quitar Clases de tango' }).click();
     await expect(page.getByRole('heading', { name: 'Clases de tango' })).toHaveCount(0);
@@ -463,7 +463,7 @@ test.describe('Persistencia y datos extremos', () => {
     await dlg.getByLabel(/Monto|Valor/).first().fill('30000');
     await dlg.getByRole('button', { name: /Crear|Guardar|Agregar/ }).last().click();
     await expect(dlg).toHaveCount(0);
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     await expect(page.getByText('<b>Cena</b>', { exact: false }).first()).toBeVisible();
     expect(await page.locator('.rg-card b, .pn-gcard b').count()).toBe(0);
     const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));

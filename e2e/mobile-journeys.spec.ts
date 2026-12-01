@@ -20,7 +20,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Agregaste 8 regalos.' })).toBeVisible();
     await expect(pack.getByText('En tu lista')).toBeVisible();
 
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     const cards = page.getByRole('list', { name: /Regalos de tu lista/ }).getByRole('listitem');
     await expect(cards).toHaveCount(8);
     await expect(page.getByRole('heading', { name: 'Pasaje luna de miel' })).toBeVisible();
@@ -28,7 +28,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     // Quitar uno actualiza la lista al instante; «Deshacer» lo devuelve.
     await page.getByRole('button', { name: 'Quitar Pasaje luna de miel' }).click();
     await expect(cards).toHaveCount(7);
-    await expect(page.getByRole('heading', { name: 'Mis regalos (7)' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Mi lista (7)' })).toBeVisible();
     await page.getByRole('button', { name: 'Deshacer' }).click();
     await expect(cards).toHaveCount(8);
     await page.getByRole('button', { name: 'Quitar Pasaje luna de miel' }).click();
@@ -48,26 +48,25 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await nav(page, 'Regalos').click();
     await page.getByRole('tab', { name: 'Catálogo' }).click();
     await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Hogar', exact: true }) }).getByRole('button', { name: 'Agregar' }).click();
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     // Falta el alias, pero no bloquea: el aviso lo explica y se puede seguir.
     await expect(page.getByRole('region', { name: 'Cargá tu cuenta' })).toBeVisible();   // banner del alias, con 3 regalos o más (2026-11-23)
-    await page.getByRole('tab', { name: /Cobro/ }).click();
-    await expect(page.getByRole('region', { name: 'Transferencia en pesos' }).getByText('Sin configurar')).toBeVisible();
+    await page.getByRole('tab', { name: /Moneda y cobro/ }).click();
+    await expect(page.getByRole('region', { name: 'Cuenta en pesos' }).getByText('Falta cargarla')).toBeVisible();
 
     // Se puede seguir sin completar el cobro.
     await nav(page, 'Tu sitio').click();
     await expect(page.getByRole('heading', { name: 'Tu sitio' })).toBeVisible();
     await nav(page, 'Regalos').click();
 
-    // El alias se guarda mientras se escribe (sin botón «Guardar»).
-    await page.getByRole('tab', { name: /Cobro/ }).click();
-    await page.getByRole('region', { name: 'Transferencia en pesos' }).getByRole('button', { name: 'Configurar' }).click();
-    await page.getByRole('dialog').getByLabel('Alias').fill('lucia.violeta');
-    // Desde el 2026-11-07 se revisa y se confirma (la primera vez no pide la clave).
-    await page.getByRole('dialog').getByRole('button', { name: 'Revisar' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
-    await expect(page.getByRole('region', { name: 'Transferencia en pesos' }).getByText('Configurada')).toBeVisible();
-    await page.getByRole('tab', { name: /Mis regalos/ }).click();
+    // La cuenta se carga a la vista en «Moneda y cobro»: «Guardar cuenta» y se confirma (la primera vez no pide la clave).
+    await page.getByRole('tab', { name: /Moneda y cobro/ }).click();
+    const acc = page.getByRole('region', { name: 'Cuenta en pesos' });
+    await acc.getByLabel('Alias').fill('lucia.violeta');
+    await acc.getByRole('button', { name: 'Guardar cuenta' }).click();
+    await acc.getByRole('button', { name: 'Confirmar', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Cuenta en pesos' }).getByText('Configurada')).toBeVisible();
+    await page.getByRole('tab', { name: /Mi lista/ }).click();
     await expect(page.getByRole('list', { name: /Regalos de tu lista/ }).getByRole('listitem')).toHaveCount(8);
     await expect(page.getByRole('region', { name: 'Cargá tu cuenta' })).toHaveCount(0);
     await expect.poll(async () => (await stored(page)).gifts.alias).toBe('lucia.violeta');   // el guardado local es diferido

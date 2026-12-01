@@ -53,6 +53,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
     });
   };
   const summary = picked ? publishSummary(state, picked) : null;
+  const blocked = (summary?.blockers.length ?? 0) > 0;
   const live = !!pub && isLive(state);
   // Lo calcula el servidor al guardar: true = la página pública muestra una versión anterior; false = está al día; undefined = todavía no se sabe.
   const pending = remoteState.publication?.pendingChanges;
@@ -149,8 +150,13 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 {summary.published.length > 0 && (<><p className="pn-group-label">Se publica</p><ul className="pn-plan-items">{summary.published.map(i => <li key={i.feature}><Check size={16} strokeWidth={1.6} aria-hidden="true" /><span><strong>{i.label}</strong> · {i.detail}</span></li>)}</ul></>)}
                 {summary.empty.length > 0 && (<><p className="pn-group-label">Incluido, pero vacío</p><ul className="pn-plan-items is-plain">{summary.empty.map(i => <li key={i.feature}><span><strong>{i.label}</strong> · {i.detail}</span></li>)}</ul></>)}
                 {summary.drafts.length > 0 && (<><p className="pn-group-label">Queda como borrador</p><ul className="pn-plan-items is-plain">{summary.drafts.map(i => <li key={i.feature}><span><strong>{i.label}</strong> · {i.detail} Se publica desde el plan {i.plan}.</span></li>)}</ul></>)}
-                <p className="pn-group-label">Antes de publicar</p>
-                {summary.todo.length === 0
+                {summary.blockers.length > 0 && (<>
+                  <p className="pn-group-label">Para publicar, falta</p>
+                  <ul className="pn-plan-items is-plain pn-todo is-block">{summary.blockers.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>
+                  <p className="pn-hint">Tus invitados necesitan saber a qué cuenta transferir: sin esto no se puede publicar.</p>
+                </>)}
+                {!(summary.todo.length === 0 && summary.blockers.length > 0) && <p className="pn-group-label">Antes de publicar</p>}
+                {summary.todo.length === 0 && summary.blockers.length > 0 ? null : summary.todo.length === 0
                   ? <p className="pn-note">No te falta nada de lo que Weda puede verificar. Los detalles de estilo (fotos, galería, mensaje) son opcionales.</p>
                   : <ul className="pn-plan-items is-plain pn-todo">{summary.todo.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>}
                 {summary.todo.length > 0 && <p className="pn-hint">Son recomendaciones: hoy ninguna impide publicar y podés resolverlas cuando quieras.</p>}
@@ -176,12 +182,12 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
               {!online
                 ? <Link to="/crear/cuenta" className="pn-btn" onClick={onClose}>Crear cuenta para publicar</Link>
                 : otherPaid
-                  ? <button type="button" className="pn-btn" onClick={() => paidPlan && choose(paidPlan)}>Publicar {planById(paidPlan)?.name}</button>
+                  ? <button type="button" className="pn-btn" disabled={blocked} onClick={() => paidPlan && choose(paidPlan)}>Publicar {planById(paidPlan)?.name}</button>
                   : mustPay
-                  ? <button type="button" className="pn-btn" disabled={step === 'paying'} aria-busy={step === 'paying'} onClick={goPay}>
+                  ? <button type="button" className="pn-btn" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={goPay}>
                       {step === 'paying' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Un momento…</> : `Ir a pagar ${formatPrice(amount)}`}
                     </button>
-                  : <button type="button" className="pn-btn" disabled={step === 'paying'} aria-busy={step === 'paying'} onClick={pay}>
+                  : <button type="button" className="pn-btn" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={pay}>
                       {step === 'paying' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Publicando…</> : 'Publicar'}
                     </button>}
             </div>
