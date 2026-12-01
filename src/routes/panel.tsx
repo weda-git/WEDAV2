@@ -112,21 +112,27 @@ function PreviewDialog({ req, onClose }: { req: PreviewRequest; onClose: () => v
   const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
   const [device, setDevice] = useState<'mobile' | 'desktop'>(wide ? 'desktop' : 'mobile');
   const path = first === 'gifts' ? `${sitePath(s)}/regalos` : sitePath(s);
+  const plans = usePlans();
+  const live = isLive(s) && !!useRemote().user;
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
       {/* El foco entra al diálogo y no al iframe de la página: así Escape lo cierra y el teclado no queda atrapado dentro de la página embebida. */}
-      <DialogContent className={`pn-dialog is-pv is-${device}`} onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
-        <DialogTitle>Vista previa</DialogTitle>
-        <DialogDescription>Así recibe tu casamiento un invitado, con tus datos. Todavía no está publicado.</DialogDescription>
-        {wide && (
-          <div className="pn-pv-tools">
-            <div className="pn-switch is-small" role="group" aria-label="Cómo verla">
-              <button type="button" className={device === 'desktop' ? 'on' : ''} aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>Web</button>
+      <DialogContent className={`pn-dialog is-pv pv2 is-${device}`} onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
+        {/* Vista previa a pantalla completa (2026-12-01): una barra fina arriba y el sitio real, sin marcos que coman lugar. */}
+        <div className="pv2-bar">
+          <div className="pv2-id">
+            <DialogTitle>Así lo ven tus invitados</DialogTitle>
+            <DialogDescription className="pv2-url">{live ? 'Publicado' : 'Borrador'} · {typeof window !== 'undefined' ? window.location.host : 'weda.app'}{sitePath(s)}{first === 'gifts' ? '/regalos' : ''}</DialogDescription>
+          </div>
+          {wide && (
+            <div className="pn-switch is-small pv2-dev" role="group" aria-label="Cómo verla">
+              <button type="button" className={device === 'desktop' ? 'on' : ''} aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>Compu</button>
               <button type="button" className={device === 'mobile' ? 'on' : ''} aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>Celular</button>
             </div>
-          </div>
-        )}
-        <PreviewFrame path={path} device={device} {...(first === 'home' && req.anchor !== undefined ? { anchor: req.anchor } : {})} />
+          )}
+          {!live && <button type="button" className="pn-btn pv2-pub" onClick={() => { onClose(); plans.open(); }}><Heart size={16} aria-hidden="true" />Publicar</button>}
+        </div>
+        <div className="pv2-stage"><PreviewFrame path={path} device={device} {...(first === 'home' && req.anchor !== undefined ? { anchor: req.anchor } : {})} /></div>
       </DialogContent>
     </Dialog>
   );

@@ -377,3 +377,54 @@
 .mc-sum dl > div { grid-template-columns: 70px minmax(0, 1fr); }
 .mc-sum dd.is-mono { overflow-wrap: normal; word-break: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-sum dl { flex: 1; }
+
+/* =========================================================================
+   Ronda 3 (2026-12-01)
+   ========================================================================= */
+/* Packs: cada uno englobado en su tarjeta con borde fino, como un aviso de Airbnb. */
+.pn-app .rg-pack.ab-card { padding: 8px 8px 10px !important; border: 1px solid var(--ws-line) !important; border-radius: 22px !important; background: #fff !important; box-shadow: var(--ws-shadow) !important; gap: 8px; }
+.pn-app .rg-pack.ab-card .ab-photo { border-radius: 16px; box-shadow: none; }
+.pn-app .rg-pack.ab-card .ab-body { padding: 0 6px; }
+.pn-app .rg-pack.ab-card.is-on { border-color: var(--ws-ink) !important; }
+
+/* Ventana de planes: el título no se pisa con la cruz; sin «Ahora no»; «Ver todo lo que incluye» como fila clara. */
+.pn-dialog.pn-plans-dialog > h2 { padding-right: 48px !important; }
+.pn-dialog .pn-prod-more { border: 1px solid var(--ws-line); border-radius: var(--ws-r-ctl); padding: 0 12px; }
+.pn-dialog .pn-prod-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 500; color: var(--ws-ink); cursor: pointer; list-style: none; }
+.pn-dialog .pn-prod-more summary::-webkit-details-marker { display: none; }
+.pn-dialog .pn-prod-more[open] summary svg { transform: rotate(180deg); }
+.pn-dialog .pn-prod-more .pn-plan-items { padding-bottom: 10px; }
+
+/* Confirmar plan: precio en una línea y bullets cortos. */
+.pr-price { margin: 0 !important; font-size: 14px !important; color: var(--ws-ink-2) !important; }
+.pr-price strong { font-size: 20px; color: var(--ws-ink); }
+.pr-sum { display: grid; gap: 10px; }
+.pr-list { display: grid; gap: 8px; margin: 0; padding: 12px 14px; list-style: none; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; }
+.pr-list li { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ws-ink); }
+.pr-list li svg { flex: none; color: var(--ws-brand); }
+.pr-list li .pn-link { margin-left: auto; flex: none; font-size: 14px; }
+.pr-list.is-block { background: var(--ws-red-bg); border-color: #efd2cb; }
+.pr-list.is-block li svg { color: var(--ws-red); }
+.pr-list.is-soft { border: 0; padding: 4px 0 8px; background: none; }
+.pr-list.is-soft li { font-size: 14px; color: var(--ws-ink-2); }
+.pr-more { border: 1px solid var(--ws-line); border-radius: var(--ws-r-ctl); padding: 0 12px; }
+.pr-more summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--ws-ink-2); cursor: pointer; }
+
+/* Vista previa a pantalla completa: barra fina arriba y el sitio real debajo. */
+.pn-dialog.pv2 { display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; overflow: hidden; background: #fff; }
+.pv2-bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 56px 10px 16px; border-bottom: 1px solid var(--ws-line); background: #fff; }
+.pv2-id { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pn-dialog.pv2 .pv2-id h2 { margin: 0; padding: 0 !important; font-size: 16px !important; line-height: 1.25 !important; font-weight: 600 !important; }
+.pn-dialog.pv2 .pv2-url { margin: 0; font-size: 12.5px; color: var(--ws-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Geist Mono', ui-monospace, monospace; }
+.pn-app .pv2-pub, .pn-dialog .pv2-pub { flex: none; min-height: 38px !important; padding: 0 14px !important; font-size: 14px !important; }
+.pv2-stage { flex: 1; min-height: 0; display: grid; place-items: stretch; background: var(--ws-bg-2); }
+.pn-dialog.pv2 .pn-frame { margin: 0 !important; width: 100% !important; height: 100% !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; }
+@media (max-width: 759px) {
+  .pn-dialog.pv2 { inset: 0 !important; top: 0 !important; transform: none !important; width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; border-radius: 0 !important; }
+  .pn-dialog.pv2 .pn-sheet-grip, .pn-dialog.pv2::before { display: none !important; }
+}
+@media (min-width: 760px) {
+  .pn-dialog.pv2 { width: min(1240px, 96vw) !important; max-width: none !important; height: min(92dvh, 900px) !important; border-radius: 20px !important; }
+  .pn-dialog.pv2.is-mobile .pv2-stage { place-items: center; padding: 18px; }
+  .pn-dialog.pv2.is-mobile .pn-frame { width: 390px !important; height: 100% !important; max-height: 820px !important; border: 1px solid var(--ws-line) !important; border-radius: 30px !important; box-shadow: 0 20px 50px rgb(40 42 30 / .18); background: #fff; }
+}
