@@ -806,7 +806,7 @@ export class Service {
     const w = (await this.ensureWedding(userId));
     const plan = planById(planIdRaw)!;
     (await this.assertNoPlanChange(w['id'] as string, plan.id));
-    (await this.assertPayoutReady(w['id'] as string, plan.id));
+    if ((await this.access(w['id'] as string)).state !== 'paused') (await this.assertPayoutReady(w['id'] as string, plan.id));
     const id = newId('ord');
     const t = now();
     (await this.db.run("INSERT INTO orders (id,wedding_id,plan_id,amount,status,created_at,updated_at) VALUES (?,?,?,?,'pending',?,?)", id, w['id'] as string, plan.id, plan.price, t, t));
@@ -851,7 +851,8 @@ export class Service {
       const wid = w['id'] as string;
       const plan = planById(planIdRaw)!;
       (await this.assertNoPlanChange(wid, plan.id));
-      (await this.assertPayoutReady(wid, plan.id));
+      // En pausa (trial vencido) no se puede cargar la cuenta: contratar no la exige; se carga después y se publica con «Actualizar».
+      if ((await this.access(wid)).state !== 'paused') (await this.assertPayoutReady(wid, plan.id));
       // Sin mejoras ni cobros adicionales (D-05): se cobra el precio completo del plan, una sola vez.
       const amount = plan.price;
       const open = (await this.db.get("SELECT id FROM orders WHERE wedding_id = ? AND plan_id = ? AND amount = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1", wid, plan.id, amount)) as Row | undefined;
