@@ -42,7 +42,6 @@ export function PhotoPicker({ value, onChange, legend = 'Foto de portada' }: { v
       </div>
       <input ref={fileRef} className="pn-sr" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => void pick(e.target.files?.[0])} aria-label="Elegir una foto de tu dispositivo" />
       {error && <p className="pn-error" role="alert">{error}</p>}
-      <p className="pn-hint">{uploaded ? 'JPG, PNG o WebP de hasta 8 MB. La foto se queda en tu navegador.' : 'La podés reemplazar por tu foto cuando quieras (JPG, PNG o WebP de hasta 8 MB; se queda en tu navegador).'}</p>
     </fieldset>
   );
 }
@@ -134,7 +133,7 @@ export function CoupleForm({ onDone, onCancel }: { onDone?: () => void; onCancel
           <Field label="Nombre de tu pareja" error={errors.second}>{a => <input type="text" id={a.id} autoComplete="off" value={second} onChange={e => setSecond(e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}</Field>
           <Field label="Apellido de tu pareja">{a => <input type="text" id={a.id} autoComplete="off" value={secondLast} onChange={e => setSecondLast(e.target.value)} aria-describedby={a.describedBy} />}</Field>
         </div>
-        <PhoneField id="pn-couple-phone" label="Tu WhatsApp" hint="Para escribirte si necesitás ayuda con tu cuenta. No lo publicamos." country={phone.country} number={phone.number} error={errors.phone}
+        <PhoneField id="pn-couple-phone" label="Tu WhatsApp" country={phone.country} number={phone.number} error={errors.phone}
           onChange={v => { setPhone(v); setErrors(x => ({ ...x, phone: undefined })); }} />
         <div className="pn-two pn-when-row">
           <div className="pn-when">

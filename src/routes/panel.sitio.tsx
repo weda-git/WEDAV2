@@ -317,7 +317,7 @@ function SiteEditor() {
         <div>
           <h1>Tu sitio</h1>
         </div>
-        <button type="button" className="pn-btn ed-see" onClick={() => openPreview('home', anchor)}><Eye size={17} aria-hidden="true" />Ver mi sitio</button>
+        <button type="button" className="pn-btn is-ghost is-small ed-see" onClick={() => openPreview('home', anchor)}><Eye size={17} aria-hidden="true" /><span aria-hidden="true">Ver</span><span className="pn-sr">Ver mi sitio</span></button>
       </header>
       <p className="pn-sr" role="status" aria-live="polite">{announce}</p>
 
@@ -370,9 +370,9 @@ function SiteEditor() {
                         const Icon = ICON[x.id];
                         return (
                           <li key={x.id}>
-                            <button type="button" className="ed-tile" onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
+                            <button type="button" className="ed-tile" title={PURPOSE[x.id]} onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
                               <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
-                              <span className="ed-tile-text"><strong>{x.label}</strong><small>{PURPOSE[x.id]}</small></span>
+                              <span className="ed-tile-text"><strong>{x.label}</strong></span>
                               <span className="ed-tile-plus" aria-hidden="true"><Plus size={16} strokeWidth={2.2} /></span>
                             </button>
                           </li>
