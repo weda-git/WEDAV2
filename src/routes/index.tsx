@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { track } from '@/lib/analytics';
 import { testimonials } from '@/lib/testimonials';
 import { ArrowLeft, ArrowRight, Gift, Receipt, UserCheck, Wallet } from 'lucide-react';
@@ -45,8 +45,11 @@ export const Route = createFileRoute('/')({
     });
     return { meta, links, scripts: homeJsonLd().map(d => ({ type: 'application/ld+json', children: JSON.stringify(d) })) };
   },
+  // «?cuenta=crear» / «?cuenta=ingresar»: el formulario de cuenta abierto encima de la landing (sin salir de ella ni recargarla).
+  validateSearch: (q: Record<string, unknown>): { cuenta?: 'crear' | 'ingresar' } => (q['cuenta'] === 'crear' || q['cuenta'] === 'ingresar' ? { cuenta: q['cuenta'] } : {}),
   component: Index,
 });
+const AccountOverlay = lazy(() => import('@/components/account-overlay'));
 const features = [
   { title: 'Lista de regalos', note: 'Creen su lista con regalos y proyectos que quieran compartir con sus invitados.', icon: <GiftDemo /> },
   { title: 'Sitio del casamiento', note: 'Compartan la fecha, los lugares, las fotos y todos los detalles del evento.', icon: <SiteDemo /> },
@@ -59,7 +62,7 @@ function SeedLink({ children, pill = false, href, to, disabled }: SeedLinkProps)
   const content = pill ? children : <><span>{children}</span><ArrowRight size={15} /></>;
   const variant = pill ? 'seed' : 'seedLink';
   if (disabled) return <Button variant={variant} type="button" disabled>{content}</Button>;
-  if (to === '/crear/cuenta') return <Button variant={variant} asChild><Link to="/crear/cuenta">{content}</Link></Button>;
+  if (to === '/crear/cuenta') return <Button variant={variant} asChild><Link to="/" search={{ cuenta: 'crear' }} resetScroll={false}>{content}</Link></Button>;
   if (to) return <Button variant={variant} asChild><Link to={to}>{content}</Link></Button>;
   return <Button variant={variant} asChild><a href={href}>{content}</a></Button>;
 }
@@ -132,10 +135,13 @@ function Index() {
   useReveal();
   useEffect(() => { track('landing_viewed'); }, []);
   const router = useRouter();
-  // «Crear mi evento» es el paso principal: con la página ya cargada y el navegador libre, su pantalla se deja bajada para que al tocar se abra sin espera.
+  const navigate = useNavigate();
+  const { cuenta } = Route.useSearch();
+  const closeAccount = useCallback(() => { void navigate({ to: '/', search: {}, resetScroll: false, replace: true }); }, [navigate]);
+  // «Crear mi evento» es el paso principal: con la página ya cargada y el navegador libre, su formulario se deja bajado para que al tocar se abra sin espera.
   useEffect(() => {
     if (window.self !== window.top) return;
-    const pre = () => { void router.preloadRoute({ to: '/crear/cuenta' }).catch(() => {}); };
+    const pre = () => { void import('@/components/account-overlay').catch(() => {}); void router.preloadRoute({ to: '/crear/cuenta' }).catch(() => {}); };
     if (document.readyState === 'complete') pre(); else window.addEventListener('load', pre, { once: true });
     return () => window.removeEventListener('load', pre);
   }, [router]);
@@ -162,5 +168,6 @@ function Index() {
     </div></section>
     </main>
     <SiteFooter />
+    {cuenta && <Suspense fallback={null}><AccountOverlay mode={cuenta === 'ingresar' ? 'login' : 'signup'} onClose={closeAccount} /></Suspense>}
   </>;
 }
