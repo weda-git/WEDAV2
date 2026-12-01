@@ -16,7 +16,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     // Catálogo → pack «Luna de miel»: se agregan sus 8 regalos y el aviso ofrece «Deshacer».
     await page.getByRole('tab', { name: 'Catálogo' }).click();
     const pack = page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) });
-    await pack.getByRole('button', { name: 'Agregar' }).click();
+    await pack.getByRole('button', { name: /^Agregar el pack/ }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Agregaste 8 regalos.' })).toBeVisible();
     await expect(pack.getByText('En tu lista')).toBeVisible();
 
@@ -47,7 +47,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
   test('Flujo 2: Regalos → cobro (opcional) → volver a la lista → continuar sin alias', async ({ page }) => {
     await nav(page, 'Regalos').click();
     await page.getByRole('tab', { name: 'Catálogo' }).click();
-    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Hogar', exact: true }) }).getByRole('button', { name: 'Agregar' }).click();
+    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Hogar', exact: true }) }).getByRole('button', { name: /^Agregar el pack/ }).click();
     await page.getByRole('tab', { name: /Mi lista/ }).click();
     // Falta el alias, pero no bloquea: el aviso lo explica y se puede seguir.
     await expect(page.getByRole('region', { name: 'Cargá tu cuenta' })).toBeVisible();   // banner del alias, con 3 regalos o más (2026-11-23)
@@ -126,7 +126,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
   test('Flujo 4c: dirección corta con «Cómo llegar» a Maps, dress code con colores propios, texto libre y acceso a regalos', async ({ page }) => {
     await page.goto('/panel/regalos', { waitUntil: 'networkidle' });
     await page.getByRole('tab', { name: 'Catálogo' }).click();
-    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: 'Agregar' }).click();
+    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: /^Agregar el pack/ }).click();
     await nav(page, 'Tu sitio').click();
 
     // Eventos: la tarjeta muestra solo calle y altura; «Cómo llegar» usa la dirección completa y hay un acceso a Google Maps para fijar el lugar.
@@ -265,7 +265,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
   test('Publicar → «Ver link» de Celebración muestra la sección de regalos con su botón, porque el plan incluye la lista', async ({ page }) => {
     await nav(page, 'Regalos').click();
     await page.getByRole('tab', { name: 'Catálogo' }).click();
-    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: 'Agregar' }).click();
+    await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: /^Agregar el pack/ }).click();
     await page.locator('.pn-top').getByRole('button', { name: 'Publicar', exact: true }).click();
     const links: Record<string, string> = {};
     for (const plan of ['Regalos', 'Celebración']) links[plan] = (await page.getByRole('link', { name: new RegExp(`Ver cómo queda con ${plan} \\(`) }).getAttribute('href'))!;

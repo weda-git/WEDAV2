@@ -278,3 +278,102 @@
 .pn-app .ed-page .ed-head h1 { text-align: left !important; }
 .pn-dialog .pn-prods .pn-prod > hr, .pn-dialog .pn-prod-facts { border: 0; }
 .pn-app .ed-tile-text { display: flex !important; align-items: center; } .pn-app .ed-tile-text strong { line-height: 1.2 !important; margin: 0 !important; }
+
+/* =========================================================================
+   Ronda 2 (2026-12-01)
+   ========================================================================= */
+/* Cuenta guardada: los datos y «Editar». */
+.mc-sum { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mc-sum dl { display: grid; gap: 6px; margin: 0; min-width: 0; }
+.mc-sum dl > div { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; font-size: 14px; }
+.mc-sum dt { color: var(--ws-ink-2); }
+.mc-sum dd { margin: 0; color: var(--ws-ink); overflow-wrap: anywhere; }
+.mc-sum dd.is-mono { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13.5px; }
+.pn-app .mc-sum .mc-edit { flex: none; width: auto !important; }
+.pn-app .mc-acc-head { padding-right: 0 !important; }
+/* Al editar, «Cancelar» y «Guardar cuenta» van abajo del formulario (ya no arriba, al lado del estado). */
+.pn-app .pf-inline .pn-actions, .pn-app .mc-acc + .mc-acc .pf-inline .pn-actions { position: static !important; margin-top: 12px !important; justify-content: flex-end; }
+
+/* Packs tipo Airbnb: la foto manda (4:3, esquinas redondeadas), «+» sobre la foto, nombre y una línea debajo. */
+.pn-app .rg-pack.ab-card { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible; display: grid; gap: 10px; }
+.pn-app .rg-pack.ab-card.is-on { box-shadow: none !important; }
+.ab-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; background: var(--ws-soft) center / cover no-repeat; box-shadow: var(--ws-shadow); }
+.ab-chip { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; background: #fff; color: var(--ws-ink); font-size: 12px; font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / .12); }
+.ab-add { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; color: var(--ws-ink); box-shadow: 0 2px 8px rgb(0 0 0 / .16); cursor: pointer; }
+.ab-add.is-on { background: var(--ws-brand); color: #fff; }
+.ab-add:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+.ab-body { display: grid; gap: 2px; padding: 0 2px; }
+.pn-app h3.ab-title { margin: 0; font-size: 16px !important; font-weight: 600 !important; color: var(--ws-ink); }
+.ab-text { margin: 0; font-size: 14px; line-height: 1.35; color: var(--ws-ink-2); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.ab-more { justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ws-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 760px) {
+  .pn-app .rg-packs { grid-auto-columns: 82% !important; }
+  .ab-photo { aspect-ratio: 1 / 1; }
+}
+@media (min-width: 761px) { .pn-app .rg-packs { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important; gap: 24px 18px !important; } }
+
+/* «Ver qué incluye»: grilla de fotos con el precio sobre la foto, como en «Mi lista». */
+.ab-minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.ab-mini { display: grid; gap: 6px; min-width: 0; }
+.ab-mini-photo { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--ws-soft); }
+.ab-mini-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ab-price { position: absolute; left: 6px; bottom: 6px; display: grid; padding: 3px 8px; border-radius: 8px; background: rgb(255 255 255 / .95); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; line-height: 1.35; color: var(--ws-ink); box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+.ab-mini-name { font-size: 14px; color: var(--ws-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 761px) { .ab-minis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Inicio: ícono en «Lo que sigue»; números en una línea y que no se corten con montos grandes. */
+.pn-app .gp h2 { display: flex; align-items: center; gap: 10px; }
+.gp-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgb(255 255 255 / .18); color: #fff; flex: none; }
+.hd-metrics strong { font-size: clamp(15px, 4.6vw, 20px) !important; }
+.hd-metrics span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1024px) { .hd-metrics strong { font-size: 26px !important; } }
+
+/* Barra de abajo (celular): la sección activa en gris, no en verde. */
+@media (max-width: 1023px) {
+  .pn-app .pn-nav-link[aria-current='page'] { background: #efefec !important; color: var(--ws-ink) !important; }
+}
+
+/* Publicar: los dos planes como opciones compactas, uno debajo del otro; el elegido muestra qué incluye. */
+.pp-opts { display: grid; gap: 8px; }
+.pp-opt { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.pp-opt.is-on { border-color: var(--ws-ink); box-shadow: inset 0 0 0 1px var(--ws-ink); }
+.pp-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--ws-r-ico); background: var(--ws-soft); color: var(--ws-ink); }
+.pp-opt.is-on .pp-ico { background: var(--ws-brand); color: #fff; }
+.pp-txt { display: grid; gap: 2px; min-width: 0; }
+.pp-txt strong { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: var(--ws-ink); }
+.pp-txt small { font-size: 13px; color: var(--ws-ink-2); }
+.pp-tag { padding: 2px 8px; border-radius: 999px; background: var(--ws-soft); font-size: 11px; font-style: normal; font-weight: 600; color: var(--ws-ink-2); }
+.pp-tag.is-rec { background: var(--ws-ink); color: #fff; }
+.pp-price { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ws-ink); white-space: nowrap; }
+.pp-opt:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+.pp-detail { display: grid; gap: 10px; margin-top: 4px; }
+.pp-facts { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--ws-ink-2); }
+.pn-dialog .pp-detail .pn-feats { margin: 0 !important; }
+
+/* Perfil: «Cerrar sesión» abajo a la derecha (más cerca del pulgar). */
+.pn-app .pf-out { justify-items: end !important; display: grid; }
+
+/* Invitados: aviso de plan visible (por qué está todo en gris) — candado en verde Weda y texto en dos tonos. */
+.pn-app .pn-opnotice { background: #fff !important; border: 1px solid var(--ws-line) !important; box-shadow: var(--ws-shadow); align-items: flex-start !important; padding: 12px 14px !important; flex-wrap: wrap; }
+.pn-app .pn-opnotice > svg { flex: none; width: 32px !important; height: 32px !important; padding: 7px; border-radius: 50%; background: var(--ws-brand); color: #fff !important; box-sizing: border-box; }
+.pn-app .pn-opnotice p { flex: 1 1 200px; font-size: 14px; line-height: 1.4; color: var(--ws-ink-2); }
+.pn-app .pn-opnotice p strong { display: block; color: var(--ws-ink); font-weight: 600; }
+.pn-app .pn-opnotice .pn-link { margin-left: 44px; }
+
+/* Mesas: el resumen y las mesas dentro de un mismo bloque. */
+.pn-app .mg { display: grid; gap: 10px; padding: var(--ws-pad); border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); }
+.pn-app .mg-head { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; }
+.pn-app .mg-grid { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pn-app .mg .mg-card { border: 1px solid var(--ws-line) !important; box-shadow: none !important; background: var(--ws-bg-2) !important; }
+.pn-dialog .pp-opts, .pn-dialog .pp-detail, .pn-dialog .pp-opt { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.pn-dialog.pn-plans-dialog.is-products { overflow-x: hidden; }
+.pn-dialog .pp-detail .pn-prod-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.pn-dialog .pp-detail .pn-prod-actions .pn-btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 10px; }
+.pp-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .pn-app .rg-packs { margin: 0 -16px !important; padding: 2px 16px 10px !important; scroll-padding-left: 16px; }
+  .ab-photo { aspect-ratio: 5 / 4; }
+}
+.mc-sum dl > div { grid-template-columns: 70px minmax(0, 1fr); }
+.mc-sum dd.is-mono { overflow-wrap: normal; word-break: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-sum dl { flex: 1; }

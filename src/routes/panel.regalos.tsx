@@ -34,7 +34,6 @@ type Tab = GiftTab;
 /* Cuatro secciones (referencia de la dueña, 2026-11-29): Mi lista · Catálogo · Aportes · Moneda y cobro. Viven en la dirección (?tab=…),
    así el menú lateral y la miga de pan llevan a cada una. */
 const TABS = GIFT_TABS;
-const MODE_LONG: Record<ListMode, string> = { ARS: 'Pesos (ARS)', USD: 'Dólares (USD)', both: 'Ambas (ARS y USD)' };
 
 /* Formulario de un regalo (para crear uno propio y para editar cualquiera de la lista): foto, monto, nombre y categoría.
    Los regalos del catálogo (con `catalogId`) mantienen su foto y su monto (pedido de la dueña, 2026-11-23): para otra foto u otro monto, se crea uno propio.
@@ -449,6 +448,10 @@ function AccountBlock({ currency, needed, onSaved }: { currency: Currency; neede
   const acc: PayoutAccount = currency === 'USD' ? (s.gifts.usd ?? { alias: '', bank: '', cbu: '' }) : s.gifts;
   const ok = !!(server ? server.alias : acc.alias).trim();
   const pending = currency === 'ARS' && server && remote.pendingPayout;
+  // Guardada, se muestran los datos y «Editar» (2026-12-01): el formulario abierto parecía pedir cargarla de nuevo.
+  const [editing, setEditing] = useState(false);
+  const data = server ?? acc;
+  const showSummary = ok && !editing && !pending;
   return (
     <section className="mc-acc" data-currency={currency} aria-label={`Cuenta en ${CURRENCY_LABEL[currency].toLowerCase()}`}>
       <div className="mc-acc-head">
@@ -456,9 +459,19 @@ function AccountBlock({ currency, needed, onSaved }: { currency: Currency; neede
         <span className={`mc-chip${ok ? ' is-ok' : needed ? ' is-todo' : ''}`}>{ok ? 'Configurada' : needed ? 'Falta cargarla' : 'Opcional'}</span>
       </div>
       {pending && <p className="pn-note" role="status">Cargaste un alias antes de crear tu cuenta ({remote.pendingPayout?.alias || 'sin alias'}). Guardalo para que tus invitados lo vean.</p>}
-      {server
-        ? <PayoutForm inline key={`${server.alias}|${server.bank}|${server.cbu}|${server.holder ?? ''}`} currency={currency} current={server} initial={currency === 'ARS' ? remote.pendingPayout : null} onCancel={() => undefined}
-            onDone={() => { toast('Guardamos tu cuenta.'); onSaved?.(); }} />
+      {showSummary ? (
+        <div className="mc-sum">
+          <dl>
+            <div><dt>Alias</dt><dd className="is-mono">{data.alias}</dd></div>
+            {data.holder?.trim() && <div><dt>Titular</dt><dd>{data.holder}</dd></div>}
+            {data.bank.trim() && <div><dt>Banco</dt><dd>{data.bank}</dd></div>}
+            {data.cbu.trim() && <div><dt>CBU / CVU</dt><dd className="is-mono">{data.cbu}</dd></div>}
+          </dl>
+          <button type="button" className="pn-btn is-ghost is-small mc-edit" onClick={() => setEditing(true)}><Pencil size={15} aria-hidden="true" />Editar</button>
+        </div>
+      ) : server
+        ? <PayoutForm inline key={`${server.alias}|${server.bank}|${server.cbu}|${server.holder ?? ''}`} currency={currency} current={server} initial={currency === 'ARS' ? remote.pendingPayout : null} onCancel={() => setEditing(false)}
+            onDone={() => { setEditing(false); toast('Guardamos tu cuenta.'); onSaved?.(); }} />
         : <BankFields key={currency} currency={currency} bank={acc.bank} cbu={acc.cbu} alias={acc.alias} holder={acc.holder ?? ''} />}
     </section>
   );
@@ -579,7 +592,6 @@ function GiftsModule() {
     <div className="pn-page">
       <header className="rg-top">
         <h1 className="rg-title">Lista de regalos</h1>
-        {currencyChosen(s.gifts) && <p className="rg-currency">Moneda: <button type="button" className="pn-link" onClick={() => setTab('cobro')}>{MODE_LONG[mode]}</button></p>}
       </header>
 
       <div className="pn-tabs rg-tabs pn-fade" role="tablist" aria-label="Lista de regalos" ref={tabsRef}>
@@ -685,18 +697,16 @@ function GiftsModule() {
                   const cover = SET_COVER[set.id];
                   const toggle = () => (all ? withUndo(`Quitaste los regalos de «${set.name}».`, () => update(x => removeSetGifts(x, set.giftIds))) : gate(() => doAddSet(set)));
                   return (
-                    <li key={set.id} className={`rg-pack is-clickable${all ? ' is-on' : ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('button')) setPackOpen(set); }}>
-                      <div className="rg-pack-cover is-photo" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
-                        {all && <span className="rg-pack-chip"><Check size={13} strokeWidth={2.5} aria-hidden="true" />En tu lista</span>}
+                    <li key={set.id} className={`rg-pack ab-card is-clickable${all ? ' is-on' : ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('button')) setPackOpen(set); }}>
+                      {/* Tarjeta tipo Airbnb (2026-12-01): la foto manda; agregar sobre la foto; nombre y una línea debajo. */}
+                      <div className="ab-photo" style={cover ? { backgroundImage: `url(${cover})` } : undefined}>
+                        {all && <span className="ab-chip"><Check size={13} strokeWidth={2.5} aria-hidden="true" />En tu lista</span>}
+                        <button type="button" className={`ab-add${all ? ' is-on' : ''}`} onClick={toggle} aria-label={all ? `Quitar el pack ${set.name}` : `Agregar el pack ${set.name}`}>{all ? <Check size={18} strokeWidth={2.4} aria-hidden="true" /> : <Plus size={18} strokeWidth={2.4} aria-hidden="true" />}</button>
                       </div>
-                      <div className="rg-pack-body">
-                        <span className="rg-pack-count">{gs.length} regalos</span>
-                        <h3 className="rg-pack-title">{set.name}</h3>
-                        <p className="rg-text">{set.description}</p>
-                        <div className="rg-pack-actions">
-                          <button type="button" className="pn-btn is-ghost" onClick={() => setPackOpen(set)} aria-label={`Ver qué incluye el pack ${set.name}`}>Ver qué incluye</button>
-                          <button type="button" className={`pn-btn${all ? ' is-ghost' : ''}`} onClick={toggle}>{all ? 'Quitar pack' : <><Plus size={15} aria-hidden="true" />Agregar</>}</button>
-                        </div>
+                      <div className="ab-body">
+                        <h3 className="ab-title">{set.name}</h3>
+                        <p className="ab-text">{set.description}</p>
+                        <button type="button" className="ab-more" onClick={() => setPackOpen(set)} aria-label={`Ver qué incluye el pack ${set.name}`}>Ver qué incluye<ChevronRight size={15} aria-hidden="true" /></button>
                       </div>
                     </li>
                   );
@@ -803,11 +813,14 @@ function GiftsModule() {
               <DialogTitle>{set.name}</DialogTitle>
               <DialogDescription>{set.description}</DialogDescription>
               <p className="rg-label">{gs.length} regalos incluidos</p>
-              <ul className="rg-pack-minis" aria-label={`Regalos del pack ${set.name}`}>
+              <ul className="ab-minis" aria-label={`Regalos del pack ${set.name}`}>
                 {gs.map(g => (
-                  <li key={g.id} className="rg-mini">
-                    <span className="rg-mini-photo">{g.image ? <img src={g.image} alt="" loading="lazy" style={g.pos ? { objectPosition: g.pos } : undefined} /> : <GiftIcon size={24} strokeWidth={1.3} aria-hidden="true" />}</span>
-                    <span className="rg-mini-name">{g.name}<strong className="rg-mini-price">{shownCurrencies(mode).map(c => formatMoney(priceIn(g, c), c)).join(' · ')}</strong></span>
+                  <li key={g.id} className="ab-mini">
+                    <span className="ab-mini-photo">
+                      {g.image ? <img src={g.image} alt="" loading="lazy" style={g.pos ? { objectPosition: g.pos } : undefined} /> : <GiftIcon size={24} strokeWidth={1.3} aria-hidden="true" />}
+                      <span className="ab-price">{shownCurrencies(mode).map(c => <span key={c}>{formatMoney(priceIn(g, c), c)}</span>)}</span>
+                    </span>
+                    <span className="ab-mini-name">{g.name}</span>
                   </li>
                 ))}
               </ul>

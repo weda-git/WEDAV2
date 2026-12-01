@@ -90,7 +90,7 @@ function Home() {
       <GetStarted />
 
       <ul className="hd-metrics" aria-label="Tu casamiento en números">
-        <li><Link to="/panel/regalos"><strong>{s.gifts.items.length}</strong><span>Regalos en tu lista</span></Link></li>
+        <li><Link to="/panel/regalos"><strong>{s.gifts.items.length}</strong><span>Regalos</span></Link></li>
         <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><strong>{money}</strong><span>{raised?.n ? `${raised.n} ${raised.n === 1 ? 'aporte' : 'aportes'}` : 'Recaudado'}</span></Link></li>
         <li><Link to="/panel/invitados"><strong>{gs.confirmed}</strong><span>{gs.total ? `de ${gs.total} confirmados` : 'Confirmados'}</span></Link></li>
       </ul>

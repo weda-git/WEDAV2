@@ -6,7 +6,7 @@
 // - Publicar es la meta: cuando le toca, usa el verde de la marca; publicada, muestra el enlace.
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ArrowUpRight, Check, Eye } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Eye, Gift, Globe, Send } from 'lucide-react';
 import { usePlans } from '@/components/panel/ui';
 import { sitePath } from '@/lib/weda/logic';
 import { giftsStage, nextAction, siteStage } from '@/lib/weda/journey';
@@ -88,7 +88,7 @@ export function GetStarted() {
       {now ? (
         <div className="gp-now">
           <p className="gp-kicker">Lo que sigue</p>
-          <h2 id="gp-title">{now.title}</h2>
+          <h2 id="gp-title"><span className="gp-ico" aria-hidden="true">{now.key === 'regalos' ? <Gift size={18} /> : now.key === 'sitio' ? <Globe size={18} /> : <Send size={18} />}</span>{now.title}</h2>
           <p className="gp-text">{now.now}</p>
           <div className="gp-acts">{primary(now)}</div>
         </div>

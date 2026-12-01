@@ -8,7 +8,7 @@ import { track } from '@/lib/analytics';
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, CalendarClock, Check, ChevronDown, ExternalLink, Loader2, Plus } from 'lucide-react';
+import { BadgeCheck, Check, ChevronDown, ExternalLink, Loader2, Plus } from 'lucide-react';
 import { HIGHLIGHT_ICON, PLAN_ICON } from '@/components/plan-icons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
@@ -61,6 +61,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const amount = plan?.price ?? 0;
   const path = sitePath(state);
   const close = () => { if (step !== 'paying') onClose(); };
+  const [sel, setSel] = useState<PlanId>(() => normalizePlanId(state.planId) ?? 'invitacion');
   const choose = (id: PlanId) => { track('plan_selected', { plan_id: id }); setPicked(id); setStep('review'); };
   // Publica en el servidor (con cuenta). Si falla, se deshace y no se muestra como publicada. Sin cuenta no se llama: el botón lleva a crearla.
   const pay = () => {
@@ -91,51 +92,48 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
         {step === 'choose' && (
           <>
             <DialogTitle>¿Qué querés publicar?</DialogTitle>
-            <DialogDescription>Elegí una opción. Cambiarla no borra nada de lo que armaste.</DialogDescription>
-            <div className="pn-prods">
+            <DialogDescription className="pn-sr">Elegí una opción. Cambiarla no borra nada de lo que armaste.</DialogDescription>
+            {/* Los dos planes a la vista en una pantalla (2026-12-01): se elige uno tocándolo; abajo, qué incluye y las dos acciones. */}
+            <div className="pp-opts" role="radiogroup" aria-label="Plan">
               {PLANS.map(p => {
-                const base = p.inherits ? planById(p.inherits) : undefined;
                 const Head = PLAN_ICON[p.id];
-                const drafts = draftsFor(state, p.id);
-                // «Ver link»: la página pública real, armada como se vería con este producto (no cambia el plan guardado).
-                const link = `${sitePath(state)}${p.id === 'regalos' ? '/regalos' : ''}?plan=${p.id}`;
+                const on = sel === p.id;
                 return (
-                  <article key={p.id} className={`pn-prod${normalizePlanId(state.planId) === p.id ? ' is-current' : ''}`} aria-labelledby={`pn-prod-${p.id}`}>
-                    <header className="pn-prod-head">
-                      <span className="pn-prod-ico" aria-hidden="true"><Head size={22} strokeWidth={1.5} /></span>
-                      <div>
-                        <h3 id={`pn-prod-${p.id}`}>{p.name}</h3>
-                        <p className="pn-prod-what">{p.product}</p>
-                      </div>
-                    </header>
-                    {normalizePlanId(state.planId) === p.id ? <span className="pn-prod-tag">Tu elección actual</span> : p.id === 'invitacion' && <span className="pn-prod-tag is-recommended">Recomendado</span>}
-                    <p className="pn-prod-price"><strong>{formatPrice(p.price)}</strong></p>
-                    <ul className="pn-prod-facts">
-                      <li><BadgeCheck size={16} strokeWidth={1.6} aria-hidden="true" /> {PRICE_UNIT.charAt(0).toUpperCase() + PRICE_UNIT.slice(1)}</li>
-                      <li><CalendarClock size={16} strokeWidth={1.6} aria-hidden="true" /> Sin renovaciones</li>
-                    </ul>
-                    <ul className="pn-feats">
-                      {base && <li className="is-base"><Plus size={18} strokeWidth={1.6} aria-hidden="true" /><span>Todo lo de {base.name}</span></li>}
-                      {p.highlights.map(h => {
-                        const Icon = HIGHLIGHT_ICON[h.icon];
-                        return <li key={h.label}><Icon size={18} strokeWidth={1.5} aria-hidden="true" /><span>{h.label}</span></li>;
-                      })}
-                    </ul>
-                    <details className="pn-prod-more">
-                      <summary>Ver más <ChevronDown size={16} aria-hidden="true" /></summary>
-                      <ul className="pn-plan-items is-plain">{p.items.map(it => <li key={it}><Check size={16} strokeWidth={1.6} aria-hidden="true" /><span>{it}</span></li>)}</ul>
-                      {drafts.length > 0 && <p className="pn-note">No se publica: {drafts.map(d => d.label.toLowerCase()).join(', ')}. Lo que cargaste queda como borrador.</p>}
-                    </details>
-                    <div className="pn-prod-actions">
-                      <a className="pn-btn is-ghost" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Ver cómo queda con ${p.name} (se abre en otra pestaña)`}>
-                        <ExternalLink size={16} aria-hidden="true" /> Ver cómo queda
-                      </a>
-                      <button type="button" className="pn-btn" aria-label={`Publicar ${p.name}`} onClick={() => choose(p.id)}>Publicar</button>
-                    </div>
-                  </article>
+                  <button key={p.id} type="button" role="radio" aria-checked={on} className={`pp-opt${on ? ' is-on' : ''}`} onClick={() => setSel(p.id)}>
+                    <span className="pp-ico" aria-hidden="true"><Head size={20} /></span>
+                    <span className="pp-txt">
+                      <strong id={`pn-prod-${p.id}`}>{p.name}{normalizePlanId(state.planId) === p.id ? <em className="pp-tag">Tu elección</em> : p.id === 'invitacion' && <em className="pp-tag is-rec">Recomendado</em>}</strong>
+                      <small>{p.product}</small>
+                    </span>
+                    <span className="pp-price">{formatPrice(p.price)}</span>
+                  </button>
                 );
               })}
             </div>
+            {(() => {
+              const p = PLANS.find(x => x.id === sel) ?? PLANS[0]!;
+              const base = p.inherits ? planById(p.inherits) : undefined;
+              const drafts = draftsFor(state, p.id);
+              const link = `${sitePath(state)}${p.id === 'regalos' ? '/regalos' : ''}?plan=${p.id}`;
+              return (
+                <section className="pp-detail" aria-labelledby={`pn-prod-${p.id}`}>
+                  <p className="pp-facts"><BadgeCheck size={15} aria-hidden="true" />{PRICE_UNIT.charAt(0).toUpperCase() + PRICE_UNIT.slice(1)} · sin renovaciones</p>
+                  <ul className="pn-feats">
+                    {base && <li className="is-base"><Plus size={15} aria-hidden="true" /><span>Todo lo de {base.name}</span></li>}
+                    {p.highlights.map(h => { const Icon = HIGHLIGHT_ICON[h.icon]; return <li key={h.label}><Icon size={15} aria-hidden="true" /><span>{h.label}</span></li>; })}
+                  </ul>
+                  <details className="pn-prod-more">
+                    <summary>Ver todo lo que incluye <ChevronDown size={16} aria-hidden="true" /></summary>
+                    <ul className="pn-plan-items is-plain">{p.items.map(it => <li key={it}><Check size={16} aria-hidden="true" /><span>{it}</span></li>)}</ul>
+                    {drafts.length > 0 && <p className="pn-note">No se publica: {drafts.map(d => d.label.toLowerCase()).join(', ')}. Lo que cargaste queda como borrador.</p>}
+                  </details>
+                  <div className="pn-prod-actions">
+                    <a className="pn-btn is-ghost" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Ver cómo queda con ${p.name} (se abre en otra pestaña)`}><ExternalLink size={16} aria-hidden="true" /> Ver cómo queda</a>
+                    <button type="button" className="pn-btn" aria-label={`Publicar ${p.name}`} onClick={() => choose(p.id)}>Publicar {p.name}</button>
+                  </div>
+                </section>
+              );
+            })()}
             <div className="pn-actions is-end">
               <button type="button" className="pn-btn is-ghost" onClick={close}>Ahora no</button>
             </div>
