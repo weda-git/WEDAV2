@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Banknote, Check, ChevronRight, Eye, Gift as GiftIcon, ImagePlus, Landmark, Pencil, Plus, Search, Sparkles, X } from 'lucide-react';
+import { Banknote, Check, ChevronRight, Coins as CoinsIcon, Eye, Gift as GiftIcon, ImagePlus, Landmark, LayoutGrid, Pencil, Plus, Search, Sparkles, X } from 'lucide-react';
+import { OliveBranch } from '@/components/panel/olive-branch';
 import { Field, OperationNotice, useToast } from '@/components/panel/ui';
 import { PayoutForm } from '@/components/panel/payout-form';
 import { centerChild, useScrollFade } from '@/components/panel/scroll-row';
@@ -588,11 +589,11 @@ function GiftsModule() {
         {tab === 'lista' && (
           <>
           {items.length === 0 ? (
-            <div className="pn-empty is-centered">
-              <span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span>
+            <div className="pn-empty is-centered rg-empty-warm">
+              <span className="rg-empty-art" aria-hidden="true"><GiftIcon size={44} strokeWidth={1.2} /><OliveBranch className="rg-empty-branch" /></span>
               <h2>Todavía no hay regalos en tu lista</h2>
               <p>Elegí del catálogo o creá tus propios regalos.</p>
-              <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('catalogo')}>Ir al catálogo</button><button type="button" className="pn-btn is-ghost" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button></div>
+              <div className="pn-actions is-center"><button type="button" className="pn-btn" onClick={() => setTab('catalogo')}><LayoutGrid size={16} aria-hidden="true" />Explorar catálogo</button><button type="button" className="pn-btn is-ghost" onClick={() => gate(() => setCreating(true))}><Plus size={16} aria-hidden="true" />Crear regalo</button></div>
             </div>
           ) : (
             <>
@@ -740,6 +741,7 @@ function GiftsModule() {
         {tab === 'cobro' && (
           <div className="mc">
             <section className="mc-card" aria-labelledby="mc-cur-t">
+              <span className="mc-ico" aria-hidden="true"><CoinsIcon size={22} strokeWidth={1.5} /></span>
               <p className="mc-kicker">Configuración de moneda</p>
               <h2 id="mc-cur-t" className="mc-title">¿En qué moneda querés recibir regalos?</h2>
               <div className="mc-options" role="radiogroup" aria-label="Moneda de tu lista">

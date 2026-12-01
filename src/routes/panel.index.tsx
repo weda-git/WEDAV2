@@ -3,10 +3,14 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { ArrowRight, ChevronRight, Gift, LayoutGrid, Lock, Users } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
-import { coupleLabel } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto } from '@/lib/weda/logic';
+import { OliveBranch } from '@/components/panel/olive-branch';
 import { operates, planForOperation, type Operation } from '@/lib/weda/plans';
 import { useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
+
+const fmtLong = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+const daysTo = (d: string) => Math.ceil((new Date(`${d}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
 
 export const Route = createFileRoute('/panel/')({
   // «?editar=datos» abre «Datos del casamiento» al entrar (lo usa el pendiente «Definí la fecha» del diálogo de publicar).
@@ -47,8 +51,8 @@ function Home() {
   type Tile = { key: string; title: string; text: string; Icon: typeof Gift; tone?: string; to?: string; search?: Record<string, string>; op?: Operation; onClick?: () => void };
   /* Administración de fondo. No se publica y no hace falta para publicar. */
   const manage: Tile[] = [
-    { key: 'invitados', title: 'Invitados', text: 'Cargá tu lista y seguí las confirmaciones.', Icon: Users, to: '/panel/invitados', op: 'guests' },
-    { key: 'mesas', title: 'Mesas y grupos', text: 'Organizá dónde se sienta cada persona.', Icon: LayoutGrid, to: '/panel/invitados', search: { vista: 'mesas' }, op: 'groups' },
+    { key: 'invitados', title: 'Invitados', text: 'Cargá tu lista y seguí las confirmaciones.', Icon: Users, tone: 'sage', to: '/panel/invitados', op: 'guests' },
+    { key: 'mesas', title: 'Mesas y grupos', text: 'Organizá dónde se sienta cada persona.', Icon: LayoutGrid, tone: 'lilac', to: '/panel/invitados', search: { vista: 'mesas' }, op: 'groups' },
   ];
 
   const renderTile = ({ title, text, Icon, tone, to, search, op, onClick }: Tile) => {
@@ -73,10 +77,14 @@ function Home() {
 
   return (
     <div className="pn-page pn-journey hx-home">
-      <header className="hx-hero">
+      {/* Encabezado con calidez (2026-12-01, referencias de la dueña): la foto de la pareja, el saludo con sus nombres, la fecha con
+          cuántos días faltan y una ramita de olivo. */}
+      <header className="hx-hero hx-warm">
+        <OliveBranch className="hx-branch" />
+        <img className="hx-photo" src={resolvePhoto(s.photo)} alt="" />
         <div className="hx-hero-copy">
-          <p className="hx-couple">{coupleLabel(s.couple)}</p>
-          <h1>{firstVisit ? '¡Bienvenidos!' : 'Hola de nuevo'}</h1>
+          <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola de nuevo,'}<br /><span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
+          {s.date && <p className="hx-date">{fmtLong(s.date)}{daysTo(s.date) > 0 ? <span> · faltan {daysTo(s.date)} días</span> : null}</p>}
         </div>
       </header>
 
