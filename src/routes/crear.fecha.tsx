@@ -48,7 +48,7 @@ function DateAndPlace() {
   };
 
   return (
-    <OnboardingShell step={2} back="/crear" formId="ob-date" title="¿Cuándo y dónde?" sub="Si todavía no saben la fecha, tildá «Todavía no la sabemos» y la completan después." side={<OnboardingPhoto src="/onboarding-fecha.webp" />}>
+    <OnboardingShell step={2} back="/crear" formId="ob-date" title="¿Cuándo y dónde?" side={<OnboardingPhoto src="/onboarding-fecha.webp" />}>
       <form id="ob-date" onSubmit={submit} noValidate className="pn-form">
         <Field id="on-date" label="Fecha del casamiento" error={errors.date}>
           {a => <input id="on-date" type="date" min={todayIso()} value={date} disabled={unknown} onChange={e => { setDate(e.target.value); setErrors(x => ({ ...x, date: undefined })); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
