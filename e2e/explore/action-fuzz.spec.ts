@@ -62,7 +62,7 @@ async function contract(page: Page, state: any, tag: string) {
 /** Sin Celebración publicada: la acción se ve deshabilitada y el aviso explica qué la desbloquea (CA-8). */
 async function blocked(page: Page, control: ReturnType<Page['locator']>) {
   await expect(control.first(), 'sin Celebración la operación está deshabilitada').toBeDisabled();
-  await expect(page.getByRole('note').filter({ hasText: 'Se habilita al publicar con Celebración' }).first()).toBeVisible();
+  await expect(page.getByRole('note').filter({ hasText: 'vienen con Celebración' }).first()).toBeVisible();
   return 'bloqueado sin Celebración';
 }
 /** Camino contratado: la operación tiene que estar habilitada. Si no lo está es un fallo del producto (una aserción), no un clic que agota el tiempo

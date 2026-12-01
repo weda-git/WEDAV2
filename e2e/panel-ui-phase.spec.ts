@@ -14,15 +14,15 @@ for (const w of WIDTHS) {
       await closePreview(page);
       await page.getByRole('tab', { name: 'Catálogo' }).click();
       const pack = page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) });
-      await pack.getByRole('button', { name: 'Agregar' }).click();
+      await pack.getByRole('button', { name: /^Agregar el pack/ }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Agregaste 8 regalos.' })).toBeVisible();
       const chip = pack.getByText('En tu lista');
       await expect(chip).toBeVisible();
       const m = await pack.evaluate(card => {
         const r = (e: Element) => e.getBoundingClientRect();
-        const c = r(card), chipEl = [...card.querySelectorAll('.rg-pack-chip')][0]!, cover = card.querySelector('.rg-pack-cover')!;
+        const c = r(card), chipEl = [...card.querySelectorAll('.ab-chip')][0]!, cover = card.querySelector('.ab-photo')!;
         return { chipH: r(chipEl).height, chipTop: r(chipEl).top - r(cover).top, chipLeft: r(chipEl).left - r(cover).left,
-          buttonsInside: [...card.querySelectorAll('.rg-pack-actions .pn-btn')].every(b => r(b).right <= c.right + 0.5 && r(b).left >= c.left - 0.5), sw: document.documentElement.scrollWidth - innerWidth };
+          buttonsInside: [...card.querySelectorAll('.ab-add, .ab-more')].every(b => r(b).right <= c.right + 0.5 && r(b).left >= c.left - 0.5), sw: document.documentElement.scrollWidth - innerWidth };
       });
       expect(m.chipH).toBeLessThan(40);                    // una sola línea (no ícono arriba y texto abajo)
       expect(m.chipTop).toBeLessThan(20);                  // arriba a la izquierda de la portada del pack, no sobre el título
@@ -38,8 +38,8 @@ for (const w of WIDTHS) {
       const dlg = page.getByRole('dialog');
       await expect(dlg.getByRole('heading', { name: 'Luna de miel' })).toBeVisible();
       const m = await dlg.evaluate(d => {
-        const r = d.getBoundingClientRect(), list = d.querySelector('.rg-pack-minis')!;
-        return { x: r.x, bottom: r.bottom, h: r.height, vh: innerHeight, oneLine: [...d.querySelectorAll('.rg-mini-name')].every(n => n.scrollHeight <= n.clientHeight + 1), scrolls: list.scrollHeight >= list.clientHeight };
+        const r = d.getBoundingClientRect(), list = d.querySelector('.ab-minis')!;
+        return { x: r.x, bottom: r.bottom, h: r.height, vh: innerHeight, oneLine: [...d.querySelectorAll('.ab-mini-name')].every(n => n.scrollHeight <= n.clientHeight + 1), scrolls: list.scrollHeight >= list.clientHeight };
       });
       expect(m.x).toBe(0);
       expect(Math.round(m.bottom)).toBe(m.vh);
@@ -53,9 +53,9 @@ for (const w of WIDTHS) {
       await page.goto('/panel/regalos', { waitUntil: 'networkidle' });
       await page.getByRole('tab', { name: 'Catálogo' }).click();
       const pack = page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) });
-      await pack.getByRole('button', { name: 'Agregar' }).click();
+      await pack.getByRole('button', { name: /^Agregar el pack/ }).click();
       await expect(pack.getByText('En tu lista')).toBeVisible();
-      await expect(pack.getByRole('button', { name: 'Quitar pack' })).toBeVisible();
+      await expect(pack.getByRole('button', { name: /^Quitar el pack/ })).toBeVisible();
       await page.getByRole('tab', { name: /Mi lista/ }).click();
       await page.getByRole('button', { name: 'Editar Pasaje luna de miel' }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
@@ -75,7 +75,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar invitado' }).first().click();
     await page.getByLabel('Nombre', { exact: true }).fill('Marta');
     await page.getByLabel('Apellido').fill('Sosa');
-    await page.getByRole('button', { name: 'Agregar' }).last().click();
+    await page.getByRole('button', { name: /^Agregar el pack/ }).last().click();
     const row = page.getByRole('list', { name: 'Lista de invitados' }).getByRole('listitem').first();
     const h = (await row.boundingBox())!.height;
     expect(h).toBeGreaterThanOrEqual(44);                    // objetivo táctil
@@ -98,7 +98,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar invitado' }).first().click();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Apellido').fill('Paz');
-    await page.getByRole('button', { name: 'Agregar' }).last().click();
+    await page.getByRole('button', { name: /^Agregar el pack/ }).last().click();
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
     // «Mesa 1» ya viene de ejemplo: usar mesas no obliga a crear nada.
     const summary = page.getByRole('list', { name: 'Resumen de mesas' });
@@ -175,7 +175,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar invitado' }).first().click();
     await page.getByLabel('Nombre', { exact: true }).fill('Lola');
     await page.getByLabel('Apellido').fill('Mora');
-    await page.getByRole('button', { name: 'Agregar' }).last().click();
+    await page.getByRole('button', { name: /^Agregar el pack/ }).last().click();
     await page.getByRole('button', { name: 'Editar a Lola Mora' }).click();
     await page.getByRole('button', { name: 'Eliminar invitado' }).click();
     await expect.poll(async () => (await stored(page)).guests).toHaveLength(0);
