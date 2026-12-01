@@ -33,9 +33,11 @@ type Props = {
   /** Mensaje de WhatsApp que eligió la pareja (vacío = el de Weda) y cómo guardarlo. */
   thanksText?: string | undefined;
   onSaveThanks: (text: string) => void;
+  /** Sin aportes todavía: los totales en cero y este aviso en lugar de la tabla. */
+  empty?: React.ReactNode;
 };
 
-export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus, thanksText, onSaveThanks }: Props) {
+export function ContributionsBoard({ list: all, shown, coupleNames, thanked, setThanked, markThanked, remind, setStatus, thanksText, onSaveThanks, empty }: Props) {
   const [tplOpen, setTplOpen] = useState(false);
   const [tpl, setTpl] = useState('');
   const toast = useToast();
@@ -94,6 +96,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
         <li><span>Por agradecer</span><strong className="cb-mono">{list.length - doneN}</strong><small>{doneN} {doneN === 1 ? 'agradecido' : 'agradecidos'}</small></li>
       </ul>
 
+      {empty ? empty : <>
       <div className="cb-tools">
         <label className="cb-search">
           <Search size={16} aria-hidden="true" />
@@ -147,6 +150,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
           );
         })}
       </div>
+      </>}
 
       {/* Detalle: una sola tarjeta, sin cajas dentro de cajas. */}
       <Dialog open={!!open} onOpenChange={o => { if (!o) setOpenId(null); }}>
