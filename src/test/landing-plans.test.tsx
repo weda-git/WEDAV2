@@ -43,7 +43,7 @@ describe('Planes en la landing', () => {
     await renderPlans();
     const ctas = screen.getAllByRole('link', { name: 'Empezar' });
     expect(ctas).toHaveLength(2);
-    ctas.forEach(a => { expect(a.getAttribute('href')).toBe('/crear/cuenta'); expect(a.closest('.pl-card')).not.toBeNull(); });
+    ctas.forEach(a => { expect(a.getAttribute('href')).toBe('/?cuenta=crear'); expect(a.closest('.pl-card')).not.toBeNull(); });
     expect(screen.queryByText('Más elegido')).toBeNull();          // no se afirma una popularidad sin medir
     const badges = screen.getAllByText('Recomendado');
     expect(badges).toHaveLength(1);
