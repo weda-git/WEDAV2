@@ -113,7 +113,8 @@ function PreviewDialog({ req, onClose }: { req: PreviewRequest; onClose: () => v
   const [device, setDevice] = useState<'mobile' | 'desktop'>(wide ? 'desktop' : 'mobile');
   const path = first === 'gifts' ? `${sitePath(s)}/regalos` : sitePath(s);
   const plans = usePlans();
-  const live = isLive(s) && !!useRemote().user;
+  const online = !!useRemote().user;
+  const live = isLive(s) && online;
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
       {/* El foco entra al diálogo y no al iframe de la página: así Escape lo cierra y el teclado no queda atrapado dentro de la página embebida. */}
