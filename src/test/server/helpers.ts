@@ -163,6 +163,7 @@ export async function saveDraft(c: Client, draft: AppState, guests?: unknown) {
 /** Publica con el plan del borrador (por defecto Celebración). Sin compuerta de pago alcanza con publicar para operar (BR-62, PAY-01 S-2). */
 export async function publishWith(c: Client, draft: AppState) {
   await saveDraft(c, draft);
+  await ensurePayout(c, draft);
   const r = await c.post('/api/wedding/publish');
   if (r.status !== 200) throw new Error(`publicación falló: ${r.status} ${JSON.stringify(r.body)}`);
   return r.body;
@@ -174,4 +175,18 @@ export const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x
 export async function setPayout(c: Client, data: { alias?: string; bank?: string; cbu?: string; holder?: string }, password = PASSWORD) {
   const w = await c.get('/api/wedding');
   return c.post('/api/wedding/payout', { currentPassword: password, baseVersion: w.body.payout.version, ...data });
+}
+
+/** Publicar una lista de regalos exige la cuenta de cada moneda que muestra (2026-11-29): la carga como la primera vez (sin clave) si falta. */
+export async function ensurePayout(c: Client, draft: AppState) {
+  if (!draft.gifts.items.length) return;
+  const mode = draft.gifts.currency ?? 'ARS';
+  const w = await c.get('/api/wedding');
+  for (const cur of (mode === 'both' ? ['ARS', 'USD'] : [mode]) as ('ARS' | 'USD')[]) {
+    const p = cur === 'USD' ? w.body.payoutUsd : w.body.payout;
+    if (p?.alias) continue;
+    const alias = (cur === 'USD' ? draft.gifts.usd?.alias : draft.gifts.alias) || (cur === 'USD' ? 'pareja.dolares' : 'pareja.pesos');
+    const r = await c.post('/api/wedding/payout', { currency: cur, baseVersion: p?.version ?? 0, alias, bank: '', cbu: '' });
+    if (r.status !== 200) throw new Error(`cuenta de cobro falló: ${r.status} ${JSON.stringify(r.body)}`);
+  }
 }
