@@ -57,7 +57,8 @@ test.describe('Perfil C · pareja que empieza desde cero', () => {
     await onboard(page);
     await topPublish(page).click();
     await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
-    // «Antes de publicar» nombra lo que falta con un acceso directo a cada cosa.
+    // Los detalles opcionales van plegados (2026-12-01): al abrirlos nombran lo que falta con un acceso directo a cada cosa.
+    await publishDialog(page).getByText(/detalles? opcional/).click();
     await expect(publishDialog(page).getByText('Definí la fecha del casamiento.')).toBeVisible();
     await expect(publishDialog(page).getByText('Elegí al menos un regalo para tu lista.')).toBeVisible();
     await publishDialog(page).getByRole('link', { name: 'Definir la fecha' }).click();

@@ -8,12 +8,12 @@ import { track } from '@/lib/analytics';
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Check, ChevronDown, ExternalLink, Loader2, Plus } from 'lucide-react';
+import { BadgeCheck, Check, CircleAlert, ChevronDown, ExternalLink, Loader2, Plus } from 'lucide-react';
 import { HIGHLIGHT_ICON, PLAN_ICON } from '@/components/plan-icons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
 import { isLive, publishPaid, republish, takeDown } from '@/lib/weda/payments';
-import { publishedPagesText, publishSummary } from '@/lib/weda/publish';
+import { publishSummary } from '@/lib/weda/publish';
 import { formatPrice, normalizePlanId, PLANS, planById, PRICE_UNIT, type HighlightIcon } from '@/lib/weda/plans';
 import { errorText, publishRemote, startCheckout, unpublishRemote, useRemote } from '@/lib/weda/remote';
 import { getState, update, useAppState } from '@/lib/weda/store';
@@ -134,47 +134,38 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 </section>
               );
             })()}
-            <div className="pn-actions is-end">
-              <button type="button" className="pn-btn is-ghost" onClick={close}>Ahora no</button>
-            </div>
           </>
         )}
         {(step === 'review' || step === 'paying') && plan && (
           <>
-            <DialogTitle>Publicar · {plan.name}</DialogTitle>
-            <DialogDescription>{`${formatPrice(plan.price)} ${PRICE_UNIT}, sin renovaciones. Al confirmarse el pago, tu sitio se publica. Esto es lo que se publica.`}</DialogDescription>
+            <DialogTitle>Publicar {plan.name}</DialogTitle>
+            <DialogDescription className="pr-price"><strong>{formatPrice(amount)}</strong> · {PRICE_UNIT} · sin vencimiento</DialogDescription>
+            {/* Confirmar en bullets (2026-12-01): qué se publica, lo que falta (si algo) y nada más. */}
             {summary && (
-              <div className="pn-publish">
-                {summary.published.length > 0 && (<><p className="pn-group-label">Se publica</p><ul className="pn-plan-items">{summary.published.map(i => <li key={i.feature}><Check size={16} strokeWidth={1.6} aria-hidden="true" /><span><strong>{i.label}</strong> · {i.detail}</span></li>)}</ul></>)}
-                {summary.empty.length > 0 && (<><p className="pn-group-label">Incluido, pero vacío</p><ul className="pn-plan-items is-plain">{summary.empty.map(i => <li key={i.feature}><span><strong>{i.label}</strong> · {i.detail}</span></li>)}</ul></>)}
-                {summary.drafts.length > 0 && (<><p className="pn-group-label">Queda como borrador</p><ul className="pn-plan-items is-plain">{summary.drafts.map(i => <li key={i.feature}><span><strong>{i.label}</strong> · {i.detail} Se publica desde el plan {i.plan}.</span></li>)}</ul></>)}
-                {summary.blockers.length > 0 && (<>
-                  <p className="pn-group-label">Para publicar, falta</p>
-                  <ul className="pn-plan-items is-plain pn-todo is-block">{summary.blockers.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>
-                  <p className="pn-hint">Tus invitados necesitan saber a qué cuenta transferir: sin esto no se puede publicar.</p>
-                </>)}
-                {!(summary.todo.length === 0 && summary.blockers.length > 0) && <p className="pn-group-label">Antes de publicar</p>}
-                {summary.todo.length === 0 && summary.blockers.length > 0 ? null : summary.todo.length === 0
-                  ? <p className="pn-note">No te falta nada de lo que Weda puede verificar. Los detalles de estilo (fotos, galería, mensaje) son opcionales.</p>
-                  : <ul className="pn-plan-items is-plain pn-todo">{summary.todo.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>}
-                {summary.todo.length > 0 && <p className="pn-hint">Son recomendaciones: hoy ninguna impide publicar y podés resolverlas cuando quieras.</p>}
+              <div className="pr-sum">
+                {summary.blockers.length > 0 && (
+                  <ul className="pr-list is-block" aria-label="Para publicar, falta">
+                    {summary.blockers.map(t => <li key={t.text}><CircleAlert size={16} aria-hidden="true" /><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}
+                  </ul>
+                )}
+                <ul className="pr-list" aria-label="Se publica">
+                  {summary.published.map(i => <li key={i.feature}><Check size={16} aria-hidden="true" /><span>{i.label}</span></li>)}
+                  <li><Check size={16} aria-hidden="true" /><span>Link para compartir</span></li>
+                </ul>
+                {summary.todo.length > 0 && (
+                  <details className="pr-more">
+                    <summary>{summary.todo.length} {summary.todo.length === 1 ? 'detalle opcional' : 'detalles opcionales'} para completar</summary>
+                    <ul className="pr-list is-soft">{summary.todo.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>
+                  </details>
+                )}
               </div>
             )}
-            <dl className="pn-pay">
-              <div><dt>Plan</dt><dd>{plan.name}</dd></div>
-              <div><dt>Se publica</dt><dd>{publishedPagesText(plan.id)}</dd></div>
-              <div><dt>Publicación</dt><dd>Al confirmarse el pago, sin vencimiento</dd></div>
-              <div><dt>Se encuentra</dt><dd>Con el link y buscando sus nombres en Weda</dd></div>
-              <div className="is-total"><dt>Precio</dt><dd>{formatPrice(amount)} · {PRICE_UNIT}</dd></div>
-            </dl>
             {error && <p className="pn-banner" role="alert">No se pudo publicar: {error}</p>}
             {!online
-              ? <p className="pn-note" role="status">Para publicar necesitás una cuenta: ahí queda guardado todo lo que armaste y tu sitio se puede abrir desde cualquier lugar.</p>
+              ? <p className="pn-note" role="status">Para publicar necesitás una cuenta.</p>
               : otherPaid
-                ? <p className="pn-note" role="status">Ya contrataste {planById(paidPlan)?.name}. Por ahora el plan no se puede cambiar después de contratarlo: publicá con {planById(paidPlan)?.name}.</p>
-                : mustPay
-                ? <p className="pn-note" role="status">Vas a pagar en una página segura. Cuando el pago se confirma, tu sitio se publica en ese momento.</p>
-                : <p className="pn-note" role="status">Al publicar, tu sitio se puede abrir con el link y también se encuentra en Weda buscando sus nombres.</p>}
+                ? <p className="pn-note" role="status">Ya contrataste {planById(paidPlan)?.name}: por ahora el plan no se puede cambiar.</p>
+                : null}
             <div className="pn-actions is-end">
               <button type="button" className="pn-btn is-ghost" disabled={step === 'paying'} onClick={() => setStep(pub ? 'manage' : 'choose')}>Volver</button>
               {!online
