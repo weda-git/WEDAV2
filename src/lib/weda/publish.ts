@@ -15,7 +15,7 @@ export function hasPayout(s: AppState): boolean {
 export type PublishState = 'published' | 'empty' | 'draft';
 export type PublishItem = { feature: Feature; label: string; state: PublishState; detail: string; /** Plan que la habilita (solo si queda como borrador). */ plan?: string };
 export type PublishTodo = { text: string; to: string; cta: string; search?: { tab: 'cobro' } | { editar: 'datos' } };
-export type PublishSummary = { items: PublishItem[]; published: PublishItem[]; drafts: PublishItem[]; empty: PublishItem[]; warnings: string[]; /** Pendientes con acceso directo para resolverlos. Ninguno frena nada: la publicación todavía no está conectada y no hay reglas definidas que la bloqueen. */ todo: PublishTodo[] };
+export type PublishSummary = { items: PublishItem[]; published: PublishItem[]; drafts: PublishItem[]; empty: PublishItem[]; warnings: string[]; /** Lo que impide publicar (2026-11-29, decisión de la dueña): la cuenta de cada moneda que muestra la lista de regalos. */ blockers: PublishTodo[]; /** Pendientes con acceso directo para resolverlos. Ninguno frena nada: la publicación todavía no está conectada y no hay reglas definidas que la bloqueen. */ todo: PublishTodo[] };
 
 /** Funciones que ven los invitados en la versión pública (invitados y mesas son de gestión: no se publican). */
 const PUBLIC: { feature: Feature; label: string; content: (s: AppState) => string | null }[] = [
@@ -39,16 +39,17 @@ export function publishSummary(s: AppState, planId: PlanId): PublishSummary {
   if (publishes(planId, 'gifts') && s.gifts.items.length > 0 && !hasPayout(s)) warnings.push('Falta configurar cómo vas a recibir los regalos: sin eso no se pueden activar los regalos reales.');
   if (publishes(planId, 'site') && !s.date) warnings.push('Todavía no definiste la fecha: la portada va a decir «Fecha a confirmar».');
   const todo: PublishTodo[] = [];
+  const blockers: PublishTodo[] = [];
   if (publishes(planId, 'gifts') && s.gifts.items.length === 0) todo.push({ text: 'Elegí al menos un regalo para tu lista.', to: '/panel/regalos', cta: 'Elegir regalos' });
-  // GIFT-10 v2 (D7): hace falta la cuenta de cada moneda que muestra la lista.
+  // GIFT-10 v2 (D7): hace falta la cuenta de cada moneda que muestra la lista. Desde el 2026-11-29 es obligatoria para publicar (pedido de la dueña).
   if (publishes(planId, 'gifts') && s.gifts.items.length > 0) {
     const mode = listMode(s.gifts);
-    if (mode !== 'USD' && s.gifts.alias.trim() === '') todo.push({ text: mode === 'both' ? 'Configurá tu cuenta en pesos (alias).' : 'Configurá cómo vas a recibir los regalos (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
-    if (mode !== 'ARS' && !s.gifts.usd?.alias.trim()) todo.push({ text: 'Configurá tu cuenta en dólares (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
+    if (mode !== 'USD' && s.gifts.alias.trim() === '') blockers.push({ text: mode === 'both' ? 'Configurá tu cuenta en pesos (alias).' : 'Configurá cómo vas a recibir los regalos (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
+    if (mode !== 'ARS' && !s.gifts.usd?.alias.trim()) blockers.push({ text: 'Configurá tu cuenta en dólares (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
   }
   if (publishes(planId, 'site') && !s.date) todo.push({ text: 'Definí la fecha del casamiento.', to: '/panel', cta: 'Definir la fecha', search: { editar: 'datos' } });
   if (publishes(planId, 'site')) for (const g of sectionGaps(s)) todo.push({ text: `Completá «${g.label}»: está activada pero le faltan datos.`, to: '/panel/sitio', cta: 'Completar' });
-  return { items, todo, published: items.filter(i => i.state === 'published'), drafts: items.filter(i => i.state === 'draft'), empty: items.filter(i => i.state === 'empty'), warnings };
+  return { items, todo, blockers, published: items.filter(i => i.state === 'published'), drafts: items.filter(i => i.state === 'draft'), empty: items.filter(i => i.state === 'empty'), warnings };
 }
 
 

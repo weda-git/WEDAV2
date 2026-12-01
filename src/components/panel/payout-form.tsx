@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Field } from './ui';
-import { cleanCbu, maskAlias, maskCbu, validateAlias, validateCbu } from '@/lib/weda/logic';
+import { cleanCbu, validateAlias, validateCbu } from '@/lib/weda/logic';
 import { changePayout, errorText, type PayoutData } from '@/lib/weda/remote';
 import type { Currency } from '@/lib/weda/money';
 
@@ -13,7 +13,8 @@ type Errors = Partial<Record<'alias' | 'cbu' | 'bank' | 'holder' | 'password', s
 const normalize = (d: PayoutData): PayoutData & { holder: string } => ({ alias: d.alias.trim().toLowerCase(), bank: d.bank.trim(), cbu: cleanCbu(d.cbu.trim()), holder: (d.holder ?? '').trim().replace(/\s+/g, ' ') });
 const same = (a: PayoutData, b: PayoutData) => a.alias === b.alias && a.bank === b.bank && a.cbu === b.cbu && (a.holder ?? '') === (b.holder ?? '');
 
-export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS' }: { current: PayoutData; initial?: PayoutData | null; onDone: () => void; onCancel: () => void; currency?: Currency }) {
+/** `inline`: a la vista en «Moneda y cobro» (sin ventana): titular, banco, alias y CBU en dos columnas y «Guardar»; «Descartar» solo si hay cambios. */
+export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS', inline = false }: { current: PayoutData; initial?: PayoutData | null; onDone: () => void; onCancel: () => void; currency?: Currency; inline?: boolean }) {
   const [data, setData] = useState<PayoutData>({ ...(initial ?? current), holder: (initial ?? current).holder ?? '' });
   const [step, setStep] = useState<'edit' | 'confirm'>('edit');
   const [password, setPassword] = useState('');
@@ -54,20 +55,51 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
     setBanner(errorText(r.code));
   };
 
+  const fAlias = (
+    <Field key="alias" label="Alias" error={errors.alias}>
+      {a => <input id={a.id} className="is-mono" type="text" value={data.alias} placeholder="tomas.martina" autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={e => edit('alias', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+    </Field>
+  );
+  const fHolder = (
+    <Field key="holder" label="Titular de la cuenta" optional error={errors.holder}>
+      {a => <input id={a.id} type="text" value={data.holder} placeholder="Nombre y apellido" autoComplete="off" maxLength={80} onChange={e => edit('holder', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+    </Field>
+  );
+  const fBank = (
+    <Field key="bank" label="Banco" optional error={errors.bank}>
+      {a => <input id={a.id} type="text" value={data.bank} placeholder="Nombre del banco" autoComplete="off" maxLength={60} onChange={e => edit('bank', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+    </Field>
+  );
+  const fCbu = (
+    <Field key="cbu" label="CBU / CVU" optional error={errors.cbu}>
+      {a => <input id={a.id} className="is-mono" type="text" inputMode="numeric" value={data.cbu} placeholder="22 números" autoComplete="off" onChange={e => edit('cbu', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+    </Field>
+  );
+  const base = { ...(initial ?? current), holder: (initial ?? current).holder ?? '' };
+  const dirty = !same(normalize(data), normalize(base)) || !!initial;
+
+  if (step === 'edit' && inline) return (
+    <form className="pn-form pf-inline" onSubmit={review} noValidate>
+      <div className="pf-grid">
+        <div className="pf-full">{fHolder}</div>
+        {fBank}
+        {fAlias}
+        <div className="pf-full">{fCbu}</div>
+      </div>
+      {banner && <p className="pn-banner" role="alert">{banner}</p>}
+      <div className="pn-actions is-end">
+        {dirty && !first && <button type="button" className="pn-btn is-ghost" onClick={() => { setData({ ...current, holder: current.holder ?? '' }); setErrors({}); setBanner(null); }}>Descartar</button>}
+        <button type="submit" className="pn-btn pf-save" disabled={!dirty && !first}>Guardar cuenta</button>
+      </div>
+    </form>
+  );
+
   if (step === 'edit') return (
     <form className="pn-form" onSubmit={review} noValidate>
-      <Field label="Alias" error={errors.alias}>
-        {a => <input id={a.id} type="text" value={data.alias} placeholder="tomas.martina" autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={e => edit('alias', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
-      </Field>
-      <Field label="Titular de la cuenta" optional error={errors.holder}>
-        {a => <input id={a.id} type="text" value={data.holder} placeholder="Nombre y apellido" autoComplete="off" maxLength={80} onChange={e => edit('holder', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
-      </Field>
-      <Field label="Banco" optional error={errors.bank}>
-        {a => <input id={a.id} type="text" value={data.bank} placeholder="Nombre del banco" autoComplete="off" maxLength={60} onChange={e => edit('bank', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
-      </Field>
-      <Field label="CBU" optional error={errors.cbu}>
-        {a => <input id={a.id} type="text" inputMode="numeric" value={data.cbu} placeholder="22 números" autoComplete="off" onChange={e => edit('cbu', e.target.value)} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
-      </Field>
+      {fAlias}
+      {fHolder}
+      {fBank}
+      {fCbu}
       {banner && <p className="pn-banner" role="alert">{banner}</p>}
       <div className="pn-actions is-end">
         <button type="button" className="pn-btn is-ghost" onClick={onCancel}>Cancelar</button>
@@ -78,15 +110,14 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
 
   return (
     <form className="pn-form" onSubmit={e => void confirm(e)} noValidate>
-      <p className="pn-note">{first ? 'Revisá que estén bien: tus invitados van a transferir a esta cuenta.' : 'Revisá el cambio: tus invitados van a transferir a la cuenta nueva.'}</p>
       <dl className="pn-pay">
-        {!first && <div><dt>Antes</dt><dd>{maskAlias(current.alias) || 'Sin alias'}{current.cbu ? ` · CBU ${maskCbu(current.cbu)}` : ''}</dd></div>}
+        {!first && <div><dt>Antes</dt><dd>{current.alias || 'Sin alias'}{current.cbu ? ` · CBU ${current.cbu}` : ''}</dd></div>}
         <div><dt>{first ? 'Alias' : 'Ahora'}</dt><dd><code>{next.alias}</code></dd></div>
         {next.holder && <div><dt>Titular</dt><dd>{next.holder}</dd></div>}
         {next.bank && <div><dt>Banco</dt><dd>{next.bank}</dd></div>}
         {next.cbu && <div><dt>CBU</dt><dd><code>{next.cbu}</code></dd></div>}
       </dl>
-      {!first && <Field label="Tu clave actual" error={errors.password} hint="La pedimos para proteger adónde van los regalos.">
+      {!first && <Field label="Tu clave actual" error={errors.password}>
         {a => (
           <div className="pn-pass">
             <input id={a.id} ref={passRef} type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={e => { setPassword(e.target.value); setErrors({}); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />
@@ -96,7 +127,6 @@ export function PayoutForm({ current, initial, onDone, onCancel, currency = 'ARS
           </div>
         )}
       </Field>}
-      <p className="pn-hint">Te avisamos por correo. Tus invitados lo ven cuando actualices tu sitio.</p>
       {banner && <p className="pn-banner" role="alert">{banner}</p>}
       <div className="pn-actions is-end">
         <button type="button" className="pn-btn is-ghost" disabled={busy} onClick={() => { setStep('edit'); setPassword(''); setErrors({}); setBanner(null); }}>Volver</button>

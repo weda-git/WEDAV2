@@ -133,6 +133,7 @@ function build(raw: Record<string, unknown>, from: number): AppState {
       usd: isObj(g['usd']) ? { alias: str(g['usd']['alias']), bank: str(g['usd']['bank']), cbu: str(g['usd']['cbu']), holder: str(g['usd']['holder']) } : undefined,
       freeAmount: freeAmount(g['freeAmount']),
       currency: isListMode(g['currency']) ? g['currency'] : undefined,
+      ...(str(g['thanksText']).trim() ? { thanksText: str(g['thanksText']).slice(0, 600) } : {}),
       given: arr(g['given']).filter(isObj).filter(x => typeof x['id'] === 'string').map(x => ({
         id: str(x['id']), name: str(x['name']), message: str(x['message']),
         giftName: typeof x['giftName'] === 'string' ? x['giftName'] : undefined,

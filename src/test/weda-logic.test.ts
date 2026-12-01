@@ -489,9 +489,11 @@ describe('resumen de publicación', () => {
   });
   it('lista pendientes con acceso directo y solo de lo que el plan incluye', () => {
     const s = seedState();
-    const t = publishSummary({ ...s, date: '', gifts: { ...s.gifts, alias: '' } }, 'invitacion').todo;
-    expect(t.map(x => x.to)).toEqual(expect.arrayContaining(['/panel/regalos', '/panel']));
-    expect(t.find(x => x.search)?.search).toEqual({ tab: 'cobro' });
+    const sum = publishSummary({ ...s, date: '', gifts: { ...s.gifts, alias: '' } }, 'invitacion');
+    expect(sum.todo.map(x => x.to)).toEqual(expect.arrayContaining(['/panel']));
+    // Sin la cuenta no se puede publicar (2026-11-29): va como bloqueo, con acceso directo a «Moneda y cobro».
+    expect(sum.blockers.map(x => x.to)).toEqual(['/panel/regalos']);
+    expect(sum.blockers[0]?.search).toEqual({ tab: 'cobro' });
     // El plan Regalos no incluye el sitio: no se le pide la fecha.
     expect(publishSummary({ ...s, date: '' }, 'regalos').todo.some(x => x.to === '/panel')).toBe(false);
   });
