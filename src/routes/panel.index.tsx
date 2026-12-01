@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowRight, ChevronRight, Gift, Heart, LayoutGrid, Lock, Users } from 'lucide-react';
+import { CalendarHeart, Gift, Globe, HandCoins, Users } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
-import { coupleLabel } from '@/lib/weda/logic';
-import { operates, planForOperation, type Operation } from '@/lib/weda/plans';
-import { useRemote } from '@/lib/weda/remote';
+import { contributionsFromServer, countsAsGift, coupleLabel, guestStats } from '@/lib/weda/logic';
+import { formatMoney } from '@/lib/weda/money';
+import { api, useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
 
 const fmtLong = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -38,7 +38,6 @@ function Home() {
     } catch { return false; }
   });
   useEffect(() => { try { sessionStorage.removeItem('weda-just-onboarded'); } catch { /* sin almacenamiento */ } }, []);
-  const access = useRemote().access;
   const navigate = useNavigate();
   const { editar } = Route.useSearch();
   const [editing, setEditing] = useState(editar === 'datos');
@@ -50,43 +49,34 @@ function Home() {
   const hideWa = () => { setWaHidden(true); try { window.localStorage.setItem('weda-wa-nudge', 'off'); } catch { /* sin almacenamiento: se oculta igual hasta recargar */ } };
   const askWa = s.onboarded && !s.couple.whatsapp && !waHidden;
 
-  type Tile = { key: string; title: string; text: string; Icon: typeof Gift; tone?: string; to?: string; search?: Record<string, string>; op?: Operation; onClick?: () => void };
-  /* Administración de fondo. No se publica y no hace falta para publicar. */
-  const manage: Tile[] = [
-    { key: 'invitados', title: 'Invitados', text: 'Cargá tu lista y seguí las confirmaciones.', Icon: Users, tone: 'sage', to: '/panel/invitados', op: 'guests' },
-    { key: 'mesas', title: 'Mesas y grupos', text: 'Organizá dónde se sienta cada persona.', Icon: LayoutGrid, tone: 'sage', to: '/panel/invitados', search: { vista: 'mesas' }, op: 'groups' },
+  // Números reales del casamiento (docs/auditoria-ux-mobile-2026-12-01.md §5): regalos en la lista, lo recaudado y las confirmaciones.
+  const remote = useRemote();
+  const [raised, setRaised] = useState<{ ars: number; usd: number; n: number } | null>(null);
+  useEffect(() => {
+    if (!remote.user) return;
+    let alive = true;
+    api<{ contributions: unknown }>('GET', '/api/contributions').then(r => {
+      if (!alive) return;
+      const list = contributionsFromServer(r.contributions).filter(countsAsGift);
+      setRaised({ ars: list.filter(c => (c.currency ?? 'ARS') === 'ARS').reduce((n, c) => n + c.total, 0), usd: list.filter(c => c.currency === 'USD').reduce((n, c) => n + c.total, 0), n: list.length });
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [remote.user]);
+  const gs = guestStats(s);
+  const money = raised ? (raised.usd && !raised.ars ? formatMoney(raised.usd, 'USD') : formatMoney(raised.ars, 'ARS')) : '—';
+
+  const quick: { to: string; search?: Record<string, string>; label: string; Icon: typeof Gift }[] = [
+    { to: '/panel/regalos', search: { tab: 'catalogo' }, label: 'Agregar regalos', Icon: Gift },
+    { to: '/panel/regalos', search: { tab: 'aportes' }, label: 'Aportes', Icon: HandCoins },
+    { to: '/panel/sitio', label: 'Tu sitio', Icon: Globe },
+    { to: '/panel/invitados', label: 'Invitados', Icon: Users },
   ];
 
-  const renderTile = ({ title, text, Icon, tone, to, search, op, onClick }: Tile) => {
-    // Se ven y se recorren siempre; operar exige Celebración publicada y vigente (BR-62).
-    const locked = !!op && !operates(access, op);
-    const body = (
-      <>
-        <span className={`hm-ico${tone ? ` is-${tone}` : ''}`} aria-hidden="true"><Icon size={22} strokeWidth={1.5} /></span>
-        <span className="hm-text">
-          <strong>{title}</strong>
-          <span>{text}</span>
-          {locked && <em className="hm-tag is-lock"><Lock size={12} aria-hidden="true" /> Se habilita con {planForOperation(op)?.name}</em>}
-        </span>
-        <ArrowRight size={18} className="hm-go is-arrow" aria-hidden="true" />
-        <ChevronRight size={20} className="hm-go is-chev" aria-hidden="true" />
-      </>
-    );
-    return to
-      ? <Link to={to as never} {...(search ? { search: search as never } : {})} className="hm-tile">{body}</Link>
-      : <button type="button" className="hm-tile" onClick={onClick}>{body}</button>;
-  };
-
   return (
-    <div className="pn-page pn-journey hx-home">
-      {/* Encabezado con calidez (2026-12-01, referencias de la dueña): la foto de la pareja, el saludo con sus nombres, la fecha con
-          cuántos días faltan y una ramita de olivo. */}
-      <header className="hx-hero hx-warm">
-        <span className="hx-icon" aria-hidden="true"><Heart size={22} strokeWidth={1.8} /></span>
-        <div className="hx-hero-copy">
-          <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola de nuevo,'}<br /><span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
-          {s.date && <p className="hx-date">{fmtLong(s.date)}{daysTo(s.date) > 0 ? <span> · faltan {daysTo(s.date)} días</span> : null}</p>}
-        </div>
+    <div className="pn-page pn-journey hd-home">
+      <header className="hd-head">
+        <h1>{firstVisit ? '¡Bienvenidos, ' : 'Hola, '}<span>{coupleLabel(s.couple)}</span>{firstVisit ? '!' : ''}</h1>
+        {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
       </header>
 
       {askWa && (
@@ -99,17 +89,20 @@ function Home() {
 
       <GetStarted />
 
-      {/* Rediseño 2026-11-21: los accesos «Diseñá tu invitación» y «Elegí qué publicar» repetían los pasos 2 y 3 de arriba; se sacaron
-          (siguen en los pasos, en el menú y en «Publicar»). La organización queda como una lista liviana, separada de lo que se publica. */}
-      <section className="hm-manage" aria-labelledby="hm-manage-title">
-        <div className="hm-head">
-          <h2 id="hm-manage-title">Organización</h2>
-          <p className="pn-sub">No se publica: es para vos.</p>
-        </div>
-        <ul className="hm-grid">
-          {manage.map(tile => <li key={tile.key}>{renderTile(tile)}</li>)}
-        </ul>
-      </section>
+      <ul className="hd-metrics" aria-label="Tu casamiento en números">
+        <li><Link to="/panel/regalos"><strong>{s.gifts.items.length}</strong><span>Regalos en tu lista</span></Link></li>
+        <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><strong>{money}</strong><span>{raised?.n ? `${raised.n} ${raised.n === 1 ? 'aporte' : 'aportes'}` : 'Recaudado'}</span></Link></li>
+        <li><Link to="/panel/invitados"><strong>{gs.confirmed}</strong><span>{gs.total ? `de ${gs.total} confirmados` : 'Confirmados'}</span></Link></li>
+      </ul>
+
+      <nav className="hd-quick" aria-label="Accesos rápidos">
+        {quick.map(q => (
+          <Link key={q.label} to={q.to as never} {...(q.search ? { search: q.search as never } : {})} className="hd-q">
+            <span className="hd-q-ico" aria-hidden="true"><q.Icon size={20} /></span>
+            <span>{q.label}</span>
+          </Link>
+        ))}
+      </nav>
 
       {editing && <CoupleDialog open onClose={closeEditing} />}
     </div>
