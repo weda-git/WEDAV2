@@ -3421,3 +3421,128 @@ body:has(.pn-app) { background: #f6f6f3; }
   .pn-app .hs-side { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
   .pn-app .rg-pack-actions .pn-btn.is-ghost { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* =========================================================================
+   Panel cálido (2026-12-01, referencias de la dueña + skill ui-ux-pro-max). Mobile first.
+   - Fondo crema en vez de blanco; tarjetas apenas más claras con borde cálido.
+   - Jerarquía por color: verde oliva profundo = lo que sigue / acción principal; salvia = hecho; ámbar = falta;
+     rosado = no / alerta; lila = organización y avisos de plan.
+   - El Inicio con saludo, foto, fecha y una ramita de olivo.
+   ========================================================================= */
+.pn-app, .pn-dialog {
+  --wd-bg: #f5efe6; --wd-card: #fffcf7; --wd-line: #ebe2d4; --wd-ink: #2f3326; --wd-mute: #7a7565;
+  --wd-deep: #3e4b2c; --wd-deep-h: #323d22;
+  --wd-sage: #e6ebd7; --wd-sage-ink: #4b5730;
+  --wd-amber: #f6e6c6; --wd-amber-ink: #7f5414;
+  --wd-rose: #f5ddd6; --wd-rose-ink: #973f31;
+  --wd-lilac: #ebe6f5; --wd-lilac-ink: #574a87;
+}
+body:has(.pn-app) { background: var(--wd-bg, #f5efe6); }
+.pn-app { background: #f5efe6; }
+@media (min-width: 1024px) {
+  body:has(.pn-app) { background: #f5efe6; }
+  .pn-app { background: #f5efe6; }
+  .pn-app .pn-main { background: #f5efe6; }
+  .pn-side { background: #efe7da; border-right-color: #e5dccd; }
+  .pn-app .pn-top { background: rgb(245 239 230 / .94); border-bottom-color: #e8dfd1; }
+  .pn-app .pn-nav-link[aria-current='page'] { background: var(--wd-card); box-shadow: inset 0 0 0 1px var(--wd-line); }
+  .pn-app .pn-nav-link:hover, .pn-subnav-link:hover { background: #e9e0d2; }
+  .pn-subnav-link[aria-current='page'] { background: #e4dac9; }
+  .pn-app .pn-profile { background: var(--wd-card); border-color: var(--wd-line); }
+}
+@media (max-width: 1023px) {
+  .pn-app .pn-top { background: rgb(245 239 230 / .92); }
+  .pn-side { background: rgb(250 246 240 / .94); }
+  .pn-app .pn-nav-link[aria-current='page'] { background: var(--wd-sage); color: var(--wd-deep); }
+}
+
+/* Superficies */
+.pn-app .ml-card, .pn-app .cb-table, .pn-app .cb-stats, .pn-app .mc-card, .pn-app .hs, .pn-app .hm-tile, .pn-app .gl-stats li,
+.pn-app .ed-card, .pn-app .rg-pack, .pn-app .gl-list, .pn-app .ml-search, .pn-app .ml-cur, .pn-app .ml-ideas, .pn-app .cb-search, .pn-app .cb-tpl-btn {
+  background: var(--wd-card); border-color: var(--wd-line);
+}
+.pn-app .mc-card:first-child { background: linear-gradient(160deg, #eef1e3 0%, #f7f3ea 70%); border-color: #dfe3cd; }
+.pn-app .cb-head { background: #f7f1e7; }
+.pn-app .cb-seg, .pn-app .pn-switch { background: #ece4d6; }
+
+/* Acción principal: verde oliva profundo (Publicar sigue con el verde de la marca). */
+.pn-app .pn-btn:not(.is-ghost):not(.is-white):not(.is-danger):not(.is-light):not(.pn-publish-btn):not(.cb-danger),
+.pn-dialog .pn-btn:not(.is-ghost):not(.is-white):not(.is-danger):not(.cb-danger) { background: var(--wd-deep); border-color: var(--wd-deep); color: #fff; }
+.pn-app .pn-btn:not(.is-ghost):not(.is-white):not(.is-danger):not(.is-light):not(.pn-publish-btn):not(.cb-danger):hover:not(:disabled),
+.pn-dialog .pn-btn:not(.is-ghost):not(.is-white):not(.is-danger):not(.cb-danger):hover:not(:disabled) { background: var(--wd-deep-h); }
+.pn-app .pn-btn.rg-create, .pn-app .pn-btn.ml-create { background: var(--wd-deep); border-color: var(--wd-deep); }
+.pn-app .pn-btn:disabled { background: #ece4d6 !important; border-color: #ece4d6 !important; color: #9b9483 !important; }
+.pn-app .pn-btn.is-ghost { background: var(--wd-card); border-color: #ddd3c3; }
+.pn-app .cb-pill.is-wa.is-strong { background: var(--wd-deep); border-color: var(--wd-deep); }
+.pn-app .cb-seg button.on, .pn-app .pn-switch button.on { background: var(--wd-deep); color: #fff; box-shadow: none; }
+
+/* Pestañas: subrayado verde profundo. */
+.pn-app .pn-tabs.rg-tabs { border-bottom-color: #e5dccd; }
+.pn-app .pn-tabs.rg-tabs button.on { color: var(--wd-deep); border-bottom-color: var(--wd-deep); font-weight: 500; }
+
+/* ---------- Inicio ---------- */
+.pn-app .hx-hero.hx-warm { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 18px 18px 16px; margin-bottom: 4px;
+  border: 1px solid #e3e6d2; border-radius: 22px; background: linear-gradient(135deg, #eef1e2 0%, #f8f4ec 62%, #f6eee2 100%); overflow: hidden; }
+.hx-warm .hx-photo { flex: none; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 14px rgb(60 70 40 / .18); position: relative; z-index: 1; }
+.hx-warm .hx-hero-copy { position: relative; z-index: 1; min-width: 0; padding-right: 64px; }
+.pn-app .hx-warm h1 { margin: 0; font-size: clamp(24px, 6.4vw, 34px) !important; line-height: 1.12 !important; letter-spacing: -.02em !important; color: var(--wd-ink); }
+.hx-warm h1 span { color: var(--wd-deep); }
+.hx-date { display: inline-flex; flex-wrap: wrap; margin: 8px 0 0; padding: 4px 11px; border-radius: 999px; background: rgb(255 255 255 / .7); font-size: 13px; color: var(--wd-sage-ink); }
+.hx-date span { margin-left: 4px; font-weight: 600; }
+.hx-branch { position: absolute; right: -6px; top: -10px; width: 112px; height: 122px; opacity: .85; pointer-events: none; }
+
+/* Pasos: el que sigue en verde profundo; los hechos con tilde salvia; los próximos, tranquilos. */
+.pn-app .hs { border-color: var(--wd-line); background: var(--wd-card); box-shadow: none; }
+.pn-app .hs-item.is-current { background: var(--wd-deep); box-shadow: 0 12px 28px rgb(62 75 44 / .28); }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { background: #fff !important; color: var(--wd-deep) !important; border-color: #fff !important; }
+.pn-app .hs-item.is-done .hs-mark { background: #7a8a4e; color: #fff; }
+.pn-app .hs-item.is-done:not(:last-child)::after { background: #a9b585; }
+.pn-app .hs-item.is-next .hs-mark { background: #f1ebe0; color: var(--wd-mute); box-shadow: none; }
+.pn-app .hs-ring-fill { stroke: #6f7f44; }
+
+/* Organización: íconos con color propio. */
+.hm-ico.is-sage { background: var(--wd-sage); color: var(--wd-sage-ink); }
+.hm-ico.is-lilac { background: var(--wd-lilac); color: var(--wd-lilac-ink); }
+.pn-app .hm-tile:hover { border-color: #d8ccb8; background: #fffaf2; }
+
+/* ---------- Regalos ---------- */
+.rg-empty-warm { padding-top: 32px !important; }
+.rg-empty-art { position: relative; display: grid; place-items: center; width: 116px; height: 116px; margin: 0 auto 6px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f9f2e6 0%, #efe3cf 100%); color: #8b6b3d; }
+.rg-empty-branch { position: absolute; left: -26px; bottom: -14px; width: 62px; height: 68px; transform: rotate(-24deg); }
+.pn-app .rg-alias-banner { background: linear-gradient(135deg, #f7ead0 0%, #fbf4e6 100%); border: 1px solid #efdcb6; }
+.pn-app .rg-alias-banner .rg-alias-ico { background: #ecd6ab; color: #7a5316; }
+.pn-app .rg-alias-cta { background: var(--wd-deep) !important; }
+.pn-app .ml-price { background: rgb(255 252 247 / .95); }
+.mc-ico { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 12px; background: #fff; color: var(--wd-sage-ink); box-shadow: inset 0 0 0 1px #dfe3cd; }
+.pn-app .mc-option { background: var(--wd-card); border-color: #e3dccd; }
+.pn-app .mc-option.is-on { border-color: var(--wd-deep); box-shadow: inset 0 0 0 1px var(--wd-deep); }
+.pn-app .mc-option.is-on .mc-radio { background: var(--wd-deep); border-color: var(--wd-deep); }
+.mc-chip.is-ok { background: var(--wd-sage); color: var(--wd-sage-ink); }
+.mc-chip.is-todo { background: var(--wd-amber); color: var(--wd-amber-ink); }
+.pn-app .rg-pack-chip { background: var(--wd-deep); color: #fff; }
+.pn-app .cb-stats li:nth-child(1) strong, .pn-app .cb-stats li:nth-child(2) strong { color: var(--wd-deep); }
+.pn-app .cb-pill.is-thanks.is-on { background: var(--wd-sage); border-color: #c7d0a8; color: var(--wd-sage-ink); }
+
+/* ---------- Tu sitio: el ícono y el estado de cada sección con su color. ---------- */
+.pn-app .ed-item.is-ok .ed-tile-ico { background: var(--wd-sage); color: var(--wd-sage-ink); }
+.pn-app .ed-item.is-todo .ed-tile-ico { background: var(--wd-amber); color: var(--wd-amber-ink); }
+.pn-app .ed-item.is-off .ed-tile-ico { background: #f1ebe0; color: #9a9383; }
+.pn-app .ed-chip.is-ok { background: var(--wd-sage); color: var(--wd-sage-ink); }
+.pn-app .ed-chip.is-todo { background: var(--wd-amber); color: var(--wd-amber-ink); }
+
+/* ---------- Invitados ---------- */
+.pn-app .gl-stats li:nth-child(1) { background: linear-gradient(160deg, #eef1e3, #f8f4ec); border-color: #dfe3cd; }
+.pn-app .gl-stats li:nth-child(2) { background: linear-gradient(160deg, #e7efe0, #f6f6ee); border-color: #d3e0c8; }
+.pn-app .gl-stats li:nth-child(3) { background: linear-gradient(160deg, #f8ecd5, #fbf6ec); border-color: #efdfbf; }
+.pn-app .gl-stats li:nth-child(4) { background: linear-gradient(160deg, #ece7f6, #f7f5fa); border-color: #ddd5ee; }
+.pn-app .pn-gchip.is-confirmed { background: #e3ecda; color: #3a5a2a; }
+.pn-app .pn-gchip.is-declined { background: var(--wd-rose); color: var(--wd-rose-ink); }
+.pn-app .pn-gchip.is-pending { background: var(--wd-amber); color: var(--wd-amber-ink); }
+.pn-app .pn-opnotice { background: var(--wd-lilac); border-color: #dcd4ee; color: #3f3566; }
+.pn-app .pn-opnotice svg { color: var(--wd-lilac-ink); }
+/* «Ver mi sitio» es secundario: contorno, no relleno. */
+.pn-app .pn-btn.ed-see { background: var(--wd-card) !important; border-color: #ddd3c3 !important; color: var(--wd-ink) !important; }
+.pn-app .gl-tabs { background: #ece4d6; }
+.pn-app .gl-tabs button.on { background: var(--wd-deep) !important; color: #fff !important; }
+.pn-app .gl-tabs button.on .pn-count { background: rgb(255 255 255 / .22); color: #fff; }
