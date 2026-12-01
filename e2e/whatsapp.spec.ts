@@ -92,7 +92,7 @@ test('WhatsApp: el alta lo pide (y la fecha), quien regala lo deja y la pareja l
   await context.route('https://wa.me/**', r => r.fulfill({ status: 200, body: 'wa' }));
   const [popup] = await Promise.all([page.waitForEvent('popup'), thank.click()]);
   await popup.close();
-  await expect(page.getByRole('button', { name: /^Agradecido/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Agradecido.*Nora/ })).toBeVisible();
   await expect.poll(async () => (await (await page.request.get('/api/contributions')).json()).contributions[0].thankedAt).not.toBeNull();
   await shot(page, '5-agradecido');
 });
