@@ -682,3 +682,47 @@
    del cero cruzado. Cifras de ancho fijo para que las columnas no bailen. Alias y enlaces siguen en mono. */
 .pn-app :is(.ml-mono, .cb-mono, .ml-price, .ab-price), .pn-dialog :is(.ml-mono, .cb-mono, .ml-price) { font-family: inherit !important; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .ab-price { font-weight: 600; }
+
+/* ── Ronda 8 (2026-12-02): referencia de la dueña para el Inicio. Todo en una pantalla (saludo, pasos y métricas), alianzas sobre cinta
+   de seda más grandes y decorativas, el paso actual en un tono cálido (no verde) con el botón en verde. ─────────────────────────────── */
+.hd-rings { top: -14px; right: -18px; width: 190px; opacity: 1; }
+@media (min-width: 761px) { .hd-rings { top: -34px; right: -28px; width: min(540px, 56%); } }
+
+/* Paso actual: fondo cálido, título oscuro, número con aro oliva y botón verde. */
+.pn-app .hs-item.is-current { background: #f5f0e8 !important; box-shadow: inset 0 0 0 1px #ece4d6 !important; }
+.pn-app .hs-item.is-current .hs-body h3 { color: var(--ws-ink) !important; }
+.pn-app .hs-item.is-current .hs-body p { color: #5c5d54 !important; }
+.pn-app .hs-item.is-current .hs-mark { background: #fff !important; color: #5f6340 !important; box-shadow: inset 0 0 0 2px #5f6340 !important; }
+.pn-app .hs-item.is-current:not(:last-child)::after { background: #d9d3c6 !important; }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { background: #5f6340 !important; color: #fff !important; box-shadow: 0 4px 12px rgb(95 99 64 / .22) !important; }
+.pn-app .hs-item.is-current .hs-cta:hover:not(:disabled) { background: #51553a !important; }
+.pn-app .hs-item.is-current .hs-actions .pn-btn.is-ghost { background: #fff; color: var(--ws-ink); box-shadow: inset 0 0 0 1px #e2dccf; }
+.hs-thumb { border-color: #e7e1d6; box-shadow: 0 6px 16px rgb(47 51 38 / .12); }
+
+/* Compu: más bajo, para que el saludo, los pasos y las métricas entren juntos. */
+@media (min-width: 761px) {
+  .pn-app .hd-home { row-gap: 16px !important; padding-top: 4px !important; }
+  .pn-app .hd-head h1 { font-size: clamp(34px, 3.4vw, 44px) !important; line-height: 1.08 !important; }
+  .pn-app .hs { padding: 16px 20px 6px !important; }
+  .pn-app .hs-head h2 { font-size: 22px !important; }
+  .pn-app .hs-item { padding: 9px 14px !important; }
+  .pn-app .hs-item.is-current { padding: 14px 16px !important; margin: 4px 0 !important; }
+  .hs-thumb { width: 168px; }
+  .hs-thumb-cover { aspect-ratio: 16 / 8 !important; }
+  .hd-metrics a { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px !important; row-gap: 0 !important; padding: 14px 18px !important; }
+  .hd-metrics svg { grid-row: 1 / span 2; width: 28px !important; height: 28px !important; }
+  .hd-metrics a > span { grid-column: 2 !important; }
+  .pn-app .hd-metrics strong { font-size: 24px !important; line-height: 1.15; }
+}
+/* El adorno vive en el encabezado: si se estira, pasa por detrás de la tarjeta de pasos, nunca encima. */
+.pn-app .hs, .pn-app .hd-metrics, .pn-app .pn-wa-nudge { position: relative; z-index: 1; }
+@media (min-width: 761px) { .hd-rings { top: -30px; right: -24px; width: min(440px, 46%); } }
+@media (min-width: 761px) {
+  .pn-app .pn-page.hd-home { padding-top: 0 !important; margin-top: -18px; }
+  .pn-app .hd-head h1 { font-size: clamp(32px, 3vw, 40px) !important; }
+  .pn-app .hs-item.is-current { padding: 12px 16px !important; }
+  .pn-app .hs-item > .hs-actions { margin-top: 8px; }
+  .hs-thumb { width: 150px; }
+  .hs-thumb-cover { aspect-ratio: 16 / 7 !important; }
+  .hd-metrics a { padding: 12px 18px !important; }
+}
