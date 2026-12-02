@@ -94,7 +94,7 @@ export function GetStarted() {
       <header className="hs-head">
         <div>
           <h2 id="hs-title">Tu casamiento en tres pasos</h2>
-          <p>{doneCount === 3 ? 'Tu invitación ya está en línea.' : 'Completá los pasos para compartir tu invitación.'}</p>
+          <p>{doneCount === 3 ? 'Tu invitación ya está en línea.' : 'Completalos para compartir tu invitación.'}</p>
         </div>
         <Ring done={doneCount} />
       </header>
