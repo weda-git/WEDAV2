@@ -444,8 +444,11 @@ export class Service {
       let slug = w['slug'] as string | null;
       if (!slug) {
         const base = slugify(draft.couple.first, draft.couple.second) || 'casamiento';
+        // Una sola consulta con todos los slugs de esa familia (antes era una consulta por intento: con nombres repetidos, publicar por
+        // primera vez tardaba muchos segundos). Mismo resultado: el primero libre entre base, base-2, base-3…
+        const taken = new Set(((await this.db.all('SELECT slug FROM weddings WHERE slug = ? OR slug LIKE ?', base, `${base}-%`)) as Row[]).map(r => r['slug'] as string));
         slug = base;
-        for (let i = 2; (await this.db.get('SELECT 1 FROM weddings WHERE slug = ?', slug)); i++) slug = `${base}-${i}`;
+        for (let i = 2; taken.has(slug); i++) slug = `${base}-${i}`;
         (await this.db.run('UPDATE weddings SET slug = ? WHERE id = ?', slug, wid));
       }
       const snapshot = publicSite(draft, planId, slug);
