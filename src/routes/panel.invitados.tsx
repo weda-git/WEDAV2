@@ -41,11 +41,11 @@ function GuestForm({ initial, groups, submitLabel, onSubmit, onCancel, onDelete 
         <Field label="Nombre" error={errors.first}>{a => <input id={a.id} type="text" autoComplete="off" value={first} onChange={e => { setFirst(e.target.value); setErrors(x => ({ ...x, first: undefined })); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}</Field>
         <Field label="Apellido" error={errors.last}>{a => <input id={a.id} type="text" autoComplete="off" value={last} onChange={e => { setLast(e.target.value); setErrors(x => ({ ...x, last: undefined })); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}</Field>
       </div>
-      <Field label="Asistencia" hint="Podés cargar a alguien aunque todavía no haya respondido.">
+      <Field label="Asistencia">
         {a => <select id={a.id} value={status} onChange={e => setStatus(e.target.value as GuestStatus)} aria-describedby={a.describedBy}>{(Object.keys(STATUS_LABEL) as GuestStatus[]).map(k => <option key={k} value={k}>{STATUS_LABEL[k]}</option>)}</select>}
       </Field>
       {status === 'confirmed' && (
-        <Field label="Restricción alimentaria" optional hint="Para avisarle al catering si alguien no puede comer algo.">
+        <Field label="Restricción alimentaria" optional>
           {a => <select id={a.id} value={menu} onChange={e => setMenu(e.target.value)}><option value="">Sin dato</option>{menus.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>}
         </Field>
       )}
@@ -148,18 +148,16 @@ function GuestsModule() {
           <button key={v} type="button" className={`gl-num is-${v}${fStatus === v ? ' on' : ''}`} aria-pressed={fStatus === v} onClick={() => setFStatus(v)}><strong>{n}</strong><span>{l}</span></button>
         ))}
       </div>}
-      {st.total > 0 && withRestr > 0 && <p className="gl-restr-note"><UtensilsCrossed size={14} aria-hidden="true" />{withRestr} con menú especial</p>}
 
       {st.total === 0 ? (
         <div className="pn-empty is-centered">
           <span className="pn-empty-ico" aria-hidden="true"><Users size={22} strokeWidth={1.6} /></span>
           <h2>Todavía no hay invitados</h2>
-          <p>Sumalos de a uno o importá tu planilla. Las confirmaciones de tu sitio también llegan acá.</p>
+          <p>Sumalos de a uno o importá tu planilla.</p>
           <div className="pn-actions is-center">
             <button type="button" className="pn-btn" disabled={!canGuests} onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />Agregar invitado</button>
             <button type="button" className="pn-btn is-ghost" disabled={!canGuests} onClick={() => setImporting(true)}><Upload size={15} aria-hidden="true" />Importar desde Excel</button>
           </div>
-          {publishes(s.planId, 'rsvp') && <Link to="/panel/vista-previa" className="pn-link">Probar el formulario de confirmación</Link>}
         </div>
       ) : (
         <>
@@ -214,20 +212,19 @@ function GuestsModule() {
                 <li key={g.id} className="gl-row">
                   <button type="button" className="gl-main" onClick={() => setEditing(g)} aria-label={`Editar a ${guestName(g)}`}>
                     <span className="pn-avatar" aria-hidden="true">{(g.first.trim()[0] ?? '?').toUpperCase()}</span>
-                    <span className="gl-body">
+                    <span className="gl-body gl-body-row">
+                      <span className="gl-name">{guestName(g)}</span>
                       <span className="gl-top">
-                        <span className="gl-name">{guestName(g)}</span>
                         <span className="gl-tags">
                           <span className={`pn-gchip is-${g.status}`}>{g.status === 'confirmed' ? <CheckCircle2 size={14} aria-hidden="true" /> : g.status === 'declined' ? <XCircle size={14} aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}{STATUS_LABEL[g.status]}</span>
-                          <span className="gl-tag">{groupName(g.groupId) || 'Sin grupo'}</span>
-                          <span className={`gl-tag${hasRestr(g) ? ' is-restr' : ''}`}><UtensilsCrossed size={13} aria-hidden="true" />{g.menu ? menuName(g.menu) : 'Sin dato de menú'}</span>
+                          {groupName(g.groupId) && <span className="gl-tag">{groupName(g.groupId)}</span>}
+                          {hasRestr(g) && <span className="gl-tag is-restr"><UtensilsCrossed size={13} aria-hidden="true" />{menuName(g.menu)}</span>}
                         </span>
                       </span>
-                      <span className="gl-sub">{g.source === 'rsvp' ? 'Respondió en el sitio' : 'Cargado por ustedes'}</span>
                     </span>
                   </button>
                   <span className="gl-row-actions">
-                    <button type="button" className="pn-icon" onClick={() => setEditing(g)} aria-label={`Editar a ${guestName(g)}`}><Pencil size={17} aria-hidden="true" /></button>
+                    <button type="button" className="pn-icon" onClick={() => setEditing(g)} aria-label={`Editar los datos de ${guestName(g)}`}><Pencil size={17} aria-hidden="true" /></button>
                     <button type="button" className="pn-icon" onClick={() => removeNow(g)} aria-label={`Eliminar a ${guestName(g)}`}><Trash2 size={17} aria-hidden="true" /></button>
                   </span>
                 </li>
@@ -236,7 +233,6 @@ function GuestsModule() {
             </fieldset>
           )}
           <p className="pn-status-line" role="status" aria-live="polite">{shown.length} de {st.total} {st.total === 1 ? 'invitado' : 'invitados'}</p>
-          {publishes(s.planId, 'rsvp') && <p className="pn-note">Las personas que responden desde la página de tu casamiento se suman solas a esta lista. <Link to="/panel/vista-previa" className="pn-link">Probar el formulario</Link></p>}
         </>
       )}
 
@@ -289,7 +285,7 @@ function GuestsModule() {
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="pn-dialog is-sheet">
           <DialogTitle>Agregar invitado</DialogTitle>
-          <DialogDescription>Aparece en tu lista aunque todavía no haya confirmado.</DialogDescription>
+          <DialogDescription className="pn-sr">Nombre, apellido y asistencia.</DialogDescription>
           <GuestForm groups={s.groups} submitLabel="Agregar" onCancel={() => setAdding(false)} onSubmit={v => { update(x => addGuest(x, v)); setAdding(false); toast(`Agregaste a ${v.first} ${v.last}.`); }} />
         </DialogContent>
       </Dialog>
