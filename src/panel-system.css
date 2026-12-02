@@ -742,3 +742,25 @@ img.hd-rings { top: -26px; right: -18px; width: 190px;
 @media (min-width: 1280px) { img.hd-rings { top: -56px; width: 282px; } }
 img.hd-rings { -webkit-mask-image: radial-gradient(ellipse 50% 46% at 50% 47%, #000 40%, rgb(0 0 0 / .45) 64%, transparent 94%);
                        mask-image: radial-gradient(ellipse 50% 46% at 50% 47%, #000 40%, rgb(0 0 0 / .45) 64%, transparent 94%); }
+
+/* ── Fondo de seda del Inicio (2026-12-02, referencia de la dueña) ───────────────────────────────────────────────────────────────────────
+   La foto de las alianzas sobre seda cubre la franja de arriba (también detrás de la barra superior), con los anillos a la derecha.
+   Se funde con el fondo: se desvanece hacia la izquierda (donde está el saludo) y hacia abajo. Solo en el Inicio. */
+img.hd-rings { display: none; }
+.pn-root:has(.hd-home) { position: relative; }
+.pn-root:has(.hd-home)::before {
+  content: ''; display: block; position: absolute; z-index: 0; inset: 0 0 auto auto; width: 100%; height: 150px; pointer-events: none;
+  background: url('/inicio-seda.webp') right -46px top 22px / auto 128px no-repeat;
+}
+.pn-root:has(.hd-home) > :is(.pn-top, .pn-main) { position: relative; z-index: 1; }
+.pn-root:has(.hd-home) > .pn-main { background: transparent !important; }
+.pn-root:has(.hd-home) .pn-top { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: transparent !important; border-bottom-color: transparent !important; box-shadow: none !important; }
+@media (min-width: 761px) {
+  .pn-root:has(.hd-home)::before { width: 100%; height: 264px; background-position: right -10px top -26px; background-size: auto 264px; }
+  .pn-app .hd-head { padding-top: 14px; }
+  .pn-app .pn-page.hd-home { margin-top: 0; }
+  .pn-app .hd-head { padding-bottom: 10px; }
+}
+
+/* Fondo marfil cálido en el Inicio: la tela se funde con él y no se nota el paso de la foto al fondo. */
+.pn-root:has(.hd-home), body:has(.hd-home) { background-color: #faf8f4 !important; }
