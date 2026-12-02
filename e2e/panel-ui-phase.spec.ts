@@ -75,7 +75,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar invitado' }).first().click();
     await page.getByLabel('Nombre', { exact: true }).fill('Marta');
     await page.getByLabel('Apellido').fill('Sosa');
-    await page.getByRole('button', { name: /^Agregar el pack/ }).last().click();
+    await page.getByRole('button', { name: 'Agregar' }).last().click();
     const row = page.getByRole('list', { name: 'Lista de invitados' }).getByRole('listitem').first();
     const h = (await row.boundingBox())!.height;
     expect(h).toBeGreaterThanOrEqual(44);                    // objetivo táctil
@@ -98,7 +98,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar invitado' }).first().click();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Apellido').fill('Paz');
-    await page.getByRole('button', { name: /^Agregar el pack/ }).last().click();
+    await page.getByRole('button', { name: 'Agregar' }).last().click();
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
     // «Mesa 1» ya viene de ejemplo: usar mesas no obliga a crear nada.
     const summary = page.getByRole('list', { name: 'Resumen de mesas' });
@@ -175,7 +175,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar invitado' }).first().click();
     await page.getByLabel('Nombre', { exact: true }).fill('Lola');
     await page.getByLabel('Apellido').fill('Mora');
-    await page.getByRole('button', { name: /^Agregar el pack/ }).last().click();
+    await page.getByRole('button', { name: 'Agregar' }).last().click();
     await page.getByRole('button', { name: 'Editar a Lola Mora' }).click();
     await page.getByRole('button', { name: 'Eliminar invitado' }).click();
     await expect.poll(async () => (await stored(page)).guests).toHaveLength(0);
@@ -188,8 +188,9 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.locator('.pn-top').getByRole('button', { name: 'Publicar', exact: true }).click();
     const dlg = page.getByRole('dialog');
     await expect(dlg.getByRole('heading', { name: '¿Qué querés publicar?' })).toBeVisible();
-    await expect(dlg.getByRole('link', { name: /Ver cómo queda con/ })).toHaveCount(2);
-    await expect(dlg.getByText('Sin renovaciones')).toHaveCount(2);
+    // Los dos planes a la vista como opciones (2026-12-01); el elegido muestra «Ver cómo queda» y su precio.
+    await expect(dlg.getByRole('radio')).toHaveCount(2);
+    await expect(dlg.getByRole('link', { name: /Ver cómo queda con/ })).toHaveCount(1);
     await expect(dlg.getByText('Recomendado')).toHaveCount(1);
     const box = (await dlg.boundingBox())!;
     expect(box.x).toBe(0);
