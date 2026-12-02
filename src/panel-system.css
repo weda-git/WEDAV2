@@ -726,3 +726,19 @@
   .hs-thumb-cover { aspect-ratio: 16 / 7 !important; }
   .hd-metrics a { padding: 12px 18px !important; }
 }
+
+/* Alianzas en foto (2026-12-02): fundidas con el fondo y desvanecidas hacia los bordes, arriba a la derecha. Pasan por detrás de la tarjeta. */
+img.hd-rings { position: absolute; z-index: 0; top: -34px; right: -20px; width: 210px; height: auto; aspect-ratio: 860 / 600; object-fit: cover; opacity: .95; mix-blend-mode: multiply; pointer-events: none; user-select: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 42%, rgb(0 0 0 / .55) 64%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 42%, rgb(0 0 0 / .55) 64%, transparent 100%); }
+@media (min-width: 761px) { img.hd-rings { top: -64px; right: -30px; width: min(460px, 44%); } }
+/* Que las alianzas queden enteras dentro del encabezado, sin que las corte la tarjeta ni la barra de arriba. */
+img.hd-rings { top: -26px; right: -18px; width: 190px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 36%, rgb(0 0 0 / .5) 60%, transparent 92%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 36%, rgb(0 0 0 / .5) 60%, transparent 92%); }
+@media (min-width: 761px) { img.hd-rings { top: -46px; right: -10px; width: 300px; } }
+@media (min-width: 1280px) { img.hd-rings { top: -52px; width: 330px; } }
+@media (min-width: 761px) { img.hd-rings { top: -52px; right: 0; width: 262px; } }
+@media (min-width: 1280px) { img.hd-rings { top: -56px; width: 282px; } }
+img.hd-rings { -webkit-mask-image: radial-gradient(ellipse 50% 46% at 50% 47%, #000 40%, rgb(0 0 0 / .45) 64%, transparent 94%);
+                       mask-image: radial-gradient(ellipse 50% 46% at 50% 47%, #000 40%, rgb(0 0 0 / .45) 64%, transparent 94%); }
