@@ -44,10 +44,10 @@ test('WhatsApp: el alta lo pide (y la fecha), quien regala lo deja y la pareja l
   await expect(page.getByRole('button', { name: 'Quitar Excursión en barco de tu lista' })).toBeVisible();
   await expect.poll(async () => (await (await page.request.get('/api/wedding')).json()).draft.gifts.items.length, { timeout: 15_000 }).toBe(1);
   await page.waitForTimeout(1500);
-  const slug = await publishCelebration(page);
+  // La cuenta antes de publicar (obligatoria desde el 2026-11-29; la primera carga no pide clave).
   const w = await (await page.request.get('/api/wedding')).json();
   expect((await page.request.post('/api/wedding/payout', { data: { baseVersion: w.payout.version, alias: 'ana.leo.mp', bank: '', cbu: '' } })).status()).toBe(200);
-  expect((await page.request.post('/api/wedding/publish')).status()).toBe(200);
+  const slug = await publishCelebration(page);
 
   // CA-3: quien regala no puede enviar sin WhatsApp.
   const guest = await context.newPage();

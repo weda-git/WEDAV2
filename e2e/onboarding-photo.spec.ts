@@ -43,7 +43,7 @@ test.describe('Onboarding: foto de la pareja', () => {
     await untilPhotoStep(page);
     const body = await page.getByRole('region', { name: 'Sumá una foto de ustedes' }).innerText();
     expect(body).not.toMatch(/navegador|servidor|JPG, PNG|\bMB\b/i);
-    await expect(page.getByText('Podés cambiarla cuando quieras.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sumá una foto de ustedes' })).toBeVisible();   // sin subtítulo desde el 2026-12-01
   });
 
   for (const [w, h] of [[320, 568], [375, 667], [390, 844], [430, 932]] as const) {
