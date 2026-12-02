@@ -268,7 +268,10 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: /^Agregar el pack/ }).click();
     await page.locator('.pn-top').getByRole('button', { name: 'Publicar', exact: true }).click();
     const links: Record<string, string> = {};
-    for (const plan of ['Regalos', 'Celebración']) links[plan] = (await page.getByRole('link', { name: new RegExp(`Ver cómo queda con ${plan} \\(`) }).getAttribute('href'))!;
+    for (const plan of ['Regalos', 'Celebración']) {
+      await page.getByRole('dialog').getByRole('radio', { name: new RegExp(`^${plan}`) }).click();   // los dos planes como opciones (2026-12-01)
+      links[plan] = (await page.getByRole('link', { name: new RegExp(`Ver cómo queda con ${plan} \\(`) }).getAttribute('href'))!;
+    }
     await page.keyboard.press('Escape');
     for (const plan of ['Celebración']) {
       await page.goto(links[plan]!, { waitUntil: 'networkidle' });

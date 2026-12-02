@@ -50,13 +50,13 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   // Esperar a que el panel termine de guardar (si no, publicar choca con su último guardado).
   await expect.poll(async () => (await (await page.request.get('/api/wedding')).json()).draft.gifts.items.length, { timeout: 15_000 }).toBe(3);
   await page.waitForTimeout(1500);
-  const slug = await publishCelebration(page);
+  // Las dos cuentas antes de publicar (son obligatorias desde el 2026-11-29; la primera carga no pide clave).
   for (const [currency, alias] of [['ARS', 'ana.leo.pesos'], ['USD', 'ana.leo.usd']] as const) {
     const w = await (await page.request.get('/api/wedding')).json();
     const base = currency === 'USD' ? w.payoutUsd.version : w.payout.version;
     expect((await page.request.post('/api/wedding/payout', { data: { currency, baseVersion: base, alias, bank: '', cbu: '' } })).status()).toBe(200);
   }
-  expect((await page.request.post('/api/wedding/publish')).status()).toBe(200);
+  const slug = await publishCelebration(page);
   const guest = await context.newPage();
   await guest.goto(`/sitio/${slug}/regalos`, { waitUntil: 'networkidle' });
   // Al entrar, se pregunta la moneda (2026-11-24); después queda como filtro (AR$ / US$).
