@@ -4,9 +4,8 @@
 // - Los pasos hechos llevan tilde, «Listo» y un enlace discreto para editarlos.
 // - Los que vienen quedan apagados, con una línea de qué van a pedir.
 // - Publicar es la meta: cuando le toca, usa el verde de la marca; publicada, muestra el enlace.
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ArrowUpRight, Check, Eye, Gift, Globe, Send } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Eye } from 'lucide-react';
 import { usePlans } from '@/components/panel/ui';
 import { sitePath } from '@/lib/weda/logic';
 import { giftsStage, nextAction, siteStage } from '@/lib/weda/journey';
@@ -15,7 +14,6 @@ import { openPreview } from '@/lib/weda/preview-event';
 import { useAppState } from '@/lib/weda/store';
 
 type Key = 'regalos' | 'sitio' | 'publicar';
-const SHORT: Record<Key, string> = { regalos: 'Regalos', sitio: 'Sitio', publicar: 'Publicar' };
 type Step = { key: Key; title: string; done: boolean; now: string; later: string; doneText: string };
 
 /** Anillo de avance: cuántos de los tres pasos están listos. */
@@ -39,13 +37,13 @@ export function GetStarted() {
 
   const steps: Step[] = [
     { key: 'regalos', title: 'Lista de regalos', done: g.status === 'done',
-      now: noGifts ? 'Elegí regalos del catálogo o creá los tuyos.' : g.status === 'done' ? g.detail : 'Falta tu cuenta para recibir los regalos.',
+      now: noGifts ? 'Elegí un set completo o los regalos uno por uno, y cómo querés recibirlos.' : g.detail,
       later: 'Los regalos y cómo te llegan.', doneText: g.detail },
     { key: 'sitio', title: 'Tu sitio', done: si.status === 'done',
-      now: si.status === 'todo' ? 'Cargá lugares y horarios.' : si.detail,
+      now: si.status === 'todo' ? 'Cargá lugares y horarios, y elegí las secciones que querés mostrar.' : si.detail,
       later: 'Lugares, horarios y lo que quieras contar.', doneText: si.detail },
     { key: 'publicar', title: 'Publicar', done: live,
-      now: 'Mirá cómo queda y publicalo.',
+      now: 'Mirá cómo queda y elegí si publicás solo la lista de regalos o la invitación completa.',
       later: 'Tu link para compartir con los invitados.', doneText: `Tu sitio está en línea: ${sitePath(s)}` },
   ];
   const current = steps.find(x => !x.done)?.key ?? null;
@@ -70,39 +68,31 @@ export function GetStarted() {
     return <Link to={to} className="hs-side">{x.done ? 'Editar' : 'Ver'}<span className="pn-sr"> {x.title}</span></Link>;
   };
 
-  const idx = steps.findIndex(x => x.key === current);
-  const now = current ? steps[idx]! : null;
-  const [copied, setCopied] = useState(false);
-  const copy = () => { void navigator.clipboard?.writeText(`${window.location.origin}${sitePath(s)}`).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }, () => undefined); };
-  // Una sola tarjeta (docs/auditoria-ux-mobile-2026-12-01.md §5): los tres pasos como puntos arriba y, abajo, lo que sigue con su botón.
   return (
-    <section className="gp" aria-labelledby="gp-title">
-      <ol className="gp-steps" aria-label={`${doneCount} de 3 pasos listos`}>
-        {steps.map((x, i) => (
-          <li key={x.key} className={x.done ? 'is-done' : x.key === current ? 'is-current' : ''} aria-current={x.key === current ? 'step' : undefined}>
-            <span className="gp-dot" aria-hidden="true">{x.done ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
-            <span className="gp-label">{SHORT[x.key]}</span>
-          </li>
-        ))}
+    <section className="hs" aria-labelledby="hs-title">
+      <header className="hs-head">
+        <div>
+          <h2 id="hs-title">Tu casamiento en tres pasos</h2>
+          <p>{doneCount === 3 ? 'Todo listo. Ya podés compartir tu link.' : doneCount === 0 ? 'Empezá por el primero: lo demás se arma solo.' : `${doneCount} de 3 listos. Falta poco.`}</p>
+        </div>
+        <Ring done={doneCount} />
+      </header>
+      <ol className="hs-list">
+        {steps.map((x, i) => {
+          const state = x.done ? 'is-done' : x.key === current ? 'is-current' : 'is-next';
+          return (
+            <li key={x.key} className={`hs-item ${state}${x.key === 'publicar' ? ' is-goal' : ''}`} aria-current={x.key === current ? 'step' : undefined}>
+              <span className="hs-mark" aria-hidden="true">{x.done ? <Check size={15} strokeWidth={2.6} /> : i + 1}</span>
+              <div className="hs-body">
+                <h3>{x.title}</h3>
+                <p>{x.done ? x.doneText : x.key === current ? x.now : x.later}</p>
+                {x.key === current && <div className="hs-actions">{primary(x)}</div>}
+              </div>
+              {x.key !== current && side(x)}
+            </li>
+          );
+        })}
       </ol>
-      {now ? (
-        <div className="gp-now">
-          <p className="gp-kicker">Lo que sigue</p>
-          <h2 id="gp-title"><span className="gp-ico" aria-hidden="true">{now.key === 'regalos' ? <Gift size={18} /> : now.key === 'sitio' ? <Globe size={18} /> : <Send size={18} />}</span>{now.title}</h2>
-          <p className="gp-text">{now.now}</p>
-          <div className="gp-acts">{primary(now)}</div>
-        </div>
-      ) : (
-        <div className="gp-now">
-          <p className="gp-kicker">Tu sitio está publicado</p>
-          <h2 id="gp-title">Compartí tu link</h2>
-          <p className="gp-text gp-link">{sitePath(s)}</p>
-          <div className="gp-acts">
-            <button type="button" className="pn-btn hs-cta" onClick={copy}>{copied ? 'Link copiado' : 'Copiar link'}</button>
-            <a className="pn-btn is-ghost" href={sitePath(s)} target="_blank" rel="noreferrer">Ver mi sitio<ArrowUpRight size={16} aria-hidden="true" /></a>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

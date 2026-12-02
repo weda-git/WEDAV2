@@ -77,8 +77,11 @@ export function thankMessage(giver: string, gifts: string[], couple: string, gro
 
 /** Mensaje de agradecimiento que la pareja puede editar (2026-11-29): {nombre}, {regalo} y {pareja} se completan con cada aporte. */
 export const THANKS_TEMPLATE = '¡Hola, {nombre}! Muchas gracias por regalarnos {regalo}. Nos hizo muy felices. {pareja}';
+/** El mensaje de Weda, igual para todos (2026-12-02): sin nombre ni regalo, para que sirva tal cual o se cambie en WhatsApp. */
+export const defaultThanks = (couple: string) => `¡Hola! Muchas gracias por tu regalo, nos hizo muy felices. ${couple}`.trim();
 export function fillThanks(template: string | undefined, giver: string, gifts: string[], couple: string, group = ''): string {
-  if (!template?.trim()) return thankMessage(giver, gifts, couple, group);
+  void group;
+  if (!template?.trim()) return defaultThanks(couple);
   const first = giver.trim().split(/\s+/)[0] || '';
   return template.replaceAll('{nombre}', first).replaceAll('{regalo}', gifts.length ? listOf(gifts) : 'el regalo').replaceAll('{pareja}', couple).trim();
 }
