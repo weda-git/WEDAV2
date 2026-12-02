@@ -515,3 +515,41 @@
 .pn-app .gl-body.gl-body-row { width: 100%; min-width: 0; }
 .pn-app .gl-body-row .gl-name { max-width: 100%; }
 .pn-app .gl-filters { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }
+
+/* =========================================================================
+   Ronda 5 (2026-12-02)
+   ========================================================================= */
+/* Inicio: el saludo con más presencia; los pasos con menos aire entre el título y el primero. */
+.pn-app .hd-head h1 { font-size: clamp(26px, 7.4vw, 34px) !important; line-height: 1.12 !important; }
+@media (min-width: 1024px) { .pn-app .hd-head h1 { font-size: 36px !important; } }
+.pn-app .hs { padding-top: 14px !important; }
+.pn-app .hs-head { margin-bottom: 6px !important; padding-bottom: 0 !important; align-items: center !important; }
+.pn-app .hs-head h2 { margin: 0 !important; }
+.pn-app .hs-list { margin-top: 0 !important; }
+
+/* Cobro: «Configurada» en verde clarito (sin amarillo). */
+.pn-app .mc-chip.is-ok { background: #e3f1e3 !important; color: #2f6b3a !important; }
+
+/* Tu sitio: mini portada que abre la vista previa. */
+.ed-mini-cover { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 10px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); font: inherit; text-align: left; cursor: pointer; }
+.ed-mini-cover img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; }
+.ed-mc-txt { display: grid; gap: 1px; min-width: 0; }
+.ed-mc-txt small { font-size: 12px; color: var(--ws-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-mc-txt strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.15; color: var(--ws-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-mc-txt span { font-size: 13px; color: var(--ws-ink-2); }
+.ed-mc-cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--ws-soft); font-size: 13.5px; font-weight: 500; color: var(--ws-ink); white-space: nowrap; }
+.ed-mini-cover:hover { border-color: #dcdbd4; }
+.ed-mini-cover:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+@media (max-width: 420px) { .ed-mc-cta { padding: 8px; } .ed-mc-cta { font-size: 0; gap: 0; } .ed-mc-cta svg { width: 18px; height: 18px; } }
+
+/* Secciones que se despliegan en el lugar. */
+.pn-app .ed-item { flex-wrap: wrap; }
+.pn-app .ed-item .ed-inline { flex: 1 1 100%; width: 100%; margin: 6px 0 10px; padding: 14px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: var(--ws-bg-2); }
+.pn-app .ed-inline .ed-panel-title { display: none; }
+.pn-app .ed-inline .pn-spanel { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.pn-app .ed-inline-done { justify-content: flex-end; margin-top: 12px; }
+.pn-app .ed-item-main[aria-expanded='true'] .ed-item-go { transform: rotate(90deg); }
+.pn-app .ed-item-go { transition: transform .15s; }
+.pn-app .ed-page[data-sel] .ed-form :is(input, textarea, select, button, summary) { scroll-margin-top: 90px !important; scroll-margin-bottom: 90px !important; }
+.pn-app .hs { gap: 6px !important; }
+.pn-app .hs-list > .hs-item:first-child { padding-top: 10px !important; }
