@@ -21,19 +21,27 @@ export const Route = createFileRoute('/panel/')({
    para que pese poco y no compita con el título. */
 function Rings() {
   return (
-    <svg className="hd-rings" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+    <svg className="hd-rings" viewBox="0 0 140 92" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="hd-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#efd9ae" /><stop offset=".5" stopColor="#c9a467" /><stop offset="1" stopColor="#a98446" />
+          <stop offset="0" stopColor="#f6e7c6" /><stop offset=".35" stopColor="#d9b679" /><stop offset=".7" stopColor="#b48c4f" /><stop offset="1" stopColor="#e2c48d" />
         </linearGradient>
         <linearGradient id="hd-silk" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#efe3d3" stopOpacity="0" /><stop offset=".35" stopColor="#ecdcc6" /><stop offset="1" stopColor="#f4ebdf" stopOpacity=".2" />
+          <stop offset="0" stopColor="#efe4d4" stopOpacity="0" /><stop offset=".3" stopColor="#ecdfcc" stopOpacity=".9" /><stop offset=".75" stopColor="#f3eadf" stopOpacity=".8" /><stop offset="1" stopColor="#f6efe6" stopOpacity="0" />
         </linearGradient>
+        <filter id="hd-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2" /></filter>
+        <clipPath id="hd-over"><rect x="76" y="58" width="16" height="16" /></clipPath>
       </defs>
-      <path d="M2 30 C 40 6, 70 58, 104 30 S 150 4, 160 18 L 160 32 C 148 22, 132 38, 106 46 C 72 74, 42 22, 2 44 Z" fill="url(#hd-silk)" />
-      <ellipse cx="74" cy="66" rx="22" ry="12" fill="none" stroke="url(#hd-gold)" strokeWidth="5" />
-      <ellipse cx="100" cy="62" rx="22" ry="12" fill="none" stroke="url(#hd-gold)" strokeWidth="5" transform="rotate(-14 100 62)" />
-      <ellipse cx="74" cy="64" rx="22" ry="12" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.2" />
+      <path d="M0 38 C 26 20, 56 26, 82 40 S 124 56, 140 30 L 140 40 C 126 62, 98 60, 80 51 S 30 34, 0 48 Z" fill="url(#hd-silk)" />
+      <path d="M2 39 C 28 22, 56 28, 82 41 S 122 55, 138 32" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth=".8" />
+      <ellipse cx="86" cy="80" rx="34" ry="4" fill="#6b5a3a" opacity=".12" filter="url(#hd-soft)" />
+      <g fill="none" strokeLinecap="round">
+        <ellipse cx="72" cy="64" rx="18" ry="10.5" stroke="url(#hd-gold)" strokeWidth="3.4" />
+        <ellipse cx="72" cy="64" rx="18" ry="10.5" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" strokeDasharray="14 99" strokeDashoffset="-58" />
+        <ellipse cx="96" cy="62" rx="18" ry="10.5" stroke="url(#hd-gold)" strokeWidth="3.4" transform="rotate(-16 96 62)" />
+        <ellipse cx="96" cy="62" rx="18" ry="10.5" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" strokeDasharray="14 99" strokeDashoffset="-58" transform="rotate(-16 96 62)" />
+        <ellipse cx="72" cy="64" rx="18" ry="10.5" stroke="url(#hd-gold)" strokeWidth="3.4" clipPath="url(#hd-over)" />
+      </g>
     </svg>
   );
 }
