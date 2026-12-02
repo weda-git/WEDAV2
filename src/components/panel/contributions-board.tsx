@@ -106,8 +106,8 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
       {/* Resumen (2026-12-02): un bloque por moneda que usa la lista y, con aportes, los regalos recibidos y los agradecidos. */}
       <ul className="cb-sum2" aria-label="Resumen de aportes recibidos">
         {curs.map(c => <li key={c}><span>Recaudado en {c === 'USD' ? 'dólares' : 'pesos'}</span><strong className="cb-mono">{formatMoney(total(c), c)}</strong></li>)}
-        {list.length > 0 && <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong><small>{list.length} {list.length === 1 ? 'aporte' : 'aportes'}</small></li>}
-        {list.length > 0 && <li><span>Agradecidos</span><strong className="cb-mono">{doneN}<em> / {list.length}</em></strong><small>{list.length - doneN} por agradecer</small></li>}
+        {list.length > 0 && <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong></li>}
+        {list.length > 0 && <li><span>Agradecidos</span><strong className="cb-mono">{doneN}</strong></li>}
       </ul>
 
       {empty ? empty : <>
