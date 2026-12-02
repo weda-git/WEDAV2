@@ -92,7 +92,7 @@ test.describe('Persona T · pareja con la página publicada que vuelve a editar'
     await page.getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Publicar', exact: true }).click();
     await expect(page.getByRole('heading', { name: '¡Tu sitio está publicado!' })).toBeVisible({ timeout: 15_000 });
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     const slug = (await stored(page)).slug as string;
     // Cambiar los nombres en el panel.
     await page.goto('/panel?editar=datos', { waitUntil: 'networkidle' });
