@@ -57,7 +57,7 @@ test.describe('Persona K · publicar cuanto antes: el camino mínimo, contado', 
     const act = async (fn: () => Promise<unknown>) => { await fn(); actions += 1; };
     await page.goto('/', { waitUntil: 'networkidle' });
     await act(() => page.getByRole('link', { name: 'Crear mi evento' }).first().click());
-    await page.waitForURL(/\/crear\/cuenta/);
+    await page.waitForURL(/cuenta=crear|\/crear\/cuenta/);   // el registro se abre encima de la landing (2026-12-01)
     await act(() => page.fill('#ac-email', 'apurada@example.com'));
     await act(() => page.fill('#ac-pass', 'Clave1234'));
     await act(() => page.getByRole('button', { name: 'Registrarme', exact: true }).click());
