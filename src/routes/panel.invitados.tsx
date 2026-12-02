@@ -224,7 +224,7 @@ function GuestsModule() {
                     </span>
                   </button>
                   <span className="gl-row-actions">
-                    <button type="button" className="pn-icon" onClick={() => setEditing(g)} aria-label={`Editar a ${guestName(g)}`}><Pencil size={17} aria-hidden="true" /></button>
+                    <button type="button" className="pn-icon" onClick={() => setEditing(g)} aria-label={`Editar los datos de ${guestName(g)}`}><Pencil size={17} aria-hidden="true" /></button>
                     <button type="button" className="pn-icon" onClick={() => removeNow(g)} aria-label={`Eliminar a ${guestName(g)}`}><Trash2 size={17} aria-hidden="true" /></button>
                   </span>
                 </li>
