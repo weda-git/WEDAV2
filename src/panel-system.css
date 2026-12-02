@@ -674,3 +674,5 @@
 .pn-app .hs-item { padding: 8px 8px !important; }
 @media (min-width: 761px) { .hd-metrics a { column-gap: 10px !important; padding: 14px 16px !important; } .hd-metrics svg { width: 20px; height: 20px; } .pn-app .hs-item { padding: 12px 14px !important; } }
 @media (max-width: 760px) { .pn-app .hd-home { row-gap: 12px !important; } }
+/* Resumen de aportes (2026-12-02): cada recuadro, solo título y número, todos iguales y centrados en el alto. */
+.cb-sum2 li { align-content: center; }
