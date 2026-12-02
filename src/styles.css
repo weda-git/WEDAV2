@@ -1693,3 +1693,20 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 @media (max-width: 767px) {
   .products-section .feat-head h2 { max-width: none; white-space: nowrap; font-size: min(5.5vw, 26px) !important; letter-spacing: -.02em !important; text-wrap: nowrap; }
 }
+
+/* Cierre de la landing en celular (2026-12-02, referencia de la dueña): frase grande que ocupa el ancho, más aire arriba y abajo,
+   y el botón grande y redondeado, con sombra suave. Mismo texto y mismo botón. */
+@media (max-width: 767px) {
+  .closing-section { padding: 88px 0 !important; }
+  .closing-inner { gap: 40px !important; }
+  .closing-section h2#closing-title { font-size: clamp(38px, 11vw, 48px) !important; line-height: 1.04 !important; letter-spacing: -.035em !important; font-weight: 600 !important; max-width: 11ch !important; }
+  .closing-actions .seed-button { min-height: 72px; padding: 0 44px !important; font-size: 19px !important; font-weight: 600 !important; border-radius: 999px !important; box-shadow: 0 14px 34px rgb(40 42 30 / .22); }
+}
+@media (max-width: 767px) {
+  .closing-section h2#closing-title { font-size: clamp(36px, 10.6vw, 46px) !important; max-width: 12.5ch !important; }
+  .closing-actions .seed-button { min-height: 76px; padding: 0 52px !important; font-size: 21px !important; font-weight: 700 !important; }
+}
+/* Como mucho dos renglones en celular. */
+@media (max-width: 767px) {
+  .closing-section h2#closing-title { font-size: clamp(30px, 9.2vw, 42px) !important; max-width: none !important; text-wrap: balance; }
+}
