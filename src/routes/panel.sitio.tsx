@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowDown, ArrowLeft, Type, ArrowUp, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Type, ArrowUp, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
 import { EVENT_ICONS, eventIcon } from '@/components/event-icons';
 import { PlaceSearch } from '@/components/panel/place-search';
 import { useKeyboardState } from '@/components/panel/live-card';
 import { Field, useToast } from '@/components/panel/ui';
 import { placesEnabled } from '@/lib/weda/google-places';
 import { readImage } from '@/lib/weda/images';
-import { resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, defaultColors, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, defaultColors, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding } from '@/lib/weda/logic';
 import { eventBlank, eventComplete } from '@/lib/weda/journey';
 import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -263,9 +263,9 @@ function SiteEditor() {
 
   const open = (id: SectionId) => {
     setSel(id);
-    window.setTimeout(() => topRef.current?.scrollIntoView({ block: 'nearest' }), 0);
+    window.setTimeout(() => document.querySelector(`[data-section="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
   };
-  const back = () => { setSel(null); window.setTimeout(() => topRef.current?.scrollIntoView({ block: 'nearest' }), 0); };
+  const back = () => { const was = sel; setSel(null); window.setTimeout(() => { if (was) document.querySelector(`[data-section="${was}"]`)?.scrollIntoView({ block: 'nearest' }); }, 0); };
   const remove = (id: SectionId, label: string) => {
     setOn(id, false);
     if (sel === id) back();
@@ -310,89 +310,9 @@ function SiteEditor() {
   const flag = (k: 'rsvp' | 'dressCode' | 'gallery' | 'message' | 'playlist') => (v: boolean) => patchSite(x => ({ ...x, [k]: { ...x[k], enabled: v } }));
 
 
-  return (
-    <div className="pn-page pn-editor ed-page" data-kb={kb} data-sel={sel ?? undefined}>
-      {/* Rediseño «Tu sitio» (2026-11-25, boceto): título, avance y un único acceso claro a «Ver mi sitio», como el Inicio. */}
-      <header className="pn-page-head is-compact ed-head">
-        <div>
-          <h1>Tu sitio</h1>
-        </div>
-        <button type="button" className="pn-btn is-ghost is-small ed-see" onClick={() => openPreview('home', anchor)}><Eye size={17} aria-hidden="true" /><span aria-hidden="true">Ver</span><span className="pn-sr">Ver mi sitio</span></button>
-      </header>
-      <p className="pn-sr" role="status" aria-live="polite">{announce}</p>
+  const editor = sec ? (
+    <>
 
-      <div className="ed-grid">
-        <div className="ed-side" ref={topRef}>
-          {!sec ? (
-            <>
-              <section className="ed-card ed-steps" aria-labelledby="ed-structure">
-                <div className="ed-card-head">
-                  <h2 id="ed-structure">Tus secciones</h2>
-                </div>
-                <ol className="ed-list">
-                  {rows.map((r, i) => {
-                    const Icon = ICON[r.id];
-                    const Status = STATUS_ICON[r.tone];
-                    return (
-                      <li key={r.id} className={`ed-item is-${r.tone}`} data-section={r.id}>
-                        <span className="ed-pos" aria-hidden="true">{i + 1}</span>
-                        <button type="button" className="ed-item-main" onClick={() => open(r.id)} aria-label={`Editar ${r.label}. ${r.status}`}>
-                          <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
-                          <span className="ed-item-text">
-                            <strong>{r.label}</strong>
-                            <span className={`ed-chip is-${r.tone}`}><Status size={12} strokeWidth={2.4} aria-hidden="true" />{r.status}</span>
-                          </span>
-                          <ChevronRight size={18} className="ed-item-go" aria-hidden="true" />
-                        </button>
-                        <div className="ed-item-acts">
-                          {r.movable
-                            ? <>
-                                <button type="button" className="ed-mini" data-move="-1" disabled={movableIds[0] === r.id} onClick={() => move(r.id, -1, r.label)} aria-label={`Subir ${r.label}`}><ArrowUp size={15} aria-hidden="true" /></button>
-                                <button type="button" className="ed-mini" data-move="1" disabled={movableIds[movableIds.length - 1] === r.id} onClick={() => move(r.id, 1, r.label)} aria-label={`Bajar ${r.label}`}><ArrowDown size={15} aria-hidden="true" /></button>
-                              </>
-                            : <span className="ed-fixed">{r.fixed}</span>}
-                          {r.removable && <button type="button" className="ed-mini" onClick={() => remove(r.id, r.label)} aria-label={`Quitar ${r.label} de tu sitio`}><X size={15} aria-hidden="true" /></button>}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-
-              <section className="ed-card ed-more" aria-labelledby="ed-add">
-                <div className="ed-card-head">
-                  <h2 id="ed-add">Sumá más secciones</h2>
-                </div>
-                {addable.length === 0
-                  ? <p className="ed-help">Ya tenés todas las secciones en tu sitio.</p>
-                  : <ul className="ed-tiles">
-                      {addable.map(x => {
-                        const Icon = ICON[x.id];
-                        return (
-                          <li key={x.id}>
-                            <button type="button" className="ed-tile" title={PURPOSE[x.id]} onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
-                              <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
-                              <span className="ed-tile-text"><strong>{x.label}</strong></span>
-                              <span className="ed-tile-plus" aria-hidden="true"><Plus size={16} strokeWidth={2.2} /></span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>}
-              </section>
-            </>
-          ) : (
-            <>
-              {/* Barra fija mientras se edita: dónde estoy (la sección), cómo vuelvo (flecha) y «Listo», siempre a la vista aunque el formulario sea largo.
-                  En el celular la ventana en vivo va pegada debajo, en el mismo bloque fijo, para que nada del formulario asome por encima. */}
-              <div className="ed-stick">
-                <div className="ed-bar">
-                  <button type="button" className="ed-back" onClick={back} aria-label="Volver a Tu sitio"><ArrowLeft size={18} aria-hidden="true" /><span className="ed-back-txt">Tu sitio</span></button>
-                  <p className="ed-place"><strong className="pn-sr">{sec.label}</strong></p>
-                  <button type="button" className="pn-btn is-small ed-done" onClick={back}>Listo</button>
-                </div>
-              </div>
-              <div className="ed-form">
 
       {sel === 'portada' && (
         <Panel sec={sec}>
@@ -496,7 +416,96 @@ function SiteEditor() {
                 {REMOVABLE.includes(sel!) && !hiddenNow && (
                   <div className="pn-actions ed-remove-row"><button type="button" className="pn-btn is-ghost is-small" onClick={() => remove(sel!, sec.label)}>Quitar de tu sitio</button></div>
                 )}
-              </div>
+
+    </>
+  ) : null;
+
+  return (
+    <div className="pn-page pn-editor ed-page" data-kb={kb} data-sel={sel ?? undefined}>
+      {/* Rediseño «Tu sitio» (2026-11-25, boceto): título, avance y un único acceso claro a «Ver mi sitio», como el Inicio. */}
+      <header className="pn-page-head is-compact ed-head">
+        <div>
+          <h1>Tu sitio</h1>
+        </div>
+      </header>
+      {/* La forma de ver tu sitio (2026-12-02): una mini portada con tu foto y sus nombres; al tocarla se abre la vista previa. */}
+      <button type="button" className="ed-mini-cover" onClick={() => openPreview('home', anchor)} aria-label="Ver mi sitio">
+        <img src={resolvePhoto(s.photo)} alt="" />
+        <span className="ed-mc-txt">
+          {site.coverText?.trim() && <small>{site.coverText}</small>}
+          <strong>{coupleLabel(s.couple)}</strong>
+          <span>{s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha a confirmar'}</span>
+        </span>
+        <span className="ed-mc-cta"><Eye size={16} aria-hidden="true" />Ver mi sitio</span>
+      </button>
+      <p className="pn-sr" role="status" aria-live="polite">{announce}</p>
+
+      <div className="ed-grid">
+        <div className="ed-side" ref={topRef}>
+          {(
+            <>
+              <section className="ed-card ed-steps" aria-labelledby="ed-structure">
+                <div className="ed-card-head">
+                  <h2 id="ed-structure">Tus secciones</h2>
+                </div>
+                <ol className="ed-list">
+                  {rows.map((r, i) => {
+                    const Icon = ICON[r.id];
+                    const Status = STATUS_ICON[r.tone];
+                    return (
+                      <li key={r.id} className={`ed-item is-${r.tone}`} data-section={r.id}>
+                        <span className="ed-pos" aria-hidden="true">{i + 1}</span>
+                        <button type="button" className="ed-item-main" onClick={() => (sel === r.id ? back() : open(r.id))} aria-expanded={sel === r.id} aria-label={`Editar ${r.label}. ${r.status}`}>
+                          <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
+                          <span className="ed-item-text">
+                            <strong>{r.label}</strong>
+                            <span className={`ed-chip is-${r.tone}`}><Status size={12} strokeWidth={2.4} aria-hidden="true" />{r.status}</span>
+                          </span>
+                          <ChevronRight size={18} className="ed-item-go" aria-hidden="true" />
+                        </button>
+                        <div className="ed-item-acts">
+                          {r.movable
+                            ? <>
+                                <button type="button" className="ed-mini" data-move="-1" disabled={movableIds[0] === r.id} onClick={() => move(r.id, -1, r.label)} aria-label={`Subir ${r.label}`}><ArrowUp size={15} aria-hidden="true" /></button>
+                                <button type="button" className="ed-mini" data-move="1" disabled={movableIds[movableIds.length - 1] === r.id} onClick={() => move(r.id, 1, r.label)} aria-label={`Bajar ${r.label}`}><ArrowDown size={15} aria-hidden="true" /></button>
+                              </>
+                            : <span className="ed-fixed">{r.fixed}</span>}
+                          {r.removable && <button type="button" className="ed-mini" onClick={() => remove(r.id, r.label)} aria-label={`Quitar ${r.label} de tu sitio`}><X size={15} aria-hidden="true" /></button>}
+                        </div>
+                        {/* Se despliega acá mismo (2026-12-02): sin salir de la lista. */}
+                        {sel === r.id && sec && (
+                          <div className="ed-form ed-inline">
+                            {editor}
+                            <div className="pn-actions ed-inline-done"><button type="button" className="pn-btn is-small" onClick={back}>Listo</button></div>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+
+              <section className="ed-card ed-more" aria-labelledby="ed-add">
+                <div className="ed-card-head">
+                  <h2 id="ed-add">Sumá más secciones</h2>
+                </div>
+                {addable.length === 0
+                  ? <p className="ed-help">Ya tenés todas las secciones en tu sitio.</p>
+                  : <ul className="ed-tiles">
+                      {addable.map(x => {
+                        const Icon = ICON[x.id];
+                        return (
+                          <li key={x.id}>
+                            <button type="button" className="ed-tile" title={PURPOSE[x.id]} onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
+                              <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
+                              <span className="ed-tile-text"><strong>{x.label}</strong></span>
+                              <span className="ed-tile-plus" aria-hidden="true"><Plus size={16} strokeWidth={2.2} /></span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>}
+              </section>
             </>
           )}
         </div>

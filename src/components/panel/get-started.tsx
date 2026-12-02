@@ -73,7 +73,6 @@ export function GetStarted() {
       <header className="hs-head">
         <div>
           <h2 id="hs-title">Tu casamiento en tres pasos</h2>
-          <p>{doneCount === 3 ? 'Todo listo. Ya podés compartir tu link.' : doneCount === 0 ? 'Empezá por el primero: lo demás se arma solo.' : `${doneCount} de 3 listos. Falta poco.`}</p>
         </div>
         <Ring done={doneCount} />
       </header>
