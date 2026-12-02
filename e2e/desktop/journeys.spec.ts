@@ -431,7 +431,7 @@ test.describe('Perfil J · publicar cuanto antes', () => {
     await expect(publishDialog(page).getByRole('heading', { name: '¡Tu sitio está publicado!' })).toBeVisible({ timeout: 10000 });
     await expect(publishDialog(page).getByText(/Pagaste|Total pagado/)).toHaveCount(0);
     await expect(publishDialog(page).getByText(/\/sitio\/lucia-y-violeta/)).toBeVisible();
-    await publishDialog(page).getByRole('button', { name: 'Listo' }).click();
+    await publishDialog(page).getByRole('button', { name: 'Listo', exact: true }).click();
     await expect(page.locator('.pn-top').getByRole('button', { name: 'Publicado', exact: true })).toBeVisible();
     await page.reload({ waitUntil: 'networkidle' });
     await expect(page.locator('.pn-top').getByRole('button', { name: 'Publicado', exact: true })).toBeVisible();

@@ -2,7 +2,7 @@ import { trackOnce } from '@/lib/analytics';
 import { giftsStage, siteStage } from '@/lib/weda/journey';
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { ChevronDown, CircleHelp, Eye, Gift, Globe, Heart, House, Mail, Users } from 'lucide-react';
+import { AppWindow, ChevronDown, CircleHelp, Eye, Gift, Heart, House, Mail, Users } from 'lucide-react';
 import { useAportesCount } from '@/lib/weda/aportes-count';
 import { asGiftTab, GIFT_TABS } from '@/lib/weda/gift-tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -32,7 +32,7 @@ type NavItem = { to: string; label: string; icon: typeof House; end?: boolean };
 const NAV: NavItem[] = [
   { to: '/panel', label: 'Inicio', icon: House, end: true },
   { to: '/panel/regalos', label: 'Regalos', icon: Gift },
-  { to: '/panel/sitio', label: 'Tu sitio', icon: Globe },
+  { to: '/panel/sitio', label: 'Tu sitio', icon: AppWindow },
   { to: '/panel/invitados', label: 'Invitados', icon: Users },
 ];
 /* Perfil de la pareja arriba del menú: la misma foto que usa la portada, los nombres y el estado. «Publicada» solo con cuenta: la publicación

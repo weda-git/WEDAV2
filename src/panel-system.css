@@ -515,3 +515,114 @@
 .pn-app .gl-body.gl-body-row { width: 100%; min-width: 0; }
 .pn-app .gl-body-row .gl-name { max-width: 100%; }
 .pn-app .gl-filters { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }
+
+/* =========================================================================
+   Ronda 5 (2026-12-02)
+   ========================================================================= */
+/* Inicio: el saludo con más presencia; los pasos con menos aire entre el título y el primero. */
+.pn-app .hd-head h1 { font-size: clamp(26px, 7.4vw, 34px) !important; line-height: 1.12 !important; }
+@media (min-width: 1024px) { .pn-app .hd-head h1 { font-size: 36px !important; } }
+.pn-app .hs { padding-top: 14px !important; }
+.pn-app .hs-head { margin-bottom: 6px !important; padding-bottom: 0 !important; align-items: center !important; }
+.pn-app .hs-head h2 { margin: 0 !important; }
+.pn-app .hs-list { margin-top: 0 !important; }
+
+/* Cobro: «Configurada» en verde clarito (sin amarillo). */
+.pn-app .mc-chip.is-ok { background: #e3f1e3 !important; color: #2f6b3a !important; }
+
+/* Tu sitio: mini portada que abre la vista previa. */
+.ed-mini-cover { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 10px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); font: inherit; text-align: left; cursor: pointer; }
+.ed-mini-cover img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; }
+.ed-mc-txt { display: grid; gap: 1px; min-width: 0; }
+.ed-mc-txt small { font-size: 12px; color: var(--ws-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-mc-txt strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 500; line-height: 1.15; color: var(--ws-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-mc-txt span { font-size: 13px; color: var(--ws-ink-2); }
+.ed-mc-cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--ws-soft); font-size: 13.5px; font-weight: 500; color: var(--ws-ink); white-space: nowrap; }
+.ed-mini-cover:hover { border-color: #dcdbd4; }
+.ed-mini-cover:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+@media (max-width: 420px) { .ed-mc-cta { padding: 8px; } .ed-mc-cta { font-size: 0; gap: 0; } .ed-mc-cta svg { width: 18px; height: 18px; } }
+
+/* Secciones que se despliegan en el lugar. */
+.pn-app .ed-item { flex-wrap: wrap; }
+.pn-app .ed-item .ed-inline { flex: 1 1 100%; width: 100%; margin: 6px 0 10px; padding: 14px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: var(--ws-bg-2); }
+.pn-app .ed-inline .ed-panel-title { display: none; }
+.pn-app .ed-inline .pn-spanel { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+.pn-app .ed-inline-done { justify-content: flex-end; margin-top: 12px; }
+.pn-app .ed-item-main[aria-expanded='true'] .ed-item-go { transform: rotate(90deg); }
+.pn-app .ed-item-go { transition: transform .15s; }
+.pn-app .ed-page[data-sel] .ed-form :is(input, textarea, select, button, summary) { scroll-margin-top: 90px !important; scroll-margin-bottom: 90px !important; }
+.pn-app .hs { gap: 6px !important; }
+.pn-app .hs-list > .hs-item:first-child { padding-top: 10px !important; }
+
+/* ── Ronda 6 (2026-12-02): rediseño del Inicio según la referencia de la dueña ──────────────────────────────────────────────────────────
+   Saludo en dos renglones con alianzas tenues, tarjeta de pasos blanca con línea de tiempo oliva, el paso actual sobre un fondo neutro
+   cálido con botón oliva y la miniatura real del sitio, métricas con ícono. Sin los accesos rápidos: repetían la barra de abajo. */
+.hd-head { position: relative; padding-right: 0; }
+.hd-rings { position: absolute; top: -18px; right: -12px; width: 128px; height: auto; opacity: .9; pointer-events: none; z-index: 0; }
+.pn-app .hd-head h1 { position: relative; z-index: 1; font-weight: 700 !important; letter-spacing: -.025em !important; color: #4e5036 !important; }
+.hd-head h1 span { display: block; color: #5f6142; }
+.hd-head .hd-date { position: relative; z-index: 1; }
+
+.pn-app .hs { gap: 4px !important; padding: 18px 14px 8px !important; border: 1px solid var(--ws-line) !important; border-radius: 20px !important; background: #fff !important; box-shadow: 0 1px 2px rgb(47 51 38 / .04), 0 8px 24px rgb(47 51 38 / .05) !important; }
+.pn-app .hs-head { padding: 0 4px !important; }
+.pn-app .hs-head h2 { font-size: clamp(18px, 5vw, 21px) !important; font-weight: 600 !important; letter-spacing: -.015em !important; color: var(--ws-ink) !important; }
+.pn-app .hs-head p { display: block; margin: 4px 0 0 !important; font-size: 13.5px; line-height: 1.4; color: var(--ws-ink-2); }
+.pn-app .hs-ring-track { stroke: #ecebe6; }
+.pn-app .hs-ring-fill { stroke: var(--ws-brand); }
+.pn-app .hs-ring text { font-weight: 600; fill: var(--ws-ink); }
+
+.pn-app .hs-item { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 14px 10px !important; }
+.pn-app .hs-item:not(:last-child)::after { left: 25px !important; top: 48px; background: #e4e2da !important; }
+.pn-app .hs-item.is-done:not(:last-child)::after { background: var(--ws-brand) !important; }
+.pn-app .hs-item.is-done .hs-mark { background: var(--ws-brand) !important; color: #fff !important; box-shadow: none !important; }
+.pn-app .hs-item.is-next .hs-mark { background: #f1f0eb !important; color: var(--ws-ink-2) !important; box-shadow: none !important; }
+.pn-app .hs-body h3 { font-size: 16.5px !important; font-weight: 600 !important; color: var(--ws-ink) !important; }
+.pn-app .hs-item.is-next h3 { color: var(--ws-ink) !important; }
+.pn-app .hs-body p { font-size: 14px !important; color: var(--ws-ink-2) !important; }
+.pn-app .hs-side { gap: 2px; font-weight: 500; color: var(--ws-ink) !important; }
+.pn-app .hs-side svg { color: var(--ws-ink-2); }
+
+/* Paso actual: fondo neutro cálido (no el bloque oliva), número con aro oliva, botón oliva. */
+.pn-app .hs-item.is-current { margin: 6px 0 !important; background: #f4f2ed !important; color: var(--ws-ink) !important; box-shadow: none !important; border-radius: 16px; }
+.pn-app .hs-item.is-current .hs-body h3 { font-size: 18px !important; color: var(--ws-ink) !important; }
+.pn-app .hs-item.is-current .hs-body p { font-size: 14.5px !important; color: #55574e !important; }
+.pn-app .hs-item.is-current .hs-mark { background: #fff !important; color: var(--ws-brand) !important; box-shadow: inset 0 0 0 2px var(--ws-brand) !important; font-weight: 600; }
+.pn-app .hs-item > .hs-actions { grid-column: 2; margin-top: 12px; }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { flex: 0 0 auto; min-height: 46px; padding: 0 20px; background: var(--ws-brand) !important; color: #fff !important; border-radius: 999px; box-shadow: 0 6px 16px rgb(116 116 83 / .25) !important; font-weight: 500; }
+.pn-app .hs-item.is-current .hs-cta:hover:not(:disabled) { background: #66664a !important; }
+.pn-app .hs-item.is-current .hs-actions .pn-btn.is-ghost { background: #fff; color: var(--ws-ink); box-shadow: inset 0 0 0 1px var(--ws-line); }
+
+/* Miniatura del sitio: la portada real dentro de un marco de navegador. */
+.hs-thumb { grid-column: 3; grid-row: 1 / span 2; align-self: center; display: grid; width: 100px; margin-left: 12px; padding: 0; border: 1px solid #e6e4dd; border-radius: 10px; background: #fff; box-shadow: 0 8px 20px rgb(47 51 38 / .12); overflow: hidden; font: inherit; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+.hs-thumb:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgb(47 51 38 / .16); }
+.hs-thumb:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 3px; }
+.hs-thumb-bar { display: flex; gap: 3px; padding: 5px 6px; border-bottom: 1px solid #efede7; }
+.hs-thumb-bar i { width: 4px; height: 4px; border-radius: 50%; background: #dcd8ce; }
+.hs-thumb-cover { position: relative; display: block; aspect-ratio: 4 / 4.6; overflow: hidden; }
+.hs-thumb-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hs-thumb-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .5) 100%); }
+.hs-thumb-txt { position: absolute; inset: auto 4px 7px; z-index: 1; display: grid; justify-items: center; gap: 1px; color: #fff; text-align: center; }
+.hs-thumb-txt small { font-size: 6.5px; letter-spacing: .12em; text-transform: uppercase; opacity: .9; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.hs-thumb-txt strong { max-width: 100%; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13px; font-weight: 500; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-thumb-txt em { font-size: 7px; font-style: normal; opacity: .9; }
+.hs-thumb-lines { display: grid; gap: 3px; padding: 6px 7px 7px; }
+.hs-thumb-lines i { height: 3px; border-radius: 2px; background: #ebe8e0; }
+.hs-thumb-lines i + i { width: 60%; }
+@media (max-width: 374px) { .hs-thumb { width: 78px; } .pn-app .hs-item > .hs-actions { grid-column: 2 / -1; } .hs-thumb { grid-row: 1; } }
+@media (min-width: 761px) { .hs-thumb { width: 132px; } .hs-thumb-txt strong { font-size: 16px; } .hs-thumb-txt small { font-size: 7.5px; } .hs-thumb-txt em { font-size: 8.5px; } }
+@media (prefers-reduced-motion: reduce) { .hs-thumb { transition: none; } .hs-thumb:hover { transform: none; } }
+
+/* Métricas: ícono arriba, número y etiqueta. */
+.hd-metrics a { gap: 4px !important; padding: 14px 12px !important; }
+.hd-metrics svg { margin-bottom: 4px; color: var(--ws-brand); }
+.hd-metrics strong { font-weight: 600 !important; }
+.pn-app .hs-item.is-current { grid-template-rows: auto 1fr; }
+.pn-app .hs-item > .hs-actions { align-self: start; }
+.hs-thumb { width: 88px; margin-left: 10px; }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { padding: 0 16px; font-size: 15px; }
+.pn-app .hs-item.is-current .hs-body p { font-size: 14px !important; }
+.hd-rings { opacity: .75; width: 116px; }
+@media (min-width: 761px) { .hs-thumb { width: 116px; } .pn-app .hs-item.is-current .hs-cta { padding: 0 22px; } }
+@media (max-width: 374px) { .hs-thumb { width: 70px; grid-row: 1; margin-left: 8px; } .pn-app .hs-item > .hs-actions { grid-column: 2 / -1; } .pn-app .hs { padding: 16px 10px 6px !important; } .pn-app .hs-item { padding: 12px 8px !important; } }
+@media (min-width: 761px) { .hs-thumb { width: 104px; } }
+.hs-thumb-txt em { white-space: nowrap; }
