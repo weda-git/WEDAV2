@@ -85,7 +85,7 @@ test('WhatsApp: el alta lo pide (y la fecha), quien regala lo deja y la pareja l
   await expect(thank).toBeVisible();
   const href = new URL((await thank.getAttribute('href'))!);
   expect(href.pathname).toBe('/5491166667777');
-  expect(href.searchParams.get('text')).toBe('¡Hola, Nora! Muchas gracias a vos y a Los primos Díaz por regalarnos Excursión en barco. Nos hizo muy felices. Ana y Leo');
+  expect(href.searchParams.get('text')).toBe('¡Hola! Muchas gracias por tu regalo, nos hizo muy felices. Ana y Leo');   // mensaje genérico (2026-12-02)
   await expect(page.getByText('De parte de Los primos Díaz')).toBeVisible();
   expect((await (await page.request.get('/api/contributions')).json()).contributions[0]).toMatchObject({ groupNames: 'Los primos Díaz', message: '¡Que sean muy felices!' });
   await shot(page, '4-agradecer');

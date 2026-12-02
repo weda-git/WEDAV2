@@ -435,3 +435,83 @@
 .pn-app .gl-row { padding-top: 8px !important; padding-bottom: 8px !important; }
 .pn-app .gl-row .gl-body { gap: 3px !important; }
 .pn-app .gl-row .gl-tags { row-gap: 4px !important; }
+
+/* =========================================================================
+   Ronda 4 (2026-12-02)
+   ========================================================================= */
+/* Menú: la subsección donde estás, en gris claro (sin verde); una sola marcada. */
+@media (min-width: 1024px) {
+  .pn-app .pn-subnav-link, .pn-app .pn-subnav-link[aria-current='page'] { background: transparent !important; color: #6b6c66 !important; font-weight: 400 !important; box-shadow: none !important; }
+  .pn-app .pn-subnav-link.is-on { background: #efefec !important; color: var(--ws-ink) !important; font-weight: 500 !important; }
+  .pn-app .pn-subnav-link:hover { background: #f3f3f0 !important; }
+  .pn-app .pn-nav-link[aria-current='page'] { background: #efefec !important; box-shadow: none !important; color: var(--ws-ink) !important; }
+}
+
+/* Pestañas de Regalos en compu: ocupan todo el ancho, en partes iguales (no se aprietan a la izquierda). */
+@media (min-width: 761px) {
+  .pn-app .pn-tabs.rg-tabs { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: 100%; }
+  .pn-app .pn-tabs.rg-tabs button { justify-content: center; padding: 0 8px !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Invitados: el nombre a la izquierda y estado, mesa y menú a la derecha, en una sola línea centrada. */
+.pn-app .gl-body.gl-body-row { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; flex: 1; }
+.pn-app .gl-body-row .gl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.pn-app .gl-body-row .gl-top { flex: none; display: flex; }
+.pn-app .gl-body-row .gl-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pn-app .gl-row { display: flex !important; align-items: center; gap: 6px; min-height: 60px; }
+.pn-app .gl-row .gl-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.pn-app .gl-row-actions { display: flex; gap: 2px; flex: none; }
+.pn-app .gl-row-actions .pn-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; }
+@media (max-width: 520px) {
+  .pn-app .gl-body.gl-body-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pn-app .gl-body-row .gl-tags { justify-content: flex-start; }
+}
+
+/* Filtros de invitados: una caja con buscador y filtros alineados, mismas alturas, la flecha dentro de cada control. */
+.pn-app .gl-tools { display: grid !important; gap: 10px !important; padding: 12px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); }
+.pn-app .gl-search { position: relative; min-width: 0; }
+.pn-app .gl-search input { width: 100%; min-height: 44px !important; padding-left: 40px !important; border-radius: var(--ws-r-ctl) !important; }
+.pn-app .gl-search .gl-search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ws-ink-2); }
+.pn-app .gl-filters { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px !important; align-items: end; }
+.pn-app .gl-filter { display: grid !important; gap: 4px; min-width: 0; max-width: none !important; flex: none !important; }
+.pn-app .gl-filter > span { font-size: 12px; color: var(--ws-ink-2); padding-left: 2px; }
+.pn-app .gl-filter select { width: 100%; min-height: 44px !important; padding: 0 34px 0 12px !important; border-radius: var(--ws-r-ctl) !important; font-size: 14px !important; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  -webkit-appearance: none; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6c64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center !important; }
+.pn-app .gl-clear { justify-self: start; min-height: 36px; }
+
+/* Aportes: un bloque por moneda y los contadores. */
+.cb-sum2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cb-sum2 li { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; box-shadow: var(--ws-shadow); min-width: 0; }
+.cb-sum2 span { font-size: 13px; color: var(--ws-ink-2); }
+.cb-sum2 strong { font-size: clamp(20px, 5.6vw, 28px); font-weight: 600; color: var(--ws-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cb-sum2 strong em { font-style: normal; font-size: .6em; color: var(--ws-ink-2); }
+.cb-sum2 small { font-size: 12.5px; color: var(--ws-ink-2); }
+@media (max-width: 520px) { .cb-sum2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Mensaje de WhatsApp: título sin pisarse con la cruz, texto y botones ordenados. */
+.pn-dialog.cb-tpl { gap: 12px !important; }
+.pn-dialog.cb-tpl h2 { padding-right: 48px !important; }
+.pn-dialog.cb-tpl > p { margin: 0; font-size: 14px; color: var(--ws-ink-2); }
+.pn-dialog.cb-tpl .cb-tpl-text { min-height: 110px; font-size: 16px; }
+.pn-dialog.cb-tpl .cb-tpl-acts { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+
+/* Comprobante: un lugar reservado con un indicador mientras termina de cargar. */
+.cb-receipt-img { position: relative; min-height: 220px; }
+.cb-receipt-img img { opacity: 0; transition: opacity .15s; }
+.cb-receipt-img.is-ready img { opacity: 1; }
+.cb-receipt-wait { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border: 3px solid #e2e2dc; border-top-color: var(--ws-ink); border-radius: 50%; animation: cb-spin .8s linear infinite; }
+@keyframes cb-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cb-receipt-wait { animation: none; } }
+/* Con las secciones de Regalos abiertas, se marca solo la sección donde estás (no también «Regalos»). */
+@media (min-width: 1024px) { .pn-app .pn-nav-tree > .pn-nav-link[aria-current='page'] { background: transparent !important; } }
+@media (max-width: 760px) {
+  .pn-app .pn-page-head.is-compact .gl-actions { flex-wrap: nowrap !important; gap: 6px; }
+  .pn-app .gl-row-actions { position: static !important; align-self: center; }
+  .pn-app .gl-row { align-items: center !important; }
+  .pn-app .gl-row .gl-main { padding-right: 0 !important; }
+}
+.pn-app .pn-page-head.is-compact .pn-head-actions.gl-actions { display: flex !important; flex-wrap: nowrap !important; width: auto !important; grid-template-columns: none !important; }
+.pn-app .gl-row .gl-main { overflow: hidden; }
+.pn-app .gl-body.gl-body-row { width: 100%; min-width: 0; }
+.pn-app .gl-body-row .gl-name { max-width: 100%; }
+.pn-app .gl-filters { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }

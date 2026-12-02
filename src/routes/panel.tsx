@@ -92,7 +92,7 @@ function GiftsSubnav() {
         const n = t.id === 'lista' ? items : t.id === 'aportes' ? aportes : null;
         return (
           <li key={t.id}>
-            <Link to="/panel/regalos" search={(t.id === 'lista' ? {} : { tab: t.id }) as never} className="pn-subnav-link" aria-current={tab === t.id ? 'page' : undefined}>
+            <Link to="/panel/regalos" search={(t.id === 'lista' ? {} : { tab: t.id }) as never} className={`pn-subnav-link${tab === t.id ? ' is-on' : ''}`} activeOptions={{ exact: true, includeSearch: true }} aria-current={tab === t.id ? 'page' : undefined}>
               <span>{t.label}</span>{n ? <small>{n}</small> : null}
             </Link>
           </li>
@@ -123,7 +123,7 @@ function PreviewDialog({ req, onClose }: { req: PreviewRequest; onClose: () => v
         <div className="pv2-bar">
           <div className="pv2-id">
             <DialogTitle>Así lo ven tus invitados</DialogTitle>
-            <DialogDescription className="pv2-url">{live ? 'Publicado' : 'Borrador'} · {typeof window !== 'undefined' ? window.location.host : 'weda.app'}{sitePath(s)}{first === 'gifts' ? '/regalos' : ''}</DialogDescription>
+            <DialogDescription className="pn-sr">Tu sitio con tus datos, como lo reciben tus invitados.</DialogDescription>
           </div>
           {wide && (
             <div className="pn-switch is-small pv2-dev" role="group" aria-label="Cómo verla">
