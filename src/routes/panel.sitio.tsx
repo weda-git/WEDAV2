@@ -476,7 +476,7 @@ function SiteEditor() {
                         {sel === r.id && sec && (
                           <div className="ed-form ed-inline">
                             {editor}
-                            <div className="pn-actions ed-inline-done"><button type="button" className="pn-btn is-small" onClick={back}>Listo</button></div>
+                            <div className="pn-actions ed-inline-done"><button type="button" className="pn-btn" onClick={back}>Listo</button></div>
                           </div>
                         )}
                       </li>
