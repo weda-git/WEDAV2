@@ -5,9 +5,9 @@
 // - Los que vienen quedan apagados, con una línea de qué van a pedir.
 // - Publicar es la meta: cuando le toca, usa el verde de la marca; publicada, muestra el enlace.
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ArrowUpRight, Check, Eye } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, Eye } from 'lucide-react';
 import { usePlans } from '@/components/panel/ui';
-import { sitePath } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { giftsStage, nextAction, siteStage } from '@/lib/weda/journey';
 import { isLive } from '@/lib/weda/payments';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -25,6 +25,27 @@ function Ring({ done }: { done: number }) {
       <circle cx="24" cy="24" r={r} className="hs-ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - done / 3)} />
       <text x="24" y="28" textAnchor="middle">{done}/3</text>
     </svg>
+  );
+}
+
+/* Miniatura del sitio (rediseño del Inicio, 2026-12-02): la portada real de la pareja —su foto, el texto de portada, los nombres y la fecha—
+   dentro de un marco de navegador, para que se vea qué están armando. Al tocarla se abre la vista previa. */
+function SiteThumb() {
+  const s = useAppState();
+  const date = s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Fecha a confirmar';
+  return (
+    <button type="button" className="hs-thumb" onClick={() => openPreview('home')} aria-label="Ver cómo queda mi sitio">
+      <span className="hs-thumb-bar" aria-hidden="true"><i /><i /><i /></span>
+      <span className="hs-thumb-cover" aria-hidden="true">
+        <img src={resolvePhoto(s.photo)} alt="" loading="lazy" />
+        <span className="hs-thumb-txt">
+          {s.site.coverText?.trim() && <small>{s.site.coverText}</small>}
+          <strong>{coupleLabel(s.couple)}</strong>
+          <em>{date}</em>
+        </span>
+      </span>
+      <span className="hs-thumb-lines" aria-hidden="true"><i /><i /></span>
+    </button>
   );
 }
 
@@ -65,7 +86,7 @@ export function GetStarted() {
   const side = (x: Step) => {
     if (x.key === 'publicar') return x.done ? <a className="hs-side" href={sitePath(s)} target="_blank" rel="noreferrer">Ver mi sitio<ArrowUpRight size={14} aria-hidden="true" /></a> : null;
     const to = x.key === 'regalos' ? '/panel/regalos' : '/panel/sitio';
-    return <Link to={to} className="hs-side">{x.done ? 'Editar' : 'Ver'}<span className="pn-sr"> {x.title}</span></Link>;
+    return <Link to={to} className="hs-side">{x.done ? 'Editar' : 'Ver'}<span className="pn-sr"> {x.title}</span><ChevronRight size={16} aria-hidden="true" /></Link>;
   };
 
   return (
@@ -73,7 +94,7 @@ export function GetStarted() {
       <header className="hs-head">
         <div>
           <h2 id="hs-title">Tu casamiento en tres pasos</h2>
-          <p>{doneCount === 3 ? 'Todo listo. Ya podés compartir tu link.' : doneCount === 0 ? 'Empezá por el primero: lo demás se arma solo.' : `${doneCount} de 3 listos. Falta poco.`}</p>
+          <p>{doneCount === 3 ? 'Tu invitación ya está en línea.' : 'Completá los pasos para compartir tu invitación.'}</p>
         </div>
         <Ring done={doneCount} />
       </header>
@@ -86,8 +107,9 @@ export function GetStarted() {
               <div className="hs-body">
                 <h3>{x.title}</h3>
                 <p>{x.done ? x.doneText : x.key === current ? x.now : x.later}</p>
-                {x.key === current && <div className="hs-actions">{primary(x)}</div>}
               </div>
+              {x.key === current && <div className="hs-actions">{primary(x)}</div>}
+              {x.key === current && x.key !== 'regalos' && <SiteThumb />}
               {x.key !== current && side(x)}
             </li>
           );

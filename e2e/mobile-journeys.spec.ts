@@ -105,7 +105,8 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await expect(page.getByRole('button', { name: 'Agregar Confirmación a tu sitio' })).toBeVisible();
     await expect.poll(inPreview).toBe(0);
     await page.getByRole('button', { name: 'Agregar Confirmación a tu sitio' }).click();
-    await expect(page.getByRole('heading', { name: 'Confirmación de asistencia' })).toBeVisible();
+    // Se despliega en su lugar, debajo de su fila (2026-12-02).
+    await expect(page.getByRole('button', { name: /^Editar Confirmación/ })).toHaveAttribute('aria-expanded', 'true');
     await expect.poll(inPreview).toBe(1);
   });
 
@@ -113,7 +114,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await nav(page, 'Tu sitio').click();
     await page.getByRole('button', { name: 'Agregar Dress code a tu sitio' }).click();
     await page.getByLabel('Título').fill('Elegante sport');
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     const order = async () => { await openPreview(page); await previewFrame(page).locator('.iv-cover-img').waitFor(); const ids = await previewFrame(page).locator('#confirmar, #dresscode').evaluateAll(els => els.map(e => e.id)); await closePreview(page); return ids; };
     await expect.poll(order).toEqual(['confirmar', 'dresscode']);
     await page.getByRole('button', { name: 'Subir Dress code' }).click();
@@ -144,7 +145,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await openPreview(page);
     await expect(previewFrame(page).locator('#dia a', { hasText: /Cómo llegar/i }).first()).toHaveAttribute('href', /google\.com\/maps\/search/);
     await closePreview(page);
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
 
     // Dress code: círculos de colores que se pueden apagar y cuyo color elige la pareja.
     await page.getByRole('button', { name: 'Agregar Dress code a tu sitio' }).click();
@@ -154,17 +155,17 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await page.getByLabel('Nombre del círculo 1').fill('Rosa');
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
 
     // Texto libre y sección de regalos.
     await page.getByRole('button', { name: 'Agregar Texto libre a tu sitio' }).click();
     await page.getByLabel('Título').fill('Un aviso');
-    await page.getByLabel('Mensaje').fill('Habrá estacionamiento en el lugar.');
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.locator('.ed-inline').getByLabel('Mensaje').fill('Habrá estacionamiento en el lugar.');
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     await page.getByRole('button', { name: /^Editar Regalos/ }).click();
     await page.getByLabel('Título').fill('Si querés regalarnos algo');
     await page.getByLabel('Texto del botón').fill('Quiero regalar');
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     await expect.poll(async () => (await stored(page)).site.giftsSection.button).toBe('Quiero regalar');
 
     await page.goto('/sitio/lucia-y-violeta?borrador', { waitUntil: 'networkidle' });

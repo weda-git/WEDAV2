@@ -127,7 +127,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await expect(page.getByRole('button', { name: 'Agregar Dress code a tu sitio' })).toBeVisible();
     await page.getByRole('button', { name: /Editar Portada/ }).click();
     await expect(page.getByLabel('Tu nombre')).toBeVisible();
-    await page.getByRole('button', { name: 'Volver a Tu sitio' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     await page.getByRole('button', { name: 'Agregar Dress code a tu sitio' }).click();
     // Solo los campos de la sección elegida.
     await expect(page.getByLabel('Tu nombre')).toHaveCount(0);
@@ -143,7 +143,7 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await expect(previewFrame(page).locator('#dresscode')).toContainText('Elegante sport');
     await closePreview(page);
     await expect(page.getByLabel('Título')).toHaveValue('Elegante sport');
-    await page.getByRole('button', { name: 'Listo' }).click();
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     await expect(page.getByRole('button', { name: /Editar Dress code. Completa/ })).toBeVisible();
   });
 

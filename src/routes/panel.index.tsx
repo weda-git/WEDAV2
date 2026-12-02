@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { CalendarHeart, Gift, Globe, HandCoins, Users } from 'lucide-react';
+import { CalendarHeart, Database, Gift, Users } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
 import { contributionsFromServer, countsAsGift, coupleLabel, guestStats } from '@/lib/weda/logic';
@@ -16,6 +16,27 @@ export const Route = createFileRoute('/panel/')({
   validateSearch: (q: Record<string, unknown>): { editar?: 'datos' } => (q['editar'] === 'datos' ? { editar: 'datos' } : {}),
   component: Home,
 });
+
+/* Adorno del saludo (rediseño 2026-12-02): dos alianzas sobre una cinta de seda, chico y tenue, arriba a la derecha. Dibujado en SVG
+   para que pese poco y no compita con el título. */
+function Rings() {
+  return (
+    <svg className="hd-rings" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hd-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#efd9ae" /><stop offset=".5" stopColor="#c9a467" /><stop offset="1" stopColor="#a98446" />
+        </linearGradient>
+        <linearGradient id="hd-silk" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#efe3d3" stopOpacity="0" /><stop offset=".35" stopColor="#ecdcc6" /><stop offset="1" stopColor="#f4ebdf" stopOpacity=".2" />
+        </linearGradient>
+      </defs>
+      <path d="M2 30 C 40 6, 70 58, 104 30 S 150 4, 160 18 L 160 32 C 148 22, 132 38, 106 46 C 72 74, 42 22, 2 44 Z" fill="url(#hd-silk)" />
+      <ellipse cx="74" cy="66" rx="22" ry="12" fill="none" stroke="url(#hd-gold)" strokeWidth="5" />
+      <ellipse cx="100" cy="62" rx="22" ry="12" fill="none" stroke="url(#hd-gold)" strokeWidth="5" transform="rotate(-14 100 62)" />
+      <ellipse cx="74" cy="64" rx="22" ry="12" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.2" />
+    </svg>
+  );
+}
 
 /* Inicio (diseño de la dueña, 2026-10-28; rediseño 2026-11-21): encabezado con los nombres y la foto de la pareja, el avance y los tres pasos
    (regalos → sitio → publicación) con el paso actual destacado y, separada, la organización que no se publica.
@@ -65,17 +86,11 @@ function Home() {
   const gs = guestStats(s);
   const money = raised ? (raised.usd && !raised.ars ? formatMoney(raised.usd, 'USD') : formatMoney(raised.ars, 'ARS')) : '—';
 
-  const quick: { to: string; search?: Record<string, string>; label: string; Icon: typeof Gift }[] = [
-    { to: '/panel/regalos', search: { tab: 'catalogo' }, label: 'Agregar regalos', Icon: Gift },
-    { to: '/panel/regalos', search: { tab: 'aportes' }, label: 'Aportes', Icon: HandCoins },
-    { to: '/panel/sitio', label: 'Tu sitio', Icon: Globe },
-    { to: '/panel/invitados', label: 'Invitados', Icon: Users },
-  ];
-
   return (
     <div className="pn-page pn-journey hd-home">
       <header className="hd-head">
-        <h1>{firstVisit ? '¡Bienvenidos, ' : 'Hola, '}<span>{coupleLabel(s.couple)}</span>{firstVisit ? '!' : ''}</h1>
+        <Rings />
+        <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola,'} <span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
         {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
       </header>
 
@@ -90,19 +105,10 @@ function Home() {
       <GetStarted />
 
       <ul className="hd-metrics" aria-label="Tu casamiento en números">
-        <li><Link to="/panel/regalos"><strong>{s.gifts.items.length}</strong><span>Regalos</span></Link></li>
-        <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><strong>{money}</strong><span>{raised?.n ? `${raised.n} ${raised.n === 1 ? 'aporte' : 'aportes'}` : 'Recaudado'}</span></Link></li>
-        <li><Link to="/panel/invitados"><strong>{gs.confirmed}</strong><span>{gs.total ? `de ${gs.total} confirmados` : 'Confirmados'}</span></Link></li>
+        <li><Link to="/panel/regalos"><Gift size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{s.gifts.items.length}</strong><span>Regalos</span></Link></li>
+        <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><Database size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{money}</strong><span>{raised?.n ? `${raised.n} ${raised.n === 1 ? 'aporte' : 'aportes'}` : 'Recaudado'}</span></Link></li>
+        <li><Link to="/panel/invitados"><Users size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{gs.confirmed}</strong><span>{gs.total ? `de ${gs.total} confirmados` : 'Confirmados'}</span></Link></li>
       </ul>
-
-      <nav className="hd-quick" aria-label="Accesos rápidos">
-        {quick.map(q => (
-          <Link key={q.label} to={q.to as never} {...(q.search ? { search: q.search as never } : {})} className="hd-q">
-            <span className="hd-q-ico" aria-hidden="true"><q.Icon size={20} /></span>
-            <span>{q.label}</span>
-          </Link>
-        ))}
-      </nav>
 
       {editing && <CoupleDialog open onClose={closeEditing} />}
     </div>
