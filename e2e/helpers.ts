@@ -72,6 +72,15 @@ export async function publishCelebration(page: Page) {
   await expect.poll(async () => (await (await page.request.get('/api/wedding')).json()).draft.couple.first, { timeout: 15_000 }).not.toBe('');
   const w = await (await page.request.get('/api/wedding')).json();
   expect((await page.request.put('/api/wedding', { data: { baseRevision: w.revision, draft: { ...w.draft, planId: 'invitacion' } } })).status()).toBe(200);
+  // Publicar una lista de regalos exige la cuenta de cada moneda que muestra (2026-11-29): si falta, se carga como la primera vez (sin clave).
+  if (w.draft.gifts.items.length) {
+    const mode = w.draft.gifts.currency ?? 'ARS';
+    for (const currency of (mode === 'both' ? ['ARS', 'USD'] : [mode]) as ('ARS' | 'USD')[]) {
+      const p = currency === 'USD' ? w.payoutUsd : w.payout;
+      if (p?.alias) continue;
+      expect((await page.request.post('/api/wedding/payout', { data: { currency, baseVersion: p?.version ?? 0, alias: currency === 'USD' ? 'pareja.dolares' : 'pareja.pesos', bank: '', cbu: '' } })).status()).toBe(200);
+    }
+  }
   const r = await page.request.post('/api/wedding/publish');
   expect(r.status()).toBe(200);
   await page.reload({ waitUntil: 'networkidle' });

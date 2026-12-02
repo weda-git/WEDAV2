@@ -598,7 +598,7 @@ function GiftsModule() {
         {TABS.map((t, i) => {
           const n = t.id === 'lista' ? items.length : t.id === 'aportes' ? counted.length : 0;
           return (
-            <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="pn-tabpanel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}
+            <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-label={`${t.label}${n > 0 ? ` (${n})` : ''}${t.id === 'cobro' && !paid ? ' (pendiente)' : ''}`} aria-selected={tab === t.id} aria-controls="pn-tabpanel" tabIndex={tab === t.id ? 0 : -1} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}
               onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); setTab(TABS[(i + 1) % TABS.length]!.id); } if (e.key === 'ArrowLeft') { e.preventDefault(); setTab(TABS[(i + TABS.length - 1) % TABS.length]!.id); } }}>
               <span>{t.id === 'cobro' ? <><span className="rg-tab-long">{t.label}</span><span className="rg-tab-short" aria-hidden="true">Cobro</span></> : t.label}{n > 0 ? <span className="rg-tab-n"> ({n})</span> : null}</span>
               {t.id === 'cobro' && !paid && <><span className="pn-dot-todo" aria-hidden="true" /><span className="pn-sr">(pendiente)</span></>}
