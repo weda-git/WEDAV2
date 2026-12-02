@@ -17,12 +17,6 @@ export const Route = createFileRoute('/panel/')({
   component: Home,
 });
 
-/* Adorno del saludo (2026-12-02, foto elegida por la dueña): dos alianzas sobre seda, integradas al fondo arriba a la derecha. La foto se
-   funde con el fondo (multiplicar) y se desvanece hacia los bordes con una máscara, así no queda como una imagen pegada. */
-function Rings() {
-  return <img className="hd-rings" src="/inicio-alianzas.webp" alt="" aria-hidden="true" width={860} height={600} decoding="async" />;
-}
-
 /* Inicio (diseño de la dueña, 2026-10-28; rediseño 2026-11-21): encabezado con los nombres y la foto de la pareja, el avance y los tres pasos
    (regalos → sitio → publicación) con el paso actual destacado y, separada, la organización que no se publica.
    Sin la foto en arco (2026-11-21): repetía la del perfil y se metía en el bloque de pasos. */
@@ -73,8 +67,8 @@ function Home() {
 
   return (
     <div className="pn-page pn-journey hd-home">
+      {/* Fondo de seda con alianzas (2026-12-02, foto elegida por la dueña): lo pinta .pn-root en panel-system.css mientras está el Inicio. */}
       <header className="hd-head">
-        <Rings />
         <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola,'} <span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
         {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
       </header>
