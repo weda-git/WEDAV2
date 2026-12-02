@@ -1706,3 +1706,7 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
   .closing-section h2#closing-title { font-size: clamp(36px, 10.6vw, 46px) !important; max-width: 12.5ch !important; }
   .closing-actions .seed-button { min-height: 76px; padding: 0 52px !important; font-size: 21px !important; font-weight: 700 !important; }
 }
+/* Como mucho dos renglones en celular. */
+@media (max-width: 767px) {
+  .closing-section h2#closing-title { font-size: clamp(30px, 9.2vw, 42px) !important; max-width: none !important; text-wrap: balance; }
+}
