@@ -676,3 +676,4 @@
 @media (max-width: 760px) { .pn-app .hd-home { row-gap: 12px !important; } }
 /* Resumen de aportes (2026-12-02): cada recuadro, solo título y número, todos iguales y centrados en el alto. */
 .cb-sum2 li { align-content: center; }
+.cb-sum2 li { justify-items: center; text-align: center; }
