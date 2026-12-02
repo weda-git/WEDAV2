@@ -1,14 +1,14 @@
 // Aportes recibidos (2026-11-29, referencia de la dueña): cuatro totales arriba, filtros, una línea por aporte y el detalle al tocarla.
 // Pocas acciones y sin estados de revisión: ver el comprobante (en un visor, sin salir del panel), agradecer, marcar como agradecido
 // y eliminar (con doble confirmación) un aporte falso o duplicado. Eliminar usa el rechazo del servidor: deja de sumar y no se muestra.
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, Receipt, Search, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from './ui';
 import { api } from '@/lib/weda/remote';
 import { countsAsGift, type Contribution } from '@/lib/weda/logic';
 import { formatMoney, type Currency } from '@/lib/weda/money';
-import { fillThanks, formatPhone, THANKS_TEMPLATE, waLink } from '@/lib/weda/phone';
+import { defaultThanks, fillThanks, formatPhone, waLink } from '@/lib/weda/phone';
 
 const fmtDate = (t: number) => { const d = new Date(t); return `${d.getUTCDate()} ${d.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).replace('.', '')} ${d.getUTCFullYear()}`; };
 const fmtDateLong = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -72,7 +72,19 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
   const longMsg = (open?.message.length ?? 0) > 180;
   const wa = (r: Contribution) => (r.phone ? waLink(r.phone, fillThanks(thanksText, r.giver, r.gifts.map(g => g.name), coupleNames, r.group)) : null);
   const hasReceipt = (r: Contribution) => !!r.receipt && r.receipt !== 'missing';
-  const showReceipt = (r: Contribution) => { setReceiptFailed(false); setReceiptOf(r); };
+  // Comprobantes en memoria (2026-12-02): se bajan antes de tocarlos (los primeros al entrar, el resto al pasar o al abrir el detalle),
+  // así el visor los muestra al instante. El servidor no deja guardarlos en la caché del navegador (privados): quedan solo en esta pestaña.
+  const [blobs, setBlobs] = useState<Record<string, string>>({});
+  const asked = useRef(new Set<string>());
+  const preload = useCallback((r: Contribution) => {
+    const url = r.receipt; if (!url || url === 'missing' || asked.current.has(url)) return;
+    asked.current.add(url);
+    void fetch(url, { credentials: 'same-origin' }).then(res => (res.ok ? res.blob() : null)).then(b => { if (b && b.type.startsWith('image/')) setBlobs(x => ({ ...x, [url]: URL.createObjectURL(b) })); }).catch(() => undefined);
+  }, []);
+  useEffect(() => { list.slice(0, 8).forEach(preload); }, [list, preload]);
+  useEffect(() => () => { Object.values(blobs).forEach(u => URL.revokeObjectURL(u)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [imgReady, setImgReady] = useState(false);
+  const showReceipt = (r: Contribution) => { preload(r); setReceiptFailed(false); setImgReady(false); setReceiptOf(r); };
   const askDelete = (r: Contribution) => { setOpenId(null); setDel({ r, step: 1 }); };
 
   const remove = async () => {
@@ -91,15 +103,12 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
   return (
     <div className="cb">
       {/* Resumen (docs/auditoria-ux-mobile-2026-12-01.md §5): lo recaudado grande, por moneda, y debajo los regalos y lo que falta agradecer. */}
-      <section className="cb-sum" aria-label="Resumen de aportes recibidos">
-        <p className="cb-sum-k">Recaudado</p>
-        <div className="cb-sum-totals">{curs.map(c => <strong key={c} className="cb-mono">{formatMoney(total(c), c)}</strong>)}</div>
-        {list.length > 0 && <ul className="cb-sum-mini">
-          <li><strong>{giftN}</strong> {giftN === 1 ? 'regalo' : 'regalos'} · {list.length} {list.length === 1 ? 'aporte' : 'aportes'}</li>
-          <li><strong>{list.length - doneN}</strong> por agradecer</li>
-          <li><strong>{doneN}</strong> {doneN === 1 ? 'agradecido' : 'agradecidos'}</li>
-        </ul>}
-      </section>
+      {/* Resumen (2026-12-02): un bloque por moneda que usa la lista y, con aportes, los regalos recibidos y los agradecidos. */}
+      <ul className="cb-sum2" aria-label="Resumen de aportes recibidos">
+        {curs.map(c => <li key={c}><span>Recaudado en {c === 'USD' ? 'dólares' : 'pesos'}</span><strong className="cb-mono">{formatMoney(total(c), c)}</strong></li>)}
+        {list.length > 0 && <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong><small>{list.length} {list.length === 1 ? 'aporte' : 'aportes'}</small></li>}
+        {list.length > 0 && <li><span>Agradecidos</span><strong className="cb-mono">{doneN}<em> / {list.length}</em></strong><small>{list.length - doneN} por agradecer</small></li>}
+      </ul>
 
       {empty ? empty : <>
       <div className="cb-tools">
@@ -117,7 +126,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
           <div className="cb-seg" role="group" aria-label="Agradecimiento">
             {([['all', 'Todos'], ['todo', 'Por agradecer'], ['done', 'Agradecidos']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={thankF === v} className={thankF === v ? 'on' : ''} onClick={() => setThankF(v)}>{l}</button>)}
           </div>
-          <button type="button" className="cb-tpl-btn" onClick={() => { setTpl(thanksText?.trim() ? thanksText : THANKS_TEMPLATE); setTplOpen(true); }}><WhatsAppIcon size={16} /><span className="cb-tpl-long">Mensaje de WhatsApp</span><span className="cb-tpl-short" aria-hidden="true">Mensaje</span></button>
+          <button type="button" className="cb-tpl-btn" onClick={() => { setTpl(thanksText?.trim() ? thanksText : defaultThanks(coupleNames)); setTplOpen(true); }}><WhatsAppIcon size={16} /><span className="cb-tpl-long">Mensaje de WhatsApp</span><span className="cb-tpl-short" aria-hidden="true">Mensaje</span></button>
         </div>
       </div>
 
@@ -130,7 +139,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
           const link = wa(r);
           const done = thanked(r);
           return (
-            <div key={r.id} role="row" className="cb-row" onClick={() => setOpenId(r.id)}>
+            <div key={r.id} role="row" className="cb-row" onPointerEnter={() => preload(r)} onClick={() => { preload(r); setOpenId(r.id); }}>
               <div role="cell" className="cb-who">
                 <button type="button" className="cb-open" onClick={e => { e.stopPropagation(); setOpenId(r.id); }} aria-label={`Ver el detalle del aporte de ${r.giver}`}>
                   <strong>{r.giver}</strong>
@@ -144,7 +153,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
               <div role="cell" className="cb-amount"><strong className="cb-mono">{formatMoney(r.total, r.currency ?? 'ARS')}</strong></div>
               <div role="cell" className="cb-acts" onClick={e => e.stopPropagation()}>
                 {hasReceipt(r)
-                  ? <button type="button" className="cb-pill" title="Ver comprobante" onClick={() => showReceipt(r)}><Eye size={15} aria-hidden="true" /><span className="cb-pill-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
+                  ? <button type="button" className="cb-pill" title="Ver comprobante" onPointerEnter={() => preload(r)} onFocus={() => preload(r)} onClick={() => showReceipt(r)}><Eye size={15} aria-hidden="true" /><span className="cb-pill-txt">Comprobante</span><span className="pn-sr"> de {r.giver}</span></button>
                   : <span className="cb-pill is-off" title="Todavía no adjuntó el comprobante"><Receipt size={15} aria-hidden="true" /><span className="cb-pill-txt">Sin comprobante</span></span>}
                 {link
                   ? <a className={`cb-pill is-wa${done ? '' : ' is-strong'}`} title="Agradecer por WhatsApp" href={link} target="_blank" rel="noopener noreferrer" onClick={() => markThanked(r)}><WhatsAppIcon size={15} /><span className="cb-pill-txt">WhatsApp</span><span className="pn-sr"> a {r.giver} (se abre WhatsApp)</span></a>
@@ -206,15 +215,11 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
         {tplOpen && (
           <DialogContent className="pn-dialog cb-tpl">
             <DialogTitle>Mensaje de WhatsApp</DialogTitle>
-            <DialogDescription className="pn-sr">El mensaje que se escribe solo al tocar WhatsApp en cada aporte.</DialogDescription>
+            <DialogDescription>Se escribe solo al tocar WhatsApp en cada aporte. Lo podés cambiar antes de mandarlo.</DialogDescription>
             <textarea className="cb-tpl-text" value={tpl} onChange={e => setTpl(e.target.value.slice(0, 600))} rows={5} aria-label="Mensaje" />
-            <div className="cb-tpl-tags" role="group" aria-label="Agregar al mensaje">
-              {([['{nombre}', 'Nombre'], ['{regalo}', 'Regalo'], ['{pareja}', 'Ustedes']] as const).map(([k, l]) => <button key={k} type="button" className="cb-tag" onClick={() => setTpl(t => `${t}${t.endsWith(' ') || !t ? '' : ' '}${k}`)}>+ {l}</button>)}
-            </div>
-            {list[0] && <p className="cb-tpl-preview"><span>Así le llega a {list[0].giver.split(/\s+/)[0]}</span>{fillThanks(tpl, list[0].giver, list[0].gifts.map(g => g.name), coupleNames, list[0].group)}</p>}
             <div className="pn-actions cb-tpl-acts">
-              <button type="button" className="pn-link" onClick={() => setTpl(THANKS_TEMPLATE)}>Volver al de Weda</button>
-              <button type="button" className="pn-btn" onClick={() => { onSaveThanks(tpl.trim() === THANKS_TEMPLATE ? '' : tpl.trim()); setTplOpen(false); toast('Guardamos tu mensaje de WhatsApp.', 'ok'); }}>Guardar</button>
+              <button type="button" className="pn-link" onClick={() => setTpl(defaultThanks(coupleNames))}>Volver al de Weda</button>
+              <button type="button" className="pn-btn" onClick={() => { onSaveThanks(tpl.trim() === defaultThanks(coupleNames) ? '' : tpl.trim()); setTplOpen(false); toast('Guardamos tu mensaje de WhatsApp.', 'ok'); }}>Guardar</button>
             </div>
           </DialogContent>
         )}
@@ -228,7 +233,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
             <DialogDescription>{receiptOf.giver} · {formatMoney(receiptOf.total, receiptOf.currency ?? 'ARS')}</DialogDescription>
             {receiptFailed
               ? <p className="cb-receipt-pdf">Este comprobante es un PDF. <a className="pn-link" href={receiptOf.receipt!} target="_blank" rel="noopener noreferrer">Abrirlo<span className="pn-sr"> (se abre en una pestaña nueva)</span></a></p>
-              : <div className="cb-receipt-img"><img src={receiptOf.receipt!} alt={`Comprobante de ${receiptOf.giver}`} onError={() => setReceiptFailed(true)} /></div>}
+              : <div className={`cb-receipt-img${imgReady ? ' is-ready' : ''}`}>{!imgReady && <span className="cb-receipt-wait" aria-hidden="true" />}<img src={blobs[receiptOf.receipt!] ?? receiptOf.receipt!} alt={`Comprobante de ${receiptOf.giver}`} decoding="async" onLoad={() => setImgReady(true)} onError={() => setReceiptFailed(true)} /></div>}
           </DialogContent>
         )}
       </Dialog>
