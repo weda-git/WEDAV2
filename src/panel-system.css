@@ -626,3 +626,51 @@
 @media (max-width: 374px) { .hs-thumb { width: 70px; grid-row: 1; margin-left: 8px; } .pn-app .hs-item > .hs-actions { grid-column: 2 / -1; } .pn-app .hs { padding: 16px 10px 6px !important; } .pn-app .hs-item { padding: 12px 8px !important; } }
 @media (min-width: 761px) { .hs-thumb { width: 104px; } }
 .hs-thumb-txt em { white-space: nowrap; }
+
+/* ── Ronda 7 (2026-12-02): Inicio más compacto (que las métricas entren en la pantalla del celular), el paso actual vuelve al verde oliva
+   (los tres pasos son lo principal) y alianzas más finas. ───────────────────────────────────────────────────────────────────────────── */
+.pn-app .hd-home { row-gap: 14px !important; }
+.hd-rings { top: -10px; right: -6px; width: 112px; opacity: 1; }
+
+.pn-app .hs { gap: 2px !important; padding: 14px 12px 6px !important; }
+.pn-app .hs-head h2 { font-size: 18px !important; }
+.pn-app .hs-head p { margin-top: 2px !important; font-size: 13px; }
+.pn-app .hs-ring { width: 42px; height: 42px; }
+.pn-app .hs-item { padding: 9px 8px !important; }
+.pn-app .hs-item:not(:last-child)::after { left: 23px !important; top: 42px; }
+.pn-app .hs-item:not(.is-current) .hs-body p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-app .hs-body { gap: 2px; padding-top: 4px; }
+.pn-app .hs-side { min-height: 40px; }
+
+/* Paso actual: bloque oliva, texto blanco, botón blanco. */
+.pn-app .hs-item.is-current { margin: 4px 0 !important; padding: 12px 10px 14px !important; background: var(--ws-brand) !important; box-shadow: 0 10px 24px rgb(116 116 83 / .28) !important; }
+.pn-app .hs-item.is-current .hs-body h3 { color: #fff !important; font-size: 17px !important; }
+.pn-app .hs-item.is-current .hs-body p { color: rgb(255 255 255 / .88) !important; font-size: 14px !important; line-height: 1.4 !important; }
+.pn-app .hs-item.is-current .hs-mark { background: #fff !important; color: var(--ws-brand) !important; box-shadow: 0 0 0 4px rgb(255 255 255 / .22) !important; }
+.pn-app .hs-item.is-current:not(:last-child)::after { background: rgb(255 255 255 / .35) !important; bottom: 0; }
+.pn-app .hs-item > .hs-actions { margin-top: 10px; }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { min-height: 42px; background: #fff !important; color: #4f5036 !important; box-shadow: 0 4px 12px rgb(0 0 0 / .12) !important; font-weight: 600; }
+.pn-app .hs-item.is-current .hs-cta:hover:not(:disabled) { background: #f6f4ec !important; }
+.pn-app .hs-item.is-current .hs-actions .pn-btn.is-ghost { min-height: 42px; background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6); }
+.hs-thumb { border-color: rgb(255 255 255 / .7); box-shadow: 0 8px 20px rgb(0 0 0 / .18); }
+.hs-thumb-cover { aspect-ratio: 4 / 3.6; }
+
+/* Métricas más bajas. */
+.hd-metrics a { gap: 0 !important; padding: 10px 12px !important; }
+.hd-metrics svg { width: 18px; height: 18px; margin-bottom: 4px; }
+.pn-app .hd-metrics strong { font-size: clamp(15px, 4.6vw, 19px) !important; line-height: 1.25; }
+@media (min-width: 761px) { .pn-app .hs { padding: 20px 20px 10px !important; } .pn-app .hs-item { padding: 12px 14px !important; } .pn-app .hs-item.is-current { padding: 16px 14px 18px !important; } .pn-app .hs-item:not(:last-child)::after { left: 29px !important; } .hd-metrics a { padding: 14px 16px !important; } .pn-app .hd-metrics strong { font-size: 24px !important; } }
+.pn-app .hs-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-thumb { width: 78px; }
+.hs-thumb-cover { aspect-ratio: 1 / 1; }
+.hs-thumb-txt strong { font-size: 11.5px; }
+.pn-app .hs-item.is-current .hs-body p { font-size: 13.5px !important; }
+@media (max-width: 760px) { .pn-app .hd-home { padding-top: 6px !important; } }
+@media (min-width: 761px) { .hs-thumb { width: 112px; } .hs-thumb-txt strong { font-size: 15px; } .hs-thumb-cover { aspect-ratio: 4 / 3.4; } }
+/* Métricas: ícono al lado del número, etiqueta abajo (más bajas, entran en la pantalla). */
+.hd-metrics a { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 6px !important; padding: 10px 10px !important; }
+.hd-metrics svg { margin: 0; }
+.hd-metrics a > span { grid-column: 1 / -1; }
+.pn-app .hs-item { padding: 8px 8px !important; }
+@media (min-width: 761px) { .hd-metrics a { column-gap: 10px !important; padding: 14px 16px !important; } .hd-metrics svg { width: 20px; height: 20px; } .pn-app .hs-item { padding: 12px 14px !important; } }
+@media (max-width: 760px) { .pn-app .hd-home { row-gap: 12px !important; } }
