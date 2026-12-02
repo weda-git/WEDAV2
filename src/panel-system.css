@@ -677,3 +677,8 @@
 /* Resumen de aportes (2026-12-02): cada recuadro, solo título y número, todos iguales y centrados en el alto. */
 .cb-sum2 li { align-content: center; }
 .cb-sum2 li { justify-items: center; text-align: center; }
+
+/* Montos y precios (2026-12-02, pedido de la dueña): la misma letra que el resto del panel (como el «30» de «Mi lista»), sin la mono
+   del cero cruzado. Cifras de ancho fijo para que las columnas no bailen. Alias y enlaces siguen en mono. */
+.pn-app :is(.ml-mono, .cb-mono, .ml-price, .ab-price), .pn-dialog :is(.ml-mono, .cb-mono, .ml-price) { font-family: inherit !important; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ab-price { font-weight: 600; }
