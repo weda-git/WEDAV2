@@ -816,3 +816,83 @@ img.hd-rings { display: none; }
   .pn-app .hs-item.is-current { padding: 8px 16px !important; }
   .hd-metrics a { padding: 8px 18px !important; }
 }
+
+/* ── Inicio a pantalla completa (2026-12-03, pedido de la dueña) ─────────────────────────────────────────────────────────────────────────
+   Fondo blanco. El Inicio ocupa justo el alto de la pantalla: sin scroll y sin espacio vacío abajo. El saludo toma el alto que sobra y queda
+   centrado (mismo aire arriba y abajo); los pasos y los recuentos respiran según el alto. Las alianzas se difuminan hacia el blanco por todos
+   los bordes (la transparencia viene en la imagen) y quedan a la derecha, a la altura del saludo. */
+.pn-root:has(.hd-home), body:has(.hd-home) { background-color: #fff !important; }
+.pn-root:has(.hd-home)::before { content: none !important; display: none !important; }
+.pn-root:has(.hd-home) > .pn-top { z-index: 2 !important; }
+.pn-root:has(.hd-home) > .pn-main { display: flex !important; flex-direction: column; overflow-x: clip; }
+.pn-app .pn-page.hd-home { flex: 1 0 auto; display: flex !important; flex-direction: column; width: 100%; }
+.pn-app .hd-head { flex: 1 0 auto; align-content: center; isolation: isolate; }
+.pn-app .hd-head::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; right: -34px; top: 50%; height: 150px; aspect-ratio: 1000 / 600; transform: translateY(-50%);
+  background: url('/inicio-seda.webp') center / contain no-repeat;
+}
+.pn-app .hs { box-shadow: 0 1px 3px rgb(47 51 38 / .05), 0 10px 30px rgb(47 51 38 / .08) !important; }
+@media (min-width: 761px) {
+  .pn-root:has(.hd-home) > .pn-main { padding-bottom: clamp(12px, 3vh, 36px) !important; }
+  .pn-app .pn-page.hd-home { row-gap: clamp(12px, 2.2vh, 24px) !important; }
+  .pn-app .hd-head::before { height: clamp(190px, 30vh, 300px); right: -40px; }
+  .pn-app .hs { padding-block: clamp(12px, 2.2vh, 24px) clamp(4px, 1vh, 12px) !important; }
+  .pn-app .hs-item { padding-block: clamp(5px, 1.3vh, 14px) !important; }
+  .pn-app .hs-item.is-current { padding-block: clamp(9px, 1.8vh, 20px) !important; }
+  .hd-metrics a { padding-block: clamp(9px, 1.8vh, 20px) !important; }
+}
+@media (min-width: 761px) and (min-height: 800px) {
+  .pn-app .pn-page.hd-home { row-gap: clamp(16px, 2.8vh, 32px) !important; }
+  .pn-app .hs { padding-block: clamp(18px, 2.8vh, 32px) clamp(8px, 1.4vh, 16px) !important; }
+  .pn-app .hs-item { padding-block: clamp(10px, 2vh, 22px) !important; }
+  .pn-app .hs-item.is-current { padding-block: clamp(14px, 2.6vh, 28px) !important; }
+  .hd-metrics a { padding-block: clamp(14px, 2.4vh, 26px) !important; }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  .pn-root:has(.hd-home) > .pn-main { padding-bottom: 0 !important; }
+  .pn-app .pn-page.hd-home { row-gap: 8px !important; }
+  .pn-app .hs { padding-block: 12px 4px !important; }
+  .pn-app .hs-item { padding-block: 4px !important; }
+  .pn-app .hs-item.is-current { padding-block: 8px !important; }
+  .hd-metrics a { padding-block: 8px !important; }
+}
+.pn-app .pn-page.hd-home { align-items: stretch !important; }
+.hd-metrics a > span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.2; }
+@media (min-width: 1024px) and (max-height: 700px) {
+  .pn-app .hs-item { padding-block: 4px !important; }
+  .pn-app .hs-item.is-current { padding-block: 8px !important; }
+}
+
+/* ── Bloque de bienvenida con foto difuminada (2026-12-03, referencia de la dueña) ───────────────────────────────────────────────────────
+   El saludo y la fecha van dentro de un bloque redondeado con la foto de portada de la pareja de fondo, muy desenfocada y oscurecida
+   hacia la izquierda para que el texto blanco se lea bien. Reemplaza a las alianzas. Sigue tomando el alto que sobra (Inicio sin scroll). */
+.pn-app .hd-head::before { content: none !important; display: none !important; }
+.pn-app .hd-head {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; background: #3c3f2b;
+  padding: 20px 20px !important; min-height: 112px; box-shadow: 0 10px 30px rgb(47 51 38 / .16);
+}
+.hd-banner-bg { position: absolute; inset: -40px; z-index: -2; background: center / cover no-repeat; filter: blur(22px) saturate(1.15); transform: scale(1.08); }
+.pn-app .hd-head::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, rgb(32 34 22 / .78) 0%, rgb(40 43 28 / .55) 48%, rgb(48 51 34 / .25) 100%), linear-gradient(0deg, rgb(28 30 20 / .25), transparent 60%);
+}
+.pn-app .hd-head h1, .pn-app .hd-head h1 span { color: #fff !important; text-shadow: 0 1px 12px rgb(0 0 0 / .18); }
+.pn-app .hd-head h1 span { color: #f1ecdf !important; }
+.pn-app .hd-head .hd-date { color: rgb(255 255 255 / .88) !important; }
+.pn-app .hd-head .hd-date svg { color: rgb(255 255 255 / .88); }
+@media (min-width: 761px) {
+  .pn-app .hd-head { padding: clamp(22px, 4vh, 44px) clamp(24px, 3vw, 44px) !important; border-radius: 26px; min-height: 150px; }
+}
+.pn-app .hd-head { min-height: 0; padding: 14px 16px !important; border-radius: 18px; }
+@media (min-width: 761px) { .pn-app .hd-head { min-height: 0; padding: clamp(14px, 2.6vh, 44px) clamp(20px, 2.6vw, 44px) !important; border-radius: 22px; } }
+@media (min-width: 761px) and (max-height: 700px) { .pn-app .hd-head h1 { font-size: 28px !important; } .pn-app .pn-page.hd-home { row-gap: 10px !important; } .pn-app .hs { padding-block: 10px 2px !important; } .hd-metrics a { padding-block: 7px !important; } }
+@media (max-width: 760px) and (max-height: 700px) { .pn-app .hd-head { padding: 10px 14px !important; } .pn-app .hd-head h1 { font-size: 24px !important; } }
+@media (max-width: 760px) and (max-height: 700px) {
+  .pn-app .hd-head { padding: 9px 14px !important; gap: 2px; }
+  .pn-app .hd-head h1 { font-size: 22px !important; }
+}
+@media (max-width: 1023px) { .pn-app:has(.hd-home) { padding-bottom: calc(66px + env(safe-area-inset-bottom)) !important; } }
+@media (max-width: 380px) { .pn-app .hs-item.is-current .hs-body p { font-size: 13px !important; } .hd-metrics a > span { font-size: 12.5px; } }
+@media (max-width: 760px) { .pn-root:has(.hd-home) > .pn-main { padding-bottom: 8px !important; } }
+@media (max-width: 370px) { .hs-thumb { width: 62px !important; } .pn-app .hs-item.is-current .hs-body p { font-size: 12.5px !important; } }
+@media (max-width: 370px) { .pn-root:has(.hd-home) > .pn-main { padding-bottom: 1px !important; } }

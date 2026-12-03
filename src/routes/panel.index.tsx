@@ -3,8 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { CalendarHeart, Database, Gift, Users } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
-import { contributionsFromServer, countsAsGift, coupleLabel, guestStats } from '@/lib/weda/logic';
-import { formatMoney } from '@/lib/weda/money';
+import { contributionsFromServer, countsAsGift, coupleLabel, guestStats, resolvePhoto } from '@/lib/weda/logic';
 import { api, useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
 
@@ -49,26 +48,25 @@ function Home() {
   const hideWa = () => { setWaHidden(true); try { window.localStorage.setItem('weda-wa-nudge', 'off'); } catch { /* sin almacenamiento: se oculta igual hasta recargar */ } };
   const askWa = s.onboarded && !s.couple.whatsapp && !waHidden;
 
-  // Números reales del casamiento (docs/auditoria-ux-mobile-2026-12-01.md §5): regalos en la lista, lo recaudado y las confirmaciones.
+  // Números reales del casamiento: recuentos simples (2026-12-03, pedido de la dueña): regalos en la lista, aportes recibidos e invitados confirmados.
   const remote = useRemote();
-  const [raised, setRaised] = useState<{ ars: number; usd: number; n: number } | null>(null);
+  const [received, setReceived] = useState<number | null>(null);
   useEffect(() => {
     if (!remote.user) return;
     let alive = true;
     api<{ contributions: unknown }>('GET', '/api/contributions').then(r => {
       if (!alive) return;
-      const list = contributionsFromServer(r.contributions).filter(countsAsGift);
-      setRaised({ ars: list.filter(c => (c.currency ?? 'ARS') === 'ARS').reduce((n, c) => n + c.total, 0), usd: list.filter(c => c.currency === 'USD').reduce((n, c) => n + c.total, 0), n: list.length });
+      setReceived(contributionsFromServer(r.contributions).filter(countsAsGift).length);
     }).catch(() => undefined);
     return () => { alive = false; };
   }, [remote.user]);
   const gs = guestStats(s);
-  const money = raised ? (raised.usd && !raised.ars ? formatMoney(raised.usd, 'USD') : formatMoney(raised.ars, 'ARS')) : '—';
 
   return (
     <div className="pn-page pn-journey hd-home">
-      {/* Fondo de seda con alianzas (2026-12-02, foto elegida por la dueña): lo pinta .pn-root en panel-system.css mientras está el Inicio. */}
+      {/* Bloque de bienvenida (2026-12-03, referencia de la dueña): la foto de portada de la pareja, muy difuminada y oscurecida, de fondo del saludo. */}
       <header className="hd-head">
+        <span className="hd-banner-bg" style={{ backgroundImage: `url("${resolvePhoto(s.photo)}")` }} aria-hidden="true" />
         <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola,'} <span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
         {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
       </header>
@@ -85,8 +83,8 @@ function Home() {
 
       <ul className="hd-metrics" aria-label="Tu casamiento en números">
         <li><Link to="/panel/regalos"><Gift size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{s.gifts.items.length}</strong><span>Regalos</span></Link></li>
-        <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><Database size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{money}</strong><span>{raised?.n ? `${raised.n} ${raised.n === 1 ? 'aporte' : 'aportes'}` : 'Recaudado'}</span></Link></li>
-        <li><Link to="/panel/invitados"><Users size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{gs.confirmed}</strong><span>{gs.total ? `de ${gs.total} confirmados` : 'Confirmados'}</span></Link></li>
+        <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><Database size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{received ?? '—'}</strong><span>Aportes recibidos</span></Link></li>
+        <li><Link to="/panel/invitados"><Users size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{gs.confirmed}</strong><span>Invitados confirmados</span></Link></li>
       </ul>
 
       {editing && <CoupleDialog open onClose={closeEditing} />}
