@@ -749,8 +749,8 @@ img.hd-rings { -webkit-mask-image: radial-gradient(ellipse 50% 46% at 50% 47%, #
 img.hd-rings { display: none; }
 .pn-root:has(.hd-home) { position: relative; }
 .pn-root:has(.hd-home)::before {
-  content: ''; display: block; position: absolute; z-index: 0; inset: 0 0 auto auto; width: 100%; height: 150px; pointer-events: none;
-  background: url('/inicio-seda.webp') right -46px top 22px / auto 128px no-repeat;
+  content: ''; display: block; position: absolute; z-index: 0; inset: 0 0 auto auto; width: 100%; height: 162px; pointer-events: none;
+  background: url('/inicio-seda.webp') right -46px top 34px / auto 128px no-repeat;
 }
 .pn-root:has(.hd-home) > :is(.pn-top, .pn-main) { position: relative; z-index: 1; }
 .pn-root:has(.hd-home) > .pn-main { background: transparent !important; }
@@ -764,3 +764,38 @@ img.hd-rings { display: none; }
 
 /* Fondo marfil cálido en el Inicio: la tela se funde con él y no se nota el paso de la foto al fondo. */
 .pn-root:has(.hd-home), body:has(.hd-home) { background-color: #faf8f4 !important; }
+
+/* ── Inicio sin scroll (2026-12-02, pedido de la dueña) ─────────────────────────────────────────────────────────────────────────────────
+   Todo el Inicio entra en una pantalla (también con la fecha cargada): menos aire arriba y abajo, pasos más compactos.
+   Los anillos bajan para quedar a la altura del saludo, sin tocar los botones de arriba. */
+.pn-root:has(.hd-home) > .pn-main { padding-bottom: 8px !important; }
+.pn-app .pn-page.hd-home { row-gap: 10px !important; }
+.pn-app .hd-head { gap: 4px; }
+.pn-app .hs { padding: 12px 14px 4px !important; }
+.pn-app .hs-head { margin-bottom: 2px !important; }
+.pn-app .hs-item { padding: 5px 8px !important; }
+.pn-app .hs-item.is-current { padding: 10px 10px 12px !important; margin: 2px 0 !important; }
+.pn-app .hs-item > .hs-actions { margin-top: 8px !important; }
+.hd-metrics a { padding: 8px 10px !important; }
+@media (min-width: 761px) {
+  .pn-root:has(.hd-home) > .pn-main { padding-top: 4px !important; padding-bottom: 16px !important; }
+  .pn-app .pn-page.hd-home { row-gap: 12px !important; }
+  .pn-app .hd-head { padding-top: 6px !important; padding-bottom: 0 !important; }
+  .pn-app .hd-head h1 { font-size: clamp(30px, 2.8vw, 40px) !important; }
+  .pn-app .hs { padding: 14px 20px 6px !important; }
+  .pn-app .hs-item { padding: 6px 14px !important; }
+  .pn-app .hs-item.is-current { padding: 10px 16px !important; }
+  .hs-thumb { width: 128px; }
+  .hd-metrics a { padding: 10px 18px !important; }
+  .pn-root:has(.hd-home)::before { height: 250px; background-position: right -10px top 4px; background-size: auto 230px; }
+}
+@media (min-width: 1280px) { .hs-thumb { width: 150px; } }
+@media (max-width: 760px) {
+  .pn-root:has(.hd-home) > .pn-main { padding-bottom: 0 !important; }
+  .pn-app .pn-page.hd-home { padding-top: 0 !important; row-gap: 8px !important; }
+  .pn-app .hd-head h1 { font-size: clamp(24px, 6.8vw, 30px) !important; }
+  .pn-app .hs { padding: 10px 12px 2px !important; }
+  .pn-app .hs-item.is-current .hs-body p { line-height: 1.35 !important; }
+  .hd-metrics a { padding: 7px 10px !important; }
+}
+@media (min-width: 761px) and (max-width: 1023px) { .pn-root:has(.hd-home) > .pn-main { padding-bottom: 0 !important; } .pn-app .hs-item.is-current .hs-body p { line-height: 1.35 !important; } }
