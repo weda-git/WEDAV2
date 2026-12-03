@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { CalendarHeart, Database, Gift, Users } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
-import { contributionsFromServer, countsAsGift, coupleLabel, guestStats } from '@/lib/weda/logic';
+import { contributionsFromServer, countsAsGift, coupleLabel, guestStats, resolvePhoto } from '@/lib/weda/logic';
 import { api, useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
 
@@ -64,8 +64,9 @@ function Home() {
 
   return (
     <div className="pn-page pn-journey hd-home">
-      {/* Alianzas sobre seda (foto elegida por la dueña): las pinta .hd-head::before en panel-system.css, difuminadas hacia el blanco. */}
+      {/* Bloque de bienvenida (2026-12-03, referencia de la dueña): la foto de portada de la pareja, muy difuminada y oscurecida, de fondo del saludo. */}
       <header className="hd-head">
+        <span className="hd-banner-bg" style={{ backgroundImage: `url("${resolvePhoto(s.photo)}")` }} aria-hidden="true" />
         <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola,'} <span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
         {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
       </header>
