@@ -102,14 +102,15 @@ function GiftsSubnav() {
 }
 
 /* Vista previa: el micrositio REAL con tus datos, en un pop-up, tal como lo recibe un invitado: invitación, «Regalos» y «RSVP» se recorren con la barra del propio micrositio.
-   No hay selector de página (la invitación incluye todo). Solo se elige cómo verlo: en compu, web o celular; en el celular, formato celular.
+   No hay selector de página ni de dispositivo: en compu se ve como web y en el celular, como celular.
    `req.page` es solo desde dónde abre: «gifts» arranca en la lista de regalos (si el plan no incluye una de las dos páginas, abre la otra). */
 function PreviewDialog({ req, onClose }: { req: PreviewRequest; onClose: () => void }) {
   const s = useAppState();
   const pages = publicPages(s.planId);
   const first = req.page === 'home' && !pages.invitation ? 'gifts' : req.page === 'gifts' && !pages.gifts ? 'home' : req.page;
   const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
-  const [device, setDevice] = useState<'mobile' | 'desktop'>(wide ? 'desktop' : 'mobile');
+  // Sin selector (pedido de la dueña, 2026-12-04): en compu se ve en formato compu y en el celular, en formato celular.
+  const device: 'mobile' | 'desktop' = wide ? 'desktop' : 'mobile';
   const path = first === 'gifts' ? `${sitePath(s)}/regalos` : sitePath(s);
   const plans = usePlans();
   const online = !!useRemote().user;
@@ -124,12 +125,6 @@ function PreviewDialog({ req, onClose }: { req: PreviewRequest; onClose: () => v
             <DialogTitle>Así lo ven tus invitados</DialogTitle>
             <DialogDescription className="pn-sr">Tu sitio con tus datos, como lo reciben tus invitados.</DialogDescription>
           </div>
-          {wide && (
-            <div className="pn-switch is-small pv2-dev" role="group" aria-label="Cómo verla">
-              <button type="button" className={device === 'desktop' ? 'on' : ''} aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>Compu</button>
-              <button type="button" className={device === 'mobile' ? 'on' : ''} aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>Celular</button>
-            </div>
-          )}
           {!live && <button type="button" className="pn-btn pv2-pub" onClick={() => { onClose(); plans.open(); }}><Heart size={16} aria-hidden="true" />Publicar</button>}
         </div>
         <div className="pv2-stage"><PreviewFrame path={path} device={device} {...(first === 'home' && req.anchor !== undefined ? { anchor: req.anchor } : {})} /></div>
