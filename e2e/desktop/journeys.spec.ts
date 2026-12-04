@@ -48,7 +48,12 @@ test.describe('Perfil A · pareja apurada: de la landing al panel en el menor n�
     // Publicar está siempre a mano y abre la elección de producto.
     await topPublish(page).click();
     await expect(publishDialog(page).getByRole('heading', { name: '¿Qué querés publicar?' })).toBeVisible();
-    await expect(publishDialog(page).getByRole('button', { name: /^Publicar (Regalos|Celebración)$/ })).toHaveCount(2);
+    // Los dos planes se eligen en un selector y hay un solo botón, el del plan elegido (diálogo con radios, PAY-01).
+    const planes = publishDialog(page).getByRole('radiogroup', { name: 'Plan' }).getByRole('radio');
+    await expect(planes).toHaveCount(2);
+    await expect(planes.filter({ hasText: 'Regalos' })).toHaveCount(1);
+    await expect(planes.filter({ hasText: 'Celebración' })).toHaveCount(1);
+    await expect(publishDialog(page).getByRole('button', { name: /^Publicar (Regalos|Celebración)$/ })).toHaveCount(1);
   });
 });
 
@@ -97,6 +102,9 @@ test.describe('Perfiles B/D · quien explora el ejemplo puede empezar el suyo si
   test('el pie de /ejemplo y /ejemplo/regalos ofrece crear el evento y lleva al registro; los sitios de parejas no lo muestran', async ({ page }) => {
     for (const route of ['/ejemplo', '/ejemplo/regalos']) {
       await page.goto(route, { waitUntil: 'networkidle' });
+      // La lista pregunta la moneda al entrar (PR #49): se elige y se sigue.
+      const moneda = page.getByRole('dialog', { name: 'Elegí la moneda' });
+      if (route.endsWith('/regalos')) { await expect(moneda).toBeVisible(); await moneda.getByRole('button', { name: 'Cerrar' }).click(); }
       const cta = page.getByRole('link', { name: 'Empezar gratis' });
       await expect(cta).toBeVisible();
       await cta.click();
@@ -133,6 +141,7 @@ test.describe('Fecha y lugar opcionales: qué pasa en cada pantalla que los usa'
     await page.goto('/panel', { waitUntil: 'networkidle' });
     await topPublish(page).click();
     await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
+    await publishDialog(page).getByText(/detalles? opcional/).click(); // plegados desde el 2026-12-01
     await expect(publishDialog(page).getByText('Todavía no definiste la fecha', { exact: false }).or(publishDialog(page).getByText('Definí la fecha del casamiento.'))).toBeVisible();
     await publishDialog(page).getByRole('link', { name: 'Definir la fecha' }).click();
     // Definir fecha y lugar desde el diálogo.
