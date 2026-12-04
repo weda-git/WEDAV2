@@ -377,13 +377,14 @@ test.describe('Mesas', () => {
     await page.getByRole('button', { name: 'Crear mesa' }).click();
     await page.getByRole('dialog').getByLabel('Nombre').fill('Primos');
     await page.getByRole('dialog').getByRole('button', { name: 'Crear', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Primos' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Abrir Primos/ })).toBeVisible();
     await page.getByRole('button', { name: /^Lista de invitados/ }).click();
     await page.getByRole('button', { name: 'Editar a Ana Gil' }).first().click();
     await page.getByRole('dialog').getByLabel('Grupo o mesa').selectOption({ label: 'Primos' });
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(async () => (await stored(page)).guests.find((g: { first: string }) => g.first === 'Ana').groupId).not.toBeNull();
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
+    await page.getByRole('button', { name: /^Abrir Primos/ }).click();
     await page.getByRole('button', { name: /Eliminar Primos/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Eliminar|Sí/ }).last().click();
     await expect.poll(async () => (await stored(page)).guests.length).toBe(2);

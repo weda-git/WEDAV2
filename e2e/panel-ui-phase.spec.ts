@@ -101,19 +101,27 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
     // «Mesa 1» ya viene de ejemplo: usar mesas no obliga a crear nada.
     const summary = page.getByRole('list', { name: 'Resumen de mesas' });
-    const mesa = page.getByRole('list', { name: 'Mesas y grupos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Mesa 1' }) });
-    await expect(summary.getByRole('listitem').filter({ hasText: 'Sin mesa asignada' })).toContainText('1');
-    await expect(summary.getByRole('listitem').filter({ hasText: 'Invitados sentados' })).toContainText('0');
-    await expect(mesa).toContainText('0 personas');
+    const sinMesa = summary.getByRole('listitem').filter({ hasText: 'Sin mesa' });
+    const sentados = summary.getByRole('listitem').filter({ hasText: 'Sentados' });
+    await expect(sinMesa).toContainText('1');
+    await expect(sentados).toContainText('0');
+    // Cada mesa es una tarjeta pareja; al tocarla se abre con su lista y las acciones.
+    await expect(page.getByRole('button', { name: /^Abrir Mesa 1: 0 personas/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Abrir Mesa 1/ }).click();
+    const mesa = page.getByRole('dialog');
     await mesa.getByLabel('Sentar un invitado en Mesa 1').selectOption({ label: 'Ana Paz' });
     await expect(mesa).toContainText('Ana Paz');
     await expect(mesa).toContainText('1 persona');
-    await expect(summary.getByRole('listitem').filter({ hasText: 'Sin mesa asignada' })).toContainText('0');
-    await expect(summary.getByRole('listitem').filter({ hasText: 'Invitados sentados' })).toContainText('1');
+    await mesa.getByRole('button', { name: 'Listo' }).click();
+    // Con la mesa abierta el resumen de atrás queda oculto: se mira al cerrarla.
+    await expect(sinMesa).toContainText('0');
+    await expect(sentados).toContainText('1');
     await expect.poll(async () => (await stored(page)).guests[0].groupId).not.toBeNull();
     // Sacarla de la mesa vuelve a dejarla sin mesa.
-    await mesa.getByRole('button', { name: 'Sacar a Ana Paz de Mesa 1' }).click();
-    await expect(summary.getByRole('listitem').filter({ hasText: 'Sin mesa asignada' })).toContainText('1');
+    await page.getByRole('button', { name: /^Abrir Mesa 1/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sacar a Ana Paz de Mesa 1' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Listo' }).click();
+    await expect(sinMesa).toContainText('1');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 

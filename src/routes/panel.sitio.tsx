@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowDown, Type, ArrowUp, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Type, ArrowUp, CalendarClock, CalendarHeart, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
 import { EVENT_ICONS, eventIcon } from '@/components/event-icons';
 import { PlaceSearch } from '@/components/panel/place-search';
 import { useKeyboardState } from '@/components/panel/live-card';
@@ -428,15 +428,16 @@ function SiteEditor() {
           <h1>Tu sitio</h1>
         </div>
       </header>
-      {/* La forma de ver tu sitio (2026-12-02): una mini portada con tu foto y sus nombres; al tocarla se abre la vista previa. */}
-      <button type="button" className="ed-mini-cover" onClick={() => openPreview('home', anchor)} aria-label="Ver mi sitio">
-        <img src={resolvePhoto(s.photo)} alt="" />
-        <span className="ed-mc-txt">
+      {/* Banner de tu sitio (2026-12-04, pedido de la dueña): la foto de portada que eligió la pareja, con lo mismo que muestra la vista previa
+          (frase, nombres y fecha). Todo el banner abre la vista previa. */}
+      <button type="button" className="ed-hero" onClick={() => openPreview('home', anchor)} aria-label={`Ver la vista previa de tu sitio: ${coupleLabel(s.couple)}`}>
+        <span className="ed-hero-bg" aria-hidden="true" style={{ backgroundImage: `url(${resolvePhoto(s.photo)})`, backgroundPosition: photoPosition(s.photo) ?? 'center' }} />
+        <span className="ed-hero-txt">
           {site.coverText?.trim() && <small>{site.coverText}</small>}
           <strong>{coupleLabel(s.couple)}</strong>
-          <span>{s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha a confirmar'}</span>
+          <span className="ed-hero-date"><CalendarHeart size={15} aria-hidden="true" />{s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha a confirmar'}</span>
         </span>
-        <span className="ed-mc-cta"><Eye size={16} aria-hidden="true" />Ver mi sitio</span>
+        <span className="ed-hero-cta"><Eye size={16} aria-hidden="true" />Ver vista previa</span>
       </button>
       <p className="pn-sr" role="status" aria-live="polite">{announce}</p>
 
@@ -447,6 +448,7 @@ function SiteEditor() {
               <section className="ed-card ed-steps" aria-labelledby="ed-structure">
                 <div className="ed-card-head">
                   <h2 id="ed-structure">Tus secciones</h2>
+                  <p className="ed-help">Tocá una para editarla. Con las flechas cambiás el orden.</p>
                 </div>
                 <ol className="ed-list">
                   {rows.map((r, i) => {
@@ -488,6 +490,7 @@ function SiteEditor() {
               <section className="ed-card ed-more" aria-labelledby="ed-add">
                 <div className="ed-card-head">
                   <h2 id="ed-add">Sumá más secciones</h2>
+                  <p className="ed-help">Tocá una para sumarla a tu sitio.</p>
                 </div>
                 {addable.length === 0
                   ? <p className="ed-help">Ya tenés todas las secciones en tu sitio.</p>

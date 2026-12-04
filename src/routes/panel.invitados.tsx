@@ -61,6 +61,8 @@ function GuestForm({ initial, groups, submitLabel, onSubmit, onCancel, onDelete 
   );
 }
 
+const PAGE = 40;
+
 function GuestsModule() {
   const s = useAppState();
   const toast = useToast();
@@ -69,6 +71,11 @@ function GuestsModule() {
   const [fRestr, setFRestr] = useState('all');
   const [fGroup, setFGroup] = useState('all');
   const [fOrigin, setFOrigin] = useState<'all' | 'rsvp' | 'manual'>('all');
+  // Con 100–200 invitados la lista no se dibuja entera: se muestran de a PAGE y «Mostrar más» suma otra tanda.
+  // Al cambiar la búsqueda o un filtro vuelve a la primera tanda (sin efecto: la firma de los filtros decide).
+  const filterSig = [q, fStatus, fRestr, fGroup, fOrigin].join('|');
+  const [page, setPage] = useState({ sig: filterSig, n: PAGE });
+  const limit = page.sig === filterSig ? page.n : PAGE;
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Guest | null>(null);
   const [importing, setImporting] = useState(false);
@@ -109,12 +116,13 @@ function GuestsModule() {
   const hasRestr = (g: Guest) => g.menu !== '' && g.menu !== 'sin-restricciones';
   const matches = (g: Guest) => (fStatus === 'all' || g.status === fStatus)
     && (fRestr === 'all' || (fRestr === 'any' ? hasRestr(g) : fRestr === 'none' ? !hasRestr(g) : g.menu === fRestr))
-    && (fGroup === 'all' || (fGroup === 'none' ? !g.groupId : g.groupId === fGroup))
+    && (fGroup === 'all' || (fGroup === 'none' ? !g.groupId : fGroup === 'any' ? !!g.groupId && s.groups.some(x => x.id === g.groupId) : g.groupId === fGroup))
     && (fOrigin === 'all' || g.source === fOrigin);
   const filtering = fStatus !== 'all' || fRestr !== 'all' || fGroup !== 'all' || fOrigin !== 'all';
   const clearFilters = () => { setQ(''); setFStatus('all'); setFRestr('all'); setFGroup('all'); setFOrigin('all'); };
   const shown = s.guests.filter(g => matches(g) && (!q.trim() || norm(guestName(g)).includes(norm(q))));
   const withRestr = s.guests.filter(hasRestr).length;
+  const seatedN = s.guests.filter(g => g.groupId && s.groups.some(x => x.id === g.groupId)).length;
 
   return (
     <div className="pn-page">
@@ -143,9 +151,15 @@ function GuestsModule() {
         <>
       {/* Los totales aparecen cuando hay invitados (refinamiento 2026-11-27: en cero solo hacían ruido). */}
       {/* Números que filtran al tocarlos (docs/auditoria-ux-mobile-2026-12-01.md §5). */}
-      {st.total > 0 && <div className="gl-nums" role="group" aria-label="Filtrar por respuesta">
-        {([['all', 'Total', st.total], ['confirmed', 'Confirmados', st.confirmed], ['pending', 'Sin responder', st.pending], ['declined', 'No asisten', st.declined]] as const).map(([v, l, n]) => (
-          <button key={v} type="button" className={`gl-num is-${v}${fStatus === v ? ' on' : ''}`} aria-pressed={fStatus === v} onClick={() => setFStatus(v)}><strong>{n}</strong><span>{l}</span></button>
+      {/* Cuatro contadores que filtran al tocarlos (pedido de la dueña, 2026-12-04): invitados, confirmados, con restricciones y en una mesa. */}
+      {st.total > 0 && <div className="gl-nums" role="group" aria-label="Filtrar invitados">
+        {([
+          ['all', 'Invitados', st.total, !filtering, () => { setFStatus('all'); setFRestr('all'); setFGroup('all'); setFOrigin('all'); }],
+          ['confirmed', 'Confirmados', st.confirmed, fStatus === 'confirmed' && fRestr === 'all' && fGroup === 'all', () => { setFStatus('confirmed'); setFRestr('all'); setFGroup('all'); setFOrigin('all'); }],
+          ['restr', 'Con restricciones', withRestr, fRestr === 'any' && fStatus === 'all' && fGroup === 'all', () => { setFStatus('all'); setFRestr('any'); setFGroup('all'); setFOrigin('all'); }],
+          ['seated', 'En una mesa', seatedN, fGroup === 'any' && fStatus === 'all' && fRestr === 'all', () => { setFStatus('all'); setFRestr('all'); setFGroup('any'); setFOrigin('all'); }],
+        ] as const).map(([k, l, n, on, pick]) => (
+          <button key={k} type="button" className={`gl-num is-${k}${on ? ' on' : ''}`} aria-pressed={on} onClick={pick}><strong>{n}</strong><span>{l}</span></button>
         ))}
       </div>}
 
@@ -188,6 +202,7 @@ function GuestsModule() {
                 <label className="gl-filter"><span>Grupo o mesa</span>
                   <select value={fGroup} onChange={e => setFGroup(e.target.value)}>
                     <option value="all">Todos</option>
+                    <option value="any">En una mesa ({seatedN})</option>
                     <option value="none">Sin grupo ({st.withoutGroup})</option>
                     {s.groups.map(gr => <option key={gr.id} value={gr.id}>{gr.name}</option>)}
                   </select>
@@ -208,7 +223,7 @@ function GuestsModule() {
             <fieldset className="pn-readonly" disabled={!canGuests} aria-describedby={canGuests ? undefined : 'gl-op'}>
             <legend className="pn-sr">Lista de invitados{canGuests ? '' : ', solo lectura'}</legend>
             <ul className="gl-list" aria-label="Lista de invitados">
-              {shown.map(g => (
+              {shown.slice(0, limit).map(g => (
                 <li key={g.id} className="gl-row">
                   <button type="button" className="gl-main" onClick={() => setEditing(g)} aria-label={`Editar a ${guestName(g)}`}>
                     <span className="pn-avatar" aria-hidden="true">{(g.first.trim()[0] ?? '?').toUpperCase()}</span>
@@ -232,7 +247,12 @@ function GuestsModule() {
             </ul>
             </fieldset>
           )}
-          <p className="pn-status-line" role="status" aria-live="polite">{shown.length} de {st.total} {st.total === 1 ? 'invitado' : 'invitados'}</p>
+          {shown.length > limit && (
+            <div className="gl-more">
+              <button type="button" className="pn-btn is-ghost" onClick={() => setPage({ sig: filterSig, n: limit + PAGE })}>Mostrar {Math.min(PAGE, shown.length - limit)} más</button>
+            </div>
+          )}
+          <p className="pn-status-line" role="status" aria-live="polite">{shown.length > limit ? `Viendo ${limit} de ${shown.length}` : `${shown.length} de ${st.total} ${st.total === 1 ? 'invitado' : 'invitados'}`}</p>
         </>
       )}
 
