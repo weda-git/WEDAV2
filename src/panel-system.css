@@ -680,7 +680,7 @@
 
 /* Montos y precios (2026-12-02, pedido de la dueña): la misma letra que el resto del panel (como el «30» de «Mi lista»), sin la mono
    del cero cruzado. Cifras de ancho fijo para que las columnas no bailen. Alias y enlaces siguen en mono. */
-.pn-app :is(.ml-mono, .cb-mono, .ml-price, .ab-price), .pn-dialog :is(.ml-mono, .cb-mono, .ml-price) { font-family: inherit !important; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.pn-app :is(.ml-mono, .cb-mono, .ml-price, .ab-price), .pn-dialog :is(.ml-mono, .cb-mono, .ml-price, .ab-price) { font-family: inherit !important; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .ab-price { font-weight: 600; }
 
 /* ── Ronda 8 (2026-12-02): referencia de la dueña para el Inicio. Todo en una pantalla (saludo, pasos y métricas), alianzas sobre cinta
@@ -896,3 +896,90 @@ img.hd-rings { display: none; }
 @media (max-width: 760px) { .pn-root:has(.hd-home) > .pn-main { padding-bottom: 8px !important; } }
 @media (max-width: 370px) { .hs-thumb { width: 62px !important; } .pn-app .hs-item.is-current .hs-body p { font-size: 12.5px !important; } }
 @media (max-width: 370px) { .pn-root:has(.hd-home) > .pn-main { padding-bottom: 1px !important; } }
+
+/* ── Barra lateral angosta (2026-12-03, referencia de la dueña) ──────────────────────────────────────────────────────────────────────────
+   En web la barra es siempre una columna de íconos flotante: los dos círculos de Weda arriba, una línea, las secciones; abajo Ayuda,
+   Cerrar sesión, una línea y la foto de la pareja (lleva al perfil). En celular sigue la barra de abajo de siempre. */
+.pn-side-mark, .pn-side-foot .pn-side-logout { display: none; }
+@media (min-width: 1024px) {
+  .pn-app[data-side='collapsed'] { grid-template-columns: 92px minmax(0, 1fr) !important; }
+  .pn-app[data-side='collapsed'] .pn-side {
+    position: sticky !important; top: 14px !important; align-self: start; box-sizing: border-box; height: calc(100svh - 28px) !important; margin: 14px 0 14px 14px !important;
+    display: flex !important; flex-direction: column; align-items: center !important; padding: 20px 0 16px !important; overflow: visible !important;
+    background: #fff !important; border: 0 !important; border-radius: 22px !important; box-shadow: 0 0 0 1px rgb(47 51 38 / .05), 0 10px 30px rgb(47 51 38 / .08), 0 2px 6px rgb(47 51 38 / .04) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .pn-app[data-side='collapsed'] .pn-side-top { display: flex !important; flex-direction: column; align-items: center; height: auto !important; margin: 0 0 16px !important; padding: 0 0 18px !important; width: 40px; }
+  .pn-side-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #5d573f; }
+  .pn-side-mark svg { width: 30px; height: 30px; }
+  .pn-side-mark:hover { background: rgb(93 87 63 / .08); }
+  .pn-app[data-side='collapsed'] .pn-nav { width: 100%; }
+  .pn-app[data-side='collapsed'] .pn-nav-group { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .pn-app[data-side='collapsed'] .pn-nav-tree { display: contents; }
+  .pn-app[data-side='collapsed'] .pn-nav-tree > :not(.pn-nav-link) { display: none !important; }
+  .pn-app[data-side='collapsed'] .pn-nav-link {
+    display: grid !important; place-items: center; width: 46px; height: 46px; min-height: 0 !important; padding: 0 !important; border-radius: 13px !important;
+    color: #6a6b62 !important; background: none !important; box-shadow: none !important;
+  }
+  .pn-app[data-side='collapsed'] .pn-nav-link:hover { background: rgb(93 87 63 / .07) !important; color: #2f3326 !important; }
+  .pn-app[data-side='collapsed'] .pn-nav-link[aria-current='page'] { background: #e9e7dc !important; color: #4e5036 !important; }
+  .pn-app[data-side='collapsed'] .pn-nav-caret { display: none !important; }
+  .pn-side-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+  .pn-app[data-side='collapsed'] .pn-side-foot .pn-side-help { display: grid !important; place-items: center; width: 46px; height: 46px; min-height: 0; margin: 0 !important; padding: 0 !important; border-radius: 13px; color: #6a6b62; }
+  .pn-app[data-side='collapsed'] .pn-side-foot .pn-side-help:hover { background: rgb(93 87 63 / .07); color: #2f3326; }
+  .pn-app[data-side='collapsed'] .pn-side-foot .pn-profile {
+    display: grid !important; place-items: center; width: 46px; height: auto !important; margin: 6px 0 0 !important; padding: 14px 0 0 !important;
+    border: 0 !important; border-top: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  }
+  .pn-app[data-side='collapsed'] .pn-side-foot .pn-profile-img { width: 40px !important; height: 40px !important; min-width: 40px; border-radius: 50% !important; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e2dfd5 !important; }
+  .pn-app[data-side='collapsed'] .pn-side-foot .pn-profile[aria-current='page'] .pn-profile-img { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #5f6340 !important; }
+}
+/* Banner con la foto de las calas (2026-12-03, elegida por la dueña): se ve la foto, apenas suavizada; el texto se lee por el degradé de la izquierda. */
+.hd-banner-bg { inset: -6px; background: url('/inicio-calas.webp') center 30% / cover no-repeat; filter: saturate(1.08) contrast(1.04); transform: none; }
+.pn-app .hd-head::after { background: linear-gradient(100deg, rgb(30 33 20 / .72) 0%, rgb(36 39 24 / .42) 42%, transparent 72%), linear-gradient(0deg, rgb(26 28 18 / .14), transparent 45%); }
+
+/* ── Inicio: solo bienvenida y tres pasos (2026-12-03, pedido de la dueña) ─────────────────────────────────────────────────────────────────
+   Sin los recuentos. El banner y «Tu casamiento en tres pasos» se reparten todo el alto de la pantalla, fijo, sin scroll.
+   El paso en el que estás va en blanco con una sombra suave (ya no en beige). */
+.pn-app .pn-page.hd-home > .hs { flex: 1.25 1 auto; display: flex !important; flex-direction: column; }
+.pn-app .pn-page.hd-home > .hd-head { flex: 1 1 auto; }
+.pn-app .hd-home .hs-list { flex: 1 1 auto; display: flex !important; flex-direction: column; }
+.pn-app .hd-home .hs-item { flex: 1 1 auto; align-content: start; }
+.pn-app .hd-home .hs-item.is-current { flex: 0 0 auto; }
+.pn-app .hs-item.is-current { background: #fff !important; box-shadow: 0 0 0 1px #ecebe5, 0 10px 28px rgb(47 51 38 / .10), 0 2px 6px rgb(47 51 38 / .05) !important; }
+/* Los tres pasos se reparten el alto en partes iguales, cada uno centrado; la línea que los une va de punta a punta sin cortes. */
+.pn-app .hd-home .hs-item, .pn-app .hd-home .hs-item.is-current { flex: 1 1 0 !important; align-content: center; }
+.pn-app .hd-home .hs-list { gap: 6px !important; }
+.pn-app .hd-home .hs-item:not(:last-child)::after { top: 0 !important; bottom: -6px !important; }
+.pn-app .hd-home .hs-item:first-child::after { top: 50% !important; }
+.pn-app .hd-home .hs-item:last-child:not(:first-child)::after { content: ''; position: absolute; left: 23px; top: 0; bottom: 50%; width: 2px; border-radius: 2px; background: #e4e2da; }
+@media (min-width: 761px) { .pn-app .hd-home .hs-item:last-child:not(:first-child)::after { left: 29px; } }
+.pn-app .hd-home .hs-item .hs-mark { position: relative; z-index: 1; }
+/* Paso actual: bloque sólido gris muy suave, apenas distinto del blanco (la dueña descartó el verde); la línea pasa por detrás, no se ve a través. */
+.pn-app .hd-home .hs-item.is-current { position: relative; z-index: 2; background: #f4f4f1 !important; box-shadow: 0 0 0 1px #e7e6e0, 0 8px 22px rgb(47 51 38 / .08), 0 1px 3px rgb(47 51 38 / .05) !important; }
+.pn-app .hd-home .hs-item.is-current::after { display: none !important; }
+.pn-app .hd-home .hs-item.is-current .hs-mark { background: #fff !important; }
+
+/* ── Ilustraciones de línea de los pasos (2026-12-03) ── un regalo y una página web dibujados con un solo trazo, que se dibujan al aparecer. */
+.hs-thumb.is-art { display: grid; place-items: center; padding: 0; width: 96px; aspect-ratio: 1; height: auto; background: none; border: 0; border-radius: 12px; box-shadow: none; overflow: visible; }
+@media (min-width: 761px) { .hs-thumb.is-art { width: 132px; } }
+button.hs-thumb.is-art { cursor: pointer; }
+button.hs-thumb.is-art:hover { background: none; box-shadow: none; transform: none; }
+.hs-art { width: 100%; height: auto; fill: none; stroke: #5b5f2e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.hs-art .hs-art-dot { fill: #5b5f2e; stroke: none; }
+.hs-art .hs-art-soft { stroke: #a9ab92; }
+
+/* Cartelito de confirmación de cerrar sesión, al costado del botón de la barra. */
+.pn-logout { position: relative; }
+.pn-logout-pop { position: absolute; left: calc(100% + 14px); bottom: 0; z-index: 60; width: 256px; padding: 14px; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px rgb(47 51 38 / .06), 0 14px 34px rgb(47 51 38 / .14); animation: pn-pop .16s ease-out; }
+.pn-logout-pop p { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #2f3326; }
+.pn-logout-actions { display: flex; gap: 8px; }
+.pn-logout-actions button { flex: 1; height: 36px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pn-logout-cancel { background: #fff; border: 1px solid #e2dfd5; color: #2f3326; }
+.pn-logout-cancel:hover { background: #f6f5f0; }
+.pn-logout-ok { background: #5f6340; border: 0; color: #fff; }
+.pn-logout-ok:hover { background: #4f5335; }
+@keyframes pn-pop { from { opacity: 0; transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) { .pn-logout-pop { animation: none; } }
+
+/* Botón del paso actual sin el borde blanco que traía el CSS viejo. */
+.pn-app .hd-home .hs-item.is-current .hs-cta { border: 0 !important; outline: 0; box-shadow: 0 4px 12px rgb(95 99 64 / .18) !important; }

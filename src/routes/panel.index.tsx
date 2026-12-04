@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { CalendarHeart, Database, Gift, Users } from 'lucide-react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { CalendarHeart } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
 import { GetStarted } from '@/components/panel/get-started';
-import { contributionsFromServer, countsAsGift, coupleLabel, guestStats, resolvePhoto } from '@/lib/weda/logic';
-import { api, useRemote } from '@/lib/weda/remote';
+import { coupleLabel } from '@/lib/weda/logic';
+import { useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
 
 const fmtLong = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -48,25 +48,12 @@ function Home() {
   const hideWa = () => { setWaHidden(true); try { window.localStorage.setItem('weda-wa-nudge', 'off'); } catch { /* sin almacenamiento: se oculta igual hasta recargar */ } };
   const askWa = s.onboarded && !s.couple.whatsapp && !waHidden;
 
-  // Números reales del casamiento: recuentos simples (2026-12-03, pedido de la dueña): regalos en la lista, aportes recibidos e invitados confirmados.
-  const remote = useRemote();
-  const [received, setReceived] = useState<number | null>(null);
-  useEffect(() => {
-    if (!remote.user) return;
-    let alive = true;
-    api<{ contributions: unknown }>('GET', '/api/contributions').then(r => {
-      if (!alive) return;
-      setReceived(contributionsFromServer(r.contributions).filter(countsAsGift).length);
-    }).catch(() => undefined);
-    return () => { alive = false; };
-  }, [remote.user]);
-  const gs = guestStats(s);
 
   return (
     <div className="pn-page pn-journey hd-home">
-      {/* Bloque de bienvenida (2026-12-03, referencia de la dueña): la foto de portada de la pareja, muy difuminada y oscurecida, de fondo del saludo. */}
+      {/* Bloque de bienvenida (2026-12-03, referencia de la dueña): foto de la novia con calas de fondo, oscurecida a la izquierda para leer el saludo. */}
       <header className="hd-head">
-        <span className="hd-banner-bg" style={{ backgroundImage: `url("${resolvePhoto(s.photo)}")` }} aria-hidden="true" />
+        <span className="hd-banner-bg" aria-hidden="true" />
         <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola,'} <span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
         {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
       </header>
@@ -80,12 +67,6 @@ function Home() {
       )}
 
       <GetStarted />
-
-      <ul className="hd-metrics" aria-label="Tu casamiento en números">
-        <li><Link to="/panel/regalos"><Gift size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{s.gifts.items.length}</strong><span>Regalos</span></Link></li>
-        <li><Link to="/panel/regalos" search={{ tab: 'aportes' } as never}><Database size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{received ?? '—'}</strong><span>Aportes recibidos</span></Link></li>
-        <li><Link to="/panel/invitados"><Users size={20} strokeWidth={1.6} aria-hidden="true" /><strong>{gs.confirmed}</strong><span>Invitados confirmados</span></Link></li>
-      </ul>
 
       {editing && <CoupleDialog open onClose={closeEditing} />}
     </div>
