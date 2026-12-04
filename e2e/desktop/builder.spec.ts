@@ -22,7 +22,7 @@ for (const width of [1024, 1280, 1440]) {
       await expect(page.getByRole('button', { name: /^Editar Eventos/ })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Sumá más secciones' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Agregar Dress code a tu sitio' })).toContainText('Dress code');
-      await expect(page.getByRole('button', { name: 'Ver mi sitio' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Ver la vista previa de tu sitio/ })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
 
