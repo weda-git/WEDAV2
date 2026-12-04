@@ -1114,3 +1114,11 @@ button.hs-thumb.is-art:hover { background: none; box-shadow: none; transform: no
 /* «Cargar mi cuenta» en gris (2026-12-04, pedido de la dueña): el verde queda para la acción principal de la pantalla («Crear regalo»). */
 .pn-app .pn-btn.rg-alias-cta { background: #ecebe6 !important; border-color: transparent !important; color: #3b3c3a !important; box-shadow: none !important; }
 .pn-app .pn-btn.rg-alias-cta:hover { background: #e2e1db !important; }
+
+/* Banner del Inicio con hojas verdes (foto en horizontal, sin texto) (2026-12-04, pedido de la dueña): la izquierda se oscurece en un degradé y el saludo va en claro
+   encima; las flores quedan a la vista a la derecha. */
+.hd-banner-bg { background: url('/inicio-hojas.webp') center 50% / cover no-repeat !important; filter: none !important; }
+.pn-app .hd-head::after { background: linear-gradient(95deg, rgb(30 33 22 / .72) 0%, rgb(34 37 25 / .5) 36%, rgb(36 39 27 / .14) 66%, transparent 85%) !important; }
+.pn-app .hd-head h1, .pn-app .hd-head h1 span { color: #fff !important; text-shadow: 0 1px 14px rgb(0 0 0 / .22) !important; }
+.pn-app .hd-head h1 span { color: #f1ecdf !important; }
+.pn-app .hd-head .hd-date, .pn-app .hd-head .hd-date svg { color: rgb(255 255 255 / .9) !important; }
