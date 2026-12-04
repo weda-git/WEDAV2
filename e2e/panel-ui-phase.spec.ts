@@ -49,7 +49,7 @@ for (const w of WIDTHS) {
       await expect(dlg.getByRole('button', { name: 'Agregar pack' })).toBeInViewport();
     });
 
-    test('Regalos: un pack agregado se marca «En tu lista» y «Mis regalos» deja editar y quitar', async ({ page }) => {
+    test('Regalos: un pack agregado se marca «En tu lista» y «Mi lista» deja quitarlo pero no editarlo (es del catálogo)', async ({ page }) => {
       await page.goto('/panel/regalos', { waitUntil: 'networkidle' });
       await page.getByRole('tab', { name: 'Catálogo' }).click();
       const pack = page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) });
@@ -57,9 +57,8 @@ for (const w of WIDTHS) {
       await expect(pack.getByText('En tu lista')).toBeVisible();
       await expect(pack.getByRole('button', { name: /^Quitar el pack/ })).toBeVisible();
       await page.getByRole('tab', { name: /Mi lista/ }).click();
-      await page.getByRole('button', { name: 'Editar Pasaje luna de miel' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await page.keyboard.press('Escape');
+      // Los regalos del catálogo no se editan, solo se quitan (pedido de la dueña, 2026-12-03).
+      await expect(page.getByRole('button', { name: 'Editar Pasaje luna de miel' })).toHaveCount(0);
       await page.getByRole('button', { name: 'Quitar Pasaje luna de miel' }).click();
       await expect.poll(async () => (await stored(page)).gifts.items.length).toBe(7);
     });

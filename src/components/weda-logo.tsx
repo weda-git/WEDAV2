@@ -20,3 +20,13 @@ export function WedaLogo({ className }: { className?: string }) {
     </svg>
   );
 }
+
+// Solo los dos círculos del logo (misma geometría y proporción que en `WedaLogo`), para la barra angosta del panel.
+export function WedaMark({ className }: { className?: string }) {
+  return (
+    <svg className={className ?? 'weda-mark'} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710.1 710" fill="currentColor" aria-hidden="true" focusable="false">
+      <circle cx="236.7" cy="473.3" r="236.7" />
+      <circle cx="473.4" cy="236.7" r="236.7" />
+    </svg>
+  );
+}

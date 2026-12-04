@@ -635,14 +635,15 @@ function GiftsModule() {
               {filtered.length === 0 && <p className="ml-none">No hay regalos que coincidan con «{q.trim()}».</p>}
               <SortableGrid listClass="ml-grid" itemClass="ml-card" items={filtered}
                 onMove={(id, to) => { const target = filtered[to]?.id; const full = target ? items.findIndex(g => g.id === target) : to; update(x => moveGiftTo(x, id, full)); }}
-                onOpen={setEditing} renderCard={g => {
+                onOpen={g => { if (!g.catalogId) setEditing(g); }} renderCard={g => {
                   const n = perGift.get(g.name) ?? 0;
                   return (
                     <>
                       <div className="ml-photo">
                         {g.image ? <img src={g.image} alt="" loading="lazy" draggable={false} style={g.pos ? { objectPosition: g.pos } : undefined} /> : <GiftIcon size={34} strokeWidth={1.3} aria-hidden="true" />}
                         <div className="rg-actions ml-btns">
-                          <button type="button" onClick={() => setEditing(g)} aria-label={`Editar ${g.name}`}><Pencil size={15} aria-hidden="true" /></button>
+                          {/* Solo los regalos propios se editan; los del catálogo se quitan nada más (pedido de la dueña, 2026-12-03). */}
+                          {!g.catalogId && <button type="button" onClick={() => setEditing(g)} aria-label={`Editar ${g.name}`}><Pencil size={15} aria-hidden="true" /></button>}
                           <button type="button" onClick={() => rm(g)} aria-label={`Quitar ${g.name}`}><X size={15} aria-hidden="true" /></button>
                         </div>
                         <span className="ml-price">{shown.map((c, k) => <span key={c}>{k > 0 && <i aria-hidden="true"> · </i>}{formatMoney(priceIn(g, c), c)}</span>)}</span>
