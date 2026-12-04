@@ -1,20 +1,19 @@
 import { trackOnce } from '@/lib/analytics';
 import { giftsStage, siteStage } from '@/lib/weda/journey';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { AppWindow, ChevronDown, CircleHelp, Eye, Gift, Heart, House, Mail, Users } from 'lucide-react';
+import { AppWindow, ChevronDown, CircleHelp, Eye, Gift, Heart, House, LogOut, Mail, Users } from 'lucide-react';
 import { useAportesCount } from '@/lib/weda/aportes-count';
 import { asGiftTab, GIFT_TABS } from '@/lib/weda/gift-tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { SideMenuIcon } from '@/components/panel/side-menu-icon';
 import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/components/panel/ui';
 import { coupleLabel, publicPages, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { openPreview, OPEN_PREVIEW, type PreviewRequest } from '@/lib/weda/preview-event';
 import { formatPrice, PLANS, TRIAL_DAYS } from '@/lib/weda/plans';
-import { ensureRemote, errorText, hasUnsaved, dismissNotice, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
+import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
 import { useAppSelector, useAppState, useHydrated, useStorageFull } from '@/lib/weda/store';
 import { isLive } from '@/lib/weda/payments';
-import { WedaLogo } from '@/components/weda-logo';
+import { WedaLogo, WedaMark } from '@/components/weda-logo';
 import { ImpersonationBar } from '@/components/admin/impersonation-bar';
 
 export const Route = createFileRoute('/panel')({
@@ -242,9 +241,6 @@ function PanelLayout() {
   const hydrated = useHydrated();
   const full = useStorageFull();
   const [help, setHelp] = useState(false);
-  // Menú lateral (solo en web): abierto o recogido en una columna de íconos. Se recuerda en este navegador.
-  const [collapsed, setCollapsed] = useState(() => { try { return typeof window !== 'undefined' && window.localStorage.getItem('weda-side') === 'collapsed'; } catch { return false; } });
-  const toggleSide = () => setCollapsed(c => { const next = !c; try { window.localStorage.setItem('weda-side', next ? 'collapsed' : 'open'); } catch { /* sin almacenamiento: queda solo en esta sesión */ } return next; });
   const [pv, setPv] = useState<PreviewRequest | null>(null);
   useEffect(() => {
     const open = (e: Event) => setPv((e as CustomEvent<PreviewRequest>).detail ?? { page: 'home' });
@@ -278,7 +274,7 @@ function PanelLayout() {
     <ToastProvider>
       <FunnelProgress />
       <PlansProvider>
-      <div className="pn-root pn-app" data-side={collapsed ? 'collapsed' : 'open'}>
+      <div className="pn-root pn-app" data-side="collapsed">
         <a className="skip-link" href="#main">Ir al contenido</a>
         <header className="pn-top">
           <Link to="/panel" className="seed-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link>
@@ -292,11 +288,10 @@ function PanelLayout() {
         </header>
 
         <aside className="pn-side">
+          {/* Barra angosta en web (2026-12-03, referencia de la dueña): los dos círculos de Weda arriba, los íconos, y abajo Ayuda, Cerrar sesión y la foto. */}
           <div className="pn-side-top">
-            <button type="button" className="pn-side-toggle" onClick={toggleSide} aria-expanded={!collapsed} aria-controls="pn-side-nav" aria-label={collapsed ? 'Abrir el menú' : 'Recoger el menú'} title={collapsed ? 'Abrir el menú' : 'Recoger el menú'}><SideMenuIcon /></button>
-            <Link to="/panel" className="seed-logo pn-side-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link>
+            <Link to="/panel" className="pn-side-mark" aria-label="Weda, ir al inicio" title="Inicio"><WedaMark /></Link>
           </div>
-          <Profile />
           <nav aria-label="Secciones del panel" className="pn-nav" id="pn-side-nav">
             <div className="pn-nav-group">
               {NAV.map(n => {
@@ -312,7 +307,11 @@ function PanelLayout() {
               })}
             </div>
           </nav>
-          <button type="button" className="pn-side-help" title="Ayuda" onClick={() => setHelp(true)}><CircleHelp size={20} strokeWidth={1.5} aria-hidden="true" /><span>Ayuda</span></button>
+          <div className="pn-side-foot">
+            <button type="button" className="pn-side-help" title="Ayuda" onClick={() => setHelp(true)}><CircleHelp size={20} strokeWidth={1.5} aria-hidden="true" /><span>Ayuda</span></button>
+            <LogoutButton onConfirm={() => { void logout().then(() => navigate({ to: '/crear/cuenta', search: { modo: 'ingresar' } })); }} />
+            <Profile />
+          </div>
         </aside>
 
         <main id="main" className="pn-main">
@@ -330,5 +329,33 @@ function PanelLayout() {
       {pv && <PreviewDialog key={`${pv.page}-${pv.anchor ?? ''}`} req={pv} onClose={() => setPv(null)} />}
       </PlansProvider>
     </ToastProvider>
+  );
+}
+
+/* Cerrar sesión pide confirmación en un cartelito al costado del botón (2026-12-03, pedido de la dueña): no cierra directo. */
+function LogoutButton({ onConfirm }: { onConfirm: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <div className="pn-logout" ref={ref}>
+      <button type="button" className="pn-side-help pn-side-logout" title="Cerrar sesión" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)}><LogOut size={20} strokeWidth={1.5} aria-hidden="true" /><span>Cerrar sesión</span></button>
+      {open && (
+        <div className="pn-logout-pop" role="dialog" aria-label="Cerrar sesión">
+          <p>¿Querés cerrar sesión?</p>
+          <div className="pn-logout-actions">
+            <button type="button" className="pn-logout-cancel" onClick={() => setOpen(false)} autoFocus>Cancelar</button>
+            <button type="button" className="pn-logout-ok" onClick={onConfirm}>Cerrar sesión</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
