@@ -130,6 +130,11 @@ function Testimonials() {
     </div>
   );
 }
+/** Corta el menú de «Guardar imagen» y el arrastre cuando el toque o el clic cae sobre una foto o un video. */
+function blockMedia(e: React.SyntheticEvent) {
+  const t = e.target as HTMLElement;
+  if (t.closest('img, video, picture')) e.preventDefault();
+}
 function Index() {
   useSmoothScroll();
   useReveal();
@@ -149,7 +154,8 @@ function Index() {
     <a className="skip-link" href="#main">Ir al contenido</a>
     <Link to="/encontrar" className="announcement">¿Invitado? Encontrá una lista de regalos <ArrowRight size={11} className="ml-1"/></Link>
     <FloatNav onLanding />
-    <main id="main">
+    {/* Fotos sin «Guardar imagen» (pedido de la dueña, 2026-12-04): ni clic derecho ni mantener apretado ni arrastrar sobre fotos y videos. */}
+    <main id="main" className="lp-protect" onContextMenu={blockMedia} onDragStart={blockMedia}>
     <section className="seed-hero" id="top">
       <HeroSlides />
       <div className="hero-inner"><div className="hero-copy"><h1>Tu casamiento empieza antes del gran día.</h1><p>Creá el sitio de tu casamiento, armá tu lista de regalos y organizá tus invitados.</p><div className="hero-actions"><SeedLink pill to="/crear/cuenta">Crear mi evento</SeedLink><Button variant="seedLink" asChild><Link to="/ejemplo"><span>Ver ejemplo</span><ArrowRight size={15}/></Link></Button></div></div></div>
