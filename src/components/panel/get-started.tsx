@@ -7,7 +7,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Eye } from 'lucide-react';
 import { usePlans } from '@/components/panel/ui';
-import { coupleLabel, resolvePhoto, sitePath } from '@/lib/weda/logic';
+import { sitePath } from '@/lib/weda/logic';
 import { giftsStage, nextAction, siteStage } from '@/lib/weda/journey';
 import { isLive } from '@/lib/weda/payments';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -28,23 +28,37 @@ function Ring({ done }: { done: number }) {
   );
 }
 
-/* Miniatura del sitio (rediseño del Inicio, 2026-12-02): la portada real de la pareja —su foto, el texto de portada, los nombres y la fecha—
-   dentro de un marco de navegador, para que se vea qué están armando. Al tocarla se abre la vista previa. */
-function SiteThumb() {
-  const s = useAppState();
-  const date = s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Fecha a confirmar';
+/* Ilustraciones de los pasos (2026-12-03, pedido de la dueña): íconos de línea gruesa sobre una baldosa crema —un regalo y una
+   ventana de navegador—, iguales en estilo. Sin la foto de la pareja; quietos, sin animación. */
+function GiftArt() {
   return (
-    <button type="button" className="hs-thumb" onClick={() => openPreview('home')} aria-label="Ver cómo queda mi sitio">
-      <span className="hs-thumb-bar" aria-hidden="true"><i /><i /><i /></span>
-      <span className="hs-thumb-cover" aria-hidden="true">
-        <img src={resolvePhoto(s.photo)} alt="" loading="lazy" />
-        <span className="hs-thumb-txt">
-          {s.site.coverText?.trim() && <small>{s.site.coverText}</small>}
-          <strong>{coupleLabel(s.couple)}</strong>
-          <em>{date}</em>
-        </span>
-      </span>
-      <span className="hs-thumb-lines" aria-hidden="true"><i /><i /></span>
+    <svg className="hs-art" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="9" y="17" width="30" height="8" rx="2.5" />
+      <path d="M12 25v12a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V25" />
+      <path d="M24 17v23" />
+      <path d="M24 17c-1.5-4.5-4-8-7-8a3.5 3.5 0 0 0 0 7c2.5.6 5 1 7 1z" />
+      <path d="M24 17c1.5-4.5 4-8 7-8a3.5 3.5 0 0 1 0 7c-2.5.6-5 1-7 1z" />
+    </svg>
+  );
+}
+function SiteArt() {
+  return (
+    <svg className="hs-art" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="8" y="10" width="32" height="27" rx="4" />
+      <path d="M8 18.5h32" />
+      <circle className="hs-art-dot" cx="13" cy="14.3" r="1.1" />
+      <circle className="hs-art-dot" cx="16.6" cy="14.3" r="1.1" />
+      <circle className="hs-art-dot" cx="20.2" cy="14.3" r="1.1" />
+    </svg>
+  );
+}
+
+/* Miniatura del paso actual: el dibujo dentro de una tarjeta. La del sitio abre la vista previa; la del regalo es decorativa. */
+function StepArt({ kind }: { kind: Key }) {
+  if (kind === 'regalos') return <span className="hs-thumb is-art" aria-hidden="true"><GiftArt /></span>;
+  return (
+    <button type="button" className="hs-thumb is-art" onClick={() => openPreview('home')} aria-label="Ver cómo queda mi sitio">
+      <SiteArt />
     </button>
   );
 }
@@ -109,7 +123,7 @@ export function GetStarted() {
                 <p>{x.done ? x.doneText : x.key === current ? x.now : x.later}</p>
               </div>
               {x.key === current && <div className="hs-actions">{primary(x)}</div>}
-              {x.key === current && x.key !== 'regalos' && <SiteThumb />}
+              {x.key === current && <StepArt kind={x.key} />}
               {x.key !== current && side(x)}
             </li>
           );
