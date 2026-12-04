@@ -1122,3 +1122,23 @@ button.hs-thumb.is-art:hover { background: none; box-shadow: none; transform: no
 .pn-app .hd-head h1, .pn-app .hd-head h1 span { color: #fff !important; text-shadow: 0 1px 14px rgb(0 0 0 / .22) !important; }
 .pn-app .hd-head h1 span { color: #f1ecdf !important; }
 .pn-app .hd-head .hd-date, .pn-app .hd-head .hd-date svg { color: rgb(255 255 255 / .9) !important; }
+
+/* Botón del paso actual del Inicio en el verde de la marca, igual que los botones principales de Tu sitio (2026-12-04).
+   En producción el CSS viejo (panel.css, botón blanco con !important) se cargaba después y ganaba con la misma especificidad:
+   este selector es más específico, así gana siempre, sin depender del orden de los archivos. */
+.pn-app .pn-page.hd-home .hs-list .hs-item.is-current .hs-cta,
+.pn-app .pn-page.hd-home .hs-list .hs-item.is-current .hs-cta.is-goal { background: var(--ws-brand) !important; color: #fff !important; border-color: transparent !important; }
+.pn-app .pn-page.hd-home .hs-list .hs-item.is-current .hs-cta:hover:not(:disabled) { background: var(--ws-brand-h) !important; }
+
+/* Aportes sin regalos todavía (2026-12-04): el aviso vive dentro de la tabla, debajo de las columnas, sin caja propia. */
+.pn-app .cb-none.is-empty { padding: 8px 12px 18px; }
+.pn-app .cb-none.is-empty .cb-empty { margin: 0; padding: 22px 8px 6px; border: 0 !important; background: none !important; box-shadow: none !important; }
+.pn-app .cb-none.is-empty .cb-empty h2 { font-size: 17px; margin: 10px 0 4px; }
+.pn-app .cb-none.is-empty .cb-empty p { margin: 0 0 12px; }
+/* Con una sola moneda quedan 3 totales: en el celular el último ocupa todo el ancho y no queda un hueco. */
+@media (max-width: 760px) { .pn-app .cb-sum2 > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* Mensaje de WhatsApp: sin «Volver al de Weda» (2026-12-04, pedido de la dueña); queda solo «Guardar», a la derecha. */
+.pn-dialog.cb-tpl .cb-tpl-acts { justify-content: flex-end !important; }
+/* El cuadro del mensaje mide lo que su texto (sin renglones vacíos de más) y crece si escriben más. */
+.pn-dialog.cb-tpl .cb-tpl-text { field-sizing: content; min-height: calc(2lh + 28px) !important; max-height: 50vh; resize: none; }
+.pn-dialog.cb-tpl h2 { margin-bottom: 0 !important; }
