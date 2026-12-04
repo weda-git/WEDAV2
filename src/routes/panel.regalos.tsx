@@ -735,7 +735,7 @@ function GiftsModule() {
             {contrib.loading ? <p className="pn-muted" role="status">Cargando tus aportes…</p> : received.length === 0 ? (
               <ContributionsBoard list={[]} shown={shown} coupleNames={`${s.couple.first} y ${s.couple.second}`} thanked={thanked} setThanked={setThanked} markThanked={markThanked} remind={r => void remind(r)} setStatus={contrib.setStatus}
                 thanksText={s.gifts.thanksText} onSaveThanks={text => update(x => ({ ...x, gifts: { ...x.gifts, thanksText: text || undefined } }))}
-                empty={<div className="pn-empty is-centered cb-empty"><span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span><h2>Todavía no recibiste regalos</h2><p>Acá vas a ver quién te regaló, cuánto y su mensaje.</p><div className="pn-actions is-center"><button type="button" className="pn-btn is-ghost" onClick={() => openPreview('gifts')}><Eye size={16} aria-hidden="true" />Ver la lista como invitado</button></div></div>} />
+                empty={<div className="pn-empty is-centered cb-empty"><span className="pn-empty-ico" aria-hidden="true"><GiftIcon size={22} strokeWidth={1.6} /></span><h2>Todavía no recibiste ningún regalo</h2><p>Cuando un invitado te regale algo, lo vas a ver acá con su importe y su mensaje.</p><div className="pn-actions is-center"><button type="button" className="pn-btn is-ghost" onClick={() => openPreview('gifts')}><Eye size={16} aria-hidden="true" />Ver la lista como invitado</button></div></div>} />
             ) : (
               <>
                 {/* Ver es libre; confirmar, rechazar y pedir comprobante exigen el plan publicado y vigente (BR-62). El servidor también lo exige. */}

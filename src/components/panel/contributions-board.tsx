@@ -33,7 +33,7 @@ type Props = {
   /** Mensaje de WhatsApp que eligió la pareja (vacío = el de Weda) y cómo guardarlo. */
   thanksText?: string | undefined;
   onSaveThanks: (text: string) => void;
-  /** Sin aportes todavía: los totales en cero y este aviso en lugar de la tabla. */
+  /** Sin aportes todavía: el aviso que va dentro de la tabla (los totales, los filtros y las columnas se ven igual). */
   empty?: React.ReactNode;
 };
 
@@ -106,11 +106,12 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
       {/* Resumen (2026-12-02): un bloque por moneda que usa la lista y, con aportes, los regalos recibidos y los agradecidos. */}
       <ul className="cb-sum2" aria-label="Resumen de aportes recibidos">
         {curs.map(c => <li key={c}><span>Recaudado en {c === 'USD' ? 'dólares' : 'pesos'}</span><strong className="cb-mono">{formatMoney(total(c), c)}</strong></li>)}
-        {list.length > 0 && <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong></li>}
-        {list.length > 0 && <li><span>Agradecidos</span><strong className="cb-mono">{doneN}</strong></li>}
+        <li><span>Regalos recibidos</span><strong className="cb-mono">{giftN}</strong></li>
+        <li><span>Agradecidos</span><strong className="cb-mono">{doneN}</strong></li>
       </ul>
 
-      {empty ? empty : <>
+      {/* Sin aportes (2026-12-04, pedido de la dueña): igual se ven los totales en cero, la búsqueda, los filtros y la tabla con sus
+          columnas, y adentro de la tabla el aviso de que todavía no llegó ningún regalo. */}
       <div className="cb-tools">
         <label className="cb-search">
           <Search size={16} aria-hidden="true" />
@@ -134,7 +135,9 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
         <div className="cb-head" role="row">
           <span role="columnheader">Invitado</span><span role="columnheader">Regalo y mensaje</span><span role="columnheader" className="is-num">Importe</span><span role="columnheader" className="is-act">Agradecimiento</span>
         </div>
-        {rows.length === 0 && <p className="cb-none" role="row"><span role="cell">{list.length ? 'No hay aportes con esos filtros.' : 'Todavía no recibieron aportes.'}</span></p>}
+        {rows.length === 0 && (list.length === 0 && empty
+          ? <div className="cb-none is-empty" role="row"><div role="cell">{empty}</div></div>
+          : <p className="cb-none" role="row"><span role="cell">{list.length ? 'No hay aportes con esos filtros.' : 'Todavía no recibiste ningún regalo.'}</span></p>)}
         {rows.map(r => {
           const link = wa(r);
           const done = thanked(r);
@@ -164,7 +167,6 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
           );
         })}
       </div>
-      </>}
 
       {/* Detalle: una sola tarjeta, sin cajas dentro de cajas. */}
       <Dialog open={!!open} onOpenChange={o => { if (!o) setOpenId(null); }}>
@@ -215,10 +217,10 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
         {tplOpen && (
           <DialogContent className="pn-dialog cb-tpl">
             <DialogTitle>Mensaje de WhatsApp</DialogTitle>
-            <DialogDescription>Se escribe solo al tocar WhatsApp en cada aporte. Lo podés cambiar antes de mandarlo.</DialogDescription>
-            <textarea className="cb-tpl-text" value={tpl} onChange={e => setTpl(e.target.value.slice(0, 600))} rows={5} aria-label="Mensaje" />
-            <div className="pn-actions cb-tpl-acts">
-              <button type="button" className="pn-link" onClick={() => setTpl(defaultThanks(coupleNames))}>Volver al de Weda</button>
+            {/* Sin aclaración a la vista (2026-12-04, pedido de la dueña): queda solo para lectores de pantalla. */}
+            <DialogDescription className="pn-sr">El mensaje que se usa al agradecer cada aporte por WhatsApp.</DialogDescription>
+            <textarea className="cb-tpl-text" value={tpl} onChange={e => setTpl(e.target.value.slice(0, 600))} rows={3} aria-label="Mensaje" />
+            <div className="pn-actions is-end cb-tpl-acts">
               <button type="button" className="pn-btn" onClick={() => { onSaveThanks(tpl.trim() === defaultThanks(coupleNames) ? '' : tpl.trim()); setTplOpen(false); toast('Guardamos tu mensaje de WhatsApp.', 'ok'); }}>Guardar</button>
             </div>
           </DialogContent>
