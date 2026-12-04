@@ -1717,3 +1717,5 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
   .closing-section h2#closing-title { font-size: clamp(27px, 8vw, 34px) !important; }
   .closing-actions .seed-button { min-height: 58px; padding: 0 36px !important; font-size: 17px !important; font-weight: 600 !important; box-shadow: 0 10px 24px rgb(40 42 30 / .18); }
 }
+/* Landing: las fotos no se ofrecen para guardar (iOS: sin el menú al mantener apretado; compu: sin arrastrarlas ni seleccionarlas). */
+.lp-protect img, .lp-protect video { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }

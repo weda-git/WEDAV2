@@ -165,9 +165,33 @@ export function PreviewFrame({ path, device, anchor, jump }: { path: string; dev
   }, [anchor, jump]);
   useEffect(() => () => watch.current?.disconnect(), []);
   useEffect(go, [go]);
+  /* La vista previa muestra SOLO la página pública de invitados (pedido de la dueña, 2026-12-04): ningún enlace la saca de ahí (ni a la landing,
+     ni al panel, ni a sitios de afuera). Si algo igual la lleva a otra ruta, vuelve sola a la página del casamiento. */
+  const base = path.split('?')[0]!.replace(/\/regalos$/, '');
+  const home = `${base}?borrador`;
+  const inside = useCallback((url: URL) => url.origin === window.location.origin && (url.pathname === base || url.pathname.startsWith(`${base}/`)), [base]);
+  const guard = useCallback(() => {
+    const w = ref.current?.contentWindow;
+    if (!w) return;
+    try {
+      if (!inside(new URL(w.location.href))) { w.location.replace(home); return; }
+      w.document.addEventListener('click', e => {
+        const a = (e.target as Element | null)?.closest?.('a[href]');
+        if (!a) return;
+        if (!inside(new URL((a as HTMLAnchorElement).href, w.location.href))) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    } catch { /* todavía cargando */ }
+  }, [inside, home]);
+  useEffect(() => {
+    // Navegaciones sin recarga (el router de la página) no disparan onLoad: se revisa la ruta cada medio segundo.
+    const id = window.setInterval(() => {
+      try { const w = ref.current?.contentWindow; if (w && w.location.href !== 'about:blank' && !inside(new URL(w.location.href))) w.location.replace(home); } catch { /* cargando */ }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [inside, home]);
   return (
     <div className={`pn-frame is-${device}`}>
-      <iframe ref={ref} key={path} title="Vista previa de la página para invitados" src={`${path}${path.includes('?') ? '&' : '?'}borrador`} loading="lazy" onLoad={go} />
+      <iframe ref={ref} key={path} title="Vista previa de la página para invitados" src={`${path}${path.includes('?') ? '&' : '?'}borrador`} loading="lazy" onLoad={() => { guard(); go(); }} />
     </div>
   );
 }
