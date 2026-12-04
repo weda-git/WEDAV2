@@ -243,11 +243,11 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await page.getByRole('button', { name: 'Agregar', exact: true }).click();
     // Sin crear nada, ya hay una mesa de ejemplo («Mesa 1»): usar mesas no es obligatorio. Se crea otra desde el diálogo.
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
-    await expect(page.getByRole('heading', { name: 'Mesa 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Abrir Mesa 1/ })).toBeVisible();
     await page.getByRole('button', { name: 'Crear mesa' }).click();
     await page.getByRole('dialog').getByLabel('Nombre').fill('Familia');
     await page.getByRole('dialog').getByRole('button', { name: 'Crear', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Familia' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Abrir Familia/ })).toBeVisible();
     // Asignar desde la lista de invitados: en el celular la fila es compacta y el grupo se cambia desde la hoja de edición.
     await page.getByRole('button', { name: /^Lista de invitados/ }).click();
     await page.getByRole('button', { name: 'Editar a Marta Sosa' }).click();
@@ -260,7 +260,9 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     expect(state.guests[0].groupId).toBe(state.groups[1].id);
     await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
-    await expect(page.getByRole('list', { name: 'Mesas y grupos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Familia' }) })).toContainText('Marta Sosa');
+    await expect(page.getByRole('button', { name: /^Abrir Familia: 1 persona/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Abrir Familia/ }).click();
+    await expect(page.getByRole('dialog')).toContainText('Marta Sosa');
   });
 
   test('Publicar → «Ver link» de Celebración muestra la sección de regalos con su botón, porque el plan incluye la lista', async ({ page }) => {

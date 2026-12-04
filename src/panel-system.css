@@ -983,3 +983,134 @@ button.hs-thumb.is-art:hover { background: none; box-shadow: none; transform: no
 
 /* Botón del paso actual sin el borde blanco que traía el CSS viejo. */
 .pn-app .hd-home .hs-item.is-current .hs-cta { border: 0 !important; outline: 0; box-shadow: 0 4px 12px rgb(95 99 64 / .18) !important; }
+
+/* Invitados y Mesas (2026-12-04, pedido de la dueña): contadores centrados, iguales en las dos solapas, y mesas del mismo tamaño
+   que se abren al tocarlas. */
+.pn-app .gl-num { justify-items: center; text-align: center; box-shadow: none; }
+.pn-app .gl-num.on { box-shadow: inset 0 0 0 1px var(--ws-ink); }
+.pn-app .gl-num.is-restr strong { color: #6a5a2a; }
+.pn-app .gl-num.is-seated strong { color: var(--ws-ink); }
+.pn-app ul.gl-nums.mg-nums { list-style: none; margin: 0 0 14px; padding: 0; }
+.pn-app .mg-nums .gl-num { cursor: default; }
+.pn-app .mg-grid.is-uniform { align-items: stretch; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .pn-app .mg-grid.is-uniform { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .pn-app .mg-grid.is-uniform { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mg-tile { display: grid; gap: 6px; width: 100%; height: 100%; padding: 14px; border: 1px solid var(--ws-line); border-radius: var(--ws-r-card); background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease; }
+.mg-tile:hover { border-color: #cfccc2; }
+.mg-tile:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 2px; }
+.mg-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.mg-tile-top strong { min-width: 0; font-size: 15px; font-weight: 600; color: var(--ws-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-tile-top svg { flex: none; color: var(--ws-ink-2); }
+.mg-tile-n { display: flex; align-items: baseline; gap: 2px; flex-wrap: wrap; font-size: 14px; color: var(--ws-ink-2); font-variant-numeric: tabular-nums; }
+.mg-tile-n b { font-size: 22px; font-weight: 600; color: var(--ws-ink); }
+.mg-tile-n small { flex-basis: 100%; font-size: 12px; }
+.mg-tile-note { font-size: 12px; color: var(--ws-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-tile .mg-bar { display: block; height: 6px; margin-top: 2px; }
+.mg-open-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mg-open-head .pn-gactions { display: flex; flex: none; margin: -4px -6px 0 0; }
+.pn-dialog.mg-open .mg-members { max-height: min(50vh, 420px); overflow-y: auto; }
+.mg-open-empty { margin: 4px 0; }
+.pn-dialog.mg-open { display: grid; gap: 14px; }
+.pn-dialog.mg-open .mg-open-head { padding-right: 48px; }
+.pn-dialog.mg-open .mg-seat { margin: 10px 0 6px; }
+
+/* Volumen (2026-12-04, pedido de la dueña: «pensá en 100, 200 invitados»).
+   - Contadores: los números de 3 o 4 cifras entran; las etiquetas parten en dos líneas parejas y todas las cajas miden lo mismo.
+   - Lista de invitados: se dibuja de a tandas con «Mostrar más».
+   - Sin mesa: la lista vive en una caja con scroll propio, no estira la página. */
+.pn-app .gl-nums { align-items: stretch; }
+.pn-app .gl-num { min-width: 0; align-content: center; }
+.pn-app .gl-num strong { font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pn-app .gl-num span { line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 420px) {
+  .pn-app .gl-nums { gap: 6px; }
+  .pn-app .gl-num { padding: 10px 4px; }
+  .pn-app .gl-num strong { font-size: 18px; }
+  .pn-app .gl-num span { font-size: 11.5px; }
+}
+.pn-app .gl-more { display: flex; justify-content: center; margin: 12px 0 4px; }
+.pn-app .mg-tile-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pn-app .mg-tile-n small { white-space: normal; }
+.pn-app .mg-tile-top > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-app .pn-members.mg-loose {
+  max-height: 360px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--ws-line, #e8e2d8); border-radius: 12px; padding: 4px 8px;
+}
+.pn-app .pn-members.mg-loose:focus-visible { outline: 2px solid var(--ws-ink); outline-offset: 2px; }
+
+/* Desplegables de mesas (2026-12-04): la flecha nativa quedaba pegada al borde en el celular.
+   Flecha propia con aire a la derecha; el texto se corta con «…» antes de llegar a ella. */
+.pn-app select.pn-select, .pn-dialog select.pn-select, .pn-dialog select.mg-seat, .pn-app select.mg-seat {
+  -webkit-appearance: none; appearance: none; max-width: 100%;
+  padding-right: 40px !important; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b5a4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+}
+.pn-dialog select.mg-seat { width: 100%; padding-left: 14px; }
+/* Filas de «Sin mesa» dentro de la caja con scroll: cada fila mide lo que su contenido (sin solaparse) y el nombre tiene más lugar. */
+.pn-app .pn-members.mg-loose { display: block; }
+.pn-app .mg-loose .pn-member { grid-template-columns: minmax(0, 1fr) minmax(128px, 168px); gap: 10px; height: auto; }
+.pn-app .mg-loose .pn-member:first-child { border-top: 0; }
+.pn-app .mg-loose .pn-gmeta { display: grid; gap: 2px; min-width: 0; }
+.pn-app .mg-loose .pn-gmeta strong { line-height: 1.25; overflow-wrap: anywhere; }
+.pn-app .mg-loose .pn-member .pn-select { width: 100%; }
+.pn-app .mg-loose .pn-gmeta > span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+@media (max-width: 460px) { .pn-app .mg-loose .pn-member { grid-template-columns: minmax(0, 1fr) 136px; } }
+.pn-app .mg-loose select.pn-select { padding-left: 14px !important; padding-right: 34px !important; background-position: right 12px center; font-size: 15px; }
+
+/* Tu sitio (2026-12-04, pedido de la dueña): banner con la portada de la pareja arriba, y abajo las secciones y las que se pueden sumar,
+   todo en una misma columna y alineado. El banner entero abre la vista previa. */
+.pn-app .ed-page { --ed-col: 880px; }
+.pn-app .ed-page > .ed-head, .pn-app .ed-page > .ed-hero, .pn-app .ed-page > .ed-grid { width: 100%; max-width: var(--ed-col) !important; }
+.pn-app .ed-page > .ed-head { margin-bottom: 14px !important; }
+.ed-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 220px; margin: 0 0 22px; padding: 22px 24px; border: 0; border-radius: 22px;
+  font: inherit; color: #fff; text-align: left; cursor: pointer; background: #3b3c3a;
+  box-shadow: 0 1px 2px rgb(40 42 30 / .06), 0 12px 32px rgb(60 58 40 / .12);
+}
+.ed-hero-bg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-repeat: no-repeat; transition: transform .5s ease; }
+.ed-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(24 26 18 / .78) 0%, rgb(24 26 18 / .38) 45%, rgb(24 26 18 / .06) 75%), linear-gradient(90deg, rgb(24 26 18 / .3), transparent 60%); }
+@media (hover: hover) { .ed-hero:hover .ed-hero-bg { transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .ed-hero-bg { transition: none; } }
+.ed-hero:focus-visible { outline: 2px solid var(--ws-brand); outline-offset: 3px; }
+.ed-hero-txt { display: grid; gap: 4px; min-width: 0; }
+.ed-hero-txt small { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .86); }
+.ed-hero-txt strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(32px, 4vw, 44px); font-weight: 500; line-height: 1.02; color: #fff; text-shadow: 0 1px 14px rgb(0 0 0 / .25); overflow-wrap: anywhere; }
+.ed-hero-date { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 14px; color: rgb(255 255 255 / .9); }
+.ed-hero-cta { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 999px; background: rgb(255 255 255 / .94); color: #3b3c3a; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+.ed-hero:hover .ed-hero-cta { background: #fff; }
+@media (max-width: 640px) {
+  .ed-hero { flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 236px; padding: 18px; border-radius: 20px; gap: 14px; margin-bottom: 18px; }
+  .ed-hero-txt strong { font-size: 34px; }
+  .ed-hero-cta { min-height: 40px; }
+}
+/* Encabezados de las dos tarjetas: título y una línea de ayuda, mismo espaciado. */
+.pn-app .ed-page .ed-card-head { display: grid; gap: 2px; margin-bottom: 4px; }
+.pn-app .ed-page .ed-card-head h2 { margin: 0; }
+.pn-app .ed-page .ed-card-head .ed-help { margin: 0; font-size: 13.5px; color: var(--ws-ink-2); }
+/* Filas de secciones: la etiqueta de estado no se corta. */
+.pn-app .ed-page .ed-item-text { min-width: 0; }
+.pn-app .ed-page .ed-chip { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .pn-app .ed-page .ed-pos { display: none; }
+  .pn-app .ed-page .ed-item-main { padding-left: 0 !important; }
+}
+/* Secciones para sumar: grilla pareja de tarjetas iguales (2 por fila en el celular). */
+.pn-app .ed-page .ed-tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px !important; }
+.pn-app .ed-page .ed-tiles > li { min-width: 0; }
+.pn-app .ed-page .ed-tile { display: flex !important; width: 100%; height: 100%; align-items: center !important; gap: 10px !important; min-height: 56px !important; padding: 8px 12px 8px 8px !important; border: 1px dashed #d6d3c8 !important; border-radius: 16px !important; background: #fff !important; }
+.pn-app .ed-page .ed-tile:hover { border-style: solid !important; border-color: #bdb9ab !important; background: #faf9f5 !important; }
+.pn-app .ed-page .ed-tile-text { flex: 1; min-width: 0; display: block !important; }
+.pn-app .ed-page .ed-tile-text strong { display: block; font-size: 14px; line-height: 1.25 !important; }
+.pn-app .ed-page .ed-tile-plus { flex: none; align-self: center !important; }
+@media (max-width: 640px) { .pn-app .ed-page .ed-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Las acciones de cada fila ocupan siempre el mismo ancho: la flecha «>» de Portada queda en la misma línea que las demás. */
+@media (min-width: 641px) {
+  .pn-app .ed-page .ed-item-acts { flex-direction: row !important; justify-content: flex-end; width: 112px; }
+  .pn-app .ed-page .ed-item .ed-fixed { width: 112px !important; max-width: none !important; text-align: center; }
+}
+
+/* «Cargar mi cuenta» en gris (2026-12-04, pedido de la dueña): el verde queda para la acción principal de la pantalla («Crear regalo»). */
+.pn-app .pn-btn.rg-alias-cta { background: #ecebe6 !important; border-color: transparent !important; color: #3b3c3a !important; box-shadow: none !important; }
+.pn-app .pn-btn.rg-alias-cta:hover { background: #e2e1db !important; }
