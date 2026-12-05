@@ -236,21 +236,15 @@ test.describe('Perfil H · abandona y regresa / navegación atrás y adelante', 
 });
 
 test.describe('Perfil B · lo visual: editor y vista previa sincronizados', () => {
-  test('el texto de la portada y los nombres se ven en la vista previa; un cambio repetido deja el último valor', async ({ page }) => {
+  test('la portada muestra los nombres y la fecha, sin texto encima de los nombres', async ({ page }) => {
     await onboard(page, 'Lucía', 'Violeta');
     await nav(page, 'Tu sitio').click();
     await page.getByRole('button', { name: /^Editar Portada/ }).click();
-    const cover = page.getByLabel('Texto sobre los nombres');
-    await cover.fill('Nos casamos en primavera');
-    await cover.fill('Nos casamos en otoño');          // cambio repetido: queda el último
-    await expect.poll(async () => (await stored(page)).site.coverText).toBe('Nos casamos en otoño');
-    await openPreview(page);
-    await expect.poll(() => previewText(page)).toContain('Nos casamos en otoño');
-    expect(await previewText(page)).not.toContain('primavera');
-    await closePreview(page);
-    // Los nombres de la pareja aparecen en la portada pública.
+    // Sin el campo «Texto sobre los nombres» (pedido de la dueña, 2026-12-05): debajo de los nombres van la fecha y el lugar.
+    await expect(page.getByLabel('Texto sobre los nombres')).toHaveCount(0);
     await openPreview(page);
     await expect.poll(() => previewText(page)).toMatch(/Luc[ií]a/i);
+    expect(await previewText(page)).not.toContain('Nos casamos');
     await closePreview(page);
   });
 

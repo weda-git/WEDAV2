@@ -31,11 +31,12 @@ export function SiteCover({ variant = 'home', next }: Props) {
           </>
         ) : (
           <div className="iv-cover-group">
-            {site.coverText && <p className="iv-cover-eyebrow">{site.coverText}</p>}
             <h1 className="iv-cover-title iv-cover-top">{site.names.split(/\s*&\s*/).map((n, i) => (i === 0 ? n : <span key={i}> <span className="iv-amp">&amp;</span> {n}</span>))}</h1>
-            {site.eventDate
-              ? <p className="iv-cover-date" aria-label={site.dateShort ?? undefined}>{spaced(site.eventDate)}</p>
-              : <p className="iv-cover-date">Fecha a confirmar</p>}
+            {/* Debajo de los nombres: fecha y lugar con un guion largo (pedido de la dueña, 2026-12-05). Sin el texto de arriba («¡Nos casamos!»). */}
+            <p className="iv-cover-date" aria-label={[site.dateShort ?? (site.eventDate ? undefined : 'Fecha a confirmar'), site.place].filter(Boolean).join(', ') || undefined}>
+              {site.eventDate ? spaced(site.eventDate) : 'Fecha a confirmar'}
+              {site.place && <span className="iv-cover-place"> — {site.place}</span>}
+            </p>
           </div>
         )}
       </div>
