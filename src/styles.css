@@ -1465,20 +1465,13 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
    descargaba las fotos (191 KB + 64 KB). Sin imagen de fondo ya no se piden (auditoría F-17). */
 .viacap-section::before, .fd-stage::before { background: none; }
 
-/* Planes (2026-11-03): dos tarjetas lado a lado (una debajo de la otra en celular, con Celebración primero). Regalos en blanco;
-   Celebración en el verde de Weda con texto blanco y el cartel «Recomendado» (PAY-07). Precio y botón al pie de cada una. */
+/* Planes (2026-11-03): dos tarjetas lado a lado (una debajo de la otra en celular, con Celebración primero). Las dos iguales, en blanco,
+   sin plan destacado (2026-12-04). Precio y botón al pie de cada una. */
 .pl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; align-items: stretch; }
 .pl-card { position: relative; display: flex; flex-direction: column; gap: 28px; padding: 36px; border-radius: var(--r-2xl); background: #fff; color: var(--text-main); }
-/* Celebración (recomendado), sin verde ni fondo oscuro (2026-11-20): blanca como Regalos, pero delineada, más alta y con sombra, para que
-   se lea como la tarjeta que hay que mirar. La sombra tiene función: marca la jerarquía. */
-.pl-card.is-featured { background: #fff; color: var(--text-main); outline: 1.5px solid var(--foreground); outline-offset: -1.5px; box-shadow: 0 2px 4px rgb(0 0 0 / .04), 0 18px 40px -12px rgb(30 30 28 / .22); }
-@media (min-width: 641px) { .pl-card.is-featured { transform: translateY(-10px); } }
 .pl-head h3 { margin: 0; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.05; letter-spacing: -.03em; font-weight: var(--w-medium, 500); }
 .pl-product { margin: 10px 0 0; font-size: var(--fs-16); font-weight: var(--w-medium, 500); }
 .pl-tagline { margin: 6px 0 0; font-size: var(--fs-15); line-height: 1.45; opacity: .78; max-width: 30em; }
-.pl-badge { position: absolute; top: 28px; right: 28px; padding: 7px 14px; border-radius: var(--r-pill); background: var(--foreground); color: #fff; font-size: var(--fs-13); font-weight: var(--w-medium, 500); line-height: 1.2; }
-/* «Recomendado» en la esquina de arriba a la derecha, montado sobre el borde de la tarjeta (2026-11-20). */
-.pl-badge { top: 0; right: 24px; transform: translateY(-50%); }
 .pl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .pl-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; font-size: var(--fs-16); line-height: 1.35; }
 .pl-list li svg { margin-top: 1px; }
@@ -1496,7 +1489,6 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 @media (max-width: 760px) {
   .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 28px; }
   .pl-card { padding: 28px 22px; gap: 24px; }
-  .pl-badge { right: 18px; }
   .pl-foot { flex-direction: column; align-items: stretch; }
   .pl-cta { min-height: 52px; font-size: var(--fs-16); }
 }
