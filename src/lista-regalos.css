@@ -3,7 +3,7 @@
 .lr { background: #fff; color: var(--text-main); }
 .lr-inner { width: var(--k-inner, min(100% - 64px, 1200px)); margin-inline: auto; }
 :where(.lr) h2 { font-size: var(--k-h2, clamp(28px, 3vw, 36px)); line-height: 1.1; letter-spacing: -.02em; font-weight: var(--w-medium, 500); margin: 0; text-wrap: balance; }
-.lr .seed-button { background: #959571; color: #fff; }
+.lr .seed-button { background: var(--weda-primary); color: #fff; }
 .lr .seed-button:hover { background: #868662; color: #fff; }
 
 /* Hojas de /lista-de-regalos (2026-11-20). Cada hoja mide exactamente una pantalla y su contenido va centrado: así, al scrollear, la

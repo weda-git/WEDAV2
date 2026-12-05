@@ -10,7 +10,7 @@ import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/componen
 import { coupleLabel, publicPages, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { openPreview, OPEN_PREVIEW, type PreviewRequest } from '@/lib/weda/preview-event';
 import { formatPrice, PLANS, TRIAL_DAYS } from '@/lib/weda/plans';
-import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
+import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemote, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
 import { useAppSelector, useAppState, useHydrated, useStorageFull } from '@/lib/weda/store';
 import { isLive } from '@/lib/weda/payments';
 import { WedaLogo, WedaMark } from '@/components/weda-logo';
@@ -217,6 +217,27 @@ function TrialBanner() {
   return null;
 }
 
+/* Cambios sin publicar (auditoría 2026-12-04): con el sitio publicado y cambios que el servidor todavía no muestra, una franja en todo el panel
+   avisa que los invitados ven la versión anterior y deja actualizar ahí mismo (lo mismo que «Actualizar mi sitio» en «Tu publicación»). */
+function PendingBanner() {
+  const remote = useRemote();
+  const live = useAppSelector(s => isLive(s)) && !!remote.user;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!live || remote.publication?.pendingChanges !== true) return null;
+  const refresh = () => {
+    setBusy(true); setError(null);
+    void publishRemote().then(r => { setBusy(false); if (!r.ok) setError(errorText(r.code)); });
+  };
+  return (
+    <div className="pn-pending" role="status">
+      <p><strong>Tus invitados todavía ven la versión anterior.</strong> Actualizá tu sitio para que vean tus últimos cambios. El link no cambia.</p>
+      <button type="button" className="pn-btn" disabled={busy} aria-busy={busy} onClick={refresh}>{busy ? 'Actualizando…' : 'Actualizar mi sitio'}</button>
+      {error && <p className="pn-pending-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 /** Embudo: avances que se ven en el panel (una vez por navegador). Sin efecto si la analítica está apagada (analytics.ts). */
 function FunnelProgress() {
   const s = useAppState();
@@ -313,6 +334,7 @@ function PanelLayout() {
           <ImpersonationBar />
           <SyncBanner />
           <TrialBanner />
+          <PendingBanner />
           {full && <p className="pn-banner" role="alert">No hay más lugar para guardar fotos en este navegador. Quitá alguna foto: los últimos cambios no se guardaron.</p>}
           {/* BR-64: en pausa todo el panel queda en solo lectura (se ve, no se edita); contratar sigue disponible desde «Elegir plan» y «Publicar». */}
           {remote.access?.state === 'paused'

@@ -60,7 +60,7 @@
 .mk-row-main small { color: #6f7070; font-size: var(--fs-12); }
 .mk-row-main em { font-style: normal; font-size: var(--fs-12); color: #4a4b48; }
 .mk-state { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--r-pill); border: 1px solid #dcdddd; font-size: var(--fs-11); white-space: nowrap; }
-.mk-state.is-ok { border-color: #959571; background: #959571; color: #fff; }
+.mk-state.is-ok { border-color: var(--weda-primary); background: var(--weda-primary); color: #fff; }
 
 /* Bloques de ventajas (src/components/gift-features.tsx): maqueta y explicación, uno debajo del otro, alternando el lado. */
 .gift-features { display: grid; gap: 96px; text-align: left; }
@@ -68,7 +68,7 @@
 .gift-feature.is-flip .mk, .gift-feature.is-flip .gift-feature-stage { order: 2; }
 .gift-feature h2, .gift-feature h3 { margin: 0; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.04; letter-spacing: -.03em; font-weight: var(--w-medium, 500); text-wrap: balance; }
 .gift-feature p { margin: 18px 0 0; font-size: var(--fs-18); line-height: 1.55; color: #4a4b48; max-width: 32em; text-wrap: pretty; }
-.gift-feature .seed-button { margin-top: 28px; height: 48px; padding: 0 26px; font-size: var(--fs-15); background: #959571; color: #fff; }
+.gift-feature .seed-button { margin-top: 28px; height: 48px; padding: 0 26px; font-size: var(--fs-15); background: var(--weda-primary); color: #fff; }
 .gift-feature .seed-button:hover { background: #868662; color: #fff; }
 @media (max-width: 900px) {
   .gift-features { gap: 64px; }

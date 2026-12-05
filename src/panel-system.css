@@ -5,7 +5,7 @@
    ========================================================================= */
 .pn-app, .pn-dialog {
   --ws-ink: #2f3326; --ws-ink-2: #6b6c64; --ws-line: #ecebe6; --ws-soft: #f3f3f0; --ws-bg-2: #f7f7f5;
-  --ws-brand: #747453; --ws-brand-h: #646446; --ws-red: #a2493c; --ws-red-bg: #f7e6e2;
+  --ws-brand: var(--weda-primary); --ws-brand-h: var(--weda-primary-h); --ws-red: #a2493c; --ws-red-bg: #f7e6e2;
   --ws-r-card: 16px; --ws-r-ctl: 12px; --ws-r-ico: 10px;
   --ws-pad: 14px; --ws-gap: 16px; --ws-gap-in: 12px;
   --ws-t-page: 22px; --ws-t-block: 17px; --ws-t-body: 15px; --ws-t-2: 13px; --ws-t-label: 12px; --ws-t-metric: 24px;

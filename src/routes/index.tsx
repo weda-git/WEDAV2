@@ -23,12 +23,22 @@ const HERO_PHOTOS = [
 const HERO_EVERY = 9000;
 function HeroSlides() {
   const [i, setI] = useState(0);
+  // Las fotos 2 y 3 se piden recién cuando la primera ya cargó (auditoría 2026-12-04): antes bajaban ~550 KB juntas con la portada y le
+  // competían en el celular. Aparecen a los 9 s, así que llegan con tiempo.
+  const [rest, setRest] = useState(false);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let t: number | undefined;
+    const go = () => { t = window.setTimeout(() => setRest(true), 1200); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    return () => { window.removeEventListener('load', go); if (t !== undefined) window.clearTimeout(t); };
+  }, []);
+  useEffect(() => {
+    // Rota solo cuando las otras fotos ya están en la página: si no, la portada se fundiría a una foto que todavía no existe.
+    if (!rest || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => setI(n => (n + 1) % HERO_PHOTOS.length), HERO_EVERY);
     return () => window.clearInterval(id);
-  }, []);
-  return <>{HERO_PHOTOS.map((p, n) => (
+  }, [rest]);
+  return <>{HERO_PHOTOS.map((p, n) => (n > 0 && !rest) ? null : (
     <img key={p.src} className={`hero-image hero-photo hero-slide${n === i ? ' is-on' : ''}`} src={p.src} alt="" width={p.w} height={p.h}
       style={{ ['--pos' as string]: p.pos, ['--pos-m' as string]: p.posM, ['--dim' as string]: ('dim' in p ? p.dim : .86) } as React.CSSProperties}
       {...(n === 0 ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} decoding="async" aria-hidden="true" />
