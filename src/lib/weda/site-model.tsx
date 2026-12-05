@@ -117,10 +117,12 @@ export const demoSiteData: SiteData = {
   note: { title: '', text: '' },
   rsvp: { deadline: demoDeadline, menus: demoMenus },
   dressCode: demoDress,
-  // Fotos de la misma pareja de la portada, sin repetir la del beso (2026-11-28, pedido de la dueña).
+  // Fotos de la misma pareja de la portada, sin repetir la del beso (2026-11-28), más la del árbol y la mesa en el campo (2026-12-05), pedidos de la dueña.
   gallery: { photos: [
     { src: '/hero-manos.webp', alt: 'Agustina y Tomás de la mano, caminando sobre pétalos', pos: 'center 40%' },
     { src: '/encontrar-pareja-montanas.webp', alt: 'Agustina y Tomás caminando de la mano por el campo, con las montañas de fondo', pos: 'center 80%' },
+    { src: '/ejemplo-novios-arbol.webp', alt: 'Tomás besa a Agustina en la frente bajo un árbol, ella con el ramo', pos: 'center 30%' },
+    { src: '/ejemplo-mesa-campo.webp', alt: 'Mesa larga con mantel blanco, velas y flores en el campo', pos: 'center 60%' },
   ], hashtag: demoSocial.hashtag, handle: demoSocial.handle },
   playlist: demoPlaylist,
   message: { title: 'Que vengas ya es un regalo.', text: '' },
