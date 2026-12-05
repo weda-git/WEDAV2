@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { track } from '@/lib/analytics';
 import { testimonials } from '@/lib/testimonials';
-import { ArrowLeft, ArrowRight, Gift, Receipt, UserCheck, Wallet } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon, GiftIcon, ReceiptIcon, RsvpIcon, WalletIcon, type WedaIcon } from '@/components/weda-icons';
 import { Button } from '@/components/ui/button';
 import { GiftDemo, SiteDemo, RsvpDemo } from '@/components/feature-demos';
 import { FloatNav } from '@/components/float-nav';
@@ -59,7 +59,7 @@ const features = [
 // si todavía no hay una pantalla a la que llevar (registro, pago), se muestra como botón inactivo.
 type SeedLinkProps = { children: React.ReactNode; pill?: boolean; href?: string; to?: '/ejemplo' | '/ejemplo/regalos' | '/crear/cuenta'; disabled?: boolean };
 function SeedLink({ children, pill = false, href, to, disabled }: SeedLinkProps) {
-  const content = pill ? children : <><span>{children}</span><ArrowRight size={15} /></>;
+  const content = pill ? children : <><span>{children}</span><ArrowRightIcon size={15} /></>;
   const variant = pill ? 'seed' : 'seedLink';
   if (disabled) return <Button variant={variant} type="button" disabled>{content}</Button>;
   if (to === '/crear/cuenta') return <Button variant={variant} asChild><Link to="/" search={{ cuenta: 'crear' }} resetScroll={false}>{content}</Link></Button>;
@@ -69,11 +69,11 @@ function SeedLink({ children, pill = false, href, to, disabled }: SeedLinkProps)
 /* Antes: cuatro «testimonios» de parejas inventadas (nombres y fotos ficticios). Publicar experiencias de clientes que no existen puede ser publicidad
    engañosa (Ley 24.240): hasta tener testimonios reales y con consentimiento, la sección muestra lo que Weda hace, sin fingir clientes
    (auditoría 2026-10-28, docs/auditoria-ux-conversion/findings.md F-10). Cada frase describe una función que existe hoy. */
-const benefits: { text: string; title: string; Icon: typeof Gift }[] = [
-  { text: 'Tu lista de regalos y tu invitación, en un solo link para compartir con todos tus invitados.', title: 'Un solo link', Icon: Gift },
-  { text: 'Ves quién te regaló, qué regalos eligió, el monto, la fecha, su mensaje y el comprobante de la transferencia.', title: 'Regalos con comprobante', Icon: Receipt },
-  { text: 'Tus invitados confirman desde la página y las respuestas se suman solas a tu lista de invitados.', title: 'Confirmaciones en un lugar', Icon: UserCheck },
-  { text: 'Los regalos van directo a tu cuenta: Weda no cobra comisión ni pasa por el dinero.', title: 'Sin comisión', Icon: Wallet },
+const benefits: { text: string; title: string; Icon: WedaIcon }[] = [
+  { text: 'Tu lista de regalos y tu invitación, en un solo link para compartir con todos tus invitados.', title: 'Un solo link', Icon: GiftIcon },
+  { text: 'Ves quién te regaló, qué regalos eligió, el monto, la fecha, su mensaje y el comprobante de la transferencia.', title: 'Regalos con comprobante', Icon: ReceiptIcon },
+  { text: 'Tus invitados confirman desde la página y las respuestas se suman solas a tu lista de invitados.', title: 'Confirmaciones en un lugar', Icon: RsvpIcon },
+  { text: 'Los regalos van directo a tu cuenta: Weda no cobra comisión ni pasa por el dinero.', title: 'Sin comisión', Icon: WalletIcon },
 ];
 function Benefits() {
   // Una frase a la vez, en grande, con flechas para pasar de una a otra. Todas ocupan la misma celda: la sección no cambia de alto al pasar.
@@ -95,8 +95,8 @@ function Benefits() {
           <p className="tq-cap"><strong>{b.title}</strong><span>{num(i + 1)} / {num(n)}</span></p>
         </div>
         <div className="tq-nav">
-          <button type="button" onClick={() => go(-1)} aria-label="Anterior"><ArrowLeft size={18} aria-hidden="true" /></button>
-          <button type="button" onClick={() => go(1)} aria-label="Siguiente"><ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => go(-1)} aria-label="Anterior"><ArrowLeftIcon size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => go(1)} aria-label="Siguiente"><ArrowRightIcon size={18} aria-hidden="true" /></button>
         </div>
       </div>
     </div>
@@ -123,8 +123,8 @@ function Testimonials() {
           <figcaption><strong>{t.who}</strong><span>{num(i + 1)} / {num(n)}</span></figcaption>
         </figure>
         <div className="tq-nav">
-          <button type="button" onClick={() => go(-1)} aria-label="Testimonio anterior"><ArrowLeft size={18} aria-hidden="true" /></button>
-          <button type="button" onClick={() => go(1)} aria-label="Testimonio siguiente"><ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => go(-1)} aria-label="Testimonio anterior"><ArrowLeftIcon size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => go(1)} aria-label="Testimonio siguiente"><ArrowRightIcon size={18} aria-hidden="true" /></button>
         </div>
       </div>
     </div>
@@ -152,13 +152,13 @@ function Index() {
   }, [router]);
   return <>
     <a className="skip-link" href="#main">Ir al contenido</a>
-    <Link to="/encontrar" className="announcement">¿Invitado? Encontrá una lista de regalos <ArrowRight size={11} className="ml-1"/></Link>
+    <Link to="/encontrar" className="announcement">¿Invitado? Encontrá una lista de regalos <ArrowRightIcon size={11} className="ml-1"/></Link>
     <FloatNav onLanding />
     {/* Fotos sin «Guardar imagen» (pedido de la dueña, 2026-12-04): ni clic derecho ni mantener apretado ni arrastrar sobre fotos y videos. */}
     <main id="main" className="lp-protect" onContextMenu={blockMedia} onDragStart={blockMedia}>
     <section className="seed-hero" id="top">
       <HeroSlides />
-      <div className="hero-inner"><div className="hero-copy"><h1>Tu casamiento empieza antes del gran día.</h1><p>Creá el sitio de tu casamiento, armá tu lista de regalos y organizá tus invitados.</p><div className="hero-actions"><SeedLink pill to="/crear/cuenta">Crear mi evento</SeedLink><Button variant="seedLink" asChild><Link to="/ejemplo"><span>Ver ejemplo</span><ArrowRight size={15}/></Link></Button></div></div></div>
+      <div className="hero-inner"><div className="hero-copy"><h1>Tu casamiento empieza antes del gran día.</h1><p>Creá el sitio de tu casamiento, armá tu lista de regalos y organizá tus invitados.</p><div className="hero-actions"><SeedLink pill to="/crear/cuenta">Crear mi evento</SeedLink><Button variant="seedLink" asChild><Link to="/ejemplo"><span>Ver ejemplo</span><ArrowRightIcon size={15}/></Link></Button></div></div></div>
     </section>
     <section className="products-section" id="products"><div className="section-inner">
       <div className="feat-head"><h2>Todo para compartir su casamiento.</h2><div className="feat-head-side"><p>Regalos, información del evento y confirmaciones, en un solo lugar.</p><div className="feat-cta"><SeedLink to="/crear/cuenta">Crear mi evento</SeedLink></div></div></div>
