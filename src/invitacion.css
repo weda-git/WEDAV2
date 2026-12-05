@@ -640,7 +640,7 @@ html:has(.dm-root.is-window)::-webkit-scrollbar { display: none; }
 .dm-root .iv-day .iv-card :where(a, button):focus-visible { outline-color: var(--iv-ink); }
 
 /* Pie de la invitación («creado con Weda»): verde Weda, el mismo del footer de la landing */
-.dm-root .iv-footer { background: #959571; }
+.dm-root .iv-footer { background: var(--weda-primary); }
 
 /* ---------- Lista de regalos dentro de la invitación (planes que la incluyen): muestra de 4 regalos y acceso a la lista completa ---------- */
 .dm-root .iv-section.iv-gifts { background: #fff; padding-block: clamp(48px, 7vw, 96px); text-align: center; }

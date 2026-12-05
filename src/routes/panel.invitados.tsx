@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { CheckCircle2, Clock, Download, LayoutGrid, Pencil, Plus, Search, Trash2, Upload, UtensilsCrossed, Users, XCircle } from 'lucide-react';
 import { GroupsView } from '@/components/panel/groups-view';
@@ -63,6 +63,34 @@ function GuestForm({ initial, groups, submitLabel, onSubmit, onCancel, onDelete 
 
 const PAGE = 40;
 
+const hasRestr = (g: Guest) => g.menu !== '' && g.menu !== 'sin-restricciones';
+
+/* Fila de la lista de invitados. Es memo (auditoría 2026-12-04): con 40 filas por tanda, abrir «Agregar invitado» o escribir en la búsqueda
+   redibujaba todas; ahora solo se dibujan las que cambian. Recibe el nombre del grupo ya resuelto y callbacks estables. */
+const GuestRow = memo(function GuestRow({ g, group, onEdit, onRemove }: { g: Guest; group: string; onEdit: (g: Guest) => void; onRemove: (g: Guest) => void }) {
+  return (
+    <li className="gl-row">
+      <button type="button" className="gl-main" onClick={() => onEdit(g)} aria-label={`Editar a ${guestName(g)}`}>
+        <span className="pn-avatar" aria-hidden="true">{(g.first.trim()[0] ?? '?').toUpperCase()}</span>
+        <span className="gl-body gl-body-row">
+          <span className="gl-name">{guestName(g)}</span>
+          <span className="gl-top">
+            <span className="gl-tags">
+              <span className={`pn-gchip is-${g.status}`}>{g.status === 'confirmed' ? <CheckCircle2 size={14} aria-hidden="true" /> : g.status === 'declined' ? <XCircle size={14} aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}{STATUS_LABEL[g.status]}</span>
+              {group && <span className="gl-tag">{group}</span>}
+              {hasRestr(g) && <span className="gl-tag is-restr"><UtensilsCrossed size={13} aria-hidden="true" />{menuName(g.menu)}</span>}
+            </span>
+          </span>
+        </span>
+      </button>
+      <span className="gl-row-actions">
+        <button type="button" className="pn-icon" onClick={() => onEdit(g)} aria-label={`Editar los datos de ${guestName(g)}`}><Pencil size={17} aria-hidden="true" /></button>
+        <button type="button" className="pn-icon" onClick={() => onRemove(g)} aria-label={`Eliminar a ${guestName(g)}`}><Trash2 size={17} aria-hidden="true" /></button>
+      </span>
+    </li>
+  );
+});
+
 function GuestsModule() {
   const s = useAppState();
   const toast = useToast();
@@ -95,6 +123,10 @@ function GuestsModule() {
     update(x => removeGuest(x, g.id));
     toast(`Eliminaste a ${guestName(g)}.`, 'ok', { label: 'Deshacer', onClick: () => update(x => ({ ...x, guests: before })) });
   };
+  // Referencia estable para las filas (GuestRow es memo): abrir un diálogo o tipear en la búsqueda no vuelve a dibujar las filas que no cambiaron.
+  const removeRef = useRef(removeNow);
+  removeRef.current = removeNow;
+  const onRemove = useCallback((g: Guest) => removeRef.current(g), []);
   const closeImport = () => { setImporting(false); setImported(null); setImportError(''); };
   const pickFile = async (f: File | undefined) => {
     if (!f) return;
@@ -113,7 +145,6 @@ function GuestsModule() {
     toast(`Importaste ${list.length} ${list.length === 1 ? 'invitado' : 'invitados'}.`, 'ok', { label: 'Deshacer', onClick: () => update(x => ({ ...x, guests: before })) });
     closeImport();
   };
-  const hasRestr = (g: Guest) => g.menu !== '' && g.menu !== 'sin-restricciones';
   const matches = (g: Guest) => (fStatus === 'all' || g.status === fStatus)
     && (fRestr === 'all' || (fRestr === 'any' ? hasRestr(g) : fRestr === 'none' ? !hasRestr(g) : g.menu === fRestr))
     && (fGroup === 'all' || (fGroup === 'none' ? !g.groupId : fGroup === 'any' ? !!g.groupId && s.groups.some(x => x.id === g.groupId) : g.groupId === fGroup))
@@ -223,27 +254,7 @@ function GuestsModule() {
             <fieldset className="pn-readonly" disabled={!canGuests} aria-describedby={canGuests ? undefined : 'gl-op'}>
             <legend className="pn-sr">Lista de invitados{canGuests ? '' : ', solo lectura'}</legend>
             <ul className="gl-list" aria-label="Lista de invitados">
-              {shown.slice(0, limit).map(g => (
-                <li key={g.id} className="gl-row">
-                  <button type="button" className="gl-main" onClick={() => setEditing(g)} aria-label={`Editar a ${guestName(g)}`}>
-                    <span className="pn-avatar" aria-hidden="true">{(g.first.trim()[0] ?? '?').toUpperCase()}</span>
-                    <span className="gl-body gl-body-row">
-                      <span className="gl-name">{guestName(g)}</span>
-                      <span className="gl-top">
-                        <span className="gl-tags">
-                          <span className={`pn-gchip is-${g.status}`}>{g.status === 'confirmed' ? <CheckCircle2 size={14} aria-hidden="true" /> : g.status === 'declined' ? <XCircle size={14} aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}{STATUS_LABEL[g.status]}</span>
-                          {groupName(g.groupId) && <span className="gl-tag">{groupName(g.groupId)}</span>}
-                          {hasRestr(g) && <span className="gl-tag is-restr"><UtensilsCrossed size={13} aria-hidden="true" />{menuName(g.menu)}</span>}
-                        </span>
-                      </span>
-                    </span>
-                  </button>
-                  <span className="gl-row-actions">
-                    <button type="button" className="pn-icon" onClick={() => setEditing(g)} aria-label={`Editar los datos de ${guestName(g)}`}><Pencil size={17} aria-hidden="true" /></button>
-                    <button type="button" className="pn-icon" onClick={() => removeNow(g)} aria-label={`Eliminar a ${guestName(g)}`}><Trash2 size={17} aria-hidden="true" /></button>
-                  </span>
-                </li>
-              ))}
+              {shown.slice(0, limit).map(g => <GuestRow key={g.id} g={g} group={groupName(g.groupId)} onEdit={setEditing} onRemove={onRemove} />)}
             </ul>
             </fieldset>
           )}
