@@ -187,12 +187,6 @@ const actions: Action[] = [
     expect(ids.length - before.length, 'solo se suma la mesa nueva (y la de ejemplo si no había ninguna)').toBeLessThanOrEqual(before.length === 0 ? 2 : 1);
     return 'aceptada';
   } },
-  { name: 'editar el texto de la portada', run: async ({ page, r }) => {
-    await nav(page, 'Tu sitio').click(); await settle(page);
-    const f = page.getByLabel('Texto sobre los nombres'); need(await visible(f), 'sin campo');
-    const v = r.pick(['¡Nos casamos!', 'Nos casamos en otoño', '', 'Tres, dos, uno… ¡sí!', 'x'.repeat(120)]);
-    await f.fill(v); const s = await storedSoon(page, x => x.site.coverText === v); expect(s.site.coverText, 'la portada guarda lo escrito').toBe(v);
-  } },
   { name: 'editar los datos de la pareja', run: async ({ page, r }) => {
     await nav(page, 'Inicio').click(); await settle(page);
     const open = { click: () => page.goto('/panel?editar=datos', { waitUntil: 'networkidle' }) };

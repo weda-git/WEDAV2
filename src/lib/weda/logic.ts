@@ -200,6 +200,24 @@ export const defaultColors = (): Swatch[] => demoDress.palette.map(c => ({ ...c 
 export const isHexColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 
 /** Dirección corta para la tarjeta: solo la calle y la altura, sin ciudad, código postal ni país ni coordenadas. «Cómo llegar» sigue usando la dirección completa. */
+/** Localidad y provincia de una dirección, para la portada: «Camino Real 450, B1629 Pilar, Provincia de Buenos Aires, Argentina» → «Pilar, Buenos Aires».
+ *  Saca la calle (primer tramo), el país, los códigos postales y «Provincia de». Sin comas (o solo coordenadas) no hay nada que mostrar. */
+export function placeLine(address: string): string {
+  const parts = address.split(/[,;]/).map(p => p.trim()).filter(Boolean);
+  if (parts.length < 2) return '';
+  return parts.slice(1)
+    .filter(p => !/^(argentina|ar)$/i.test(p))
+    .map(p => p.replace(/^[A-Za-z]?\d{4}[A-Za-z]{0,3}\s+/, '').replace(/\s+[A-Za-z]?\d{4}[A-Za-z]{0,3}$/, '').replace(/^provincia de\s+/i, '').trim())
+    .filter(p => p && !/^[-+]?\d+(\.\d+)?$/.test(p)) // números sueltos o coordenadas: no son un lugar
+    .slice(0, 2).join(', ');
+}
+
+/** Lugar de la portada: el del último momento del día que tenga dirección (la fiesta suele ser donde se celebra), o vacío. */
+export function coverPlace(events: readonly { address: string }[]): string {
+  for (let i = events.length - 1; i >= 0; i--) { const p = placeLine(events[i]!.address); if (p) return p; }
+  return '';
+}
+
 export function shortAddress(address: string): string {
   const a = address.trim();
   if (!a || /^[-+]?\d{1,3}(\.\d+)?\s*[,;]\s*[-+]?\d{1,3}(\.\d+)?$/.test(a)) return ''; // coordenadas: no se muestran
