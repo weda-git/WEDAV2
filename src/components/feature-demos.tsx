@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/weda-icons';
 import { formatARS, gifts, type Gift } from '@/lib/demo-wedding';
 
 /* Escenas animadas en loop para las tarjetas de funcionalidades de la landing.
@@ -91,7 +91,7 @@ export function RsvpDemo() {
         <span className="fd-submit">Confirmar</span>
       </div>
       <div className="fd-ok">
-        <span className="fd-mcheck"><Check size={18} strokeWidth={1.6} /></span>
+        <span className="fd-mcheck"><CheckIcon size={18} strokeWidth={1.6} /></span>
         <b className="fd-ok-title">¡Gracias, Lucía!</b>
         <span className="fd-ok-text">Te esperamos el 20 de marzo.</span>
       </div>

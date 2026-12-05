@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Menu, X, Gift, CalendarHeart, LogIn } from 'lucide-react';
+import { CalendarHeartIcon, CloseIcon, GiftIcon, LogInIcon, MenuIcon } from '@/components/weda-icons';
 import { WedaLogo } from '@/components/weda-logo';
 
 /** Barra flotante de la landing. Se reutiliza tal cual en las demás pantallas para que el logo quede siempre en el mismo lugar. */
@@ -49,7 +49,7 @@ export function FloatNav({ onLanding = false, back = false }: { onLanding?: bool
         </div>
         {back ? (
           <div className="float-pill float-right">
-            <Link to="/" className="float-link float-close" aria-label="Cerrar y volver al inicio"><X size={20} strokeWidth={1.6} aria-hidden="true" /></Link>
+            <Link to="/" className="float-link float-close" aria-label="Cerrar y volver al inicio"><CloseIcon size={20} strokeWidth={1.6} aria-hidden="true" /></Link>
           </div>
         ) : (
           <div className="float-pill float-right">
@@ -58,14 +58,14 @@ export function FloatNav({ onLanding = false, back = false }: { onLanding?: bool
                 <Link to="/" search={{ cuenta: 'crear' }} resetScroll={false} className="float-cta">Crear mi evento</Link></>
               : <><Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="float-link float-desktop">Iniciar sesión</Link>
                 <Link to="/crear/cuenta" className="float-cta">Crear mi evento</Link></>}
-            <button type="button" className="float-burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls="float-menu" onClick={() => setOpen(o => !o)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
+            <button type="button" className="float-burger" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls="float-menu" onClick={() => setOpen(o => !o)}>{open ? <CloseIcon size={20} /> : <MenuIcon size={20} />}</button>
           </div>
         )}
       </nav>
       <div id="float-menu" ref={panelRef} className="float-menu" hidden={!open}>
-        <Link to="/encontrar" className="menu-row" onClick={close}><span className="menu-tile"><Gift size={30} strokeWidth={1.4} /></span><span><small>Para invitados</small><strong>Hacé un regalo</strong></span></Link>
-        <Link {...(onLanding ? { to: '/', search: { cuenta: 'crear' as const }, resetScroll: false } : { to: '/crear/cuenta' })} className="menu-row" onClick={close}><span className="menu-tile"><CalendarHeart size={30} strokeWidth={1.4} /></span><span><small>Para novios</small><strong>Crear mi evento</strong></span></Link>
-        <Link {...(onLanding ? { to: '/', search: { cuenta: 'ingresar' as const }, resetScroll: false } : { to: '/crear/cuenta', search: { modo: 'ingresar' as const } })} className="menu-row" onClick={close}><span className="menu-tile"><LogIn size={30} strokeWidth={1.4} /></span><span><small>Ya tengo cuenta</small><strong>Iniciar sesión</strong></span></Link>
+        <Link to="/encontrar" className="menu-row" onClick={close}><span className="menu-tile"><GiftIcon size={30} strokeWidth={1.4} /></span><span><small>Para invitados</small><strong>Hacé un regalo</strong></span></Link>
+        <Link {...(onLanding ? { to: '/', search: { cuenta: 'crear' as const }, resetScroll: false } : { to: '/crear/cuenta' })} className="menu-row" onClick={close}><span className="menu-tile"><CalendarHeartIcon size={30} strokeWidth={1.4} /></span><span><small>Para novios</small><strong>Crear mi evento</strong></span></Link>
+        <Link {...(onLanding ? { to: '/', search: { cuenta: 'ingresar' as const }, resetScroll: false } : { to: '/crear/cuenta', search: { modo: 'ingresar' as const } })} className="menu-row" onClick={close}><span className="menu-tile"><LogInIcon size={30} strokeWidth={1.4} /></span><span><small>Ya tengo cuenta</small><strong>Iniciar sesión</strong></span></Link>
       </div>
     </header>
   );
