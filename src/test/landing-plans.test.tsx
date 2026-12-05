@@ -39,15 +39,14 @@ describe('Planes en la landing', () => {
     expect(screen.queryByText(/Publicada|1 año|vence/i)).toBeNull();
   });
 
-  it('cada plan lleva su «Empezar» al registro, y Celebración lleva el cartel «Recomendado»', async () => {
+  it('cada plan lleva su «Empezar» al registro, y ningún plan se destaca sobre el otro', async () => {
     await renderPlans();
     const ctas = screen.getAllByRole('link', { name: 'Empezar' });
     expect(ctas).toHaveLength(2);
     ctas.forEach(a => { expect(a.getAttribute('href')).toBe('/?cuenta=crear'); expect(a.closest('.pl-card')).not.toBeNull(); });
     expect(screen.queryByText('Más elegido')).toBeNull();          // no se afirma una popularidad sin medir
-    const badges = screen.getAllByText('Recomendado');
-    expect(badges).toHaveLength(1);
-    expect(badges[0]!.closest('.pl-card')?.querySelector('h3')?.textContent).toBe('Celebración');
+    expect(screen.queryByText('Recomendado')).toBeNull();          // sin plan destacado (pedido de la dueña, 2026-12-04)
+    expect(document.querySelector('.pl-card.is-featured')).toBeNull();
   });
 
   it('todo lo que incluye cada plan se ve sin abrir nada; Celebración muestra que incluye lo de Regalos', async () => {

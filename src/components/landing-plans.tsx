@@ -1,27 +1,24 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Plus } from 'lucide-react';
-import { HIGHLIGHT_ICON } from '@/components/plan-icons';
+import { ArrowRightIcon, LANDING_HIGHLIGHT_ICON, PlusIcon } from '@/components/weda-icons';
 import { formatPriceWithSign, PLANS, planById, type Plan } from '@/lib/weda/plans';
 
 /* Planes de la landing (2026-11-03): dos tarjetas, con todo lo que incluye cada una a la vista para no tener que abrir nada.
-   Regalos es la lista de regalos; Celebración, el sitio completo con la invitación y la gestión, destacado como «Recomendado» (PAY-07: no se afirma
-   una popularidad que no está medida). Pago único, sin renovaciones (BR-65). Sin la bajada de los 14 días (pedido de la dueña, 2026-11-20).
+   Regalos es la lista de regalos; Celebración, el sitio completo con la invitación y la gestión. Las dos tarjetas son iguales: sin plan destacado
+   ni cartel «Recomendado» (pedido de la dueña, 2026-12-04). Pago único, sin renovaciones (BR-65). Sin la bajada de los 14 días (pedido de la dueña, 2026-11-20).
    Todo sale de `src/lib/weda/plans.ts`: no se repite ningún precio ni función acá. */
 
 function PlanCard({ plan }: { plan: Plan }) {
   const base = plan.inherits ? planById(plan.inherits) : undefined;
-  const featured = plan.id === 'invitacion';
   return (
-    <article className={`pl-card${featured ? ' is-featured' : ''}`} aria-labelledby={`plan-${plan.id}`}>
+    <article className="pl-card" aria-labelledby={`plan-${plan.id}`}>
       <header className="pl-head">
-        {featured && <span className="pl-badge">Recomendado</span>}
         <h3 id={`plan-${plan.id}`}>{plan.name}</h3>
         <p className="pl-product">{plan.product}</p>
       </header>
       <ul className="pl-list">
-        {base && <li className="pl-inherit"><Plus size={18} strokeWidth={1.8} aria-hidden="true" /><span><strong>Todo lo de {base.name}</strong>, y además:</span></li>}
+        {base && <li className="pl-inherit"><PlusIcon size={18} strokeWidth={1.8} aria-hidden="true" /><span><strong>Todo lo de {base.name}</strong>, y además:</span></li>}
         {plan.highlights.map(h => {
-          const Icon = HIGHLIGHT_ICON[h.icon];
+          const Icon = LANDING_HIGHLIGHT_ICON[h.icon];
           return <li key={h.label}><Icon size={18} strokeWidth={1.5} aria-hidden="true" /><span>{h.label}</span></li>;
         })}
       </ul>
@@ -30,7 +27,7 @@ function PlanCard({ plan }: { plan: Plan }) {
           <strong>{formatPriceWithSign(plan.price)}</strong>
           <span><b>Pago único</b> · sin renovaciones</span>
         </div>
-        <Link to="/" search={{ cuenta: 'crear' }} resetScroll={false} className="pl-cta">Empezar<ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link to="/" search={{ cuenta: 'crear' }} resetScroll={false} className="pl-cta">Empezar<ArrowRightIcon size={16} aria-hidden="true" /></Link>
       </footer>
     </article>
   );
