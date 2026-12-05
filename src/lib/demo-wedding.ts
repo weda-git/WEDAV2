@@ -25,8 +25,8 @@ export type WeddingEvent = {
 };
 
 const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-const address = 'Camino de los Aromos 1450, Cañuelas, Buenos Aires';
-const church = 'Del Carmen 545, Cañuelas, Buenos Aires';
+const address = 'Camino Real 450, Pilar, Buenos Aires';
+const church = 'Del Carmen 545, Pilar, Buenos Aires';
 
 export const events: WeddingEvent[] = [
   { key: 'ceremonia', label: 'Ceremonia', time: '17:00 hs', name: 'Parroquia Nuestra Señora del Carmen', address: church, note: 'Pedimos llegar con 20 minutos de anticipación.', maps: maps('Parroquia Nuestra Señora del Carmen, ' + church) },

@@ -812,3 +812,10 @@ html:has(.dm-root.is-window)::-webkit-scrollbar { display: none; }
 
 
 .dm-root .sv-nav.is-solid { background: #fff; backdrop-filter: none; }
+
+/* Portada: fecha y lugar un poco más cerca de los nombres (pedido de la dueña, 2026-12-05). En el celular, además, un poco más chicos:
+   con el lugar al lado quedaban tan anchos como los nombres. */
+.dm-root .iv-cover:not(.is-gifts) .iv-cover-group .iv-cover-date { margin-top: 18px !important; }
+@media (max-width: 640px) {
+  .dm-root .iv-cover:not(.is-gifts) .iv-cover-group .iv-cover-date { margin-top: 14px !important; font-size: 14px !important; letter-spacing: .1em !important; }
+}
