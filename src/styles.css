@@ -92,7 +92,7 @@ button, input { font: inherit; }
 .hero-actions .seed-button { height: 42px; padding: 0 20px; font-size: var(--fs-13); }
 .section-inner { max-width: 1800px; width: 92%; margin: 0 auto; }
 h2 { font-weight: var(--w-medium); letter-spacing: var(--ls-title); font-size: clamp(var(--t-page), 3.4vw, var(--t-display-l)); line-height: 1.08; margin: 0; }
-:root { --curve: clamp(24px, 3.5vw, 48px); --paper: #f5f2eb; --section: #f3f0e8; --slate: #959571; --duo-pad: clamp(36px, 6svh, 72px); }
+:root { --curve: clamp(24px, 3.5vw, 48px); --paper: #f5f2eb; --section: #f3f0e8; --slate: var(--weda-primary); --duo-pad: clamp(36px, 6svh, 72px); }
 .products-section { color: var(--text-main); padding: 58px 0 calc(58px + var(--curve)); }
 .duo-section { position: relative; }
 .eyebrow { font-size: var(--fs-12); margin: 0 0 24px; }
@@ -1247,7 +1247,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Cierre de la landing (pedido de la dueña, 2026-11-01): franja en el verde oscuro de Weda (#959571), letras blancas, antes del pie,
    con la frase a la izquierda y «Crear mi evento» + el acceso para invitados a la derecha. En celular se apila. */
-.closing-section { background: #959571; color: #fff; }
+.closing-section { background: var(--weda-primary); color: #fff; }
 .closing-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 6vw, 112px); }
 .closing-section h2 { margin: 0; letter-spacing: -.03em; font-weight: var(--w-medium); text-wrap: balance; }
 .closing-actions { display: flex; align-items: center; gap: 28px; }
@@ -1293,7 +1293,7 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 .duo-section, .plans-section { background: #f6f7f8; }
 .duo-split.is-path .duo-step-ico { background: #fff; box-shadow: var(--ring-inset); }
 .duo-split.is-path .duo-steps::before { background: rgb(59 60 58 / .14); }
-.duo-section .seed-button { background: #959571; color: #fff; }
+.duo-section .seed-button { background: var(--weda-primary); color: #fff; }
 .duo-section .seed-button:hover { background: #868662; }
 
 /* =========================================================================================================
@@ -1379,8 +1379,8 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 }
 
 /* Barra de invitados con el mismo verde que el cierre. */
-.announcement { background: #959571; color: #fff; }
-.seed-hero .hero-actions .seed-button { background: #959571; color: #fff; }
+.announcement { background: var(--weda-primary); color: #fff; }
+.seed-hero .hero-actions .seed-button { background: var(--weda-primary); color: #fff; }
 .seed-hero .hero-actions .seed-button:hover { background: #868662; color: #fff; }
 
 /* Hero: «Crear mi evento» y «Ver ejemplo» un poco más grandes (ya no copian el tamaño del botón de la barra). */
@@ -1494,7 +1494,7 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 }
 
 /* Testimonios: flechas en el verde de Weda con la flecha en blanco (2026-11-03). */
-.tq-nav button { background: #959571; color: #fff; }
+.tq-nav button { background: var(--weda-primary); color: #fff; }
 .tq-nav button:hover { background: #868662; color: #fff; }
 .tq-nav button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
 /* Planes más compactos (2026-11-03): sin la frase larga y con menos aire, para que en celular cada tarjeta entre casi entera. */

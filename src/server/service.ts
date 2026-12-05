@@ -266,7 +266,8 @@ export class Service {
     // Fotos embebidas → archivos (media.ts, storage.ts). Va antes de la transacción: subir archivos no debe retener el candado de la base.
     const { value: draft, uploads } = externalizeImages(sanitizeDraft(input.draft));
     for (const u of uploads) await this.files.putMedia(u.name, u.bytes, u.mime);
-    const upserts = parseGuestInputs(input.guests?.upsert);
+    // Un mismo id dos veces en un pedido: gana el último (como cuando se guardaba de a uno). Postgres no deja tocar la misma fila dos veces en un lote.
+    const upserts = [...new Map(parseGuestInputs(input.guests?.upsert).map(g => [g.id, g] as const)).values()];
     const removes = Array.isArray(input.guests?.remove) ? (input.guests!.remove as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(0, 5000) : [];
     return this.db.tx('weda', async () => {
       const w = (await this.ensureWedding(userId));
@@ -283,13 +284,17 @@ export class Service {
       (await this.db.run('UPDATE weddings SET draft = ?, revision = ?, updated_at = ? WHERE id = ?', JSON.stringify((await this.withPayout(draft, wid))), next, t, wid));
       // BR-63: el trial empieza al crear la celebración (onboarding con los dos nombres), una sola vez. Ni el login, ni otro dispositivo, ni editar lo reinician.
       if (draft.onboarded && draft.couple.first.trim() && draft.couple.second.trim()) (await this.db.run('UPDATE weddings SET trial_started_at = ? WHERE id = ? AND trial_started_at IS NULL', t, wid));
-      for (const g of upserts) {
-        const owner = (await this.db.get('SELECT wedding_id FROM guests WHERE id = ?', g.id)) as Row | undefined;
-        if (owner && owner['wedding_id'] !== wid) throw conflict('guest_id_in_use'); // nunca se toca un invitado de otro casamiento
-        if (owner) (await this.db.run('UPDATE guests SET first=?,last=?,name_key=?,status=?,menu=?,group_id=?,source=?,updated_at=? WHERE id=? AND wedding_id=?', g.first, g.last, normalizeName(g.first, g.last), g.status, g.menu, g.groupId, g.source, t, g.id, wid));
-        else (await this.db.run('INSERT INTO guests (id,wedding_id,first,last,name_key,status,menu,group_id,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', g.id, wid, g.first, g.last, normalizeName(g.first, g.last), g.status, g.menu, g.groupId, g.source, t, t));
+      // Invitados en lotes (auditoría 2026-12-04): antes eran dos consultas por invitado contra la base remota.
+      // 1) Ningún id puede ser de otro casamiento. 2) Alta o cambio en una sola sentencia por lote (ON CONFLICT no toca created_at).
+      for (const part of chunks(upserts, GUEST_BATCH)) {
+        const taken = (await this.db.get(`SELECT id FROM guests WHERE id IN (${part.map(() => '?').join(',')}) AND wedding_id <> ? LIMIT 1`, ...part.map(g => g.id), wid)) as Row | undefined;
+        if (taken) throw conflict('guest_id_in_use'); // nunca se toca un invitado de otro casamiento
+        const params = part.flatMap(g => [g.id, wid, g.first, g.last, normalizeName(g.first, g.last), g.status, g.menu, g.groupId, g.source, t, t]);
+        (await this.db.run(`INSERT INTO guests (id,wedding_id,first,last,name_key,status,menu,group_id,source,created_at,updated_at) VALUES ${part.map(() => '(?,?,?,?,?,?,?,?,?,?,?)').join(',')}
+          ON CONFLICT (id) DO UPDATE SET first=EXCLUDED.first, last=EXCLUDED.last, name_key=EXCLUDED.name_key, status=EXCLUDED.status, menu=EXCLUDED.menu,
+            group_id=EXCLUDED.group_id, source=EXCLUDED.source, updated_at=EXCLUDED.updated_at WHERE guests.wedding_id = EXCLUDED.wedding_id`, ...params));
       }
-      for (const id of removes) (await this.db.run('DELETE FROM guests WHERE id = ? AND wedding_id = ?', id, wid));
+      for (const part of chunks(removes, GUEST_BATCH)) (await this.db.run(`DELETE FROM guests WHERE wedding_id = ? AND id IN (${part.map(() => '?').join(',')})`, wid, ...part));
       return { revision: next, guests: (await this.guestsOf(wid)), pendingChanges: (await this.pendingChanges({ ...w, draft: JSON.stringify(draft) })), access: (await this.access(wid)) };
     });
   }
@@ -1009,3 +1014,11 @@ export function sniffMime(b: Buffer): string | null {
 }
 
 export { forbidden };
+
+/** Tamaño de lote para guardar invitados: 200 filas × 11 valores queda lejos del límite de parámetros de Postgres. */
+const GUEST_BATCH = 200;
+function chunks<T>(list: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
