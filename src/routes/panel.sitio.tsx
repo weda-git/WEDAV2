@@ -7,7 +7,7 @@ import { useKeyboardState } from '@/components/panel/live-card';
 import { Field, useToast } from '@/components/panel/ui';
 import { placesEnabled } from '@/lib/weda/google-places';
 import { readImage } from '@/lib/weda/images';
-import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, defaultColors, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, defaultColors, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
 import { eventBlank, eventComplete } from '@/lib/weda/journey';
 import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -135,7 +135,6 @@ function CoverFields() {
         </div>
         <Field label="Fecha del casamiento">{a => <input type="date" id={a.id} value={noDate ? '' : s.date ?? ''} disabled={noDate} onChange={e => update(x => ({ ...x, date: e.target.value || null }))} />}</Field>
         <label className="pn-check"><input type="checkbox" checked={noDate} onChange={e => { setNoDate(e.target.checked); if (e.target.checked) update(x => ({ ...x, date: null })); }} /><span>Todavía no tenemos fecha</span></label>
-        <Field label="Texto sobre los nombres" optional>{a => <input id={a.id} type="text" value={s.site.coverText} placeholder="Nos casamos" onChange={e => patchSite(x => ({ ...x, coverText: e.target.value }))} />}</Field>
       </div>
     </div>
   );
@@ -429,13 +428,12 @@ function SiteEditor() {
         </div>
       </header>
       {/* Banner de tu sitio (2026-12-04, pedido de la dueña): la foto de portada que eligió la pareja, con lo mismo que muestra la vista previa
-          (frase, nombres y fecha). Todo el banner abre la vista previa. */}
+          (nombres, fecha y lugar). Todo el banner abre la vista previa. */}
       <button type="button" className="ed-hero" onClick={() => openPreview('home', anchor)} aria-label={`Ver la vista previa de tu sitio: ${coupleLabel(s.couple)}`}>
         <span className="ed-hero-bg" aria-hidden="true" style={{ backgroundImage: `url(${resolvePhoto(s.photo)})`, backgroundPosition: photoPosition(s.photo) ?? 'center' }} />
         <span className="ed-hero-txt">
-          {site.coverText?.trim() && <small>{site.coverText}</small>}
           <strong>{coupleLabel(s.couple)}</strong>
-          <span className="ed-hero-date"><CalendarHeart size={15} aria-hidden="true" />{s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha a confirmar'}</span>
+          <span className="ed-hero-date"><CalendarHeart size={15} aria-hidden="true" />{s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha a confirmar'}{coverPlace(s.site.events.filter(e => e.enabled)) ? ` — ${coverPlace(s.site.events.filter(e => e.enabled))}` : ''}</span>
         </span>
         <span className="ed-hero-cta"><Eye size={16} aria-hidden="true" />Ver vista previa</span>
       </button>

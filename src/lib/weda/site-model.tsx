@@ -10,7 +10,7 @@ import {
   type Category, type Gift, type WeddingEvent,
 } from '@/lib/demo-wedding';
 import { publishes } from './plans';
-import { DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, DEFAULT_ORDER, freeAmountMin, MIN_AMOUNT, normalizeOrder, shortAddress, coupleLabel, dateLabel, dateShort, dayMonth, isSamplePhoto, mapsLink, parseDate, photoPosition, resolvePhoto, sitePath, spotifyEmbed } from './logic';
+import { coverPlace, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, DEFAULT_ORDER, freeAmountMin, MIN_AMOUNT, normalizeOrder, shortAddress, coupleLabel, dateLabel, dateShort, dayMonth, isSamplePhoto, mapsLink, parseDate, photoPosition, resolvePhoto, sitePath, spotifyEmbed } from './logic';
 import type { AppState, BlockId, GivenGift } from './types';
 
 export type SiteData = {
@@ -27,6 +27,8 @@ export type SiteData = {
   /** Encuadre propio de la foto de portada (object-position), sin las marcas de una imagen de muestra. Lo usa el ejemplo. */
   coverPosition?: string | undefined;
   coverText: string;
+  /** «Pilar, Buenos Aires»: localidad y provincia que van junto a la fecha en la portada. Las publicaciones anteriores no lo tienen. */
+  place?: string | undefined;
   /** AAAA-MM-DD o null (todavía sin fecha). */
   eventDate: string | null;
   eventOffset: string;
@@ -101,6 +103,7 @@ export const demoSiteData: SiteData = {
   coverPosition: '50% 26%', // la foto es vertical: en pantallas anchas el recorte sube para que se vean las caras
   photoAlt: 'Agustina y Tomás bajo un árbol: él le da un beso en la frente',
   coverText: '¡Nos casamos!',
+  place: coverPlace(demoEvents),
   eventDate: demoEventDate,
   eventOffset: demoOffset,
   weddingStart: demoStart,
@@ -170,6 +173,7 @@ export function siteFromState(s: AppState): SiteData {
     photoAlt: isSamplePhoto(s.photo) ? '' : `${s.couple.first} y ${s.couple.second}`,
     coverSample: isSamplePhoto(s.photo) ? photoPosition(s.photo) : undefined,
     coverText: s.site.coverText.trim(),
+    place: publishes(s.planId, 'site') ? coverPlace(s.site.events.filter(e => e.enabled)) : '',
     eventDate: date,
     eventOffset: demoOffset,
     weddingStart: start,

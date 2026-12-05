@@ -57,9 +57,8 @@ export function SiteDemo() {
         <div className="fd-viewport">
           <div className="fd-page">
             <div className="fd-hero">
-              <small>¡Nos casamos!</small>
               <b>Agustina y Tomás</b>
-              <i>20 . 03 . 27</i>
+              <i>20 . 03 . 27 — Pilar, Buenos Aires</i>
             </div>
             <div className="fd-std">
               <small>Save the date</small>
