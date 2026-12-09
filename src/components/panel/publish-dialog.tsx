@@ -99,7 +99,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!o) close(); }}>
-      <DialogContent className={`pn-dialog pz${step === 'choose' ? ' is-choose' : step === 'done' ? ' is-done' : ''}`} onInteractOutside={e => { if (step === 'paying') e.preventDefault(); }} onEscapeKeyDown={e => { if (step === 'paying') e.preventDefault(); }}>
+      <DialogContent className={`pn-dialog pz${step === 'choose' ? ' is-choose' : step === 'done' ? ' is-done' : (step === 'review' || step === 'paying') && plan ? ` is-review is-${plan.id}` : ''}`} onInteractOutside={e => { if (step === 'paying') e.preventDefault(); }} onEscapeKeyDown={e => { if (step === 'paying') e.preventDefault(); }}>
         {step === 'choose' && (
           <>
             <header className="pz-head">
@@ -164,11 +164,14 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
         )}
         {(step === 'review' || step === 'paying') && plan && (
           <>
-            <button type="button" className="pz-back" disabled={step === 'paying'} onClick={() => setStep(pub ? 'manage' : 'choose')}><ChevronLeft size={18} aria-hidden="true" /> Planes</button>
-            <header className="pz-head is-review">
+            {/* Confirmar (rediseño 2026-12-09, estilo cajas): volver a los planes arriba; la cabecera verde del plan con el precio;
+                debajo, en una caja blanca, el link, lo que se publica y el botón. */}
+            <button type="button" className="pz-back" disabled={step === 'paying'} onClick={() => setStep(pub ? 'manage' : 'choose')}><ChevronLeft size={16} aria-hidden="true" /> Planes</button>
+            <header className="pz-stage pz-review-stage">
               <DialogTitle className="pz-title">Publicar {plan.name}</DialogTitle>
-              <DialogDescription className="pz-price is-review"><span className="pz-price-n">{formatPriceWithSign(amount).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único · sin vencimiento</span></DialogDescription>
+              <DialogDescription className="pz-price is-review"><span className="pz-price-n">{formatPriceWithSign(amount).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></DialogDescription>
             </header>
+            <div className="pz-review-card">
             <div className="pz-url"><span>Tu link</span><strong>{fullUrl(`${path}${plan.id === 'regalos' ? '/regalos' : ''}`).replace(/^https?:\/\//, '')}</strong></div>
             {summary && summary.blockers.length > 0 && (
               <div className="pz-block" role="group" aria-label="Antes de publicar">
@@ -211,6 +214,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                     : <button type="button" className="pn-btn pz-cta" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={pay}>
                         {step === 'paying' ? <><Loader2 size={18} className="pn-spin" aria-hidden="true" /> Publicando…</> : `Publicar ${plan.name}`}
                       </button>}
+            </div>
             </div>
           </>
         )}

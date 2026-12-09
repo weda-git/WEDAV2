@@ -141,3 +141,48 @@
 .pn-dialog.pz-detail > button.absolute { top: 18px !important; right: 18px !important; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(255 255 255 / .16); color: #fff; opacity: 1; }
 .pn-dialog.pz-detail > button.absolute:hover { background: rgb(255 255 255 / .26); }
 .pz-detail-body { max-height: min(56vh, 460px); }
+
+/* =========================================================================
+   Confirmar el plan (al tocar «Elegir …»), en el mismo estilo de cajas:
+   fondo gris; «‹ Planes» arriba; la cabecera verde del plan con el título y el precio (misma letra del panel, sin Cormorant);
+   debajo, una caja blanca con el link, lo que se publica y el botón.
+   ========================================================================= */
+.pn-dialog.pz.is-review {
+  --pc-card: #fff; --pc-panel: #f5f5f2; --pc-ink: #1d1e1a; --pc-mute: #6e6f68;
+  display: grid; gap: 8px; max-width: 560px !important; padding: 10px !important; border-radius: 26px !important; background: #f1f1ee !important; color: var(--pc-ink);
+}
+.pn-dialog.pz.is-review .pz-back {
+  --type-button-size: 13px; justify-self: start; min-height: 36px; margin: 0; padding: 0 14px 0 10px; border-radius: 999px; background: #fff;
+  font-size: 13px; font-weight: 500; color: var(--pc-ink);
+}
+.pn-dialog.pz.is-review .pz-back:hover:not(:disabled) { background: #ebebe7; }
+.pn-dialog.pz.is-review .pz-back:focus-visible { outline: 2px solid var(--pc-ink); outline-offset: 2px; }
+/* La cruz de cerrar: alineada con «‹ Planes», en un círculo blanco igual. */
+.pn-dialog.pz.is-review > button.absolute { top: 10px !important; right: 10px !important; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; opacity: 1; }
+.pn-dialog.pz.is-review > button.absolute:hover { background: #ebebe7; }
+
+.pn-dialog.pz.is-review .pz-review-stage { display: grid; gap: 0; margin: 0; padding: 22px 22px 20px; border-radius: 20px; background: #767a58; color: #fff; }
+.pn-dialog.pz.is-review.is-invitacion .pz-review-stage { background: #4f5336; }
+.pn-dialog.pz.is-review h2.pz-title.pz-title.pz-title {
+  font-family: inherit !important; font-size: 22px !important; line-height: 28px !important; font-weight: 500 !important; letter-spacing: -.015em !important; color: #fff;
+}
+.pn-dialog.pz.is-review .pz-price.is-review { display: flex; align-items: baseline; gap: 2px 8px; margin: 12px 0 0; }
+.pn-dialog.pz.is-review .pz-price-n { font-size: 30px; font-weight: 500; letter-spacing: -.025em; color: #fff; }
+.pn-dialog.pz.is-review .pz-price-u { font-size: 13px; color: rgb(255 255 255 / .88); }
+
+.pz-review-card { display: grid; gap: 14px; padding: 8px 8px 10px; border-radius: 20px; background: #fff; }
+.pn-dialog.pz.is-review .pz-url { gap: 2px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--pc-panel); }
+.pn-dialog.pz.is-review .pz-url span { font-size: 12px; font-weight: 500; color: var(--pc-mute); }
+.pn-dialog.pz.is-review .pz-url strong { font-size: 15px; font-weight: 500; }
+.pn-dialog.pz.is-review h3.pz-list-title.pz-list-title.pz-list-title { margin: 0 0 -6px; padding: 0 6px; font-size: 13px !important; font-weight: 500 !important; color: var(--pc-mute); }
+.pn-dialog.pz.is-review .pz-feats { gap: 2px 12px; margin: 0; padding: 6px; border-radius: 14px; background: var(--pc-panel); }
+.pn-dialog.pz.is-review .pz-feats li { align-items: center; gap: 10px; min-height: 34px; padding: 0 8px; font-size: 14px; line-height: 20px; }
+.pn-dialog.pz.is-review .pz-feats li svg { flex: none; box-sizing: content-box; width: 10px; height: 10px; margin: 0; padding: 4px; border-radius: 50%; background: var(--weda-primary); color: #fff; stroke-width: 3; }
+.pn-dialog.pz.is-review .pz-more { margin: -4px 0 0; padding: 0 6px; }
+.pn-dialog.pz.is-review .pz-more summary { min-height: 36px; font-size: 13px; text-decoration: none; }
+.pn-dialog.pz.is-review .pz-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pn-dialog.pz.is-review .pz-todo { font-size: 13px; }
+.pn-dialog.pz.is-review .pz-block { margin: 0; border-radius: 14px; }
+.pn-dialog.pz.is-review .pz-pay { gap: 8px; margin: 2px 0 0; }
+.pn-dialog.pz.is-review .pn-btn.pz-cta { --type-button-size: 15px; width: 100%; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.pn-dialog.pz.is-review .pz-pay-note { font-size: 13px; line-height: 18px; color: var(--pc-mute); }
