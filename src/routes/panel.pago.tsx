@@ -13,14 +13,17 @@ import type { PlanId } from '@/lib/weda/types';
    notificación verificada del proveedor. Mientras está pendiente, se vuelve a preguntar unas veces. Pagada, el servidor ya publicó en el mismo momento
    (BR-01, PAY-07): se muestra la página. Si la publicación falló, «Publicar mi sitio» la reintenta con el mismo pago (DP-25). */
 export const Route = createFileRoute('/panel/pago')({
-  validateSearch: (q: Record<string, unknown>): { orden?: string } => (typeof q['orden'] === 'string' ? { orden: q['orden'] } : {}),
+  validateSearch: (q: Record<string, unknown>): { orden?: string; vista?: string } => ({
+    ...(typeof q['orden'] === 'string' ? { orden: q['orden'] } : {}),
+    ...(typeof q['vista'] === 'string' ? { vista: q['vista'] } : {}),
+  }),
   component: PaymentReturn,
 });
 
 const POLL_MS = 3000, POLL_MAX = 20;
 
 function PaymentReturn() {
-  const { orden } = Route.useSearch();
+  const { orden, vista } = Route.useSearch();
   const { user, settled } = useRemote();
   const plans = usePlans();
   const [order, setOrder] = useState<OrderStatus | null>(null);
@@ -60,6 +63,10 @@ function PaymentReturn() {
   const plan = order ? planById(order.planId as PlanId) : null;
   const price = order ? formatPriceWithSign(order.amount).replace(/^ARS /, '') : '';
   // Rediseño 2026-12-09: una sola cosa por pantalla, grande y en el centro; al publicarse, la pantalla de «ya está en línea».
+  // Solo en desarrollo: /panel/pago?vista=publicado|regalos muestra la pantalla de «publicado» sin pagar, para diseñarla.
+  if (import.meta.env.DEV && (vista === 'publicado' || vista === 'regalos')) {
+    return <div className="pn-page pz-page"><h1 className="pn-sr">Tu pago</h1><Published planId={vista === 'regalos' ? 'regalos' : 'invitacion'} paid={vista === 'regalos' ? 120000 : 140000} /></div>;
+  }
   return (
     <div className="pn-page pz-page">
       <h1 className="pn-sr">Tu pago</h1>

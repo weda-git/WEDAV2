@@ -194,3 +194,60 @@
 .pn-dialog.pz.is-review .pz-price-u { color: var(--pc-mute); }
 /* Confirmar: un poco más de aire entre «‹ Planes» / la cruz y la cabecera. */
 .pn-dialog.pz.is-review .pz-back { margin-bottom: 6px; }
+
+/* =========================================================================
+   «¡Felicitaciones!»: la pantalla de publicado (vuelta de Mercado Pago y final del diálogo), en estilo cajas.
+   Arriba el festejo en una caja blanca con la tilde verde; debajo otra caja con el link, compartir y qué sigue; a la derecha, la página.
+   Misma letra del panel (sin Cormorant).
+   ========================================================================= */
+.pz-done { --pc-ink: #1d1e1a; --pc-mute: #6e6f68; --pc-panel: #f5f5f2; gap: 10px; align-items: stretch; color: var(--pc-ink); }
+@media (min-width: 820px) { .pz-done { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 10px; } }
+.pz-done-main { display: grid; gap: 10px; align-content: start; }
+.pz-done-hero { display: grid; justify-items: start; padding: clamp(22px, 3vw, 32px); border-radius: 22px; background: #fff; }
+.pz-done-check {
+  display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; border-radius: 50%; background: var(--weda-primary, #767a58); color: #fff;
+  animation: pz-pop .5s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.pz-done-check svg { stroke-width: 2.6; stroke-dasharray: 30; stroke-dashoffset: 30; animation: pz-draw .4s .25s ease-out forwards; }
+@keyframes pz-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pz-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pz-done-check, .pz-done-check svg { animation: none; stroke-dashoffset: 0; } }
+.pz-done .pz-done-mark { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--pc-mute); }
+:is(.pz, .pz-page) h2.pz-done-title.pz-done-title.pz-done-title {
+  font-family: inherit !important; font-size: clamp(28px, 3.2vw, 40px) !important; line-height: 1.12 !important; font-weight: 500 !important; letter-spacing: -.025em !important; color: var(--pc-ink);
+}
+.pz-done .pz-done-lead { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: var(--pc-mute); }
+
+.pz-done-card { display: grid; gap: 8px; padding: 8px; border-radius: 22px; background: #fff; }
+.pz-done .pz-link { margin: 0; padding: 6px 6px 6px 16px; border-radius: 14px; background: var(--pc-panel); }
+.pz-done .pz-link-url { font-size: 15px; font-weight: 500; }
+.pz-done .pz-link-copy { --type-button-size: 14px; min-height: 40px; border-radius: 10px; font-size: 14px; font-weight: 500; }
+.pz-done .pz-done-actions { margin: 0; gap: 8px; }
+.pz-done .pz-done-actions .pn-btn { --type-button-size: 15px; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 500; letter-spacing: 0; }
+:is(.pz, .pz-page) .pz-done h3.pz-next-title.pz-next-title.pz-next-title { margin: 10px 0 0; padding: 0 10px; font-size: 13px !important; font-weight: 500 !important; color: var(--pc-mute); }
+.pz-done .pz-next { padding: 4px 6px; border-radius: 14px; background: var(--pc-panel); }
+.pz-done .pz-next li + li { border-top-color: #e6e6e0; }
+.pz-done .pz-next a { min-height: 60px; padding: 10px 6px; }
+.pz-done .pz-next strong { font-size: 15px; font-weight: 500; }
+.pz-done .pz-next small { font-size: 13px; color: var(--pc-mute); }
+.pz-done .pz-receipt { margin: 2px 0 0; padding: 0 12px; font-size: 13px; color: var(--pc-mute); }
+.pz-done .pz-done-shot { height: auto; min-height: 420px; border-radius: 22px; background: #fff; }
+@media (max-width: 819px) { .pz-done .pz-done-shot { display: none; } }
+
+/* En la página de vuelta, el fondo gris de las cajas; en el diálogo, igual. */
+.pz-page:has(.pz-done) { max-width: 1080px; }
+.pn-dialog.pz.is-done { padding: 10px !important; border-radius: 26px !important; background: #f1f1ee !important; }
+.pn-dialog.pz.is-done .pz-close { margin-top: 0; }
+/* La página del panel es blanca: el conjunto va sobre su propio fondo gris para que las cajas se lean. */
+.pz-page .pz-done { padding: 10px; border-radius: 28px; background: #f1f1ee; }
+.pz-done .pz-done-lead { max-width: 52ch; }
+.pz-done .pz-done-shot { display: grid; place-items: center; overflow: hidden; }
+@media (max-width: 819px) {
+  .pz-done { grid-template-columns: minmax(0, 1fr); }
+  .pz-done .pz-done-shot { display: none; }
+  .pz-page .pz-done { margin: 0 -6px; padding: 8px; border-radius: 24px; }
+  .pz-done-hero { padding: 22px 20px; }
+  .pz-done .pz-done-actions { grid-template-columns: minmax(0, 1fr); }
+}
+.pz-done-main, .pz-done-card { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.pz-done .pz-link { min-width: 0; }
