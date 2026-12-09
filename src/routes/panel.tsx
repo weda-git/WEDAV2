@@ -10,7 +10,7 @@ import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/componen
 import { coupleLabel, publicPages, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { openPreview, OPEN_PREVIEW, type PreviewRequest } from '@/lib/weda/preview-event';
 import { formatPrice, PLANS } from '@/lib/weda/plans';
-import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemote, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
+import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemote, retrySave, useRemote } from '@/lib/weda/remote';
 import { useAppSelector, useAppState, useHydrated, useStorageFull } from '@/lib/weda/store';
 import { isLive } from '@/lib/weda/payments';
 import { WedaLogo, WedaMark } from '@/components/weda-logo';
@@ -192,9 +192,6 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
 /* Estado del guardado en la cuenta: nunca dice «guardado» sin que el servidor lo haya confirmado. Sin sesión no muestra nada (modo demostración). */
 function SyncBanner() {
   const r = useRemote();
-  if (r.save === 'conflict') return (
-    <p className="pn-banner" role="alert">{errorText('revision_conflict')} Para no pisar esos cambios, dejamos de guardar acá. <button type="button" className="pn-link" onClick={() => { void reloadFromServer(); }}>Recargar lo guardado</button></p>
-  );
   if (r.save === 'error') return (
     <p className="pn-banner" role="alert">No pudimos guardar tus últimos cambios en tu cuenta ({errorText(r.error)}) Siguen en este navegador y vamos a reintentar. <button type="button" className="pn-link" onClick={retrySave}>Reintentar ahora</button></p>
   );

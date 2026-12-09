@@ -5,8 +5,8 @@
 // Reglas (ver docs/backend-readiness.md):
 //  - Sin sesión, todo sigue como antes: borrador solo en este navegador (modo demostración).
 //  - Con sesión, el servidor es la fuente de verdad. Un guardado nunca se da por hecho hasta que el servidor responde 200.
-//  - Concurrencia optimista: cada guardado lleva la revisión que este dispositivo vio; si otro dispositivo guardó antes (409) se frena
-//    el guardado automático y se pide recargar, en vez de pisar datos.
+//  - Concurrencia optimista: cada guardado lleva la revisión que este dispositivo vio. Si otro dispositivo guardó antes (409), esta pestaña toma
+//    lo último de la cuenta y sigue guardando (no pisa lo del otro lado ni frena). Al volver a la pestaña, se trae lo último en silencio.
 //  - Los invitados viajan como operaciones (altas/cambios/bajas), no como lista completa: así no se pierden respuestas del sitio público.
 import type { Currency } from './money';
 import { useSyncExternalStore } from 'react';
@@ -15,7 +15,7 @@ import { normalizePlanId, operates, type Access } from './plans';
 import { getState, replace, reset, subscribeState } from './store';
 import type { AppState, Guest, PlanId, Publication } from './types';
 
-export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'conflict';
+export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 export type RemoteState = {
   /** false hasta que se supo si hay sesión (evita redirigir al onboarding antes de tiempo). */
   settled: boolean;
@@ -87,7 +87,7 @@ let inFlight = false;
 let rerun = false;
 let retry = 0;
 let started: Promise<void> | undefined;
-let frozen = false; // tras un conflicto no se guarda automáticamente
+let frozen = false; // sesión vencida: no se guarda automáticamente
 
 const DEBOUNCE = 800;
 const BACKOFF = [3000, 10_000, 30_000, 60_000];
@@ -236,6 +236,38 @@ function isUnsyncedLocal(local: AppState, w: any, email: string): boolean {
   return localJson !== JSON.stringify(draftOf(w.draft)) && hashOf(localJson) !== meta.hash;
 }
 
+/**
+ * Toma lo último guardado en la cuenta y reemplaza lo de esta pestaña (pedido de la dueña, 2026-12-09: los avisos de «otro dispositivo» frenaban todo).
+ * Se usa al volver a la pestaña (sin cambios pendientes) y cuando un guardado choca con uno hecho en otro lado.
+ */
+function adoptServer(w: any) {
+  const email = remote.user?.email ?? getState().email;
+  replace(mergeFromServer(getState(), w, email));
+  markSynced(w);
+  baselineRef = getState();
+  writeMeta();
+  writeSent(null);
+  frozen = false;
+  set({ save: 'saved', error: null, publication: w.publication, ...(w.access ? { access: w.access as Access } : {}) });
+}
+
+let lastCheck = 0;
+/** Al volver a la pestaña: si en otro lado se guardó algo más nuevo y acá no hay cambios pendientes, se trae en silencio. */
+async function syncOnReturn(): Promise<void> {
+  if (!remote.user || !remote.settled || inFlight || timer !== undefined || remote.save === 'saving' || remote.save === 'error') return;
+  if (Date.now() - lastCheck < 5000) return;
+  lastCheck = Date.now();
+  let w: any;
+  try { w = await api('GET', '/api/wedding'); } catch { return; }
+  if (w.revision === revision || isOwnSave(w)) return;
+  if (inFlight || timer !== undefined || JSON.stringify(draftOf(getState())) !== syncedDraft) return; // se empezó a editar mientras tanto: decide el guardado
+  adoptServer(w);
+}
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void syncOnReturn(); });
+  window.addEventListener('focus', () => { void syncOnReturn(); });
+}
+
 /** Idempotente: la primera pantalla que lo necesite arranca la carga; las demás esperan la misma promesa. */
 export function ensureRemote(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
@@ -289,16 +321,19 @@ async function flush(): Promise<void> {
   } catch (e) {
     if (e instanceof ApiFailure && e.status === 409 && e.code === 'revision_conflict') {
       // Si la revisión nueva del servidor la causó un guardado propio que se cortó (por ejemplo, al recargar), se toma esa revisión y se sigue
-      // guardando. Si la causó otro dispositivo, se congela como siempre y se avisa.
-      const own = await api('GET', '/api/wedding').then(w => (isOwnSave(w) || JSON.stringify(draftOf(w.draft)) === draftJson ? w : null), () => null);
-      if (own) {
-        markSynced(own);
+      // guardando. Si la causó otro dispositivo, se toma lo último de la cuenta y se sigue, con un aviso chico (sin frenar el guardado).
+      const w = await api('GET', '/api/wedding').catch(() => null);
+      if (w && (isOwnSave(w) || JSON.stringify(draftOf(w.draft)) === draftJson)) {
+        markSynced(w);
         writeMeta();
         rerun = true;
         set({ save: 'saved', error: null });
+      } else if (w) {
+        adoptServer(w);
+        set({ notice: 'Actualizamos con los cambios hechos en otro dispositivo.' });
       } else {
-        frozen = true;
-        set({ save: 'conflict', error: 'revision_conflict' });
+        set({ save: 'error', error: 'network' });
+        scheduleSave(BACKOFF[0]!);
       }
     } else if (e instanceof ApiFailure && e.status === 401) {
       frozen = true;
@@ -318,17 +353,7 @@ async function flush(): Promise<void> {
 export function retrySave() { retry = 0; scheduleSave(0); }
 
 /** Hay cambios sin confirmar por el servidor (para avisar antes de cerrar la pestaña). */
-export const hasUnsaved = () => !!remote.user && (remote.save === 'saving' || remote.save === 'error' || remote.save === 'conflict' || timer !== undefined);
-
-/** Descarta lo local y vuelve a cargar lo del servidor (después de un conflicto). El borrador local queda en una copia aparte. */
-export async function reloadFromServer(): Promise<void> {
-  const local = getState();
-  try { window.localStorage.setItem(BACKUP_KEY, JSON.stringify(local)); } catch { /* ver nota arriba */ }
-  frozen = false;
-  set({ save: 'idle', error: null, settled: false });
-  await attach(remote.user?.email ?? local.email);
-  set({ notice: 'Recargamos lo último guardado en tu cuenta. Tus cambios sin guardar quedaron en una copia aparte.' });
-}
+export const hasUnsaved = () => !!remote.user && (remote.save === 'saving' || remote.save === 'error' || timer !== undefined);
 
 /** Después de un pago: el servidor ya publicó (BR-01, PAY-07). Trae publicación, acceso y URL sin tocar el borrador. */
 export async function refreshPublication(): Promise<{ published: boolean }> {
@@ -396,15 +421,6 @@ export async function logout(): Promise<void> {
   set({ settled: true, user: null, save: 'idle', error: null, notice: null, publication: null, payments: null, payout: null, payoutUsd: null, pendingPayout: null });
 }
 
-/**
- * Publicar y pagar no se frenan porque el casamiento esté abierto en otra pestaña o dispositivo (pedido de la dueña, 2026-12-09): si el guardado
- * quedó en conflicto, se toma lo último guardado en la cuenta (lo de esta pestaña queda en la copia aparte de `reloadFromServer`) y se sigue.
- */
-async function adoptOnConflict(): Promise<void> {
-  if (remote.save !== 'conflict') return;
-  try { await reloadFromServer(); } catch { /* si no se pudo recargar, el llamador ve el conflicto y lo informa */ }
-}
-
 /** Publica de verdad en el servidor lo último guardado. Primero se asegura de que el servidor tenga el borrador actual. */
 export async function publishRemote(): Promise<{ ok: true; slug: string } | { ok: false; code: string }> {
   if (!remote.user) return { ok: false, code: 'no_session' };
@@ -412,8 +428,7 @@ export async function publishRemote(): Promise<{ ok: true; slug: string } | { ok
     if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
     while (inFlight) await new Promise(r => setTimeout(r, 50));
     await flush();
-    await adoptOnConflict();
-    if (remote.save === 'error' || remote.save === 'conflict') return { ok: false, code: remote.error ?? 'save_failed' };
+    if (remote.save === 'error') return { ok: false, code: remote.error ?? 'save_failed' };
     const r = await api<{ slug: string; planId: string; version: number; access?: Access }>('POST', '/api/wedding/publish');
     replace(adoptPublication({ ...getState(), slug: r.slug }, { status: 'live', planId: r.planId, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString() }));
     baselineRef = getState();
@@ -446,6 +461,10 @@ export async function changePayout(data: PayoutData, currentPassword: string, cu
     return { ok: true };
   } catch (e) {
     if (e instanceof ApiFailure && e.status === 401) return { ok: false, code: 'session_expired' };
+    // Cambiaron en otro dispositivo: se traen los datos vigentes para que la persona los revise y vuelva a guardar (sin recargar la página).
+    if (e instanceof ApiFailure && e.code === 'payout_changed') {
+      try { const w = await api('GET', '/api/wedding'); replace(adoptPayout(getState(), w.payout as Payout, (w.payoutUsd as Payout | undefined) ?? null)); } catch { /* queda el mensaje */ }
+    }
     return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' };
   }
 }
@@ -471,7 +490,6 @@ export const ERROR_TEXT: Record<string, string> = {
   weak_password: 'Usá 8 o más caracteres, con mayúsculas, minúsculas y un número.',
   too_many_attempts: 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
   session_expired: 'Tu sesión venció. Ingresá de nuevo para seguir guardando.',
-  revision_conflict: 'Este casamiento se modificó desde otro dispositivo.',
   payment_required: 'Falta el pago del plan para publicar.',
   payments_not_configured: 'El cobro todavía no está disponible.',
   already_paid: 'Ese plan ya está pagado.',
@@ -488,7 +506,7 @@ export const ERROR_TEXT: Record<string, string> = {
   invalid_cbu: 'El CBU tiene 22 números.',
   invalid_bank: 'El nombre del banco es demasiado largo.',
   invalid_holder: 'El nombre del titular es demasiado largo.',
-  payout_changed: 'Tus datos de cobro cambiaron desde otro dispositivo. Recargá la página para ver los vigentes.',
+  payout_changed: 'Tus datos de cobro se actualizaron desde otro dispositivo. Revisalos y, si hace falta, guardá de nuevo.',
   payout_unchanged: 'Son los mismos datos que ya tenías.',
   invalid_currency: 'Esa moneda no está disponible en esta lista.',
   too_many_changes: 'Ya cambiaste tus datos de cobro 3 veces hoy. Por seguridad, probá de nuevo mañana.',
@@ -509,7 +527,6 @@ export async function refreshPayments(): Promise<void> {
 export async function startCheckout(planId: string): Promise<{ ok: true; orderId: string; url: string } | { ok: false; code: string }> {
   try {
     await flush();
-    await adoptOnConflict();
     const r = await api<{ id: string; checkoutUrl: string }>('POST', '/api/checkout', { planId });
     return { ok: true, orderId: r.id, url: r.checkoutUrl };
   } catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }
