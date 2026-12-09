@@ -64,7 +64,11 @@ async function mp<T>(cfg: ServerConfig, method: 'GET' | 'POST', path: string, bo
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(MP_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`mercadopago_${res.status}`);
+  if (!res.ok) {
+    // El motivo que da Mercado Pago (sin datos del pago ni del token) para poder diagnosticar desde los registros.
+    const why = await res.json().then((b: { message?: unknown; error?: unknown }) => [b.error, b.message].filter(x => typeof x === 'string').join(': ').slice(0, 200), () => '');
+    throw new Error(`mercadopago_${res.status}${why ? ` (${why})` : ''}`);
+  }
   return (await res.json()) as T;
 }
 
