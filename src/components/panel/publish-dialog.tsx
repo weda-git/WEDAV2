@@ -142,7 +142,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
               const d = planById(detail);
               if (!d) return null;
               const dBase = d.inherits ? planById(d.inherits) : undefined;
-              const dDrafts = draftsFor(state, d.id);
               const dLocked = paidPlan !== null && paidPlan !== d.id;
               return (
                 <Dialog open onOpenChange={o => { if (!o) setDetail(null); }}>
@@ -155,7 +154,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                     <div className="pz-detail-body">
                       {dBase && <p className="pz-detail-base"><Check size={14} aria-hidden="true" />Todo lo de {dBase.name}</p>}
                       <ul className="pz-detail-list">{d.items.map(it => <li key={it}><Check size={14} aria-hidden="true" /><span>{it}</span></li>)}</ul>
-                      {dDrafts.length > 0 && <p className="pz-note">No se publica: {dDrafts.map(x => x.label.toLowerCase()).join(', ')}. Lo que cargaste queda guardado como borrador.</p>}
                     </div>
                     {!dLocked && <button type="button" className="pn-btn pz-cta" onClick={() => { setDetail(null); choose(d.id); }}>{paidPlan === d.id ? `Publicar ${d.name}` : `Elegir ${d.name}`}</button>}
                   </DialogContent>
