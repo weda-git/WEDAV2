@@ -65,3 +65,29 @@
 .pn-dialog.pz.is-choose .pz-plan-actions > .pz-note { grid-column: 1 / -1; margin: 0; }
 
 .pn-dialog.pz.is-choose .pz-foot { margin: 10px 0 0; padding: 0 10px 4px; font-size: 13px; line-height: 18px; color: var(--pc-mute); }
+
+/* ---------- Pedido de la dueña (2026-12-09): solo lo que trae cada plan y el precio ----------
+   «Todo lo de Regalos, y además» pasa a la cabecera; debajo, los dos planes comparten las mismas filas
+   (lista, «Ver todo lo que incluye», botón), así quedan a la misma altura. */
+.pn-dialog.pz.is-choose .pz-head { padding-top: 16px; padding-bottom: 16px; }
+.pn-dialog.pz.is-choose .pz-stage { align-content: end; }
+.pn-dialog.pz.is-choose .pz-stage .pz-base { margin: 10px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: #565a45; }
+.pn-dialog.pz.is-choose .pz-stage .pz-base + .pz-price { margin-top: 6px; }
+@media (min-width: 760px) {
+  .pn-dialog.pz.is-choose .pz-plans { grid-template-rows: auto auto auto auto; row-gap: 0; }
+  .pn-dialog.pz.is-choose .pz-plan { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 0; }
+  .pn-dialog.pz.is-choose .pz-plan-body { display: contents; }
+  .pn-dialog.pz.is-choose .pz-plan > .pz-stage { margin-bottom: 8px; }
+  .pn-dialog.pz.is-choose .pz-plan-body > * { margin-left: 14px; margin-right: 14px; }
+  .pn-dialog.pz.is-choose .pz-plan-body > .pz-feats { margin-top: 4px; }
+  .pn-dialog.pz.is-choose .pz-plan-body > .pz-plan-actions { padding: 8px 0 6px; }
+}
+
+/* Los dos verdes, más cercanos: se nota cuál es el más completo, sin que parezcan de dos marcas distintas. */
+.pn-dialog.pz.is-choose .pz-plan.is-regalos .pz-stage { background: #e7eadb; color: var(--pc-ink); }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage { background: #ccd1b3; color: var(--pc-ink); }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage h3.pz-plan-name.pz-plan-name,
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-n { color: var(--pc-ink); }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-plan-what,
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-u,
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-base { color: #4c5038; }

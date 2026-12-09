@@ -95,7 +95,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
           <>
             <header className="pz-head">
               <DialogTitle className="pz-title">¿Cómo querés publicar?</DialogTitle>
-              <DialogDescription className="pz-sub">Pagás una sola vez y tu página queda en línea, sin vencimiento. Cambiar de opción acá no borra nada de lo que armaste.</DialogDescription>
+              <DialogDescription className="pn-sr">Pagás una sola vez y tu página queda en línea, sin vencimiento. Cambiar de opción acá no borra nada de lo que armaste.</DialogDescription>
             </header>
             {/* Rediseño 2026-12-09: cada plan se muestra con la página de la pareja tal como quedaría, el precio grande y lo que incluye. */}
             <div className="pz-plans">
@@ -111,10 +111,10 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                     <div className="pz-stage">
                       <h3 id={`pz-${p.id}`} className="pz-plan-name">{p.name}</h3>
                       <p className="pz-plan-what">{p.product}</p>
+                      {base && <p className="pz-base">Todo lo de {base.name}, y además:</p>}
                       <p className="pz-price"><span className="pz-price-n">{formatPriceWithSign(p.price).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></p>
                     </div>
                     <div className="pz-plan-body">
-                      {base && <p className="pz-base">Todo lo de {base.name}, y además:</p>}
                       <ul className="pz-feats">
                         {p.highlights.map(h => <li key={h.label}><Check size={16} aria-hidden="true" /><span>{h.label}</span></li>)}
                       </ul>
@@ -134,7 +134,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 );
               })}
             </div>
-            <p className="pz-foot">Después de publicar podés seguir editando todo. Si te arrepentís, tenés 10 días para pedir la devolución. <Link to="/arrepentimiento" target="_blank" className="pn-link">Cómo funciona</Link></p>
           </>
         )}
         {(step === 'review' || step === 'paying') && plan && (
