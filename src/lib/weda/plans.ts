@@ -66,7 +66,7 @@ export const PLANS: Plan[] = [
     id: 'invitacion', name: 'Celebración', tagline: 'Tu invitación digital, las confirmaciones y la organización de tus invitados, junto con la lista de regalos.',
     product: 'Sitio completo, invitación y gestión',
     highlights: [
-      { icon: 'globe', label: 'Sitio con tu invitación' },
+      { icon: 'globe', label: 'Sitio de tu casamiento' },
       { icon: 'check', label: 'Confirmación de asistencia' },
       { icon: 'users', label: 'Invitados y mesas' },
       { icon: 'music', label: 'Música, fotos y mensaje final' },

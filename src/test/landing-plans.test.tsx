@@ -56,7 +56,7 @@ describe('Planes en la landing', () => {
     PLANS[0]!.highlights.forEach(h => expect(basico!.getByText(h.label)).toBeTruthy());
     PLANS[1]!.highlights.forEach(h => expect(celebracion!.getByText(h.label)).toBeTruthy());
     expect(celebracion!.getByText('Todo lo de Regalos')).toBeTruthy();
-    for (const t of ['Sitio con tu invitación', 'Confirmación de asistencia', 'Invitados y mesas', 'Música, fotos y mensaje final']) expect(celebracion!.getByText(t)).toBeTruthy();
+    for (const t of ['Sitio de tu casamiento', 'Confirmación de asistencia', 'Invitados y mesas', 'Música, fotos y mensaje final']) expect(celebracion!.getByText(t)).toBeTruthy();
   });
 
   it('destaca el pago único sin renovaciones (BR-65), sin hablar de suscripción ni de vencimiento', async () => {

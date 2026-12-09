@@ -24,9 +24,8 @@ type Step = 'choose' | 'review' | 'paying' | 'done' | 'manage';
 
 /** Lo que se muestra de cada plan al elegir: cuatro tildes en los dos (decisión de la dueña, 2026-12-09).
  *  El plan que incluye a otro arranca por lo principal de ese otro («Lista de regalos») y suma sus tres primeros. */
-const DIALOG_LABEL: Record<string, string> = { 'Sitio con tu invitación': 'Sitio de tu casamiento' };
 function chooseHighlights(p: Plan, base?: Plan): string[] {
-  const own = p.highlights.map(h => DIALOG_LABEL[h.label] ?? h.label);
+  const own = p.highlights.map(h => h.label);
   const first = base?.highlights[0]?.label;
   return first ? [first, ...own.slice(0, 3)] : own;
 }
