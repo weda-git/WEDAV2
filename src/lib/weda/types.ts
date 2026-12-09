@@ -82,13 +82,25 @@ export type SiteEvent = {
   note: string;
   /** Enlace propio a Google Maps; si está vacío se genera uno a partir de la dirección. */
   mapsUrl: string;
+  /** Coordenadas del lugar elegido con el buscador (SITE-08). Los eventos guardados antes no las tienen: el mapa los ubica por la dirección. */
+  lat?: number | undefined;
+  lng?: number | undefined;
 };
 
 export type SitePhoto = { id: string; src: string; alt: string };
 
 /** Secciones de la invitación que la pareja puede reordenar (la portada va siempre primero).
  *  `fecha` es «Save the date»: la fecha con su cuenta regresiva (solo se muestra si hay fecha). `mensaje` es el mensaje final (por defecto, al cierre). */
-export type BlockId = 'fecha' | 'eventos' | 'regalos' | 'rsvp' | 'dress' | 'texto' | 'fotos' | 'musica' | 'mensaje';
+export type BlockId = 'fecha' | 'eventos' | 'cronograma' | 'regalos' | 'rsvp' | 'dress' | 'texto' | 'fotos' | 'musica' | 'guia' | 'faq' | 'mensaje';
+
+/** SITE-10 · Una fila del cronograma del día: «19:00 · Ceremonia». */
+export type ScheduleItem = { time: string; label: string };
+/** SITE-10 · Un alojamiento de la guía: nombre, zona o distancia, un texto corto, su enlace (solo https) y un código de descuento opcional. */
+export type GuideStay = { name: string; area: string; note: string; url: string; code: string };
+/** SITE-10 · Una recomendación de la guía (dónde comer, qué visitar…). */
+export type GuideTip = { title: string; note: string; url: string };
+/** SITE-10 · Una pregunta frecuente con su respuesta. */
+export type FaqItem = { q: string; a: string };
 
 /** Un círculo de color del dress code: el color y un nombre opcional. */
 export type Swatch = { name: string; color: string };
@@ -100,6 +112,8 @@ export type SiteConfig = {
   events: SiteEvent[];
   /** «Save the date» en la invitación (opcional; viene prendido). */
   saveDate: boolean;
+  /** Mensaje corto de la pareja debajo de la fecha, en «Save the date» (opcional; vacío no se muestra). */
+  saveDateText: string;
   countdown: boolean;
   rsvp: { enabled: boolean; /** AAAA-MM-DD o vacío */ deadline: string; menus: boolean };
   /** `showColors`: si se muestran los círculos de colores sugeridos; `colors`: cuáles (cada color y su nombre los elige la pareja). */
@@ -112,6 +126,12 @@ export type SiteConfig = {
   /** `spotify`: link de la playlist de Spotify (se muestra con el reproductor de Spotify). `tracks`: lista cargada a mano (versión anterior). */
   playlist: { enabled: boolean; name: string; spotify: string; tracks: { title: string; artist: string }[] };
   message: { enabled: boolean; title: string; text: string };
+  /** SITE-10 · Cronograma del día (hasta 8 filas). */
+  schedule: { enabled: boolean; items: ScheduleItem[] };
+  /** SITE-10 · Guía para invitados: alojamiento y recomendaciones; cada parte se abre en una ventana. */
+  guide: { enabled: boolean; stays: GuideStay[]; tips: GuideTip[] };
+  /** SITE-10 · Preguntas frecuentes (hasta 10). */
+  faq: { enabled: boolean; items: FaqItem[] };
 };
 
 /** Un pago SIMULADO (no hay cobro real): publicar un plan, o pagar la diferencia al mejorar de plan. */

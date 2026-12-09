@@ -6,12 +6,15 @@ import { ApiError } from './errors';
 
 export type PublicLookup =
   | { status: 'live'; site: SiteData }
+  | { status: 'locked'; names: string }
   | { status: 'unpublished' }
   | { status: 'missing' };
 
-export async function lookupPublicSite(slug: string): Promise<PublicLookup> {
+/** `access` es la cookie de entrada del invitado (SITE-09). Si el sitio tiene contraseña y no hay entrada vigente, solo vuelven los nombres. */
+export async function lookupPublicSite(slug: string, access?: string): Promise<PublicLookup> {
   try {
-    const r = await (await getService(loadConfig())).getPublicSite(slug);
+    const r = await (await getService(loadConfig())).getPublicSite(slug, access);
+    if ('locked' in r) return { status: 'locked', names: r.names };
     return { status: 'live', site: r.site };
   } catch (e) {
     // Lo publicado no vence (BR-65): un 410 solo puede ser una página que la pareja dio de baja.

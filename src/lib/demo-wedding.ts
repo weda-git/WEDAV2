@@ -22,6 +22,9 @@ export type WeddingEvent = {
   address: string;
   note: string;
   maps: string;
+  /** Coordenadas para el mapa de la invitación (SITE-08); sin ellas el mapa ubica el lugar por la dirección. */
+  lat?: number | undefined;
+  lng?: number | undefined;
 };
 
 const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -29,9 +32,8 @@ const address = 'Camino Real 450, Pilar, Buenos Aires';
 const church = 'Del Carmen 545, Pilar, Buenos Aires';
 
 export const events: WeddingEvent[] = [
-  { key: 'ceremonia', label: 'Ceremonia', time: '17:00 hs', name: 'Parroquia Nuestra Señora del Carmen', address: church, note: 'Pedimos llegar con 20 minutos de anticipación.', maps: maps('Parroquia Nuestra Señora del Carmen, ' + church) },
-  { key: 'recepcion', label: 'Recepción', time: '18:30 hs', name: 'Galería del Casco de La Margarita', address, note: 'Brindis, música en vivo y mesa de quesos mientras cae el sol.', maps: maps(address) },
-  { key: 'fiesta', label: 'Fiesta', time: '20:30 hs', name: 'Salón del Casco de La Margarita', address, note: 'Cena, baile y desayuno de despedida. El cierre es a las 4 de la mañana.', maps: maps(address) },
+  { key: 'ceremonia', label: 'Ceremonia', time: '17:00 hs', name: 'Parroquia Nuestra Señora del Carmen', address: church, note: 'Pedimos llegar con 20 minutos de anticipación.', maps: maps('Parroquia Nuestra Señora del Carmen, ' + church), lat: -34.4589, lng: -58.9137 },
+  { key: 'fiesta', label: 'Fiesta', time: '20:30 hs', name: 'Salón del Casco de La Margarita', address, note: 'Cena, baile y desayuno de despedida. El cierre es a las 4 de la mañana.', maps: maps(address), lat: -34.4296, lng: -58.8722 },
 ];
 
 /** Fecha del evento (hora de Argentina, UTC-3). */
@@ -50,15 +52,11 @@ export const calendar = {
   location: `Parroquia Nuestra Señora del Carmen, ${church}`,
 };
 
-export const dressCode = {
-  title: 'Elegante sport',
-  text: 'Elegante sport. Les pedimos evitar el blanco y el marfil.',
-  palette: [
-    { name: 'Arena', color: '#d9cdb8' },
-    { name: 'Oliva', color: '#b6b46e' },
-    { name: 'Pizarra', color: '#707d87' },
-    { name: 'Bosque', color: '#2b4045' },
-  ],
+/** Dress code del ejemplo: solo «Elegante», sin texto ni colores (pedido de la dueña, 2026-12-07). */
+export const dressCode: { title: string; text: string; palette: { name: string; color: string }[] } = {
+  title: 'Elegante',
+  text: '',
+  palette: [],
 };
 
 export const social = { hashtag: '#AgustinaYTomas2027', handle: '@agustinaytomas.casamiento' };
@@ -77,16 +75,10 @@ export const gallery = [
   { src: '/pareja-portada.jpg?v=3', alt: 'Agustina y Tomás abrazados frente al mar', pos: 'center 30%' },
 ];
 
+/** Playlist del ejemplo: una lista pública de Spotify, para mostrar el reproductor real (la pareja pega el suyo en el panel). */
 export const playlist = {
   name: 'Nuestra fiesta · Agustina & Tomás',
-  tracks: [
-    { title: 'La Bachata', artist: 'Manuel Turizo' },
-    { title: 'Chandelier', artist: 'Sia' },
-    { title: 'Mi Gente', artist: 'J Balvin, Willy William' },
-    { title: 'Gimme! Gimme! Gimme!', artist: 'ABBA' },
-    { title: 'Zapatillas', artist: 'El Canto del Loco' },
-    { title: 'Tusa', artist: 'Karol G, Nicki Minaj' },
-  ],
+  spotify: 'https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE',
 };
 
 export const menus = [

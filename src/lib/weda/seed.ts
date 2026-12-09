@@ -72,10 +72,11 @@ export function seedState(): AppState {
       coverText: '¡Nos casamos!',
       events: [
         { key: 'ceremonia', icon: 'rings', enabled: true, title: 'Ceremonia', name: 'Parroquia San Isidro Labrador', address: 'Libertador 16300, San Isidro, Buenos Aires', time: '17:00', note: 'Pedimos llegar con 20 minutos de anticipación.', mapsUrl: '' },
-        { key: 'recepcion', icon: 'clink', enabled: true, title: 'Recepción', name: 'Jardín de los Olivos', address: 'Camino Real 450, Pilar, Buenos Aires', time: '18:30', note: 'Brindis y música en vivo mientras cae el sol.', mapsUrl: '' },
+        { key: 'recepcion', icon: 'clink', enabled: false, title: 'Recepción', name: 'Jardín de los Olivos', address: 'Camino Real 450, Pilar, Buenos Aires', time: '18:30', note: 'Brindis y música en vivo mientras cae el sol.', mapsUrl: '' },
         { key: 'fiesta', icon: 'hall', enabled: true, title: 'Fiesta', name: 'Salón Los Álamos', address: 'Camino Real 450, Pilar, Buenos Aires', time: '20:30', note: 'Cena y baile hasta la madrugada.', mapsUrl: '' },
       ],
       saveDate: true,
+      saveDateText: '',
       countdown: true,
       rsvp: { enabled: true, deadline: '2027-03-17', menus: true },
       dressCode: { enabled: true, title: 'Elegante sport', text: 'Elegante sport. Les pedimos evitar el blanco y el marfil.', showColors: true, colors: defaultColors() },
@@ -83,10 +84,13 @@ export function seedState(): AppState {
       note: { enabled: false, title: '', text: '' },
       gallery: { enabled: true, photos: SEED_SITE_PHOTOS, hashtag: '#TomasYMartina2027', handle: '@tomasymartina' },
       playlist: {
-        enabled: true, name: 'Nuestra fiesta · Tomás & Martina', spotify: '',
-        tracks: [{ title: 'La Bachata', artist: 'Manuel Turizo' }, { title: 'Mi Gente', artist: 'J Balvin, Willy William' }, { title: 'Zapatillas', artist: 'El Canto del Loco' }],
+        enabled: true, name: 'Nuestra fiesta · Tomás & Martina', spotify: 'https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE',
+        tracks: [],
       },
       message: { enabled: true, title: 'Que vengas ya es un regalo.', text: '' },
+      schedule: { enabled: false, items: [] },
+      guide: { enabled: false, stays: [], tips: [] },
+      faq: { enabled: false, items: [] },
     },
   };
 }

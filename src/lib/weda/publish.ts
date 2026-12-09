@@ -1,6 +1,6 @@
 // Resumen de publicación: qué se publicaría con cada plan y qué queda como borrador. Función pura sobre el AppState y la matriz de planes.
 // La publicación y el pago NO están conectados (no hay servidor): esto solo informa, no publica ni cobra nada.
-import { sectionGaps } from './journey';
+import { eventComplete, sectionGaps } from './journey';
 import { hasEventDetails, publicPages, spotifyEmbed } from './logic';
 import { publishes, planFor, type Feature } from './plans';
 import { listMode } from './money';
@@ -24,7 +24,7 @@ const PUBLIC: { feature: Feature; label: string; content: (s: AppState) => strin
   { feature: 'rsvp', label: 'Confirmación de asistencia', content: s => (s.site.rsvp.enabled ? 'formulario para tus invitados' : null) },
   { feature: 'gallery', label: 'Galería de fotos', content: s => (s.site.gallery.enabled && s.site.gallery.photos.length ? `${s.site.gallery.photos.length} fotos` : null) },
   { feature: 'message', label: 'Mensaje final', content: s => (s.site.message.enabled ? 'mensaje de cierre' : null) },
-  { feature: 'playlist', label: 'Playlist de Spotify', content: s => (!s.site.playlist.enabled ? null : spotifyEmbed(s.site.playlist.spotify) ? 'playlist de Spotify' : s.site.playlist.tracks.length ? `${s.site.playlist.tracks.length} temas` : null) },
+  { feature: 'playlist', label: 'Playlist de Spotify', content: s => (s.site.playlist.enabled && spotifyEmbed(s.site.playlist.spotify) ? 'playlist de Spotify' : null) },
 ];
 
 export function publishSummary(s: AppState, planId: PlanId): PublishSummary {
@@ -37,17 +37,19 @@ export function publishSummary(s: AppState, planId: PlanId): PublishSummary {
   }
   const warnings: string[] = [];
   if (publishes(planId, 'gifts') && s.gifts.items.length > 0 && !hasPayout(s)) warnings.push('Falta configurar cómo vas a recibir los regalos: sin eso no se pueden activar los regalos reales.');
-  if (publishes(planId, 'site') && !s.date) warnings.push('Todavía no definiste la fecha: la portada va a decir «Fecha a confirmar».');
   const todo: PublishTodo[] = [];
   const blockers: PublishTodo[] = [];
-  if (publishes(planId, 'gifts') && s.gifts.items.length === 0) todo.push({ text: 'Elegí al menos un regalo para tu lista.', to: '/panel/regalos', cta: 'Elegir regalos' });
+  // Los tres pasos van en orden (decisión de la dueña, 2026-12-07): para pagar y publicar, con cualquier plan, hacen falta la lista de regalos
+  // (al menos un regalo y su cuenta) y lo mínimo del sitio (fecha y un lugar).
+  if (s.gifts.items.length === 0) blockers.push({ text: 'Elegí al menos un regalo para tu lista.', to: '/panel/regalos', cta: 'Elegir regalos' });
   // GIFT-10 v2 (D7): hace falta la cuenta de cada moneda que muestra la lista. Desde el 2026-11-29 es obligatoria para publicar (pedido de la dueña).
-  if (publishes(planId, 'gifts') && s.gifts.items.length > 0) {
+  if (s.gifts.items.length > 0) {
     const mode = listMode(s.gifts);
     if (mode !== 'USD' && s.gifts.alias.trim() === '') blockers.push({ text: mode === 'both' ? 'Configurá tu cuenta en pesos (alias).' : 'Configurá cómo vas a recibir los regalos (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
     if (mode !== 'ARS' && !s.gifts.usd?.alias.trim()) blockers.push({ text: 'Configurá tu cuenta en dólares (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
   }
-  if (publishes(planId, 'site') && !s.date) todo.push({ text: 'Definí la fecha del casamiento.', to: '/panel', cta: 'Definir la fecha', search: { editar: 'datos' } });
+  if (!s.date) blockers.push({ text: 'Definí la fecha del casamiento.', to: '/panel', cta: 'Definir la fecha', search: { editar: 'datos' } });
+  if (!s.site.events.some(eventComplete)) blockers.push({ text: 'Cargá el lugar de la ceremonia o la fiesta.', to: '/panel/sitio', cta: 'Cargar el lugar' });
   if (publishes(planId, 'site')) for (const g of sectionGaps(s)) todo.push({ text: `Completá «${g.label}»: está activada pero le faltan datos.`, to: '/panel/sitio', cta: 'Completar' });
   return { items, todo, blockers, published: items.filter(i => i.state === 'published'), drafts: items.filter(i => i.state === 'draft'), empty: items.filter(i => i.state === 'empty'), warnings };
 }

@@ -255,7 +255,7 @@ export class Admin {
 
 /** Rutas que nunca se usan «entrando como» una pareja (D5, CA-9): cobro, clave, sesiones, pagos. */
 export const blockedWhileImpersonating = (a: string | undefined, b: string | undefined, c: string | undefined, method: string): boolean =>
-  (a === 'wedding' && b === 'payout') ||
+  (a === 'wedding' && (b === 'payout' || b === 'site-password')) ||
   (a === 'auth' && (b === 'password' || (b === 'sessions' && c === 'close-others'))) ||
   (a === 'orders' && method !== 'GET') ||
   a === 'checkout' || a === 'test-payments';

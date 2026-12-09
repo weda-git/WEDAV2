@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowDown, Type, ArrowUp, CalendarClock, CalendarHeart, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Type, ArrowUp, CircleHelp, Clock3, Luggage, CalendarClock, CalendarHeart, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
 import { EVENT_ICONS, eventIcon } from '@/components/event-icons';
 import { PlaceSearch } from '@/components/panel/place-search';
+import { SitePasswordCard } from '@/components/panel/site-password';
+import { FaqEditor, GuideEditor, ScheduleEditor } from '@/components/panel/guest-info-editors';
 import { useKeyboardState } from '@/components/panel/live-card';
 import { Field, useToast } from '@/components/panel/ui';
 import { placesEnabled } from '@/lib/weda/google-places';
 import { readImage } from '@/lib/weda/images';
-import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, defaultColors, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TITLE, defaultColors, faqRows, guideHasContent, scheduleRows, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
 import { eventBlank, eventComplete } from '@/lib/weda/journey';
 import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -30,12 +32,12 @@ const tagFor = (f: Feature): string | undefined => {
 const patchSite = (fn: (s: SiteConfig) => SiteConfig) => update(x => ({ ...x, site: fn(x.site) }));
 
 /** Secciones del editor. «Eventos» agrupa los momentos del día (ceremonia, recepción…): cada uno se prende y edita por separado. */
-type SectionId = 'portada' | 'fecha' | 'eventos' | 'regalos' | 'rsvp' | 'dress' | 'texto' | 'fotos' | 'mensaje' | 'musica';
+type SectionId = 'portada' | 'fecha' | 'eventos' | 'cronograma' | 'regalos' | 'rsvp' | 'dress' | 'texto' | 'fotos' | 'mensaje' | 'musica' | 'guia' | 'faq';
 type Tone = 'ok' | 'todo' | 'off';
 type Sec = { id: SectionId; label: string; title: string; status: string; tone: Tone };
-const ICON: Record<SectionId, LucideIcon> = { portada: ImageIcon, fecha: CalendarClock, eventos: CalendarDays, regalos: GiftIcon, rsvp: UserCheck, dress: Shirt, texto: Type, fotos: Images, mensaje: MessageSquareText, musica: Music };
+const ICON: Record<SectionId, LucideIcon> = { portada: ImageIcon, fecha: CalendarClock, eventos: CalendarDays, regalos: GiftIcon, rsvp: UserCheck, dress: Shirt, texto: Type, fotos: Images, mensaje: MessageSquareText, musica: Music, cronograma: Clock3, guia: Luggage, faq: CircleHelp };
 /** Dónde está cada sección en la página pública (para llevar la vista previa hasta ahí). */
-const ANCHOR: Record<SectionId, string> = { portada: '', fecha: 'save-the-date', eventos: 'dia', regalos: 'regalos', rsvp: 'confirmar', dress: 'dresscode', texto: 'texto', fotos: 'fotos', mensaje: 'iv-close-title', musica: 'musica' };
+const ANCHOR: Record<SectionId, string> = { portada: '', fecha: 'save-the-date', eventos: 'dia', regalos: 'regalos', rsvp: 'confirmar', dress: 'dresscode', texto: 'texto', fotos: 'fotos', mensaje: 'iv-close-title', musica: 'musica', cronograma: 'cronograma', guia: 'guia', faq: 'preguntas' };
 /** Estado de la sección con forma además de color: tilde = lista, aviso = falta algo, ojo tachado = oculta o fuera del plan. */
 const STATUS_ICON: Record<Tone, LucideIcon> = { ok: Check, todo: CircleAlert, off: EyeOff };
 /** Para qué sirve cada sección, en una línea (se muestra en «Para agregar»). */
@@ -51,9 +53,12 @@ const PURPOSE: Record<SectionId, string> = {
   fotos: 'Hasta 6 fotos de ustedes, con hashtag e Instagram.',
   musica: 'Tu playlist de Spotify, para escuchar antes de la fiesta.',
   mensaje: 'Unas palabras de cierre al final del sitio.',
+  cronograma: 'Los momentos del día, hora por hora.',
+  guia: 'Alojamiento y recomendaciones.',
+  faq: 'Respuestas a lo que más te van a preguntar.',
 };
 /** Las secciones que se pueden reordenar y su id en el orden guardado. */
-const BLOCK_SECTION: Record<BlockId, SectionId> = { fecha: 'fecha', eventos: 'eventos', regalos: 'regalos', rsvp: 'rsvp', dress: 'dress', texto: 'texto', fotos: 'fotos', musica: 'musica', mensaje: 'mensaje' };
+const BLOCK_SECTION: Record<BlockId, SectionId> = { fecha: 'fecha', eventos: 'eventos', regalos: 'regalos', rsvp: 'rsvp', dress: 'dress', texto: 'texto', fotos: 'fotos', musica: 'musica', mensaje: 'mensaje', cronograma: 'cronograma', guia: 'guia', faq: 'faq' };
 const photoWord = (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'}`;
 
 /** Estado de cada sección, derivado de los datos reales (misma regla que el Inicio: eventComplete/sectionGaps). */
@@ -77,11 +82,16 @@ function sectionsOf(s: AppState): Sec[] {
   list.push({ id: 'fotos', label: 'Fotos', title: 'Fotos', status: !site.gallery.enabled ? 'Oculta' : site.gallery.photos.length ? photoWord(site.gallery.photos.length) : 'Sin fotos', tone: !site.gallery.enabled ? 'off' : site.gallery.photos.length ? 'ok' : 'todo' });
   list.push({ id: 'mensaje', label: 'Mensaje final', title: 'Mensaje final', status: site.message.enabled ? 'Visible' : 'Oculta', tone: site.message.enabled ? 'ok' : 'off' });
   list.push((() => {
-        const linked = !!spotifyEmbed(site.playlist.spotify), n = site.playlist.tracks.length;
-        return { id: 'musica' as const, label: 'Playlist de Spotify', title: 'Playlist de Spotify', status: !site.playlist.enabled ? 'Oculta' : linked ? 'Conectada' : n ? `${n} temas` : 'Falta el link', tone: (!site.playlist.enabled ? 'off' : linked || n ? 'ok' : 'todo') as Tone };
+        const linked = !!spotifyEmbed(site.playlist.spotify);
+        return { id: 'musica' as const, label: 'Playlist de Spotify', title: 'Playlist de Spotify', status: !site.playlist.enabled ? 'Oculta' : linked ? 'Conectada' : 'Falta el link', tone: (!site.playlist.enabled ? 'off' : linked ? 'ok' : 'todo') as Tone };
       })());
+  // SITE-10: cronograma, guía y preguntas frecuentes.
+  const rows = scheduleRows(site).length, faqs = faqRows(site).length;
+  list.push({ id: 'cronograma', label: 'Cronograma', title: 'Cronograma del día', status: !site.schedule.enabled ? 'Oculta' : rows ? `${rows} ${rows === 1 ? 'momento' : 'momentos'}` : 'Falta completar', tone: !site.schedule.enabled ? 'off' : rows ? 'ok' : 'todo' });
+  list.push({ id: 'guia', label: 'Guía para invitados', title: 'Guía para invitados', status: !site.guide.enabled ? 'Oculta' : guideHasContent(site) ? 'Completa' : 'Falta completar', tone: !site.guide.enabled ? 'off' : guideHasContent(site) ? 'ok' : 'todo' });
+  list.push({ id: 'faq', label: 'Preguntas frecuentes', title: 'Preguntas frecuentes', status: !site.faq.enabled ? 'Oculta' : faqs ? `${faqs} ${faqs === 1 ? 'pregunta' : 'preguntas'}` : 'Falta completar', tone: !site.faq.enabled ? 'off' : faqs ? 'ok' : 'todo' });
   // Mismo orden de fábrica que la página: así «Para agregar» las muestra donde van.
-  const rank: SectionId[] = ['portada', 'fecha', 'eventos', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'mensaje'];
+  const rank: SectionId[] = ['portada', 'fecha', 'eventos', 'cronograma', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'guia', 'faq', 'mensaje'];
   return list.sort((a, b) => rank.indexOf(a.id) - rank.indexOf(b.id));
 }
 
@@ -169,12 +179,12 @@ function EventRow({ ev }: { ev: SiteEvent }) {
           {placesEnabled() && (
             <PlaceSearch
               confirmed={ev.mapsUrl.trim() && isSafeMapsUrl(ev.mapsUrl) ? { name: ev.name, address: ev.address, mapsUrl: ev.mapsUrl.trim() } : null}
-              onPick={p => set({ name: p.name, address: p.address, mapsUrl: p.mapsUrl })}
+              onPick={p => set({ name: p.name, address: p.address, mapsUrl: p.mapsUrl, lat: p.lat, lng: p.lng })}
             />
           )}
           <div className="ed-ev-row">
             <Field label="Nombre del lugar">{a => <input id={a.id} type="text" value={ev.name} placeholder="Parroquia San Isidro" onChange={e => set({ name: e.target.value })} />}</Field>
-            {!placesEnabled() && <Field label="Dirección">{a => <input id={a.id} type="text" value={ev.address} placeholder="Calle 123, Ciudad" onChange={e => set({ address: e.target.value, mapsUrl: '' })} />}</Field>}
+            {!placesEnabled() && <Field label="Dirección">{a => <input id={a.id} type="text" value={ev.address} placeholder="Calle 123, Ciudad" onChange={e => set({ address: e.target.value, mapsUrl: '', lat: undefined, lng: undefined })} />}</Field>}
           </div>
           <div className="ed-icons-grid is-compact" role="radiogroup" aria-label={`Ícono de ${title}`}>
             {EVENT_ICONS.map(i => (
@@ -184,7 +194,6 @@ function EventRow({ ev }: { ev: SiteEvent }) {
               </label>
             ))}
           </div>
-          <Field label="Nota para los invitados" optional>{a => <input id={a.id} type="text" value={ev.note} placeholder="Ej.: hay estacionamiento" onChange={e => set({ note: e.target.value })} />}</Field>
         </div>
       )}
     </li>
@@ -206,6 +215,9 @@ function isOn(s: AppState, id: SectionId): boolean {
     case 'fotos': return site.gallery.enabled && publishes(s.planId, 'gallery');
     case 'mensaje': return site.message.enabled && publishes(s.planId, 'message');
     case 'musica': return site.playlist.enabled && publishes(s.planId, 'playlist');
+    case 'cronograma': return site.schedule.enabled;
+    case 'guia': return site.guide.enabled;
+    case 'faq': return site.faq.enabled;
   }
 }
 /** Agregar o quitar una sección: solo cambia si se muestra; todo lo que cargó la pareja se conserva. */
@@ -220,13 +232,21 @@ function setOn(id: SectionId, v: boolean) {
       case 'mensaje': return { ...x, message: { ...x.message, enabled: v } };
       case 'musica': return { ...x, playlist: { ...x.playlist, enabled: v } };
       case 'fecha': return { ...x, saveDate: v };
+      // Al sumar el cronograma por primera vez, arranca con los momentos ya cargados en «Eventos», en su orden y con su hora; si no hay, con una fila vacía.
+      case 'cronograma': {
+        if (!v || x.schedule.items.length) return { ...x, schedule: { ...x.schedule, enabled: v } };
+        const fromEvents = x.events.filter(e => e.enabled && e.title.trim()).map(e => ({ time: e.time, label: e.title.trim() }));
+        return { ...x, schedule: { enabled: true, items: fromEvents.length ? fromEvents : [{ time: '', label: '' }] } };
+      }
+      case 'guia': return { ...x, guide: { ...x.guide, enabled: v } };
+      case 'faq': return { ...x, faq: { ...x.faq, enabled: v } };
       case 'eventos': return !v ? { ...x, events: x.events.map(e => ({ ...e, enabled: false })) } : !x.events.some(e => e.enabled) ? { ...x, events: x.events.map((e, i) => (i === 0 ? { ...e, enabled: true } : e)) } : x;
       default: return x;
     }
   });
 }
 /** Solo la portada es obligatoria: todo lo demás se puede quitar (y volver a agregar con lo que se había cargado). */
-const REMOVABLE: SectionId[] = ['fecha', 'eventos', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'mensaje'];
+const REMOVABLE: SectionId[] = ['fecha', 'eventos', 'cronograma', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'guia', 'faq', 'mensaje'];
 
 type Row = { id: SectionId; sec?: Sec; label: string; status: string; tone: Tone; movable: boolean; removable: boolean; fixed?: string };
 
@@ -236,8 +256,6 @@ function SiteEditor() {
   // `null` = la estructura de la invitación; una sección = su edición.
   const [sel, setSel] = useState<SectionId | null>(null);
   const [announce, setAnnounce] = useState('');
-  const [track, setTrack] = useState({ title: '', artist: '' });
-  const [trackError, setTrackError] = useState('');
   const photoRef = useRef<HTMLInputElement>(null);
   const kb = useKeyboardState();
   const topRef = useRef<HTMLDivElement>(null);
@@ -299,13 +317,6 @@ function SiteEditor() {
     if (photoRef.current) photoRef.current.value = '';
   };
   const movePhoto = (i: number, d: -1 | 1) => patchSite(x => { const p = [...x.gallery.photos]; const j = i + d; if (j < 0 || j >= p.length) return x; [p[i], p[j]] = [p[j]!, p[i]!]; return { ...x, gallery: { ...x.gallery, photos: p } }; });
-  const addTrack = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (track.title.trim().length < 2) { setTrackError('Escribí el nombre de la canción.'); return; }
-    setTrackError('');
-    patchSite(x => ({ ...x, playlist: { ...x.playlist, tracks: [...x.playlist.tracks, { title: track.title.trim(), artist: track.artist.trim() || 'Artista a confirmar' }] } }));
-    setTrack({ title: '', artist: '' });
-  };
   const flag = (k: 'rsvp' | 'dressCode' | 'gallery' | 'message' | 'playlist') => (v: boolean) => patchSite(x => ({ ...x, [k]: { ...x[k], enabled: v } }));
 
 
@@ -322,6 +333,7 @@ function SiteEditor() {
         <Panel sec={sec}>
           {/* Save the date (2026-11-25): la fecha se puede cargar acá también (es el mismo dato que la portada) y la cuenta regresiva es un interruptor claro. */}
           <Field label="Fecha del casamiento">{a => <input type="date" id={a.id} value={s.date ?? ''} onChange={e => update(x => ({ ...x, date: e.target.value || null }))} />}</Field>
+          <Field label="Mensaje" optional>{a => <textarea id={a.id} rows={3} maxLength={220} value={site.saveDateText} placeholder="Ej.: Queremos compartir con ustedes este día tan importante." onChange={e => patchSite(x => ({ ...x, saveDateText: e.target.value }))} aria-describedby={a.describedBy} />}</Field>
           <label className="ed-option">
             <span className="ed-option-text"><strong>Cuenta regresiva</strong></span>
             <span className="ed-switch"><input type="checkbox" role="switch" checked={site.countdown} onChange={e => patchSite(x => ({ ...x, countdown: e.target.checked }))} aria-label="Mostrar la cuenta regresiva" /><span className="ed-switch-ui" aria-hidden="true" /></span>
@@ -365,7 +377,6 @@ function SiteEditor() {
           <Field label="Título">{a => <input id={a.id} type="text" value={site.giftsSection.title} placeholder={DEFAULT_GIFTS_TITLE} onChange={e => patchSite(x => ({ ...x, giftsSection: { ...x.giftsSection, title: e.target.value } }))} />}</Field>
           <Field label="Texto del botón">{a => <input id={a.id} type="text" value={site.giftsSection.button} placeholder={DEFAULT_GIFTS_BUTTON} maxLength={40} onChange={e => patchSite(x => ({ ...x, giftsSection: { ...x.giftsSection, button: e.target.value } }))} />}</Field>
         </div>
-        <Field label="Texto" optional>{a => <input id={a.id} type="text" value={site.giftsSection.text} placeholder={DEFAULT_GIFTS_TEXT} onChange={e => patchSite(x => ({ ...x, giftsSection: { ...x.giftsSection, text: e.target.value } }))} />}</Field>
         <Link to="/panel/regalos" className="ed-golink"><GiftIcon size={16} strokeWidth={1.6} aria-hidden="true" />{s.gifts.items.length === 0 ? 'Elegir regalos' : `Mi lista · ${s.gifts.items.length} ${s.gifts.items.length === 1 ? 'regalo' : 'regalos'}`}<ChevronRight size={16} aria-hidden="true" /></Link>
         </Panel>
       )}
@@ -408,9 +419,13 @@ function SiteEditor() {
           <Field label="Link de tu playlist de Spotify" error={site.playlist.spotify.trim() && !spotifyEmbed(site.playlist.spotify) ? 'Pegá el link de una playlist de Spotify (open.spotify.com/playlist/…).' : undefined}>
             {a => <input id={a.id} type="url" inputMode="url" value={site.playlist.spotify} placeholder="https://open.spotify.com/playlist/…" onChange={e => patchSite(x => ({ ...x, playlist: { ...x.playlist, spotify: e.target.value } }))} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
           </Field>
-          {!spotifyEmbed(site.playlist.spotify) && <p className="pn-hint">En Spotify: Compartir → Copiar enlace.</p>}
+          {!spotifyEmbed(site.playlist.spotify) && <p className="pn-hint">En Spotify: Compartir → Copiar enlace. Sin el link, la música no aparece en tu sitio.</p>}
         </Panel>
       )}
+
+      {sel === 'cronograma' && <Panel sec={sec}><ScheduleEditor /></Panel>}
+      {sel === 'guia' && <Panel sec={sec}><GuideEditor /></Panel>}
+      {sel === 'faq' && <Panel sec={sec}><FaqEditor /></Panel>}
 
                 {REMOVABLE.includes(sel!) && !hiddenNow && (
                   <div className="pn-actions ed-remove-row"><button type="button" className="pn-btn is-ghost is-small" onClick={() => remove(sel!, sec.label)}>Quitar de tu sitio</button></div>
@@ -507,6 +522,8 @@ function SiteEditor() {
                       })}
                     </ul>}
               </section>
+
+              <SitePasswordCard />
             </>
           )}
         </div>

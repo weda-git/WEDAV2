@@ -5,7 +5,7 @@
 import { isListMode, LIMITS } from './money';
 import { isStoredPhone } from './phone';
 import { useRef, useSyncExternalStore } from 'react';
-import { defaultColors, defaultGroup, EVENT_ICON_IDS, defaultSite, emptyState, isHexColor, MAX_AMOUNT, MIN_AMOUNT, normalizeOrder } from './logic';
+import { defaultColors, defaultGroup, EVENT_ICON_IDS, defaultSite, emptyState, GUEST_INFO, isHexColor, MAX_AMOUNT, MIN_AMOUNT, normalizeOrder } from './logic';
 import { isPlanId, normalizePlanId } from './plans';
 import type { AppState, EventIconId, FreeAmount, Guest, GuestStatus, ListGift, PhotoChoice, PlanId, SiteConfig } from './types';
 
@@ -23,6 +23,8 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 /** Datos guardados antes de que los momentos tuvieran nombre propio. */
 const OLD_TITLE: Record<string, string> = { ceremonia: 'Ceremonia', recepcion: 'Recepción', fiesta: 'Fiesta' };
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
+/** Coordenada válida (latitud hasta ±90, longitud hasta ±180) o nada. */
+const coord = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= max ? v : undefined);
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
@@ -59,20 +61,44 @@ function swatches(v: unknown): { name: string; color: string }[] {
   return list.length ? list : defaultColors();
 }
 
+/** Texto recortado a un largo máximo (SITE-10). */
+const cut = (v: unknown, max: number) => str(v).slice(0, max);
+/** SITE-10 · Cronograma, guía y preguntas: cantidades y largos acotados. Los enlaces se guardan como los escribió la pareja (así no se borran
+ *  mientras los escribe) y solo llegan a la página si son https: lo filtra `siteFromState`, que arma también lo que se publica (CA-6). */
+function guestInfo(v: Record<string, unknown>): Pick<SiteConfig, 'schedule' | 'guide' | 'faq'> {
+  const sc = isObj(v['schedule']) ? v['schedule'] : {}, gd = isObj(v['guide']) ? v['guide'] : {}, fq = isObj(v['faq']) ? v['faq'] : {};
+  const L = GUEST_INFO;
+  return {
+    schedule: { enabled: bool(sc['enabled'], false), items: arr(sc['items']).filter(isObj).slice(0, L.schedule).map(r => ({ time: /^\d{2}:\d{2}$/.test(str(r['time'])) ? str(r['time']) : '', label: cut(r['label'], L.short) })) },
+    guide: {
+      enabled: bool(gd['enabled'], false),
+      stays: arr(gd['stays']).filter(isObj).slice(0, L.stays).map(x => ({ name: cut(x['name'], L.short), area: cut(x['area'], L.short), note: cut(x['note'], L.note), url: cut(x['url'], L.url), code: cut(x['code'], L.code) })),
+      tips: arr(gd['tips']).filter(isObj).slice(0, L.tips).map(x => ({ title: cut(x['title'], L.short), note: cut(x['note'], L.note), url: cut(x['url'], L.url) })),
+    },
+    faq: { enabled: bool(fq['enabled'], false), items: arr(fq['items']).filter(isObj).slice(0, L.faq).map(x => ({ q: cut(x['q'], L.short * 2), a: cut(x['a'], L.answer) })) },
+  };
+}
+
+/** Las coordenadas van de a pares: si falta una, no se guarda ninguna. */
+function withCoords(f: Record<string, unknown>): { lat?: number; lng?: number } {
+  const lat = coord(f['lat'], 90), lng = coord(f['lng'], 180);
+  return lat !== undefined && lng !== undefined ? { lat, lng } : {};
+}
+
 function site(v: unknown): SiteConfig {
   const d = defaultSite();
   if (!isObj(v)) return d;
   const evs = arr(v['events']).filter(isObj);
   const events = d.events.map(e => {
     const f = evs.find(x => x['key'] === e.key);
-    return f ? { key: e.key, icon: EVENT_ICON_IDS.includes(f['icon'] as never) ? (f['icon'] as EventIconId) : e.icon, enabled: bool(f['enabled'], e.enabled), title: typeof f['title'] === 'string' ? f['title'] : OLD_TITLE[e.key] ?? '', name: str(f['name']), address: str(f['address']), time: str(f['time']), note: str(f['note']), mapsUrl: str(f['mapsUrl']) } : e;
+    return f ? { key: e.key, icon: EVENT_ICON_IDS.includes(f['icon'] as never) ? (f['icon'] as EventIconId) : e.icon, enabled: bool(f['enabled'], e.enabled), title: typeof f['title'] === 'string' ? f['title'] : OLD_TITLE[e.key] ?? '', name: str(f['name']), address: str(f['address']), time: str(f['time']), note: str(f['note']), mapsUrl: str(f['mapsUrl']), ...withCoords(f) } : e;
   });
   const r = isObj(v['rsvp']) ? v['rsvp'] : {}, dc = isObj(v['dressCode']) ? v['dressCode'] : {}, ga = isObj(v['gallery']) ? v['gallery'] : {};
   const pl = isObj(v['playlist']) ? v['playlist'] : {}, ms = isObj(v['message']) ? v['message'] : {};
   const gs = isObj(v['giftsSection']) ? v['giftsSection'] : {}, nt = isObj(v['note']) ? v['note'] : {};
   return {
     order: normalizeOrder(v['order']),
-    coverText: str(v['coverText'], d.coverText), events, saveDate: bool(v['saveDate'], d.saveDate), countdown: bool(v['countdown'], d.countdown),
+    coverText: str(v['coverText'], d.coverText), events, saveDate: bool(v['saveDate'], d.saveDate), saveDateText: str(v['saveDateText'], d.saveDateText), countdown: bool(v['countdown'], d.countdown),
     rsvp: { enabled: bool(r['enabled'], d.rsvp.enabled), deadline: str(r['deadline']), menus: bool(r['menus'], d.rsvp.menus) },
     dressCode: { enabled: bool(dc['enabled'], false), title: str(dc['title']), text: str(dc['text']), showColors: bool(dc['showColors'], true), colors: swatches(dc['colors']) },
     giftsSection: { enabled: bool(gs['enabled'], d.giftsSection.enabled), title: str(gs['title'], d.giftsSection.title), text: str(gs['text'], d.giftsSection.text), button: str(gs['button'], d.giftsSection.button) },
@@ -86,6 +112,7 @@ function site(v: unknown): SiteConfig {
       tracks: arr(pl['tracks']).filter(isObj).filter(t => typeof t['title'] === 'string').map(t => ({ title: str(t['title']), artist: str(t['artist']) })),
     },
     message: { enabled: bool(ms['enabled'], d.message.enabled), title: str(ms['title'], d.message.title), text: str(ms['text']) },
+    ...guestInfo(v),
   };
 }
 

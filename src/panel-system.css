@@ -1175,3 +1175,141 @@ button.hs-thumb.is-art:hover { background: none; box-shadow: none; transform: no
 @media (max-width: 480px) { .pn-app .mt-card { padding: 18px 16px 14px; } .pn-app .mt-seat { gap: 10px; } }
 @media (min-width: 720px) { .pn-app .mt-title { min-height: 50px; } }
 @media (max-width: 480px) { .pn-app .mt-seat.is-empty { min-height: 42px; } }
+
+/* ── Inicio: banner y tres pasos (2026-12-07, referencia de la dueña) ──────────────────────────────────────────────────────────────────────
+   Banner con su foto de hojas (oscurecida a la izquierda): línea de estado, saludo, fecha · faltan · lugar, y dos botones (el paso que toca,
+   en verde, y «Vista previa» en claro). Debajo, la tarjeta de los tres pasos: avance en píldora y anillo; filas con tilde verde y «Editar»
+   para lo hecho; el paso actual en una banda gris con su botón. Clases propias (hx-*): no heredan las capas viejas del Inicio.
+   Todo entra en la primera pantalla, sin scroll, en la compu y en el celular (pedido de la dueña): medidas compactas. */
+.pn-app .pn-page.hx-home { display: flex !important; flex-direction: column; gap: clamp(10px, 1.2vw, 16px) !important; height: auto !important; }
+.hx-hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; background: #3c3f2b; box-shadow: 0 8px 24px rgb(47 51 38 / .12); }
+.hx-hero-bg { position: absolute; inset: 0; z-index: -2; background: url('/inicio-hojas.webp') center 50% / cover no-repeat; }
+.hx-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(95deg, rgb(30 33 22 / .78) 0%, rgb(34 37 25 / .56) 40%, rgb(36 39 27 / .16) 72%, transparent 92%); }
+.hx-hero-body { display: grid; justify-items: start; gap: 6px; padding: clamp(18px, 2.2vw, 30px) clamp(20px, 2.8vw, 40px); }
+.pn-app .hx-hero .hx-eyebrow { margin: 0; font-family: inherit !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 13.5px !important; font-weight: 500; color: rgb(255 255 255 / .86); }
+.pn-app .hx-hero h1 { margin: 0; font-size: clamp(26px, 2.5vw, 36px) !important; font-weight: 700 !important; line-height: 1.08 !important; letter-spacing: -.03em !important; color: #fff !important; text-shadow: 0 1px 14px rgb(0 0 0 / .2); text-wrap: balance; }
+.hx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; font-size: 15px; color: rgb(255 255 255 / .78); }
+.hx-meta > span + span::before { content: '·'; margin: 0 10px; color: rgb(255 255 255 / .55); }
+.hx-meta-date { display: inline-flex; align-items: center; gap: 7px; color: #fff; }
+
+.pn-app .hx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .18s ease, box-shadow .18s ease, color .18s ease; }
+.pn-app .hx-btn:focus-visible { outline: 2px solid var(--ws-ink); outline-offset: 3px; }
+.pn-app .hx-btn.is-primary { background: var(--ws-brand); color: #fff; box-shadow: 0 4px 12px rgb(78 80 54 / .2); }
+.pn-app .hx-btn.is-primary:hover { background: var(--ws-brand-h); }
+.pn-app .hx-btn.is-soft { background: rgb(255 255 255 / .9); color: var(--ws-ink); }
+.pn-app .hx-btn.is-soft:hover { background: #fff; }
+.pn-app .hx-btn.is-chip { min-height: 36px; padding: 0 12px 0 16px; gap: 6px; background: #f1f0eb; color: var(--ws-ink); font-size: 14.5px; }
+.pn-app .hx-btn.is-chip:hover { background: #e8e7e0; }
+.pn-app .hx-btn.is-text { min-height: 42px; padding: 0 10px; background: none; color: var(--ws-ink); }
+.pn-app .hx-btn.is-text:hover { color: var(--ws-brand); }
+.hx-hero .hx-btn:focus-visible { outline-color: #fff; }
+
+.hx-steps { border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px rgb(47 51 38 / .05), 0 8px 24px rgb(47 51 38 / .05); overflow: hidden; }
+.hx-steps-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(14px, 1.5vw, 20px) clamp(18px, 2.2vw, 30px); border-bottom: 1px solid #eeede8; }
+.pn-app .hx-steps .hx-steps-head h2 { margin: 0; font-size: clamp(19px, 1.5vw, 22px) !important; font-weight: 700 !important; letter-spacing: -.02em; color: var(--ws-ink); }
+.hx-steps-head p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--ws-ink-2); }
+.hx-progress { display: flex; flex: none; align-items: center; gap: 12px; }
+.hx-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #f1f0eb; font-size: 14px; color: var(--ws-ink-2); }
+.hx-pill strong { color: var(--ws-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hx-ring { flex: none; width: 46px; height: 46px; }
+.hx-ring-track { fill: none; stroke: #eceae3; stroke-width: 4; }
+.hx-ring-fill { fill: none; stroke: var(--ws-brand); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.hx-ring text { font-size: 14px; font-weight: 700; fill: var(--ws-ink); font-variant-numeric: tabular-nums; }
+
+.hx-list { display: grid; gap: 2px; margin: 0; padding: 8px clamp(8px, 1vw, 14px) 10px; list-style: none; }
+.hx-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; align-items: center; column-gap: 16px; padding: 10px clamp(10px, 1.2vw, 16px); border-radius: 18px; }
+.hx-row.is-current { background: #f1f0eb; }
+.hx-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ws-ink); box-shadow: inset 0 0 0 1.5px #dddbd3; background: #fff; }
+.hx-mark svg { width: 19px; height: 19px; }
+.hx-row.is-done .hx-mark { background: var(--ws-brand); color: #fff; box-shadow: none; }
+.hx-row.is-next .hx-mark { color: var(--ws-ink-2); background: transparent; }
+.hx-body { min-width: 0; }
+.pn-app .hx-body h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -.015em; color: var(--ws-ink); }
+.hx-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 1.35; color: var(--ws-ink-2); background: #f1f0eb; }
+.hx-row.is-done .hx-tag { color: var(--ws-brand); background: color-mix(in srgb, var(--ws-brand) 13%, #fff); }
+.hx-row.is-current .hx-tag { color: var(--ws-ink); background: #fff; }
+.hx-body p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.4; color: var(--ws-ink-2); overflow-wrap: anywhere; }
+.hx-row.is-next h3 { color: var(--ws-ink-2) !important; }
+.hx-link { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; }
+.hx-link > span { flex: none; }
+.hx-link code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13.5px; font-weight: 600; color: var(--ws-ink); }
+.hx-copy { display: inline-flex; flex: none; align-items: center; gap: 5px; margin-left: 4px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; color: var(--ws-ink); cursor: pointer; }
+.hx-copy:hover { background: rgb(47 51 38 / .06); }
+.hx-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; grid-column: 4; }
+.hx-thumb { grid-column: 3; display: grid; width: 150px; padding: 6px; border: 1px solid #e6e4dd; border-radius: 12px; background: #fff; cursor: pointer; transition: box-shadow .18s ease; }
+.hx-thumb:hover { box-shadow: 0 6px 18px rgb(47 51 38 / .1); }
+.hx-thumb:focus-visible { outline: 2px solid var(--ws-ink); outline-offset: 3px; }
+.hx-thumb-bar { display: flex; align-items: center; gap: 4px; padding: 0 2px 5px; }
+.hx-thumb-bar i { width: 6px; height: 6px; border-radius: 50%; background: #d9d7cf; }
+.hx-thumb-bar i:first-child { background: #3b3c3a; }
+.hx-thumb-bar b { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--ws-ink-2); }
+.hx-thumb img { width: 100%; height: 42px; object-fit: cover; border-radius: 7px; }
+@media (prefers-reduced-motion: reduce) { .hx-ring-fill, .pn-app .hx-btn, .hx-thumb { transition: none; } }
+
+/* Celular: todo en la primera pantalla. Banner con los dos botones lado a lado; en los pasos, sin bajada, filas de una línea con «Editar» a la
+   derecha, y el paso actual con su botón a lo ancho. */
+@media (max-width: 760px) {
+  .hx-hero { border-radius: 20px; }
+  .hx-hero::after { background: linear-gradient(180deg, rgb(30 33 22 / .7) 0%, rgb(34 37 25 / .55) 60%, rgb(36 39 27 / .4) 100%); }
+  .hx-hero-body { gap: 4px; padding: 16px 18px 18px; }
+  .pn-app .hx-hero .hx-eyebrow { font-size: 12.5px !important; }
+  .pn-app .hx-hero h1 { font-size: 25px !important; }
+  .hx-meta { font-size: 13.5px; }
+  .hx-meta > span + span::before { margin: 0 7px; }
+  .pn-app .hx-btn { min-height: 42px; padding: 0 12px; font-size: 14.5px; }
+  .hx-steps { border-radius: 20px; }
+  .hx-steps-head { padding: 12px 16px; }
+  .pn-app .hx-steps .hx-steps-head h2 { font-size: 18px !important; }
+  .hx-steps-head p, .hx-pill { display: none; }
+  .hx-ring { width: 40px; height: 40px; }
+  .hx-list { padding: 6px 6px 8px; }
+  .hx-row { grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 10px; padding: 8px 10px; border-radius: 14px; }
+  .hx-mark { width: 34px; height: 34px; font-size: 14px; }
+  .hx-mark svg { width: 16px; height: 16px; }
+  .pn-app .hx-body h3 { font-size: 15.5px !important; gap: 2px 6px; }
+  .hx-tag { font-size: 11px; padding: 1px 8px; }
+  .hx-body p { margin-top: 1px; font-size: 13px; }
+  .hx-link > span { display: none; }
+  .hx-link code { font-size: 12.5px; }
+  .hx-copy { font-size: 13px; margin-left: 0; }
+  .hx-thumb { display: none; }
+  .hx-acts { grid-column: 3; }
+  .pn-app .hx-btn.is-chip { min-height: 34px; padding: 0 8px 0 12px; font-size: 13.5px; }
+  .hx-row.is-current .hx-acts { grid-column: 1 / -1; }
+  .hx-row.is-current .hx-acts .hx-btn.is-primary { flex: 1 1 auto; }
+  /* Publicar: el título junto a su botón y el enlace debajo, a lo ancho de la fila. */
+  .hx-row-publicar .hx-body { display: contents; }
+  .hx-row-publicar h3 { grid-column: 2; grid-row: 1; }
+  .hx-row-publicar.is-done .hx-acts { grid-row: 1; }
+  .hx-row-publicar .hx-link { grid-column: 2 / -1; grid-row: 2; margin: -4px 0 0; }
+  .hx-row-publicar.is-current h3 { grid-column: 2 / -1; }
+  .hx-row-publicar.is-current .hx-acts { grid-row: 3; }
+}
+/* Celulares bajos (iPhone SE y similares): un poco más compacto para que todo siga entrando sin scroll. */
+@media (max-width: 760px) and (max-height: 720px) {
+  .pn-app .pn-page.hx-home { gap: 8px !important; }
+  .hx-hero-body { padding: 12px 16px 14px; }
+  .pn-app .hx-hero h1 { font-size: 22px !important; }
+  .pn-app .hx-btn { min-height: 38px; }
+  .hx-steps-head { padding: 9px 16px; }
+  .hx-ring { width: 34px; height: 34px; }
+  .hx-row { padding: 6px 10px; row-gap: 8px; }
+  .pn-app .hx-btn.is-chip { min-height: 32px; }
+}
+/* El Inicio llena justo el alto de la pantalla (pedido de la dueña): el banner queda a su medida y la tarjeta de los tres pasos toma el
+   espacio que sobra; las filas se reparten ese alto (la banda gris del paso actual crece con ellas, con el contenido centrado). */
+.pn-app .pn-page.hx-home { flex: 1 0 auto; }
+.hx-hero { flex: none; }
+.hx-steps { flex: 1 1 auto; display: flex; flex-direction: column; }
+.hx-list { flex: 1 1 auto; display: flex; flex-direction: column; }
+.hx-row { flex: 1 1 auto; }
+@media (max-width: 760px) { .pn-app .pn-page.hx-home { margin-bottom: 6px; } }
+.hx-row { align-content: center; }
+@media (min-width: 761px) {
+  .hx-row { grid-template-columns: clamp(42px, 6vh, 54px) minmax(0, 1fr) auto auto; }
+  .hx-mark { width: clamp(42px, 6vh, 54px); height: clamp(42px, 6vh, 54px); font-size: clamp(16px, 2.2vh, 19px); }
+  .pn-app .hx-body h3 { font-size: clamp(17px, 2.3vh, 21px) !important; }
+  .hx-body p { font-size: clamp(14.5px, 1.9vh, 16.5px); }
+  .hx-thumb { width: clamp(150px, 21vh, 190px); }
+  .hx-thumb img { height: clamp(42px, 6.5vh, 60px); }
+}

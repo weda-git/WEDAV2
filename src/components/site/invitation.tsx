@@ -3,15 +3,16 @@
 // Es la MISMA página para /ejemplo y para el sitio de cada pareja: todo viene de useSite().
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { CalendarPlus, Gift as GiftIcon, Plus } from 'lucide-react';
+import { ArrowUpRight, CalendarPlus } from 'lucide-react';
 import { eventIcon } from '@/components/event-icons';
 import { useRsvp } from '@/components/rsvp-dialog';
+import { EventsMap } from './events-map';
+import { FaqBlock, GuideBlock, ScheduleBlock } from './guest-info';
 import { SiteCover } from './site-cover';
 import { buildIcs, downloadIcs, parseTime } from '@/lib/ics';
 import { getCountdown, type Countdown } from '@/lib/countdown';
 import { DEFAULT_EVENT_ICON, DEFAULT_ORDER } from '@/lib/weda/logic';
 import type { BlockId } from '@/lib/weda/types';
-import { useSessionState } from '@/lib/demo-session';
 import { monthName, slugify } from '@/lib/weda/logic';
 import { hasGiftsPage, useSite } from '@/lib/weda/site-model';
 
@@ -36,7 +37,7 @@ function CountdownRow({ start }: { start: string }) {
   );
 }
 
-/* «Save the date»: la fecha con su cuenta regresiva. Es una sección reordenable más (por defecto va justo después de la portada). */
+/* «Save the date»: «¡Nos casamos!», la fecha, la cuenta regresiva (opcional) y «Guardar la fecha». Es una sección reordenable más (por defecto va justo después de la portada). */
 function Welcome() {
   const site = useSite();
   const canSave = !!site.eventDate && site.events.some(e => parseTime(e.time));
@@ -50,8 +51,10 @@ function Welcome() {
   return (
     <section className="iv-welcome" id="save-the-date" aria-labelledby="iv-welcome-title">
       <div className="iv-wrap">
-        <h2 id="iv-welcome-title" className="iv-welcome-title">Save the date</h2>
+        <h2 id="iv-welcome-title" className="iv-welcome-hello">{site.coverText || '¡Nos casamos!'}</h2>
+        <p className="iv-welcome-title">Save the date</p>
         <p className="iv-welcome-date">{site.dateLabel ?? 'Fecha a confirmar'}</p>
+        {site.saveDateText && <p className="iv-welcome-msg">{site.saveDateText}</p>}
         {site.blocks.countdown && site.weddingStart && <CountdownRow start={site.weddingStart} />}
         {canSave && (
           <button type="button" className="iv-link iv-welcome-btn" onClick={save}>
@@ -70,68 +73,55 @@ const iconOf = (ev: { key: string; icon?: string | undefined }) => eventIcon(ev.
 function TheDay() {
   const site = useSite();
   const { events } = site;
-  const day = site.eventDate ? String(Number(site.eventDate.slice(8, 10))) : '—';
-  const month = site.eventDate ? monthName(Number(site.eventDate.slice(5, 7))) : 'a confirmar';
+  // Hasta tres momentos (ceremonia, recepción y fiesta), uno debajo del otro en una tarjeta blanca centrada sobre un fondo clarito (pedido de la dueña, 2026-12-07).
+  // El mapa va aparte, en una sección blanca de punta a punta debajo de la tarjeta (pedido de la dueña, 2026-12-07, con referencia).
   return (
-    <section className="iv-section iv-day" id="dia" aria-label="Horarios y lugares">
+    <>
+    <section className="iv-section iv-agenda" id="dia" aria-label="Horarios y lugares">
       <div className="iv-wrap">
-        <div className="iv-day-grid">
-        <div className="iv-card">
-          <ul className="iv-card-tabs" aria-label="Ir a un momento del día">
-            {events.map(ev => {
-              const Icon = iconOf(ev);
-              return (
-                <li key={ev.key}>
-                  <a href={`#ev-${ev.key}`} aria-label={ev.label}><Icon size={26} strokeWidth={1.4} aria-hidden="true" /></a>
-                </li>
-              );
-            })}
-          </ul>
-          <ol className="iv-card-events" data-n={events.length} style={{ ["--n" as string]: events.length } as React.CSSProperties}>
-            {events.map(ev => {
-              const Icon = iconOf(ev);
-              const time = ev.time.replace(/\s*hs\.?$/i, '');
-              return (
-                <li key={ev.key} id={`ev-${ev.key}`}>
-                  <span className="iv-card-icon" aria-hidden="true"><Icon size={34} strokeWidth={1.4} /></span>
-                  <div className="iv-card-body">
-                    <h3>{ev.label}</h3>
-                    <div className="iv-when">
-                      <p className="iv-when-cell"><span className="iv-when-n">{day}</span><span className="iv-when-l">{month}</span></p>
-                      <p className="iv-when-cell"><span className="iv-when-n">{time || '—'}</span><span className="iv-when-l">{time ? 'Horas' : 'a confirmar'}</span></p>
-                    </div>
-                    <p className="iv-card-place">{ev.name}</p>
-                    {ev.address && <p className="iv-card-addr">{ev.address}</p>}
-                    {events.length <= 2 && ev.note && <p className="iv-card-note">{ev.note}</p>}
-                    {ev.maps && (
-                      <a className="iv-card-map" href={ev.maps} target="_blank" rel="noopener noreferrer">
-                        <span>Cómo llegar</span><span className="dm-sr"> a {ev.name} (se abre en una pestaña nueva)</span>
-                      </a>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        </div>
+        <ol className="iv-agenda-card">
+          {events.slice(0, 3).map(ev => {
+            const Icon = iconOf(ev);
+            const time = ev.time.replace(/\s*hs\.?$/i, '');
+            return (
+              <li key={ev.key} id={`ev-${ev.key}`} className="iv-agenda-ev">
+                <span className="iv-agenda-icon" aria-hidden="true"><Icon size={44} strokeWidth={1.1} /></span>
+                <div className="iv-agenda-body">
+                  <h3 className="iv-agenda-label">{ev.label}</h3>
+                  <p className="iv-agenda-when">
+                    {site.dateLabel && <span>{site.dateLabel}</span>}
+                    <span>{time ? `${time} hs.` : 'Horario a confirmar'}</span>
+                  </p>
+                  <p className="iv-agenda-place">{ev.name}</p>
+                  {ev.address && <p className="iv-agenda-addr">{ev.address}</p>}
+                  {ev.maps && (
+                    <a className="iv-agenda-map" href={ev.maps} target="_blank" rel="noopener noreferrer">
+                      <span>Cómo llegar</span><ArrowUpRight size={16} strokeWidth={1.4} aria-hidden="true" /><span className="dm-sr"> a {ev.name} (se abre en una pestaña nueva)</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
+    <EventsMap events={events.slice(0, 3)} />
+    </>
   );
 }
 
-/* Sección de regalos (planes que la incluyen): solo un título, un texto y el botón que lleva a la página de regalos. No muestra regalos de la lista. */
+/* Regalos (planes que la incluyen): una tarjeta con la foto de la caja arriba, título y el botón (sin frase) que lleva a la lista,
+   con el mismo formato que la de confirmar asistencia. No muestra regalos de la lista.
+   Va junto a «Confirmá tu asistencia» cuando las dos están seguidas (ver `Invitation`). */
 function GiftsPreview() {
   const { giftsPath, giftsSection } = useSite();
   return (
-    <section className="iv-section iv-gifts" id="regalos" aria-labelledby="iv-gifts-title">
-      <div className="iv-wrap">
-        <span className="iv-gifts-icon" aria-hidden="true"><GiftIcon size={44} strokeWidth={1.2} /></span>
-        <h2 id="iv-gifts-title" className="iv-h2">{giftsSection.title}</h2>
-        {giftsSection.text && <p className="iv-gifts-sub">{giftsSection.text}</p>}
-        <Link to={giftsPath as never} className="iv-btn">{giftsSection.button}</Link>
-      </div>
-    </section>
+    <article className="iv-duo-card is-photo" id="regalos" aria-labelledby="iv-gifts-title">
+      <span className="iv-duo-photo is-framed" aria-hidden="true"><img src="/regalos-caja.webp" alt="" loading="lazy" decoding="async" /></span>
+      <h2 id="iv-gifts-title" className="iv-duo-title">{giftsSection.title}</h2>
+      <Link to={giftsPath as never} className="iv-btn iv-duo-btn">{giftsSection.button}</Link>
+    </article>
   );
 }
 
@@ -148,21 +138,26 @@ function NoteBlock() {
   );
 }
 
-/* Confirmar asistencia: bloque a ancho completo, con la fecha límite visible. */
+/* Confirmar asistencia: una tarjeta con el título, una línea de texto (para que pese igual que la de regalos) y el botón que abre el formulario.
+   Sin la fecha límite: pedido de la dueña, 2026-12-07. */
 function RsvpBand() {
   const rsvp = useRsvp();
-  const site = useSite();
   return (
-    <section className="iv-band iv-rsvp" id="confirmar" aria-labelledby="iv-rsvp-title">
-      <div className="iv-wrap iv-rsvp-grid">
-        <div>
-          <h2 id="iv-rsvp-title" className="iv-h2">Confirmá tu asistencia</h2>
-          {site.rsvp.deadline && <p className="iv-rsvp-deadline">Respondé antes del {site.rsvp.deadline}.</p>}
-        </div>
-        <div className="iv-rsvp-action">
-          <button type="button" className="iv-btn" onClick={rsvp.open}>Confirmar asistencia</button>
-        </div>
-      </div>
+    // Como los cuadros de la guía (pedido de la dueña, 2026-12-08): la foto del sobre arriba, «Confirmá asistencia» y el botón «RSVP»; sin frase.
+    <article className="iv-duo-card is-photo" id="confirmar" aria-labelledby="iv-rsvp-title">
+      <span className="iv-duo-photo" aria-hidden="true"><img src="/rsvp-sobre.webp" alt="" loading="lazy" decoding="async" /></span>
+      <h2 id="iv-rsvp-title" className="iv-duo-title">Confirmá asistencia</h2>
+      <button type="button" className="iv-btn iv-duo-btn" onClick={rsvp.open}>RSVP</button>
+    </article>
+  );
+}
+
+/* Confirmar y regalos (pedido de la dueña, 2026-12-07): las dos acciones de los invitados, en tarjetas blancas sobre crema, una al lado
+   de la otra en compu y una debajo de la otra en el celular. Si hay una sola, va sola y centrada. */
+function Duo({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="iv-section iv-duo" aria-label="Confirmar asistencia y regalos">
+      <div className="iv-wrap"><div className="iv-duo-grid">{children}</div></div>
     </section>
   );
 }
@@ -191,74 +186,22 @@ function Photos() {
   );
 }
 
-/* Dress code: una sola sección, centrada y con su paleta. */
-function Practical() {
-  const { dressCode } = useSite();
-  const note = dressCode.title && dressCode.text.startsWith(`${dressCode.title}. `) ? dressCode.text.slice(dressCode.title.length + 2) : dressCode.text;
-  return (
-    <section className="iv-section iv-practical" id="dresscode" aria-labelledby="iv-dress-title">
-      <div className="iv-wrap iv-dress">
-        <p className="iv-eyebrow">Dress code</p>
-        <h2 id="iv-dress-title" className="iv-dress-title">{dressCode.title || 'Dress code'}</h2>
-        {note && <p className="iv-dress-text">{note}</p>}
-        {dressCode.palette.length > 0 && (
-          <ul className="iv-swatches" aria-label="Colores sugeridos">
-            {dressCode.palette.map((c, i) => <li key={`${c.color}-${i}`}><i style={{ background: c.color }} aria-hidden="true" />{c.name && <span>{c.name}</span>}</li>)}
-          </ul>
-        )}
-      </div>
-    </section>
-  );
-}
-
-/* Playlist: un bloque propio a ancho completo (cinco temas visibles; el resto, plegado). */
+/* Playlist (referencia de la dueña, 2026-12-07): en compu, a la izquierda el título y el botón que lleva a la playlist en Spotify; a la
+   derecha, el reproductor. En el celular, uno debajo del otro. Sin link válido, la sección no se muestra. */
 function PlaylistBlock() {
   const { playlist } = useSite();
-  const [added, setAdded] = useSessionState<{ title: string; artist: string }[]>('playlist', []);
-  const [song, setSong] = useState('');
-  const [artist, setArtist] = useState('');
-  const [err, setErr] = useState('');
-  const [more, setMore] = useState(false);
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (song.trim().length < 2) { setErr('Escribí el nombre de la canción.'); return; }
-    setErr('');
-    setAdded(l => [{ title: song.trim(), artist: artist.trim() || 'Artista a confirmar' }, ...l]);
-    setSong(''); setArtist('');
-  };
-  const all = [...added.map(t => ({ ...t, mine: true })), ...playlist.tracks.map(t => ({ ...t, mine: false }))];
-  const shown = more ? all : all.slice(0, 5);
-  // Playlist conectada: el reproductor de Spotify (se escucha y se abre en Spotify desde ahí).
-  if (playlist.embed) {
-    return (
-      <div id="musica" className="iv-playlist">
-        <h2 className="iv-playlist-title">Tu música, nuestra playlist.</h2>
-        <iframe className="iv-spotify" src={playlist.embed} title={`Playlist de Spotify: ${playlist.name}`} width="100%" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
-      </div>
-    );
-  }
+  if (!playlist.embed) return null;
   return (
-    <div id="musica" className="iv-playlist">
-      <h2 className="iv-playlist-title">Tu música, nuestra playlist.</h2>
-      <p className="iv-playlist-text">Sumá los temas que no pueden faltar en la pista.</p>
-      <form onSubmit={add} noValidate className="iv-form is-inline">
-        <label htmlFor="iv-song" className="dm-sr">Canción</label>
-        <input id="iv-song" type="text" value={song} onChange={e => { setSong(e.target.value); if (err) setErr(''); }} placeholder="Canción" aria-invalid={!!err} autoComplete="off" />
-        <label htmlFor="iv-artist" className="dm-sr">Artista</label>
-        <input id="iv-artist" type="text" value={artist} onChange={e => setArtist(e.target.value)} placeholder="Artista (opcional)" autoComplete="off" />
-        <button type="submit" className="iv-btn"><Plus size={16} aria-hidden="true" />Agregar</button>
-        {err && <p className="iv-error" role="alert">{err}</p>}
-      </form>
-      <ol className="iv-tracks" aria-label="Canciones de la playlist">
-        {shown.map((t, n) => (
-          <li key={`${t.title}-${n}`}><span className="iv-track-n">{n + 1}</span><span><strong>{t.title}</strong><small>{t.artist}{t.mine ? ' · agregada por vos' : ''}</small></span></li>
-        ))}
-      </ol>
-      {all.length > 5 && (
-        <button type="button" className="iv-link" aria-expanded={more} onClick={() => setMore(m => !m)}>
-          <span>{more ? 'Ver menos' : `Ver las ${all.length} canciones`}</span>
-        </button>
-      )}
+    <div id="musica" className="iv-playlist is-split">
+      <div className="iv-playlist-copy">
+        <h2 className="iv-playlist-title">Sumá música a nuestra playlist</h2>
+        {playlist.link && (
+          <a className="iv-playlist-cta" href={playlist.link} target="_blank" rel="noopener noreferrer">
+            Agregá canciones<ArrowUpRight size={16} strokeWidth={1.4} aria-hidden="true" /><span className="dm-sr"> en Spotify (se abre en una pestaña nueva)</span>
+          </a>
+        )}
+      </div>
+      <iframe className="iv-spotify" src={playlist.embed} title={`Playlist de Spotify: ${playlist.name}`} width="100%" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
     </div>
   );
 }
@@ -290,16 +233,36 @@ function Participate() {
   );
 }
 
+/* Recorre el orden de la pareja y junta «Confirmar» y «Regalos» en una misma sección cuando quedan seguidas (las ocultas no cortan). */
+function grouped(order: BlockId[], render: Record<BlockId, React.ReactNode>) {
+  const out: React.ReactNode[] = [];
+  let duo: React.ReactNode[] = [];
+  const flush = () => { if (duo.length) out.push(<Duo key={`duo-${out.length}`}>{duo}</Duo>); duo = []; };
+  for (const id of order) {
+    const node = render[id];
+    if (!node) continue;
+    if (id === 'rsvp' || id === 'regalos') { duo.push(<Fragment key={id}>{node}</Fragment>); continue; }
+    flush();
+    out.push(<Fragment key={id}>{node}</Fragment>);
+  }
+  flush();
+  return out;
+}
+
 export function Invitation() {
   const { blocks, order = DEFAULT_ORDER } = useSite(); // los sitios publicados antes de poder reordenar no traen `order`
   // Cada sección reordenable sabe si se muestra y cómo; la portada va primero y el mensaje final cierra la página.
   const render: Record<BlockId, React.ReactNode> = {
     fecha: blocks.save !== false ? <Welcome /> : null, // los sitios publicados antes de que fuera opcional no traen `save`
     eventos: blocks.day ? <TheDay /> : null,
+    cronograma: blocks.schedule ? <ScheduleBlock /> : null, // SITE-10: las publicaciones anteriores no traen estos bloques
+    // El dress code es un cuadro de la guía (pedido de la dueña, 2026-12-08). Si la guía no se muestra, el cuadro va solo en su lugar.
+    guia: blocks.guide ? <GuideBlock withDress={blocks.dress} /> : null,
+    faq: blocks.faq ? <FaqBlock /> : null,
     regalos: blocks.giftsSection ? <GiftsPreview /> : null,
     texto: blocks.note ? <NoteBlock /> : null,
     rsvp: blocks.rsvp ? <RsvpBand /> : null,
-    dress: blocks.dress ? <Practical /> : null,
+    dress: blocks.dress && !blocks.guide ? <GuideBlock withGuide={false} withDress /> : null,
     fotos: blocks.photos ? <Photos /> : null,
     musica: blocks.playlist ? <Participate /> : null,
     mensaje: blocks.message ? <Closing /> : null,
@@ -309,7 +272,7 @@ export function Invitation() {
     {/* Marcador fijo justo debajo de la portada: lo usan la flecha de la portada y «Invitación» de la barra, y activa la tipografía de la invitación (:has(#nos-casamos)). No ocupa lugar. */}
     <span id="nos-casamos" aria-hidden="true" style={{ display: 'block', height: 0 }} />
     {/* Los sitios publicados antes de poder mover el mensaje final no lo traen en `order`: va al cierre. */}
-    {order.map(id => <Fragment key={id}>{render[id]}</Fragment>)}
+    {grouped(order, render)}
     {!order.includes('mensaje') && render.mensaje}
   </>;
 }

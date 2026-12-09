@@ -12,7 +12,7 @@ import { useRsvp } from '@/components/rsvp-dialog';
 import { SiteCover } from './site-cover';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { Category, Gift, IconKey } from '@/lib/demo-wedding';
-import { CURRENCY_LABEL, CURRENCY_SYMBOL, formatMoney, priceIn, type Currency } from '@/lib/weda/money';
+import { CURRENCY_LABEL, formatMoney, priceIn, type Currency } from '@/lib/weda/money';
 import { useSite, useSiteActions, type GiftSubmission, type Giver } from '@/lib/weda/site-model';
 import { COUNTRIES, DEFAULT_COUNTRY, normalizePhone, PHONE_ERROR } from '@/lib/weda/phone';
 import '@/gift-card.css';
@@ -29,30 +29,6 @@ function useMoney() {
   const site = useSite();
   const cur = useContext(MoneyCtx) ?? siteCurrencies(site.currencies)[0]!;
   return { cur, money: (n: number) => formatMoney(n, cur), price: (g: Gift) => (isFreeGift(g) ? g.amount : priceIn(g, cur)) };
-}
-
-/** Al entrar a una lista en pesos y dólares, el invitado elige cómo ver los precios. Diseño de la referencia de la dueña (2026-11-24):
- *  título en mayúsculas con la X a la derecha, una línea, las dos monedas en fila (círculo y sigla; la elegida, oscura) y la moneda actual.
- *  Se pregunta una vez por lista en esta pestaña; después se cambia con el desplegable de moneda de la barra. Cerrar sin elegir deja la actual (pesos, D10). */
-const CURRENCY_NAME: Record<Currency, string> = { ARS: 'Pesos', USD: 'Dólares' };
-function CurrencyAsk({ open, cur, onPick }: { open: boolean; cur: Currency; onPick: (c: Currency) => void }) {
-  return (
-    <Dialog open={open} onOpenChange={o => { if (!o) onPick(cur); }}>
-      <DialogContent className="rg-dialog rg-curask" onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement | null)?.focus(); }}>
-        <div className="rg-curask-head"><DialogTitle>Elegí la moneda</DialogTitle></div>
-        <DialogDescription className="dm-sr">Elegí en qué moneda ver los precios. La podés cambiar después, junto a los filtros.</DialogDescription>
-        <div className="rg-curask-opts" role="radiogroup" aria-label="Moneda">
-          {(['ARS', 'USD'] as Currency[]).map(c => (
-            <button key={c} type="button" role="radio" aria-checked={cur === c} aria-label={CURRENCY_NAME[c]} className={`rg-curask-opt${cur === c ? ' is-on' : ''}`} onClick={() => onPick(c)}>
-              <span className="rg-curask-coin" aria-hidden="true">{CURRENCY_SYMBOL[c]}</span>
-              <span className="rg-curask-code" aria-hidden="true">{c}</span>
-            </button>
-          ))}
-        </div>
-        <p className="rg-curask-now">Moneda actual: <strong>{CURRENCY_NAME[cur]}</strong></p>
-      </DialogContent>
-    </Dialog>
-  );
 }
 
 const icons: Record<IconKey, LucideIcon> = {
@@ -390,16 +366,17 @@ function GiftDialog({ open, gifts: items, onClose, onFinished, onRemove, onChang
 export function GiftsPage() {
   const site = useSite();
   const shown = siteCurrencies(site.currencies);
-  const [cur, setCur] = useState<Currency>(shown[0]!);
+  // Con las dos monedas, la lista abre en pesos sin preguntar; el invitado cambia a dólares con el desplegable (pedido de la dueña, 2026-12-07).
+  const [cur, setCur] = useState<Currency>(shown.includes('ARS') ? 'ARS' : shown[0]!);
   return <MoneyCtx.Provider value={shown.includes(cur) ? cur : shown[0]!}><GiftsList shown={shown} onCurrency={setCur} /></MoneyCtx.Provider>;
 }
 
-/** Lo que eligió el invitado para esta lista, en esta pestaña (para no volver a preguntar al recargar o volver desde la invitación). */
+/** La moneda que eligió el invitado para esta lista, en esta pestaña (se mantiene al recargar o al volver desde la invitación). */
 const curKey = (path: string) => `weda-cur:${path}`;
 function readCur(path: string): Currency | null {
   try { const v = window.sessionStorage.getItem(curKey(path)); return v === 'ARS' || v === 'USD' ? v : null; } catch { return null; }
 }
-function saveCur(path: string, c: Currency) { try { window.sessionStorage.setItem(curKey(path), c); } catch { /* sin almacenamiento: se vuelve a preguntar */ } }
+function saveCur(path: string, c: Currency) { try { window.sessionStorage.setItem(curKey(path), c); } catch { /* sin almacenamiento: vuelve a pesos */ } }
 
 function GiftsList({ shown, onCurrency }: { shown: Currency[]; onCurrency: (c: Currency) => void }) {
   const { money, cur, price } = useMoney();
@@ -425,14 +402,14 @@ function GiftsList({ shown, onCurrency }: { shown: Currency[]; onCurrency: (c: C
   if (range === 'desc') visible.sort((a, b) => price(b) - price(a));
   // Al cambiar de moneda, el aporte libre que ya estaba en el carrito se quita: su monto lo escribió en la otra moneda.
   const changeCurrency = (c: Currency) => { saveCur(site.giftsPath, c); if (c === cur) return; setCart(x => x.filter(g => !isFreeGift(g))); onCurrency(c); };
-  // Con «Las dos», se pregunta al entrar (2026-11-24). Se lee después de montar: el servidor no conoce lo que eligió el invitado.
+  // Con «Las dos» no se pregunta: arranca en pesos y, si el invitado ya eligió dólares en esta pestaña, se respeta.
+  // Se lee después de montar: el servidor no conoce lo que eligió el invitado.
   const two = shown.length > 1;
-  const [ask, setAsk] = useState(false);
   useEffect(() => {
-    if (!two || gifts.length === 0) return;
+    if (!two) return;
     const saved = readCur(site.giftsPath);
-    if (saved) onCurrency(saved); else setAsk(true);
-  }, [two, gifts.length, site.giftsPath, onCurrency]);
+    if (saved) onCurrency(saved);
+  }, [two, site.giftsPath, onCurrency]);
   const options: (Category | 'Todos')[] = ['Todos', ...categories];
   // El aporte libre va primero en la grilla, salvo que la persona esté buscando o filtrando por categoría.
   const showFree = site.freeAmount.enabled && filter === 'Todos' && !query.trim();
@@ -521,8 +498,6 @@ function GiftsList({ shown, onCurrency }: { shown: Currency[]; onCurrency: (c: C
       onSent={async (gs, who, extra) => { await recordGift(gs, who, extra); setCart([]); }}
       returnFocus={returnFocus}
     />
-
-    <CurrencyAsk open={ask} cur={cur} onPick={c => { setAsk(false); changeCurrency(c); }} />
 
     <Dialog open={nudge} onOpenChange={setNudge}>
       <DialogContent className="rg-dialog rg-nudge">

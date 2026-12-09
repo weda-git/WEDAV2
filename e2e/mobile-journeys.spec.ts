@@ -280,7 +280,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     for (const plan of ['Celebración']) {
       await page.goto(links[plan]!, { waitUntil: 'networkidle' });
       const sec = page.locator('#regalos');
-      // Solo título, texto y botón: la invitación no muestra regalos de la lista; el botón lleva a la página de regalos.
+      // Solo foto, título y botón (sin frase desde 2026-12-08): la invitación no muestra regalos de la lista; el botón lleva a la página de regalos.
       await expect(sec.getByRole('heading', { name: '¿Querés regalarnos algo?' })).toBeVisible();
       await expect(sec).not.toContainText('Pasaje luna de miel');
       await expect(sec.getByRole('link', { name: 'Ver lista de regalos' })).toHaveAttribute('href', /\/regalos/);

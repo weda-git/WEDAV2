@@ -142,7 +142,10 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     // La vista previa es la página real en un pop-up y se cierra con Escape (en el editor ya no hay ventana propia: rediseño 2026-11-25).
     await openPreview(page);
     await expect.poll(() => previewFrame(page).locator('#dresscode').count()).toBe(1);
-    await expect(previewFrame(page).locator('#dresscode')).toContainText('Elegante sport');
+    // El dress code es un cuadro con foto en la invitación (2026-12-08): el título que eligió la pareja se ve al abrirlo.
+    await previewFrame(page).locator('#dresscode').getByRole('button').click();
+    await expect(previewFrame(page).getByRole('dialog')).toContainText('Elegante sport');
+    await previewFrame(page).getByRole('dialog').press('Escape');
     await closePreview(page);
     await expect(page.getByLabel('Título')).toHaveValue('Elegante sport');
     await page.getByRole('button', { name: 'Listo', exact: true }).click();
