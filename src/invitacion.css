@@ -394,7 +394,6 @@ html:has(.dm-root), body:has(.dm-root), .dm-root, .dm-root main, .dm-root .iv-se
 /* bienvenida: "Save the date" chico, la fecha grande y el botón para guardarla */
 .dm-root .iv-welcome-title { font: 400 clamp(12px, 1vw, 14px)/1.3 var(--iv-font) !important; color: var(--iv-muted); }
 .dm-root .iv-welcome-date { margin: clamp(10px, 1.4vw, 18px) 0 0; font: 400 clamp(28px, 4vw, 52px)/1.12 var(--iv-font); letter-spacing: .06em; text-transform: uppercase; color: var(--iv-ink); text-wrap: balance; }
-.dm-root .iv-welcome-btn { margin-top: clamp(20px, 2.6vw, 32px); }
 
 /* bienvenida como la referencia: save the date chico en color, fecha en tamaño medio (sin negrita), cuenta regresiva y enlace para agendar */
 .dm-root .iv-welcome-title { color: var(--iv-slate); font-size: clamp(12px, 1vw, 14px) !important; letter-spacing: .16em !important; }
@@ -403,8 +402,6 @@ html:has(.dm-root), body:has(.dm-root), .dm-root, .dm-root main, .dm-root .iv-se
 .dm-root .iv-welcome .iv-count p { gap: 6px; justify-items: center; }
 .dm-root .iv-welcome .iv-count-n { font: 400 clamp(28px, 3vw, 40px)/1 var(--iv-font); color: var(--iv-slate); font-variant-numeric: tabular-nums; }
 .dm-root .iv-welcome .iv-count-l { font: 400 11px/1.2 var(--iv-font); letter-spacing: .14em; text-transform: uppercase; color: var(--iv-muted); }
-.dm-root .iv-welcome .iv-welcome-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: clamp(20px, 2.6vw, 30px); font: 400 12px/1.2 var(--iv-font); letter-spacing: .14em; text-transform: uppercase; color: var(--iv-ink); background: none; border: 0; padding: 8px 4px; min-height: 44px; cursor: pointer; }
-.dm-root .iv-welcome .iv-welcome-btn span { border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 
 /* bloque de ceremonia, recepción y fiesta: fondo celestito */
 .dm-root .iv-day .iv-card-events, .dm-root .iv-day .iv-card-events li { border-color: rgb(59 60 58 / .16); }
@@ -469,7 +466,6 @@ html:has(.dm-root), body:has(.dm-root), .dm-root, .dm-root main, .dm-root .iv-se
 /* Save the date: todo centrado sobre el mismo eje */
 .dm-root .iv-welcome .iv-wrap { display: grid; justify-items: center; text-align: center; }
 .dm-root .iv-welcome .iv-count { justify-content: center; margin-inline: auto; }
-.dm-root .iv-welcome .iv-welcome-btn { justify-self: center; }
 
 /* Ceremonia, recepción y fiesta: aprovechan todo el ancho, con más aire entre los tres */
 .dm-root .iv-section.iv-day { padding-top: clamp(24px, 4vw, 56px); padding-bottom: calc(clamp(64px, 9vw, 128px) + var(--iv-curve)); }

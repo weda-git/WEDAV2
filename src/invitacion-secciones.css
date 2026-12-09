@@ -74,7 +74,6 @@
 .dm-root .iv-welcome .iv-count { gap: clamp(18px, 2.4vw, 28px); margin-top: 24px; padding-top: 20px; border-top: 1px solid rgb(59 60 58 / .14); }
 .dm-root .iv-welcome .iv-count-n { font-size: 24px; color: var(--iv-ink); }
 .dm-root .iv-welcome .iv-count-l { font-size: 11px; }
-.dm-root .iv-welcome .iv-welcome-btn { margin-top: 10px; font-size: 12px; }
 /* Mapa: su propia sección blanca, de punta a punta, debajo de la tarjeta de los momentos (pedido de la dueña, 2026-12-07). */
 .dm-root .iv-section.iv-map { padding: 0; border: 0; background: none; } /* solo el mapa, sin franjas blancas arriba ni abajo (pedido de la dueña, 2026-12-08) */
 .dm-root .iv-map-canvas { width: 100%; height: clamp(340px, 40vw, 560px); overflow: hidden; background: #f3f2ef; }
