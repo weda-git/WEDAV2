@@ -8,7 +8,7 @@ import { track } from '@/lib/analytics';
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Check, CircleAlert, ChevronDown, ChevronLeft, ExternalLink, Loader2 } from 'lucide-react';
+import { Check, CircleAlert, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Loader2 } from 'lucide-react';
 import { fullUrl, Published } from '@/components/panel/publish-flow';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
@@ -42,6 +42,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const pub = online ? state.publication : null;
   const [step, setStep] = useState<Step>(pub ? 'manage' : 'choose');
   const [picked, setPicked] = useState<PlanId | null>(null);
+  const [detail, setDetail] = useState<PlanId | null>(null);
   const [confirmDown, setConfirmDown] = useState(false);
   const [copied, setCopied] = useState(false);
   // «Actualizar mi página»: la página pública es una copia del momento de publicar; esto la actualiza con lo que se editó después.
@@ -125,11 +126,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                       <ul className="pz-feats">
                         {chooseHighlights(p, base).map(label => <li key={label}><Check size={16} aria-hidden="true" /><span>{label}</span></li>)}
                       </ul>
-                      <details className="pz-more">
-                        <summary>Ver todo lo que incluye <ChevronDown size={16} aria-hidden="true" /></summary>
-                        <ul className="pz-feats is-small">{p.items.map(it => <li key={it}><Check size={14} aria-hidden="true" /><span>{it}</span></li>)}</ul>
-                        {drafts.length > 0 && <p className="pz-note">No se publica: {drafts.map(d => d.label.toLowerCase()).join(', ')}. Lo que cargaste queda guardado como borrador.</p>}
-                      </details>
+                      <button type="button" className="pz-more-btn" onClick={() => setDetail(p.id)} aria-haspopup="dialog">Ver todo lo que incluye<ChevronRight size={16} aria-hidden="true" /><span className="pn-sr"> en {p.name}</span></button>
                       <div className="pz-plan-actions">
                         {locked
                           ? <p className="pz-note">Ya contrataste {planById(paidPlan)?.name}: por ahora el plan no se puede cambiar.</p>
@@ -141,6 +138,30 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 );
               })}
             </div>
+            {detail && (() => {
+              const d = planById(detail);
+              if (!d) return null;
+              const dBase = d.inherits ? planById(d.inherits) : undefined;
+              const dDrafts = draftsFor(state, d.id);
+              const dLocked = paidPlan !== null && paidPlan !== d.id;
+              return (
+                <Dialog open onOpenChange={o => { if (!o) setDetail(null); }}>
+                  <DialogContent className={`pn-dialog pz-detail is-${d.id}`}>
+                    <div className="pz-stage">
+                      <DialogTitle className="pz-plan-name">{d.name}</DialogTitle>
+                      <DialogDescription className="pz-plan-what">{d.product}</DialogDescription>
+                      <p className="pz-price"><span className="pz-price-n">{formatPriceWithSign(d.price).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></p>
+                    </div>
+                    <div className="pz-detail-body">
+                      {dBase && <p className="pz-detail-base"><Check size={14} aria-hidden="true" />Todo lo de {dBase.name}</p>}
+                      <ul className="pz-detail-list">{d.items.map(it => <li key={it}><Check size={14} aria-hidden="true" /><span>{it}</span></li>)}</ul>
+                      {dDrafts.length > 0 && <p className="pz-note">No se publica: {dDrafts.map(x => x.label.toLowerCase()).join(', ')}. Lo que cargaste queda guardado como borrador.</p>}
+                    </div>
+                    {!dLocked && <button type="button" className="pn-btn pz-cta" onClick={() => { setDetail(null); choose(d.id); }}>{paidPlan === d.id ? `Publicar ${d.name}` : `Elegir ${d.name}`}</button>}
+                  </DialogContent>
+                </Dialog>
+              );
+            })()}
           </>
         )}
         {(step === 'review' || step === 'paying') && plan && (
