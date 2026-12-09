@@ -20,40 +20,40 @@ const MAILTO = 'mailto:hola@weda.app?subject=' + encodeURIComponent('Arrepentimi
 
 function Regret() {
   return (
-    <main className="legal-page rg" id="main">
+    <main className="legal-page arr" id="main">
       <p className="legal-brand"><Link to="/" className="seed-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link></p>
 
-      <header className="rg-head">
+      <header className="arr-head">
         <h1>Botón de arrepentimiento</h1>
-        <p className="rg-lead">Si compraste un plan de Weda, podés arrepentirte y recibir la devolución total, sin dar explicaciones.</p>
+        <p className="arr-lead">Si compraste un plan de Weda, podés arrepentirte y recibir la devolución total, sin dar explicaciones.</p>
       </header>
 
-      <section className="rg-term" aria-label="Plazo">
+      <section className="arr-term" aria-label="Plazo">
         <Clock size={20} aria-hidden="true" />
         <p><strong>10 días corridos</strong> desde que se confirmó el pago.</p>
       </section>
 
-      <section className="rg-card" aria-labelledby="rg-how">
-        <h2 id="rg-how">Cómo pedirlo</h2>
+      <section className="arr-card" aria-labelledby="arr-how">
+        <h2 id="arr-how">Cómo pedirlo</h2>
         <p>Escribinos a <a href={MAILTO}>hola@weda.app</a> con el asunto «Arrepentimiento de compra» e incluí:</p>
-        <ul className="rg-checks">
+        <ul className="arr-checks">
           <li><Check size={16} aria-hidden="true" /><span>El correo con el que creaste tu cuenta en Weda.</span></li>
           <li><Check size={16} aria-hidden="true" /><span>Los nombres de la pareja, como aparecen en la página.</span></li>
         </ul>
-        <p className="rg-note">No hace falta iniciar sesión ni explicar el motivo.</p>
-        <a className="rg-btn" href={MAILTO}><Mail size={18} aria-hidden="true" />Escribir para arrepentirme</a>
+        <p className="arr-note">No hace falta iniciar sesión ni explicar el motivo.</p>
+        <a className="arr-btn" href={MAILTO}><Mail size={18} aria-hidden="true" />Escribir para arrepentirme</a>
       </section>
 
-      <section className="rg-card" aria-labelledby="rg-next">
-        <h2 id="rg-next">Qué pasa después</h2>
-        <ol className="rg-steps">
-          <li><span className="rg-num" aria-hidden="true">1</span><div><strong>Te respondemos en 24 horas</strong><p>Con un número de trámite para seguir tu pedido.</p></div></li>
-          <li><span className="rg-num" aria-hidden="true">2</span><div><strong>Te devolvemos el total</strong><p>Al mismo medio con el que pagaste, a través de Mercado Pago. Los plazos de acreditación dependen de tu medio de pago.</p></div></li>
-          <li><span className="rg-num" aria-hidden="true">3</span><div><strong>Tu página deja de estar publicada</strong><p>Todo lo que armaste queda guardado en tu cuenta.</p></div></li>
+      <section className="arr-card" aria-labelledby="arr-next">
+        <h2 id="arr-next">Qué pasa después</h2>
+        <ol className="arr-steps">
+          <li><span className="arr-num" aria-hidden="true">1</span><div><strong>Te respondemos en 24 horas</strong><p>Con un número de trámite para seguir tu pedido.</p></div></li>
+          <li><span className="arr-num" aria-hidden="true">2</span><div><strong>Te devolvemos el total</strong><p>Al mismo medio con el que pagaste, a través de Mercado Pago. Los plazos de acreditación dependen de tu medio de pago.</p></div></li>
+          <li><span className="arr-num" aria-hidden="true">3</span><div><strong>Tu página deja de estar publicada</strong><p>Todo lo que armaste queda guardado en tu cuenta.</p></div></li>
         </ol>
       </section>
 
-      <p className="rg-foot">Pasados los 10 días, la compra no tiene devolución. Más detalles en los <Link to="/terminos">términos y condiciones</Link>.</p>
+      <p className="arr-foot">Pasados los 10 días, la compra no tiene devolución. Más detalles en los <Link to="/terminos">términos y condiciones</Link>.</p>
     </main>
   );
 }
