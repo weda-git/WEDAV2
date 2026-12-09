@@ -101,7 +101,7 @@ export const mercadoPagoProvider: PaymentProvider = {
       back_urls: { success: back, pending: back, failure: back },
       // Mercado Pago solo acepta la vuelta automática con direcciones https (en local no hay).
       ...(cfg.publicUrl.startsWith('https://') ? { auto_return: 'approved' } : {}),
-      notification_url: `${cfg.publicUrl}/api/webhooks/payments/mercadopago`,
+      notification_url: cfg.payments.mpNotificationUrl ?? `${cfg.publicUrl}/api/webhooks/payments/mercadopago`,
       statement_descriptor: 'WEDA',
     }, { 'x-idempotency-key': `pref-${order.id}-${order.amount}` });
     if (!pref.init_point?.startsWith('https://')) throw new Error('mercadopago_bad_preference');

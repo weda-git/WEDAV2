@@ -25,6 +25,9 @@ export type ServerConfig = {
     webhookSecret: string;
     /** PAY-06: Access Token de Mercado Pago (`MP_ACCESS_TOKEN`). Solo del servidor. */
     mpAccessToken?: string | undefined;
+    /** PAY-06: dirección de aviso de pagos, si no es la de `publicUrl` (`MP_NOTIFICATION_URL`). Sirve para probar en una Preview protegida
+     *  de Vercel, con `?x-vercel-protection-bypass=…`. Es secreta: puede llevar la clave de Vercel. */
+    mpNotificationUrl?: string | undefined;
     /** SOLO PRUEBAS: reemplaza `fetch` para simular la API de Mercado Pago. */
     fetch?: typeof fetch | undefined;
   };
@@ -56,7 +59,7 @@ function paymentsConfig(): ServerConfig['payments'] {
   if (p === 'mercadopago') {
     const mpAccessToken = env('MP_ACCESS_TOKEN') ?? fail('MP_ACCESS_TOKEN');
     const webhookSecret = env('MP_WEBHOOK_SECRET') ?? fail('MP_WEBHOOK_SECRET');
-    return { provider: 'mercadopago', webhookSecret, mpAccessToken };
+    return { provider: 'mercadopago', webhookSecret, mpAccessToken, mpNotificationUrl: env('MP_NOTIFICATION_URL') };
   }
   return { provider: p === 'test' ? 'test' : 'none', webhookSecret: env('WEDA_PAYMENTS_WEBHOOK_SECRET') ?? env('WEDA_SECRET') ?? 'secreto-solo-para-desarrollo' };
 }
