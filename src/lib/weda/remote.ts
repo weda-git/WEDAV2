@@ -28,7 +28,7 @@ export type RemoteState = {
   /** `pendingChanges`: lo guardado difiere de la página pública (lo calcula el servidor). Sin dato todavía: undefined. */
   publication: { status: string; planId: string; version: number; publishedAt: string; pendingChanges?: boolean | null } | null;
   /** Cobro: si el servidor tiene un proveedor de pagos y qué plan está pagado (confirmado por el proveedor). null = todavía no se sabe. */
-  payments: { enabled: boolean; paidPlan: string | null } | null;
+  payments: { enabled: boolean; paidPlan: string | null; regret?: Regret | null } | null;
   /** Destino de cobro vigente según el servidor (solo cambia con la clave, `changePayout`). null = sin cuenta o todavía no se sabe. */
   payout: Payout | null;
   /** Cuenta en dólares vigente (GIFT-10 v2, D4). */
@@ -473,6 +473,9 @@ export const ERROR_TEXT: Record<string, string> = {
   payment_required: 'Falta el pago del plan para publicar.',
   payments_not_configured: 'El cobro todavía no está disponible.',
   already_paid: 'Ese plan ya está pagado.',
+  payment_provider_unavailable: 'Mercado Pago no respondió. Probá de nuevo en unos minutos.',
+  regret_window_closed: 'Ya pasaron los 10 días para arrepentirte de la compra.',
+  regret_not_available: 'Para esta compra la devolución se pide escribiendo a hola@weda.app.',
   incomplete: 'Completá los nombres de la pareja para publicar.',
   no_plan: 'Elegí un plan para publicar.',
   payout_required: 'Para publicar tu lista de regalos, cargá la cuenta de cada moneda en «Moneda y cobro».',
@@ -497,10 +500,19 @@ export const errorText = (code: string | null) => (code && ERROR_TEXT[code]) || 
 
 /* ------------------------------------------------------------------ pagos (el servidor decide: la interfaz solo pregunta y redirige) */
 
-/** Vuelve a preguntar al servidor si hay cobro configurado y qué plan está pagado. */
+/** Botón de arrepentimiento (DP-03): monto a devolver, hasta cuándo se puede pedir y si ya se pidió. null = no corresponde. */
+export type Regret = { amount: number; until: string; requested: boolean };
+
+/** Vuelve a preguntar al servidor si hay cobro configurado, qué plan está pagado y si todavía se puede pedir la devolución. */
 export async function refreshPayments(): Promise<void> {
-  try { const r = await api<{ payments: boolean; paidPlan: string | null }>('GET', '/api/payments'); set({ payments: { enabled: r.payments, paidPlan: r.paidPlan } }); }
+  try { const r = await api<{ payments: boolean; paidPlan: string | null; regret?: Regret | null }>('GET', '/api/payments'); set({ payments: { enabled: r.payments, paidPlan: r.paidPlan, regret: r.regret ?? null } }); }
   catch { set({ payments: null }); }
+}
+
+/** Pide la devolución total del plan (botón de arrepentimiento). El servidor la pide a Mercado Pago; no se marca nada acá. */
+export async function requestRegret(): Promise<{ ok: true; status: 'refunded' | 'refund_pending' } | { ok: false; code: string }> {
+  try { const r = await api<{ status: 'refunded' | 'refund_pending' }>('POST', '/api/regret'); await refreshPayments(); return { ok: true, status: r.status }; }
+  catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }
 }
 
 /** Empieza el pago de un plan. El monto lo calcula el servidor. Devuelve adónde ir a pagar (o el error). No marca nada como pagado. */
@@ -512,7 +524,7 @@ export async function startCheckout(planId: string): Promise<{ ok: true; orderId
   } catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }
 }
 
-export type OrderStatus = { id: string; planId: string; amount: number; status: 'pending' | 'paid' | 'failed' | 'cancelled'; paidAt: string | null };
+export type OrderStatus = { id: string; planId: string; amount: number; status: 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded'; paidAt: string | null };
 /** Estado real de una orden según el servidor (al volver del proveedor o para retomar un pago interrumpido). */
 export async function getOrder(id: string): Promise<{ ok: true; order: OrderStatus } | { ok: false; code: string }> {
   try { return { ok: true, order: await api<OrderStatus>('GET', `/api/orders/${encodeURIComponent(id)}`) }; }

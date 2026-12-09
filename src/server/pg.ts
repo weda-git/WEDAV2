@@ -316,6 +316,14 @@ export const PG_MIGRATIONS: string[] = [
   ALTER TABLE weddings ADD COLUMN site_password_hash TEXT;
   ALTER TABLE weddings ADD COLUMN site_password_version INTEGER NOT NULL DEFAULT 0;
   `,
+  // 9 · PAY-06 (2026-12-09, aprobado por la dueña): devoluciones. Una orden pagada puede pasar a `refunded` (arrepentimiento dentro de los
+  // 10 días, o devolución o contracargo hechos desde Mercado Pago). Agrega el estado y dos columnas; no toca órdenes ni publicaciones existentes.
+  `
+  ALTER TABLE orders DROP CONSTRAINT orders_status_check;
+  ALTER TABLE orders ADD CONSTRAINT orders_status_check CHECK (status IN ('pending','paid','failed','cancelled','refunded'));
+  ALTER TABLE orders ADD COLUMN refunded_at TEXT;
+  ALTER TABLE orders ADD COLUMN refund_reason TEXT CHECK (refund_reason IN ('regret','provider'));
+  `,
 ];
 
 /** Corre las migraciones pendientes, en orden y una sola vez, con un candado para que dos procesos no las corran a la vez (CA-3). */

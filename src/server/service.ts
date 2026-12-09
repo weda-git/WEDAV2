@@ -17,7 +17,10 @@ import { MARKETING_CONSENT_VERSION } from '@/lib/weda/consent';
 import { formatMoney, isCurrency, LIMITS, priceIn, type Currency } from '@/lib/weda/money';
 import { isStoredPhone } from '@/lib/weda/phone';
 import { layout, sendMail, unsubscribeUrl, verifyUnsubscribe } from './mail';
-import { providerFor, signedTestNotification, type Outcome } from './payments';
+import { providerFor, signedTestNotification, type Outcome, type VerifiedNotification } from './payments';
+
+/** DP-03 (2026-12-09): días corridos para arrepentirse de la compra de un plan, desde que se confirmó el pago. */
+export const REGRET_DAYS = 10;
 import { externalizeImages } from './media';
 import { checkSiteAccess, hashSitePassword, siteAccessToken, SITE_PASSWORD_MAX, SITE_PASSWORD_MIN, verifySitePassword } from './site-access';
 import type { Files } from './storage';
@@ -898,7 +901,13 @@ export class Service {
   /** Para el panel: hay cobro configurado y qué plan está pagado. Sin proveedor, `payments: false` (publicar no cobra). */
   async paymentInfo(userId: string) {
     const w = (await this.weddingOf(userId));
-    return { payments: this.cfg.payments.provider !== 'none', paidPlan: w ? (await this.paidPlan(w['id'] as string)) : null };
+    const regret = w ? (await this.regretOrder(w['id'] as string)) : null;
+    return {
+      payments: this.cfg.payments.provider !== 'none',
+      paidPlan: w ? (await this.paidPlan(w['id'] as string)) : null,
+      // Botón de arrepentimiento (DP-03): solo dentro de los 10 días y si el pago se hizo con el proveedor actual.
+      regret: regret && regret.provider === this.cfg.payments.provider && regret.providerRef ? { amount: regret.amount, until: regret.until, requested: regret.requested } : null,
+    };
   }
 
   /**
@@ -909,7 +918,7 @@ export class Service {
     const provider = providerFor(this.cfg);
     if (!provider) throw new ApiError(501, 'payments_not_configured');
     if (!isPlanId(planIdRaw)) throw invalid('invalid_plan');
-    return this.db.tx('weda', async () => {
+    const order = await this.db.tx('weda', async () => {
       const w = (await this.ensureWedding(userId));
       const wid = w['id'] as string;
       const plan = planById(planIdRaw)!;
@@ -924,8 +933,13 @@ export class Service {
         const t = now();
         (await this.db.run("INSERT INTO orders (id,wedding_id,plan_id,amount,status,provider,created_at,updated_at) VALUES (?,?,?,?,'pending',?,?,?)", id, wid, plan.id, amount, provider.name, t, t));
       }
-      return { id, planId: plan.id, amount, status: 'pending', checkoutUrl: provider.checkoutUrl({ id, amount }, this.cfg) };
+      return { id, planId: plan.id, amount, status: 'pending' as const, title: `Weda · plan ${plan.name}` };
     });
+    // Fuera de la transacción: crear el cobro en el proveedor es una llamada externa (PAY-06). Si falla, la orden queda pendiente y se reintenta.
+    let checkoutUrl: string;
+    try { checkoutUrl = await provider.checkoutUrl({ id: order.id, amount: order.amount, title: order.title }, this.cfg); }
+    catch (e) { console.error(`No se pudo crear el cobro en ${provider.name}: ${e instanceof Error ? e.message : 'error'}`); throw new ApiError(502, 'payment_provider_unavailable'); }
+    return { id: order.id, planId: order.planId, amount: order.amount, status: order.status, checkoutUrl };
   }
 
   /** Estado de una orden propia (para retomar un pago interrumpido o al volver del proveedor). */
@@ -943,7 +957,14 @@ export class Service {
     const provider = providerFor(this.cfg);
     if (!provider || provider.name !== providerName) throw notFound();
     let n;
-    try { n = provider.verify(rawBody, headers, this.cfg); } catch { throw new ApiError(401, 'invalid_signature'); }
+    try { n = await provider.verify(rawBody, headers, this.cfg); }
+    catch (e) {
+      if (e instanceof Error && e.message === 'bad_signature') throw new ApiError(401, 'invalid_signature');
+      // La firma era válida pero no se pudo consultar el pago: 502 para que el proveedor reintente más tarde.
+      console.error(`Notificación de ${provider.name} sin poder verificar: ${e instanceof Error ? e.message : 'error'}`);
+      throw new ApiError(502, 'payment_provider_unavailable');
+    }
+    if (!n) return { duplicate: false, ignored: true };
     const res = (await this.settlePaymentEvent(provider.name, n));
     // BR-01 (PAY-07): con el pago confirmado se publica en el mismo momento. Va DESPUÉS y aparte: el pago queda registrado aunque la publicación falle
     // (por ejemplo, faltan los nombres); el estado queda en `paid_unpublished` y la pareja reintenta sin volver a pagar (DP-25).
@@ -960,15 +981,24 @@ export class Service {
     return res;
   }
 
-  private async settlePaymentEvent(providerName: string, n: { eventId: string; orderId: string; outcome: Outcome; providerRef: string }): Promise<{ duplicate: boolean; ignored?: boolean; status?: string; }> {
+  private async settlePaymentEvent(providerName: string, n: VerifiedNotification): Promise<{ duplicate: boolean; ignored?: boolean; status?: string; }> {
     const provider = { name: providerName };
     return this.db.tx('weda', async () => {
       const seen = (await this.db.get('SELECT 1 FROM payment_events WHERE provider = ? AND event_id = ?', provider.name, n.eventId));
       if (seen) return { duplicate: true };
       (await this.db.run('INSERT INTO payment_events (provider,event_id,order_id,outcome,received_at) VALUES (?,?,?,?,?)', provider.name, n.eventId, n.orderId, n.outcome, now()));
-      const o = (await this.db.get('SELECT status FROM orders WHERE id = ?', n.orderId)) as Row | undefined;
+      const o = (await this.db.get('SELECT status, amount FROM orders WHERE id = ?', n.orderId)) as Row | undefined;
       if (!o) throw notFound();
+      // CA-2: un pago por otro monto o en otra moneda no corresponde a esta orden (aunque diga que es de ella). No cambia nada.
+      if ((n.amount !== undefined && Number(n.amount) !== Number(o['amount'])) || (n.currency !== undefined && n.currency !== 'ARS')) {
+        console.error('Notificación de pago con monto o moneda distintos a los de la orden: no se aplica.');
+        return { duplicate: false, ignored: true, status: o['status'] as string };
+      }
+      // CA-8: una orden pagada solo puede pasar a devuelta (arrepentimiento, devolución o contracargo desde el proveedor).
+      if (o['status'] === 'paid' && n.outcome === 'refunded') { (await this.markRefunded(n.orderId, 'provider')); return { duplicate: false, status: 'refunded' }; }
       if (o['status'] !== 'pending') return { duplicate: false, ignored: true, status: o['status'] as string };
+      // CA-5: un pago que todavía no terminó (por ejemplo, efectivo sin acreditar) deja la orden pendiente.
+      if (n.outcome === 'pending' || n.outcome === 'refunded') return { duplicate: false, ignored: true, status: 'pending' };
       const t = now();
       (await this.db.run('UPDATE orders SET status=?, provider=?, provider_ref=?, updated_at=?, paid_at=? WHERE id=?', n.outcome, provider.name, n.providerRef, t, n.outcome === 'paid' ? t : null, n.orderId));
       // Única fuente de «pago confirmado»: la notificación verificada del proveedor.
@@ -977,12 +1007,54 @@ export class Service {
     });
   }
 
+  /**
+   * Devolución de una orden pagada (DP-03, PAY-06). Se llama dentro de una transacción. La orden pasa a `refunded`, el sitio se baja y la
+   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. El motivo que ya estaba (arrepentimiento pedido) se respeta.
+   */
+  private async markRefunded(orderId: string, reason: 'regret' | 'provider') {
+    const t = now();
+    const r = (await this.db.run("UPDATE orders SET status='refunded', refunded_at=?, refund_reason=COALESCE(refund_reason, ?), updated_at=? WHERE id=? AND status='paid'", t, reason, t, orderId));
+    if (Number(r.changes) === 0) return;
+    const o = (await this.db.get('SELECT wedding_id, plan_id, refund_reason FROM orders WHERE id = ?', orderId)) as Row;
+    (await this.db.run("UPDATE publications SET status='taken_down', updated_at=? WHERE wedding_id=? AND status='live'", t, o['wedding_id'] as string));
+    (await this.track('payment_refunded', { plan_id: o['plan_id'] as string, reason: o['refund_reason'] as string }));
+  }
+
+  /** La orden pagada más reciente, si todavía está dentro de los días de arrepentimiento (DP-03). */
+  private async regretOrder(wid: string) {
+    const o = (await this.db.get("SELECT id, amount, paid_at, provider, provider_ref, refund_reason FROM orders WHERE wedding_id = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 1", wid)) as Row | undefined;
+    if (!o || !o['paid_at']) return null;
+    const until = Date.parse(o['paid_at'] as string) + REGRET_DAYS * 86_400_000;
+    if (until <= Date.now()) return null;
+    return { id: o['id'] as string, amount: Number(o['amount']), until: new Date(until).toISOString(), provider: (o['provider'] as string | null) ?? null, providerRef: (o['provider_ref'] as string | null) ?? null, requested: o['refund_reason'] === 'regret' };
+  }
+
+  /**
+   * Botón de arrepentimiento (DP-03, CA-6 y CA-7): dentro de los 10 días corridos desde que se confirmó el pago, la pareja pide la devolución total.
+   * Weda la pide al proveedor; si el proveedor la aprueba en el momento se aplica ya, y si no, la confirma su notificación.
+   */
+  async requestRegret(userId: string) {
+    const provider = providerFor(this.cfg);
+    if (!provider) throw notFound();
+    const w = (await this.weddingOf(userId));
+    if (!w) throw notFound();
+    const o = (await this.regretOrder(w['id'] as string));
+    if (!o) throw conflict('regret_window_closed');
+    if (o.provider !== provider.name || !o.providerRef) throw conflict('regret_not_available');
+    let r: 'approved' | 'pending';
+    try { r = await provider.refund(o.providerRef, `regret-${o.id}`, this.cfg); }
+    catch (e) { console.error(`No se pudo pedir la devolución a ${provider.name}: ${e instanceof Error ? e.message : 'error'}`); throw new ApiError(502, 'payment_provider_unavailable'); }
+    if (r === 'approved') { (await this.db.tx('weda', async () => { (await this.db.run("UPDATE orders SET refund_reason='regret' WHERE id=? AND status='paid'", o.id)); (await this.markRefunded(o.id, 'regret')); })); return { status: 'refunded' as const }; }
+    (await this.db.run("UPDATE orders SET refund_reason='regret', updated_at=? WHERE id=? AND status='paid'", now(), o.id));
+    return { status: 'refund_pending' as const };
+  }
+
   /** SOLO adaptador de prueba: lo que hace el «proveedor» cuando la persona toca Aprobar/Rechazar/Cancelar en /pago-de-prueba. Pasa por la misma verificación. */
   async completeTestPayment(userId: string, orderId: string, outcome: unknown) {
     if (this.cfg.payments.provider !== 'test') throw notFound();
     if (outcome !== 'paid' && outcome !== 'failed' && outcome !== 'cancelled') throw invalid('invalid_outcome');
     (await this.orderStatus(userId, orderId)); // solo la pareja dueña
-    const { body, signature } = signedTestNotification(this.cfg, { eventId: newId('evt'), orderId, outcome: outcome as Outcome });
+    const { body, signature } = signedTestNotification(this.cfg, { eventId: newId('evt'), orderId, outcome: outcome as Exclude<Outcome, 'pending'> });
     return (await this.handlePaymentNotification('test', body, new Headers({ 'x-weda-signature': signature })));
   }
 

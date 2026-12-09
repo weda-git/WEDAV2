@@ -21,6 +21,7 @@ export function SiteFooter() {
             <p className="footer-head" id="footer-h-legal">Legal</p>
             <Link to="/terminos">Términos y condiciones</Link>
             <Link to="/privacidad">Privacidad</Link>
+            <Link to="/arrepentimiento">Botón de arrepentimiento</Link>
           </nav>
           <nav className="footer-nav" aria-labelledby="footer-h-contacto">
             <p className="footer-head" id="footer-h-contacto">Contacto</p>

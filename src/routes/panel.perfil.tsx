@@ -4,7 +4,8 @@ import { LogOut } from 'lucide-react';
 import { CoupleForm } from '@/components/panel/couple-form';
 import { PasswordForm } from '@/components/panel/password-form';
 import { SessionsRow } from '@/components/panel/sessions-row';
-import { logout, useRemote } from '@/lib/weda/remote';
+import { errorText, logout, requestRegret, useRemote, type Regret } from '@/lib/weda/remote';
+import { formatPrice } from '@/lib/weda/plans';
 
 export const Route = createFileRoute('/panel/perfil')({ component: Profile });
 
@@ -30,6 +31,8 @@ function Profile() {
         </div>
         <CoupleForm />
       </section>
+
+      {remote.payments?.regret && <RegretCard regret={remote.payments.regret} />}
 
       <section className="pf-card" aria-labelledby="pf-acc">
         <div className="pf-head">
@@ -64,5 +67,46 @@ function Profile() {
       </section>
 
     </div>
+  );
+}
+
+/* Botón de arrepentimiento (DP-03, PAY-06): dentro de los 10 días corridos desde el pago, devolución total. Pide confirmación antes,
+   porque baja la página. La devolución la hace Mercado Pago al mismo medio de pago. */
+function RegretCard({ regret }: { regret: Regret }) {
+  const [step, setStep] = useState<'idle' | 'confirm' | 'busy' | 'pending'>(regret.requested ? 'pending' : 'idle');
+  const [error, setError] = useState<string | null>(null);
+  const until = new Date(regret.until).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+  const go = () => {
+    setStep('busy'); setError(null);
+    void requestRegret().then(r => {
+      if (!r.ok) { setError(errorText(r.code)); setStep('confirm'); return; }
+      if (r.status === 'refunded') { window.location.reload(); return; }
+      setStep('pending');
+    });
+  };
+  return (
+    <section className="pf-card" aria-labelledby="pf-regret">
+      <div className="pf-head">
+        <h2 id="pf-regret">Tu compra</h2>
+      </div>
+      {step === 'pending' ? (
+        <p className="pn-note" role="status">Pediste la devolución de {formatPrice(regret.amount)}. Mercado Pago la está procesando; cuando se confirme, tu página se baja y te avisamos.</p>
+      ) : (
+        <>
+          <p className="pn-hint">Tenés tiempo hasta el {until} para arrepentirte de la compra y recibir la devolución total de {formatPrice(regret.amount)}.</p>
+          {step === 'idle' && <div className="pf-out"><button type="button" className="pn-btn is-ghost" onClick={() => setStep('confirm')}>Arrepentirme de la compra</button></div>}
+          {(step === 'confirm' || step === 'busy') && (
+            <div role="group" aria-label="Confirmar el arrepentimiento">
+              <p className="pn-note">Si seguís, te devolvemos {formatPrice(regret.amount)} al mismo medio con el que pagaste, tu página deja de estar publicada y todo lo que armaste queda guardado.</p>
+              {error && <p className="pn-note" role="alert">{error}</p>}
+              <div className="pf-out">
+                <button type="button" className="pn-btn" disabled={step === 'busy'} onClick={go}>{step === 'busy' ? 'Pidiendo la devolución…' : 'Sí, quiero la devolución'}</button>
+                <button type="button" className="pn-btn is-ghost" disabled={step === 'busy'} onClick={() => { setStep('idle'); setError(null); }}>No, seguir con mi plan</button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }
