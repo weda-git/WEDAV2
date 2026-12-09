@@ -18,6 +18,7 @@ import { formatPrice, formatPriceWithSign, normalizePlanId, PLANS, planById } fr
 import { errorText, publishRemote, startCheckout, unpublishRemote, useRemote } from '@/lib/weda/remote';
 import { getState, update, useAppState } from '@/lib/weda/store';
 import type { PlanId } from '@/lib/weda/types';
+import '@/panel-planes.css';
 
 type Step = 'choose' | 'review' | 'paying' | 'done' | 'manage';
 

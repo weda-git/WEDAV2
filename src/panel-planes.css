@@ -1,0 +1,62 @@
+/* =========================================================================
+   Los dos planes (al tocar «Publicar»), en el estilo de cajas del Inicio (2026-12-09).
+   Fondo gris claro; cada plan es una caja blanca de radio 20 con 8 px de margen interno; adentro, la página de la pareja
+   en un panel gris de radio 14 y abajo el texto. Letra del panel (sin Cormorant), títulos de peso 500, texto chico en 13–14 px,
+   botones de radio 12. Mismos datos, textos y destinos que antes.
+   ========================================================================= */
+.pn-dialog.pz.is-choose {
+  --pc-bg: #f1f1ee; --pc-card: #fff; --pc-panel: #f5f5f2; --pc-ink: #1d1e1a; --pc-mute: #6e6f68;
+  max-width: 980px !important; padding: 10px !important; border-radius: 26px !important; background: var(--pc-bg) !important; color: var(--pc-ink);
+}
+
+/* Encabezado: en su propia caja blanca, como la barra de arriba del Inicio. */
+.pn-dialog.pz.is-choose .pz-head { margin: 0 0 10px; padding: 18px 56px 18px 20px; border-radius: 20px; background: var(--pc-card); }
+.pn-dialog.pz.is-choose h2.pz-title.pz-title.pz-title {
+  font-family: inherit !important; font-size: 22px !important; line-height: 28px !important; font-weight: 500 !important; letter-spacing: -.015em !important; color: var(--pc-ink);
+}
+.pn-dialog.pz.is-choose .pz-sub { margin: 4px 0 0; max-width: 70ch; font-size: 14px; line-height: 20px; color: var(--pc-mute); }
+
+/* Los dos planes: cajas blancas lado a lado (una debajo de la otra en celu). */
+.pn-dialog.pz.is-choose .pz-plans { gap: 10px; }
+.pn-dialog.pz.is-choose .pz-plan { gap: 8px; padding: 8px; border-radius: 20px; background: var(--pc-card); overflow: visible; }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion { background: var(--pc-card); }
+.pn-dialog.pz.is-choose .pz-shot { height: 168px; border-radius: 14px; overflow: hidden; background: var(--pc-panel); }
+.pn-dialog.pz.is-choose .pz-shot iframe { top: 22px; transform: translateX(-50%) scale(.42); box-shadow: 0 0 0 6px #fff; }
+@media (min-width: 760px) {
+  .pn-dialog.pz.is-choose .pz-shot { height: 190px; }
+  .pn-dialog.pz.is-choose .pz-shot iframe { top: 24px; transform: translateX(-50%) scale(.46); }
+}
+.pn-dialog.pz.is-choose .pz-plan-body { padding: 10px 12px 6px; }
+@media (min-width: 760px) { .pn-dialog.pz.is-choose .pz-plan-body { padding: 12px 14px 6px; } }
+
+.pn-dialog.pz.is-choose h3.pz-plan-name.pz-plan-name {
+  font-family: inherit !important; font-size: 20px !important; line-height: 26px !important; font-weight: 500 !important; letter-spacing: -.015em !important; color: var(--pc-ink);
+}
+.pn-dialog.pz.is-choose .pz-plan-what { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--pc-mute); }
+.pn-dialog.pz.is-choose .pz-price { gap: 2px 8px; margin: 14px 0 0; }
+.pn-dialog.pz.is-choose .pz-price-n { font-size: 30px; font-weight: 500; letter-spacing: -.025em; color: var(--pc-ink); }
+.pn-dialog.pz.is-choose .pz-price-u { font-size: 13px; color: var(--pc-mute); }
+.pn-dialog.pz.is-choose .pz-base { margin: 14px 0 0; font-size: 13px; font-weight: 500; color: var(--pc-mute); }
+
+/* Lo que incluye: filas en un panel gris, con la tilde en un circulito verde (como los pasos hechos del Inicio). */
+.pn-dialog.pz.is-choose .pz-feats { gap: 2px; margin: 12px 0 0; padding: 6px; border-radius: 14px; background: var(--pc-panel); }
+.pn-dialog.pz.is-choose .pz-base + .pz-feats { margin-top: 8px; }
+.pn-dialog.pz.is-choose .pz-feats li { align-items: center; gap: 10px; min-height: 36px; padding: 0 8px; font-size: 14px; line-height: 20px; }
+.pn-dialog.pz.is-choose .pz-feats li svg { flex: none; box-sizing: content-box; width: 12px; height: 12px; margin: 0; padding: 4px; border-radius: 50%; background: var(--weda-primary); color: #fff; stroke-width: 3; }
+.pn-dialog.pz.is-choose .pz-feats.is-small { padding: 4px; background: transparent; }
+.pn-dialog.pz.is-choose .pz-feats.is-small li { min-height: 30px; font-size: 13px; }
+.pn-dialog.pz.is-choose .pz-more { margin-top: 6px; }
+.pn-dialog.pz.is-choose .pz-more summary { min-height: 40px; padding: 0 2px; font-size: 13px; text-decoration: none; color: var(--pc-ink); }
+.pn-dialog.pz.is-choose .pz-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pn-dialog.pz.is-choose .pz-note { font-size: 13px; line-height: 18px; color: var(--pc-mute); }
+
+/* Botón y «Ver cómo queda»: lado a lado, el botón ocupa el resto. */
+.pn-dialog.pz.is-choose .pz-plan-actions { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 10px; padding-top: 8px; }
+.pn-dialog.pz.is-choose .pn-btn.pz-cta {
+  --type-button-size: 14px; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 500; letter-spacing: 0;
+}
+.pn-dialog.pz.is-choose .pz-peek { min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--pc-ink); }
+.pn-dialog.pz.is-choose .pz-peek:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pn-dialog.pz.is-choose .pz-plan-actions > .pz-note { grid-column: 1 / -1; margin: 0; }
+
+.pn-dialog.pz.is-choose .pz-foot { margin: 10px 0 0; padding: 0 10px 4px; font-size: 13px; line-height: 18px; color: var(--pc-mute); }
