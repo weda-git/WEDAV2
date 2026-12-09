@@ -45,10 +45,10 @@
 .dm-root .iv-duo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(16px, 2vw, 24px); max-width: 1000px; margin: 0 auto; }
 .dm-root .iv-duo-grid:has(> :only-child) { max-width: 560px; }
 .dm-root .iv-duo-card { display: flex; flex-direction: column; align-items: center; padding: clamp(36px, 4.4vw, 56px) clamp(24px, 4vw, 48px); background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgb(116 98 70 / .05); text-align: center; }
-.dm-root .iv-duo-card.is-photo { padding-top: clamp(20px, 2.4vw, 28px); }
-.dm-root .iv-duo-photo { display: grid; place-items: center; width: 100%; height: clamp(120px, 13vw, 150px); margin-bottom: clamp(12px, 1.4vw, 18px); }
-.dm-root .iv-duo-card .iv-duo-photo img { display: block; width: auto !important; max-width: 100%; height: clamp(120px, 13vw, 150px) !important; object-fit: contain; } /* sobre y regalo, misma altura */
-.dm-root .iv-duo-card .iv-duo-photo.is-framed img { height: clamp(86px, 9.4vw, 108px) !important; border-radius: 8px; } /* la caja es horizontal: más baja para que pese lo mismo que el sobre; el título queda a la misma altura */
+.dm-root .iv-duo-card.is-photo { padding: 10px 10px clamp(28px, 3.2vw, 40px); border-radius: 13px; } /* como los cuadros de la guía: la foto arriba de lado a lado, título y botón abajo (pedido de la dueña, 2026-12-09) */
+.dm-root .iv-duo-photo { display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 9px; background: #ebe5da; margin-bottom: clamp(22px, 2.4vw, 30px); }
+.dm-root .iv-duo-card .iv-duo-photo img { display: block; width: 100% !important; height: 100% !important; object-fit: cover; }
+.dm-root .iv-duo-card.is-photo .iv-duo-title { padding: 0 14px; }
 .dm-root .iv-duo-icon { display: grid; place-items: center; color: var(--iv-muted); margin-bottom: clamp(14px, 1.6vw, 20px); }
 .dm-root .iv-duo-icon svg { width: clamp(42px, 3.6vw, 48px) !important; height: clamp(42px, 3.6vw, 48px) !important; }
 .dm-root .iv .iv-duo-title, .dm-root .iv-duo .iv-duo-title { margin: 0; font: 400 clamp(30px, 2.6vw, 38px)/1.12 'Cormorant Garamond', Garamond, Georgia, serif !important; letter-spacing: -.005em; color: var(--iv-ink); text-wrap: balance; }
