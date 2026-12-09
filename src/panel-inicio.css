@@ -208,3 +208,34 @@
 @media (min-width: 1024px) { .ic-ring { width: 60px; height: 60px; } }
 @media (max-width: 759px) { .ic-ring { width: 46px; height: 46px; } }
 @media (prefers-reduced-motion: reduce) { .ic-ring-fill { transition: none; } }
+
+/* Compu: los pasos no se estiran más de 112 px cada uno, así no quedan muy separados en pantallas altas;
+   el alto que sobra se reparte parejo arriba y abajo de la lista. */
+@media (min-width: 1024px) {
+  .ic-tl { grid-template-rows: repeat(3, minmax(min-content, 112px)); align-content: center; padding: 0; }
+}
+@media (min-width: 1024px) {
+  /* Cada paso mide según el alto de la pantalla (entre 96 y 150 px): juntos, sin huecos grandes ni arriba ni abajo. */
+  .ic-tl { grid-template-rows: repeat(3, minmax(min-content, clamp(96px, 15vh, 150px))); }
+}
+@media (min-width: 1024px) {
+  /* Los pasos van juntos, cada uno con su alto natural; el alto que sobra lo toma el banner (con un mínimo de 150 px). */
+  .ic-tl { grid-template-rows: none; grid-auto-rows: auto; align-content: start; padding-top: 6px; }
+  .ic-steps-card { flex: none; }
+  .ic-steps-card > .ic-tl { flex: none; }
+  .ic-hero-card { flex: 1 1 auto; min-height: 0; }
+  .ic-hero { height: 100%; min-height: 150px; }
+}
+@media (min-width: 1024px) {
+  /* Punto medio: el banner crece con la pantalla pero con tope; los pasos van juntos, con más aire propio,
+     y el poco alto que sobra queda parejo arriba y abajo de la lista. */
+  .ic-hero-card { flex: none; }
+  .ic-hero { height: clamp(150px, 26vh, 250px); }
+  .ic-steps-card { flex: 1 1 auto; }
+  .ic-steps-card > .ic-tl { flex: 1 1 0; align-content: center; padding-top: 0; }
+  .ic-tl-step, .ic-tl-step.is-current { padding-top: clamp(14px, 2.4vh, 26px); padding-bottom: clamp(14px, 2.4vh, 26px); }
+}
+@media (min-width: 1024px) {
+  .ic-tl-step, .ic-tl-step.is-current { padding-top: clamp(14px, 3.6vh, 36px); padding-bottom: clamp(14px, 3.6vh, 36px); }
+  .ic-hero { height: clamp(150px, 27vh, 260px); }
+}
