@@ -120,8 +120,10 @@ describe('Mercado Pago: devoluciones', () => {
     expect((await c.post('/api/wedding/publish')).body.error).toBe('payment_required');
     const row = await env.svc.db.get<{ refund_reason: string }>('SELECT refund_reason FROM orders WHERE id = ?', ord.id);
     expect(row?.refund_reason).toBe('provider');
-    // La misma notificación repetida no cambia nada más.
-    expect((await notify(env.client(), p.id)).body).toMatchObject({ status: 'refunded' });
+    // La misma notificación repetida se reconoce como repetida (igual que un pago repetido) y no cambia nada más.
+    expect((await notify(env.client(), p.id)).body).toMatchObject({ duplicate: true });
+    expect((await c.get(`/api/orders/${ord.id}`)).body.status).toBe('refunded');
+    expect((await c.get('/api/wedding')).body.publication.status).toBe('taken_down');
   });
 
   it('CA-8: un contracargo desde Mercado Pago también baja la página', async () => {
