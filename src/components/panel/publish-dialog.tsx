@@ -14,13 +14,22 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
 import { isLive, publishPaid, republish, takeDown } from '@/lib/weda/payments';
 import { publishSummary } from '@/lib/weda/publish';
-import { formatPrice, formatPriceWithSign, normalizePlanId, PLANS, planById } from '@/lib/weda/plans';
+import { formatPrice, formatPriceWithSign, normalizePlanId, PLANS, planById, type Plan } from '@/lib/weda/plans';
 import { errorText, publishRemote, startCheckout, unpublishRemote, useRemote } from '@/lib/weda/remote';
 import { getState, update, useAppState } from '@/lib/weda/store';
 import type { PlanId } from '@/lib/weda/types';
 import '@/panel-planes.css';
 
 type Step = 'choose' | 'review' | 'paying' | 'done' | 'manage';
+
+/** Lo que se muestra de cada plan al elegir: cuatro tildes en los dos (decisión de la dueña, 2026-12-09).
+ *  El plan que incluye a otro arranca por lo principal de ese otro («Lista de regalos») y suma sus tres primeros. */
+const DIALOG_LABEL: Record<string, string> = { 'Sitio con tu invitación': 'Sitio de tu casamiento' };
+function chooseHighlights(p: Plan, base?: Plan): string[] {
+  const own = p.highlights.map(h => DIALOG_LABEL[h.label] ?? h.label);
+  const first = base?.highlights[0]?.label;
+  return first ? [first, ...own.slice(0, 3)] : own;
+}
 
 export function PublishDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const state = useAppState();
@@ -111,12 +120,11 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                     <div className="pz-stage">
                       <h3 id={`pz-${p.id}`} className="pz-plan-name">{p.name}</h3>
                       <p className="pz-plan-what">{p.product}</p>
-                      {base && <p className="pz-base">Todo lo de {base.name}, y además:</p>}
                       <p className="pz-price"><span className="pz-price-n">{formatPriceWithSign(p.price).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></p>
                     </div>
                     <div className="pz-plan-body">
                       <ul className="pz-feats">
-                        {p.highlights.map(h => <li key={h.label}><Check size={16} aria-hidden="true" /><span>{h.label}</span></li>)}
+                        {chooseHighlights(p, base).map(label => <li key={label}><Check size={16} aria-hidden="true" /><span>{label}</span></li>)}
                       </ul>
                       <details className="pz-more">
                         <summary>Ver todo lo que incluye <ChevronDown size={16} aria-hidden="true" /></summary>

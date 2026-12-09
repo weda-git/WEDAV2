@@ -91,3 +91,11 @@
 .pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-plan-what,
 .pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-u,
 .pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-base { color: #4c5038; }
+
+/* Encabezado directo sobre el gris (sin caja), alineado con el texto de los planes; Celebración vuelve al verde oscuro. */
+.pn-dialog.pz.is-choose .pz-head { margin: 0 0 4px; padding: 14px 56px 14px 22px; background: transparent; border-radius: 0; }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage { background: #4f5336; color: #fff; }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage h3.pz-plan-name.pz-plan-name,
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-n { color: #fff; }
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-plan-what,
+.pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-u { color: rgb(255 255 255 / .76); }
