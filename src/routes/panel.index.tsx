@@ -49,10 +49,10 @@ function Home() {
 
   return (
     <div className="pn-page ic-home">
-      {/* Inicio en cajas (2026-12-09, referencia de la dueña: designbookmark.com/motion en fondo claro). */}
+      {/* Inicio en cajas (2026-12-09, referencia de la dueña: designbookmark.com/motion en fondo claro): bienvenida y tres pasos. */}
       <HomeHero greeting={firstVisit ? '¡Bienvenidos,' : 'Hola,'} names={coupleLabel(s.couple)} firstVisit={firstVisit} />
-      <GetStarted extra={askWa && (
-        <li className="ic-card is-full ic-wa">
+      {askWa && (
+        <section className="ic-card ic-wa" aria-label="Tu WhatsApp">
           <div className="ic-wa-body">
             <h2 className="ic-t">Sumá tu WhatsApp</h2>
             <p>Así podemos ayudarte rápido si necesitás algo con tu cuenta. No lo publicamos.</p>
@@ -61,8 +61,9 @@ function Home() {
             <button type="button" className="ic-btn is-small is-ghost" onClick={hideWa}>Ahora no</button>
             <button type="button" className="ic-btn is-small" onClick={() => setEditing(true)}>Sumar mi WhatsApp</button>
           </div>
-        </li>
-      )} />
+        </section>
+      )}
+      <GetStarted />
       {editing && <CoupleDialog open onClose={closeEditing} />}
     </div>
   );
