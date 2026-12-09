@@ -19,7 +19,7 @@ describe('pagos y publicación', () => {
   it('sin pago confirmado no se publica; el monto lo pone el servidor y un doble clic reusa la orden', async () => {
     const o = env.client(); await signUp(o, 'paga@correo.com');
     await saveDraft(o, draftFor('Ana', 'Leo'));
-    expect((await o.get('/api/payments')).body).toEqual({ payments: true, paidPlan: null, regret: null });
+    expect((await o.get('/api/payments')).body).toEqual({ payments: true, paidPlan: null });
     expect((await o.post('/api/wedding/publish')).body.error).toBe('payment_required');
     const a = await o.post('/api/checkout', { planId: 'invitacion', amount: 1 });
     expect(a.status).toBe(201);
@@ -96,7 +96,7 @@ describe('sin proveedor de pagos', () => {
   it('el checkout responde «no configurado» y la página de prueba no existe', async () => {
     const o = plain.client(); await signUp(o, 'sinpagos@correo.com');
     await saveDraft(o, draftFor('Juan', 'Kim'));
-    expect((await o.get('/api/payments')).body).toEqual({ payments: false, paidPlan: null, regret: null });
+    expect((await o.get('/api/payments')).body).toEqual({ payments: false, paidPlan: null });
     expect((await o.post('/api/checkout', { planId: 'regalos' })).status).toBe(501);
     const ord = (await o.post('/api/orders', { planId: 'regalos' })).body;
     expect((await o.post(`/api/test-payments/${ord.id}`, { outcome: 'paid' })).status).toBe(404);

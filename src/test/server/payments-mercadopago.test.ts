@@ -6,13 +6,12 @@ import { draftFor, makeEnv, saveDraft, signUp, fillMissingPayout, type Client, t
 import { mpOutcome, mpSignatureValid } from '@/server/payments';
 import { planById } from '@/lib/weda/plans';
 
-/* PAY-06: cobro con Mercado Pago Checkout Pro y botón de arrepentimiento. La API de Mercado Pago se simula con un `fetch` falso:
+/* PAY-06: cobro con Mercado Pago Checkout Pro y devoluciones hechas desde Mercado Pago. La API de Mercado Pago se simula con un `fetch` falso:
    nunca se llama a Mercado Pago de verdad. */
 const SECRET = 'clave-del-webhook-de-mp';
 type FakePayment = { id: string; status: string; external_reference: string; transaction_amount: number; currency_id: string };
 const mpPayments = new Map<string, FakePayment>();
 const calls: { method: string; path: string; body: any; headers: Record<string, string> }[] = [];
-let refundAnswer: 'approved' | 'pending' | 'error' = 'approved';
 
 const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = new URL(String(input));
@@ -23,12 +22,6 @@ const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => 
   if (method === 'POST' && url.pathname === '/checkout/preferences') return ok({ id: 'pref-1', init_point: `https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=${body.external_reference}` });
   const pay = /^\/v1\/payments\/([^/]+)$/.exec(url.pathname);
   if (method === 'GET' && pay) { const p = mpPayments.get(pay[1]!); return p ? ok(p) : new Response('{}', { status: 404 }); }
-  const ref = /^\/v1\/payments\/([^/]+)\/refunds$/.exec(url.pathname);
-  if (method === 'POST' && ref) {
-    if (refundAnswer === 'error') return new Response('{}', { status: 500 });
-    if (refundAnswer === 'approved') mpPayments.get(ref[1]!)!.status = 'refunded';
-    return ok({ id: 77, status: refundAnswer });
-  }
   return new Response('{}', { status: 404 });
 }) as typeof fetch;
 
@@ -116,56 +109,22 @@ describe('Mercado Pago: cobro', () => {
   });
 });
 
-describe('Mercado Pago: arrepentimiento y devoluciones', () => {
-  it('CA-6: dentro de los 10 días, la devolución total baja la página y la orden queda devuelta', async () => {
-    refundAnswer = 'approved';
+describe('Mercado Pago: devoluciones', () => {
+  it('una devolución hecha a mano desde Mercado Pago baja la página, deja la orden devuelta y publicar de nuevo exige pagar', async () => {
     const { c, ord, p } = await paidCouple('mp-arrep@correo.com', 'Gabi', 'Hugo');
-    const info = (await c.get('/api/payments')).body;
-    expect(info.regret).toMatchObject({ amount: ord.amount, requested: false });
-    calls.length = 0;
-    const r = await c.post('/api/regret');
-    expect(r.body).toEqual({ status: 'refunded' });
-    expect(calls.find(x => x.path === `/v1/payments/${p.id}/refunds`)?.headers['x-idempotency-key']).toBe(`regret-${ord.id}`);
-    expect((await c.get(`/api/orders/${ord.id}`)).body.status).toBe('refunded');
-    expect((await c.get('/api/wedding')).body.publication.status).toBe('taken_down');
-    expect((await c.get('/api/payments')).body).toMatchObject({ paidPlan: null, regret: null });
-    // La notificación posterior de Mercado Pago (refunded) no cambia nada más.
-    expect((await notify(env.client(), p.id)).body).toMatchObject({ ignored: true, status: 'refunded' });
-    // Publicar otra vez exige volver a pagar.
-    expect((await c.post('/api/wedding/publish')).body.error).toBe('payment_required');
-    const row = await env.svc.db.get<{ refund_reason: string }>('SELECT refund_reason FROM orders WHERE id = ?', ord.id);
-    expect(row?.refund_reason).toBe('regret');
-  });
-
-  it('si Mercado Pago deja la devolución pendiente, queda pedida y la confirma la notificación', async () => {
-    refundAnswer = 'pending';
-    const { c, ord, p } = await paidCouple('mp-pend@correo.com', 'Ivo', 'Juli');
-    expect((await c.post('/api/regret')).body).toEqual({ status: 'refund_pending' });
-    expect((await c.get('/api/payments')).body.regret).toMatchObject({ requested: true });
-    expect((await c.get(`/api/orders/${ord.id}`)).body.status).toBe('paid');
     p.status = 'refunded';
     expect((await notify(env.client(), p.id)).body).toMatchObject({ status: 'refunded' });
+    expect((await c.get(`/api/orders/${ord.id}`)).body.status).toBe('refunded');
     expect((await c.get('/api/wedding')).body.publication.status).toBe('taken_down');
+    expect((await c.get('/api/payments')).body).toEqual({ payments: true, paidPlan: null });
+    expect((await c.post('/api/wedding/publish')).body.error).toBe('payment_required');
+    const row = await env.svc.db.get<{ refund_reason: string }>('SELECT refund_reason FROM orders WHERE id = ?', ord.id);
+    expect(row?.refund_reason).toBe('provider');
+    // La misma notificación repetida no cambia nada más.
+    expect((await notify(env.client(), p.id)).body).toMatchObject({ status: 'refunded' });
   });
 
-  it('si Mercado Pago falla, no se marca nada', async () => {
-    refundAnswer = 'error';
-    const { c, ord } = await paidCouple('mp-falla@correo.com', 'Kari', 'Lu');
-    expect((await c.post('/api/regret')).status).toBe(502);
-    expect((await c.get(`/api/orders/${ord.id}`)).body.status).toBe('paid');
-    expect((await c.get('/api/wedding')).body.publication.status).toBe('live');
-  });
-
-  it('CA-7: pasados los 10 días no hay botón y el servidor lo rechaza', async () => {
-    refundAnswer = 'approved';
-    const { c, ord } = await paidCouple('mp-tarde@correo.com', 'Mati', 'Nico');
-    await env.svc.db.run('UPDATE orders SET paid_at = ? WHERE id = ?', new Date(Date.now() - 10 * 86_400_000 - 60_000).toISOString(), ord.id);
-    expect((await c.get('/api/payments')).body.regret).toBeNull();
-    const r = await c.post('/api/regret');
-    expect(r.status).toBe(409); expect(r.body.error).toBe('regret_window_closed');
-  });
-
-  it('CA-8: una devolución o un contracargo hechos desde Mercado Pago también bajan la página', async () => {
+  it('CA-8: un contracargo desde Mercado Pago también baja la página', async () => {
     const { c, ord, p } = await paidCouple('mp-contra@correo.com', 'Oli', 'Pau');
     p.status = 'charged_back';
     expect((await notify(env.client(), p.id)).body).toMatchObject({ status: 'refunded' });
@@ -173,8 +132,11 @@ describe('Mercado Pago: arrepentimiento y devoluciones', () => {
     expect((await c.get('/api/wedding')).body.publication.status).toBe('taken_down');
   });
 
-  it('sin sesión no se puede pedir', async () => {
-    expect((await env.client().post('/api/regret')).status).toBe(401);
+  it('el panel ya no puede pedir devoluciones automáticas', async () => {
+    const { c, ord } = await paidCouple('mp-sinboton@correo.com', 'Kari', 'Lu');
+    expect((await c.post('/api/regret')).status).toBe(404);
+    expect(calls.some(x => x.path.endsWith('/refunds'))).toBe(false);
+    expect((await c.get(`/api/orders/${ord.id}`)).body.status).toBe('paid');
   });
 });
 

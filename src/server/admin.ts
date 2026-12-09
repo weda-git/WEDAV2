@@ -258,5 +258,5 @@ export const blockedWhileImpersonating = (a: string | undefined, b: string | und
   (a === 'wedding' && (b === 'payout' || b === 'site-password')) ||
   (a === 'auth' && (b === 'password' || (b === 'sessions' && c === 'close-others'))) ||
   (a === 'orders' && method !== 'GET') ||
-  a === 'checkout' || a === 'test-payments' || a === 'regret';
+  a === 'checkout' || a === 'test-payments';
 

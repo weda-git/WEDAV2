@@ -19,8 +19,6 @@ import { isStoredPhone } from '@/lib/weda/phone';
 import { layout, sendMail, unsubscribeUrl, verifyUnsubscribe } from './mail';
 import { providerFor, signedTestNotification, type Outcome, type VerifiedNotification } from './payments';
 
-/** DP-03 (2026-12-09): días corridos para arrepentirse de la compra de un plan, desde que se confirmó el pago. */
-export const REGRET_DAYS = 10;
 import { externalizeImages } from './media';
 import { checkSiteAccess, hashSitePassword, siteAccessToken, SITE_PASSWORD_MAX, SITE_PASSWORD_MIN, verifySitePassword } from './site-access';
 import type { Files } from './storage';
@@ -901,12 +899,9 @@ export class Service {
   /** Para el panel: hay cobro configurado y qué plan está pagado. Sin proveedor, `payments: false` (publicar no cobra). */
   async paymentInfo(userId: string) {
     const w = (await this.weddingOf(userId));
-    const regret = w ? (await this.regretOrder(w['id'] as string)) : null;
     return {
       payments: this.cfg.payments.provider !== 'none',
       paidPlan: w ? (await this.paidPlan(w['id'] as string)) : null,
-      // Botón de arrepentimiento (DP-03): solo dentro de los 10 días y si el pago se hizo con el proveedor actual.
-      regret: regret && regret.provider === this.cfg.payments.provider && regret.providerRef ? { amount: regret.amount, until: regret.until, requested: regret.requested } : null,
     };
   }
 
@@ -1009,44 +1004,16 @@ export class Service {
 
   /**
    * Devolución de una orden pagada (DP-03, PAY-06). Se llama dentro de una transacción. La orden pasa a `refunded`, el sitio se baja y la
-   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. El motivo que ya estaba (arrepentimiento pedido) se respeta.
+   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. Desde 2026-12-09 la devolución la hace la dueña a mano
+   * desde Mercado Pago (los pedidos de arrepentimiento llegan por correo, ver /arrepentimiento); Weda se entera por la notificación del pago devuelto.
    */
-  private async markRefunded(orderId: string, reason: 'regret' | 'provider') {
+  private async markRefunded(orderId: string, reason: 'provider') {
     const t = now();
     const r = (await this.db.run("UPDATE orders SET status='refunded', refunded_at=?, refund_reason=COALESCE(refund_reason, ?), updated_at=? WHERE id=? AND status='paid'", t, reason, t, orderId));
     if (Number(r.changes) === 0) return;
     const o = (await this.db.get('SELECT wedding_id, plan_id, refund_reason FROM orders WHERE id = ?', orderId)) as Row;
     (await this.db.run("UPDATE publications SET status='taken_down', updated_at=? WHERE wedding_id=? AND status='live'", t, o['wedding_id'] as string));
     (await this.track('payment_refunded', { plan_id: o['plan_id'] as string, reason: o['refund_reason'] as string }));
-  }
-
-  /** La orden pagada más reciente, si todavía está dentro de los días de arrepentimiento (DP-03). */
-  private async regretOrder(wid: string) {
-    const o = (await this.db.get("SELECT id, amount, paid_at, provider, provider_ref, refund_reason FROM orders WHERE wedding_id = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 1", wid)) as Row | undefined;
-    if (!o || !o['paid_at']) return null;
-    const until = Date.parse(o['paid_at'] as string) + REGRET_DAYS * 86_400_000;
-    if (until <= Date.now()) return null;
-    return { id: o['id'] as string, amount: Number(o['amount']), until: new Date(until).toISOString(), provider: (o['provider'] as string | null) ?? null, providerRef: (o['provider_ref'] as string | null) ?? null, requested: o['refund_reason'] === 'regret' };
-  }
-
-  /**
-   * Botón de arrepentimiento (DP-03, CA-6 y CA-7): dentro de los 10 días corridos desde que se confirmó el pago, la pareja pide la devolución total.
-   * Weda la pide al proveedor; si el proveedor la aprueba en el momento se aplica ya, y si no, la confirma su notificación.
-   */
-  async requestRegret(userId: string) {
-    const provider = providerFor(this.cfg);
-    if (!provider) throw notFound();
-    const w = (await this.weddingOf(userId));
-    if (!w) throw notFound();
-    const o = (await this.regretOrder(w['id'] as string));
-    if (!o) throw conflict('regret_window_closed');
-    if (o.provider !== provider.name || !o.providerRef) throw conflict('regret_not_available');
-    let r: 'approved' | 'pending';
-    try { r = await provider.refund(o.providerRef, `regret-${o.id}`, this.cfg); }
-    catch (e) { console.error(`No se pudo pedir la devolución a ${provider.name}: ${e instanceof Error ? e.message : 'error'}`); throw new ApiError(502, 'payment_provider_unavailable'); }
-    if (r === 'approved') { (await this.db.tx('weda', async () => { (await this.db.run("UPDATE orders SET refund_reason='regret' WHERE id=? AND status='paid'", o.id)); (await this.markRefunded(o.id, 'regret')); })); return { status: 'refunded' as const }; }
-    (await this.db.run("UPDATE orders SET refund_reason='regret', updated_at=? WHERE id=? AND status='paid'", now(), o.id));
-    return { status: 'refund_pending' as const };
   }
 
   /** SOLO adaptador de prueba: lo que hace el «proveedor» cuando la persona toca Aprobar/Rechazar/Cancelar en /pago-de-prueba. Pasa por la misma verificación. */
