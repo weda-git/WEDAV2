@@ -404,6 +404,15 @@ export async function logout(): Promise<void> {
   set({ settled: true, user: null, save: 'idle', error: null, notice: null, publication: null, payments: null, payout: null, payoutUsd: null, pendingPayout: null });
 }
 
+/**
+ * Publicar y pagar no se frenan porque el casamiento esté abierto en otra pestaña o dispositivo (pedido de la dueña, 2026-12-09): si el guardado
+ * quedó en conflicto, se toma lo último guardado en la cuenta (lo de esta pestaña queda en la copia aparte de `reloadFromServer`) y se sigue.
+ */
+async function adoptOnConflict(): Promise<void> {
+  if (remote.save !== 'conflict') return;
+  try { await reloadFromServer(); } catch { /* si no se pudo recargar, el llamador ve el conflicto y lo informa */ }
+}
+
 /** Publica de verdad en el servidor lo último guardado. Primero se asegura de que el servidor tenga el borrador actual. */
 export async function publishRemote(): Promise<{ ok: true; slug: string } | { ok: false; code: string }> {
   if (!remote.user) return { ok: false, code: 'no_session' };
@@ -411,6 +420,7 @@ export async function publishRemote(): Promise<{ ok: true; slug: string } | { ok
     if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
     while (inFlight) await new Promise(r => setTimeout(r, 50));
     await flush();
+    await adoptOnConflict();
     if (remote.save === 'error' || remote.save === 'conflict') return { ok: false, code: remote.error ?? 'save_failed' };
     const r = await api<{ slug: string; planId: string; version: number; access?: Access }>('POST', '/api/wedding/publish');
     replace(adoptPublication({ ...getState(), slug: r.slug }, { status: 'live', planId: r.planId, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString() }));
@@ -519,6 +529,7 @@ export async function requestRegret(): Promise<{ ok: true; status: 'refunded' | 
 export async function startCheckout(planId: string): Promise<{ ok: true; orderId: string; url: string } | { ok: false; code: string }> {
   try {
     await flush();
+    await adoptOnConflict();
     const r = await api<{ id: string; checkoutUrl: string }>('POST', '/api/checkout', { planId });
     return { ok: true, orderId: r.id, url: r.checkoutUrl };
   } catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }
