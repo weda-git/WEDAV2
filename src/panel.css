@@ -3741,3 +3741,110 @@ body:has(.pn-app), .pn-app { background: #fff; }
   .gi-row.is-schedule { grid-template-columns: 96px minmax(0, 1fr) 44px; }
   .gi-card .ed-ev-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* =========================================================================================================
+   Publicar y pagar (rediseño 2026-12-09). Una sola letra de texto y Cormorant solo para los nombres de los planes y los títulos grandes,
+   como la portada. Sin bordes ni sombras en reposo: las tarjetas se separan por un paso de tono. Primero celular.
+   ========================================================================================================= */
+.pz { --pz-ink: #2f302e; --pz-mute: #6f6f68; --pz-soft: #f5f4ef; --pz-soft-2: #ecebe4; --pz-brand: var(--wd-deep, #747453); }
+.pn-dialog.pz { color: var(--pz-ink); }
+.pn-dialog.pz.is-choose { max-width: 1040px !important; padding: clamp(20px, 3.2vw, 40px) !important; }
+.pn-dialog.pz.is-done { max-width: 920px !important; padding: clamp(20px, 3.2vw, 40px) !important; }
+.pz-title { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 500 !important; font-size: clamp(30px, 4vw, 42px) !important; line-height: 1.05 !important; letter-spacing: -.01em !important; color: var(--pz-ink, #2f302e); }
+.pz-sub { margin: 10px 0 0; max-width: 56ch; font-size: 16px; line-height: 1.5; color: var(--pz-mute, #6f6f68); }
+.pz-head { margin: 0 0 24px; padding-right: 32px; }
+.pz-head.is-review { margin-bottom: 20px; }
+
+/* Los dos planes */
+.pz-plans { display: grid; gap: 16px; }
+@media (min-width: 760px) { .pz-plans { grid-template-columns: 1fr 1fr; gap: 20px; } }
+.pz-plan { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 22px; background: var(--pz-soft); }
+.pz-plan.is-invitacion { background: var(--pz-soft-2); }
+.pz-plan.is-locked { opacity: .6; }
+.pz-plan-body { display: flex; flex-direction: column; flex: 1; padding: 20px 20px 22px; }
+@media (min-width: 760px) { .pz-plan-body { padding: 26px 28px 28px; } }
+.pz-plan-name { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 500 !important; font-size: clamp(32px, 3.6vw, 40px) !important; line-height: 1 !important; letter-spacing: -.01em !important; }
+.pz-plan-what { margin: 6px 0 0; font-size: 15px; color: var(--pz-mute); }
+.pz-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 18px 0 0; }
+.pz-price-n { font-size: clamp(30px, 3.4vw, 36px); font-weight: 600; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--pz-ink); }
+.pz-price-u { font-size: 14px; color: var(--pz-mute); }
+.pz-price.is-review { margin-top: 12px; }
+.pz-base { margin: 20px 0 0; font-size: 14px; font-weight: 600; }
+.pz-feats { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.pz-base + .pz-feats { margin-top: 10px; }
+.pz-price + .pz-feats { margin-top: 20px; }
+.pz-feats li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 1.4; }
+.pz-feats li svg { flex: none; margin-top: 3px; color: var(--pz-brand); }
+.pz-feats.is-small { gap: 8px; margin-top: 12px; }
+.pz-feats.is-small li { font-size: 14px; }
+.pz-feats.is-cols { gap: 10px 24px; }
+@media (min-width: 560px) { .pz-feats.is-cols { grid-template-columns: 1fr 1fr; } }
+.pz-more { margin-top: 16px; }
+.pz-more summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.pz-more summary::-webkit-details-marker { display: none; }
+.pz-more[open] summary svg { transform: rotate(180deg); }
+.pz-note { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--pz-mute); }
+.pz-plan-actions { display: grid; gap: 4px; justify-items: center; margin-top: auto; padding-top: 20px; }
+.pn-btn.pz-cta { width: 100%; min-height: 52px; border-radius: 999px; font-size: 16px; font-weight: 600; background: var(--pz-ink, #2f302e); border-color: var(--pz-ink, #2f302e); color: #fff; }
+.pn-btn.pz-cta:hover:not(:disabled) { background: #1f201e; }
+.pz-peek { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--pz-ink); text-decoration: underline; text-underline-offset: 3px; }
+.pz-foot { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--pz-mute); }
+
+/* La página de la pareja, achicada: un celular que asoma desde abajo */
+.pz-shot { position: relative; height: 210px; overflow: hidden; background: inherit; }
+.pz-shot iframe { position: absolute; left: 50%; top: 24px; width: 390px; height: 844px; border: 0; border-radius: 28px 28px 0 0; background: #fff; transform: translateX(-50%) scale(.56); transform-origin: top center; pointer-events: none; box-shadow: 0 0 0 8px #fff; }
+@media (min-width: 760px) { .pz-shot { height: 280px; } .pz-shot iframe { top: 32px; transform: translateX(-50%) scale(.66); } }
+
+/* Confirmar */
+.pz-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -8px 0 8px -6px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--pz-mute); cursor: pointer; }
+.pz-url { display: grid; gap: 2px; margin: 0 0 20px; padding: 14px 18px; border-radius: 16px; background: var(--pz-soft); }
+.pz-url span { font-size: 13px; color: var(--pz-mute); }
+.pz-url strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.pz-block { margin: 0 0 20px; padding: 16px 18px; border-radius: 16px; background: #fbefe9; color: #7a3524; }
+.pz-block p { margin: 0 0 8px; }
+.pz-block ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pz-block li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15px; }
+.pz-block li svg { flex: none; }
+.pz-list-title { margin: 0; font-size: 15px; font-weight: 600; }
+.pz-todo { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.pz-todo li { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.pz-pay { display: grid; gap: 10px; margin-top: 24px; }
+.pz-pay-note { margin: 0; text-align: center; font-size: 14px; color: var(--pz-mute); }
+
+/* Ya está en línea */
+.pz-done { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 820px) { .pz-done { grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; } }
+.pz-done-mark { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--pz-brand, #747453); }
+.pz-done-title { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 500 !important; font-size: clamp(40px, 6vw, 60px) !important; line-height: 1 !important; letter-spacing: -.015em !important; color: var(--pz-ink, #2f302e); }
+.pz-done-lead { margin: 12px 0 0; max-width: 44ch; font-size: 17px; line-height: 1.5; color: var(--pz-mute, #6f6f68); }
+.pz-link { display: flex; align-items: center; gap: 8px; margin: 24px 0 0; padding: 6px 6px 6px 18px; border-radius: 999px; background: var(--pz-soft, #f5f4ef); }
+.pz-link-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.pz-link-copy { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--pz-ink, #2f302e); cursor: pointer; }
+.pz-done-actions { display: grid; gap: 10px; margin-top: 12px; }
+@media (min-width: 520px) { .pz-done-actions { grid-template-columns: 1fr 1fr; } }
+.pz-done-actions .pn-btn { min-height: 52px; border-radius: 999px; font-size: 16px; }
+.pn-btn.pz-wa { background: #2f302e; border-color: #2f302e; color: #fff; font-weight: 600; }
+.pz-next-title { margin: 36px 0 4px; font-size: 15px; font-weight: 600; }
+.pz-next { margin: 0; padding: 0; list-style: none; }
+.pz-next li + li { border-top: 1px solid #ecebe6; }
+.pz-next a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 0; color: inherit; text-decoration: none; }
+.pz-next a span { display: grid; gap: 2px; }
+.pz-next strong { font-size: 16px; font-weight: 600; }
+.pz-next small { font-size: 14px; color: var(--pz-mute, #6f6f68); }
+.pz-next a svg { flex: none; color: var(--pz-mute, #6f6f68); transition: transform .2s; }
+.pz-next a:hover svg { transform: translateX(3px); }
+.pz-receipt { margin: 20px 0 0; font-size: 13px; color: var(--pz-mute, #6f6f68); }
+.pz-done-shot { height: 420px; border-radius: 24px; background: var(--pz-soft, #f5f4ef); }
+.pz-done-shot iframe { transform: translateX(-50%) scale(.62); }
+@media (max-width: 819px) { .pz-done-shot { order: -1; height: 220px; } .pz-done-shot iframe { transform: translateX(-50%) scale(.5); top: 20px; } }
+.pz-close { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+/* Vuelta de Mercado Pago: una cosa por pantalla, en el centro */
+.pz-page { --pz-ink: #2f302e; --pz-mute: #6f6f68; --pz-soft: #f5f4ef; --pz-brand: var(--wd-deep, #747453); max-width: 960px; margin: 0 auto; padding-top: clamp(8px, 4vw, 48px); }
+.pz-state { display: grid; place-items: center; min-height: 60vh; }
+.pz-msg, .pz-wait { display: grid; justify-items: center; gap: 0; max-width: 520px; text-align: center; }
+.pz-msg .pz-sub { margin-top: 14px; }
+.pz-msg > svg, .pz-wait svg { margin-bottom: 20px; color: var(--pz-brand); }
+.pz-msg-actions { display: grid; gap: 10px; width: 100%; max-width: 360px; margin-top: 28px; }
+.pz-msg-actions .pn-btn { min-height: 52px; border-radius: 999px; }
+.pz-wait p { margin: 0; font-size: 17px; color: var(--pz-mute); }

@@ -8,13 +8,13 @@ import { track } from '@/lib/analytics';
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Check, CircleAlert, ChevronDown, ExternalLink, Loader2, Plus } from 'lucide-react';
-import { HIGHLIGHT_ICON, PLAN_ICON } from '@/components/plan-icons';
+import { Check, CircleAlert, ChevronDown, ChevronLeft, ExternalLink, Loader2 } from 'lucide-react';
+import { fullUrl, PlanShot, Published } from '@/components/panel/publish-flow';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
 import { isLive, publishPaid, republish, takeDown } from '@/lib/weda/payments';
 import { publishSummary } from '@/lib/weda/publish';
-import { formatPrice, normalizePlanId, PLANS, planById, PRICE_UNIT, type HighlightIcon } from '@/lib/weda/plans';
+import { formatPrice, formatPriceWithSign, normalizePlanId, PLANS, planById } from '@/lib/weda/plans';
 import { errorText, publishRemote, startCheckout, unpublishRemote, useRemote } from '@/lib/weda/remote';
 import { getState, update, useAppState } from '@/lib/weda/store';
 import type { PlanId } from '@/lib/weda/types';
@@ -61,7 +61,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const amount = plan?.price ?? 0;
   const path = sitePath(state);
   const close = () => { if (step !== 'paying') onClose(); };
-  const [sel, setSel] = useState<PlanId>(() => normalizePlanId(state.planId) ?? 'invitacion');
   const choose = (id: PlanId) => { track('plan_selected', { plan_id: id }); setPicked(id); setStep('review'); };
   // Publica en el servidor (con cuenta). Si falla, se deshace y no se muestra como publicada. Sin cuenta no se llama: el botón lleva a crearla.
   const pay = () => {
@@ -88,114 +87,109 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!o) close(); }}>
-      <DialogContent className={`pn-dialog pn-plans-dialog${step === 'choose' ? ' is-products' : ''}`} onInteractOutside={e => { if (step === 'paying') e.preventDefault(); }} onEscapeKeyDown={e => { if (step === 'paying') e.preventDefault(); }}>
+      <DialogContent className={`pn-dialog pz${step === 'choose' ? ' is-choose' : step === 'done' ? ' is-done' : ''}`} onInteractOutside={e => { if (step === 'paying') e.preventDefault(); }} onEscapeKeyDown={e => { if (step === 'paying') e.preventDefault(); }}>
         {step === 'choose' && (
           <>
-            <DialogTitle>¿Qué querés publicar?</DialogTitle>
-            <DialogDescription className="pn-sr">Elegí una opción. Cambiarla no borra nada de lo que armaste.</DialogDescription>
-            {/* Los dos planes a la vista en una pantalla (2026-12-01): se elige uno tocándolo; abajo, qué incluye y las dos acciones. */}
-            <div className="pp-opts" role="radiogroup" aria-label="Plan">
+            <header className="pz-head">
+              <DialogTitle className="pz-title">¿Cómo querés publicar?</DialogTitle>
+              <DialogDescription className="pz-sub">Pagás una sola vez y tu página queda en línea, sin vencimiento. Cambiar de opción acá no borra nada de lo que armaste.</DialogDescription>
+            </header>
+            {/* Rediseño 2026-12-09: cada plan se muestra con la página de la pareja tal como quedaría, el precio grande y lo que incluye. */}
+            <div className="pz-plans">
               {PLANS.map(p => {
-                const Head = PLAN_ICON[p.id];
-                const on = sel === p.id;
+                const base = p.inherits ? planById(p.inherits) : undefined;
+                const drafts = draftsFor(state, p.id);
+                const link = `${sitePath(state)}${p.id === 'regalos' ? '/regalos' : ''}?plan=${p.id}`;
+                const mine = paidPlan === p.id;
+                const locked = paidPlan !== null && !mine;
                 return (
-                  <button key={p.id} type="button" role="radio" aria-checked={on} className={`pp-opt${on ? ' is-on' : ''}`} onClick={() => setSel(p.id)}>
-                    <span className="pp-ico" aria-hidden="true"><Head size={20} /></span>
-                    <span className="pp-txt">
-                      <strong id={`pn-prod-${p.id}`}>{p.name}{normalizePlanId(state.planId) === p.id ? <em className="pp-tag">Tu elección</em> : p.id === 'invitacion' && <em className="pp-tag is-rec">Recomendado</em>}</strong>
-                      <small>{p.product}</small>
-                    </span>
-                    <span className="pp-price">{formatPrice(p.price)}</span>
-                  </button>
+                  <article key={p.id} className={`pz-plan is-${p.id}${locked ? ' is-locked' : ''}`} aria-labelledby={`pz-${p.id}`}>
+                    <PlanShot planId={p.id} />
+                    <div className="pz-plan-body">
+                      <h3 id={`pz-${p.id}`} className="pz-plan-name">{p.name}</h3>
+                      <p className="pz-plan-what">{p.product}</p>
+                      <p className="pz-price"><span className="pz-price-n">{formatPriceWithSign(p.price).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></p>
+                      {base && <p className="pz-base">Todo lo de {base.name}, y además:</p>}
+                      <ul className="pz-feats">
+                        {p.highlights.map(h => <li key={h.label}><Check size={16} aria-hidden="true" /><span>{h.label}</span></li>)}
+                      </ul>
+                      <details className="pz-more">
+                        <summary>Ver todo lo que incluye <ChevronDown size={16} aria-hidden="true" /></summary>
+                        <ul className="pz-feats is-small">{p.items.map(it => <li key={it}><Check size={14} aria-hidden="true" /><span>{it}</span></li>)}</ul>
+                        {drafts.length > 0 && <p className="pz-note">No se publica: {drafts.map(d => d.label.toLowerCase()).join(', ')}. Lo que cargaste queda guardado como borrador.</p>}
+                      </details>
+                      <div className="pz-plan-actions">
+                        {locked
+                          ? <p className="pz-note">Ya contrataste {planById(paidPlan)?.name}: por ahora el plan no se puede cambiar.</p>
+                          : <button type="button" className="pn-btn pz-cta" onClick={() => choose(p.id)}>{mine ? `Publicar ${p.name}` : `Elegir ${p.name}`}</button>}
+                        <a className="pz-peek" href={link} target="_blank" rel="noopener noreferrer">Ver cómo queda<ExternalLink size={14} aria-hidden="true" /><span className="pn-sr"> con {p.name} (se abre en otra pestaña)</span></a>
+                      </div>
+                    </div>
+                  </article>
                 );
               })}
             </div>
-            {(() => {
-              const p = PLANS.find(x => x.id === sel) ?? PLANS[0]!;
-              const base = p.inherits ? planById(p.inherits) : undefined;
-              const drafts = draftsFor(state, p.id);
-              const link = `${sitePath(state)}${p.id === 'regalos' ? '/regalos' : ''}?plan=${p.id}`;
-              return (
-                <section className="pp-detail" aria-labelledby={`pn-prod-${p.id}`}>
-                  <p className="pp-facts"><BadgeCheck size={15} aria-hidden="true" />{PRICE_UNIT.charAt(0).toUpperCase() + PRICE_UNIT.slice(1)} · sin renovaciones</p>
-                  <ul className="pn-feats">
-                    {base && <li className="is-base"><Plus size={15} aria-hidden="true" /><span>Todo lo de {base.name}</span></li>}
-                    {p.highlights.map(h => { const Icon = HIGHLIGHT_ICON[h.icon]; return <li key={h.label}><Icon size={15} aria-hidden="true" /><span>{h.label}</span></li>; })}
-                  </ul>
-                  <details className="pn-prod-more">
-                    <summary>Ver todo lo que incluye <ChevronDown size={16} aria-hidden="true" /></summary>
-                    <ul className="pn-plan-items is-plain">{p.items.map(it => <li key={it}><Check size={16} aria-hidden="true" /><span>{it}</span></li>)}</ul>
-                    {drafts.length > 0 && <p className="pn-note">No se publica: {drafts.map(d => d.label.toLowerCase()).join(', ')}. Lo que cargaste queda como borrador.</p>}
-                  </details>
-                  <div className="pn-prod-actions">
-                    <a className="pn-btn is-ghost" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Ver cómo queda con ${p.name} (se abre en otra pestaña)`}><ExternalLink size={16} aria-hidden="true" /> Ver cómo queda</a>
-                    <button type="button" className="pn-btn" aria-label={`Publicar ${p.name}`} onClick={() => choose(p.id)}>Publicar {p.name}</button>
-                  </div>
-                </section>
-              );
-            })()}
+            <p className="pz-foot">Después de publicar podés seguir editando todo. Si te arrepentís, tenés 10 días para pedir la devolución. <Link to="/arrepentimiento" target="_blank" className="pn-link">Cómo funciona</Link></p>
           </>
         )}
         {(step === 'review' || step === 'paying') && plan && (
           <>
-            <DialogTitle>Publicar {plan.name}</DialogTitle>
-            <DialogDescription className="pr-price"><strong>{formatPrice(amount)}</strong> · {PRICE_UNIT} · sin vencimiento</DialogDescription>
-            {/* Confirmar en bullets (2026-12-01): qué se publica, lo que falta (si algo) y nada más. */}
-            {summary && (
-              <div className="pr-sum">
-                {summary.blockers.length > 0 && (
-                  <ul className="pr-list is-block" aria-label="Para publicar, falta">
-                    {summary.blockers.map(t => <li key={t.text}><CircleAlert size={16} aria-hidden="true" /><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}
-                  </ul>
-                )}
-                <ul className="pr-list" aria-label="Se publica">
-                  {summary.published.map(i => <li key={i.feature}><Check size={16} aria-hidden="true" /><span>{i.label}</span></li>)}
-                  <li><Check size={16} aria-hidden="true" /><span>Link para compartir</span></li>
+            <button type="button" className="pz-back" disabled={step === 'paying'} onClick={() => setStep(pub ? 'manage' : 'choose')}><ChevronLeft size={18} aria-hidden="true" /> Planes</button>
+            <header className="pz-head is-review">
+              <DialogTitle className="pz-title">Publicar {plan.name}</DialogTitle>
+              <DialogDescription className="pz-price is-review"><span className="pz-price-n">{formatPriceWithSign(amount).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único · sin vencimiento</span></DialogDescription>
+            </header>
+            <div className="pz-url"><span>Tu link</span><strong>{fullUrl(`${path}${plan.id === 'regalos' ? '/regalos' : ''}`).replace(/^https?:\/\//, '')}</strong></div>
+            {summary && summary.blockers.length > 0 && (
+              <div className="pz-block" role="group" aria-label="Antes de publicar">
+                <p><strong>Antes de publicar, falta:</strong></p>
+                <ul>
+                  {summary.blockers.map(t => <li key={t.text}><CircleAlert size={16} aria-hidden="true" /><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}
                 </ul>
-                {summary.todo.length > 0 && (
-                  <details className="pr-more">
-                    <summary>{summary.todo.length} {summary.todo.length === 1 ? 'detalle opcional' : 'detalles opcionales'} para completar</summary>
-                    <ul className="pr-list is-soft">{summary.todo.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>
-                  </details>
-                )}
               </div>
             )}
+            {summary && (
+              <>
+                <h3 className="pz-list-title">Se publica</h3>
+                <ul className="pz-feats is-cols" aria-label="Se publica">
+                  {summary.published.map(i => <li key={i.feature}><Check size={16} aria-hidden="true" /><span>{i.label}</span></li>)}
+                </ul>
+                {summary.todo.length > 0 && (
+                  <details className="pz-more">
+                    <summary>{summary.todo.length} {summary.todo.length === 1 ? 'detalle opcional' : 'detalles opcionales'} para completar <ChevronDown size={16} aria-hidden="true" /></summary>
+                    <ul className="pz-todo">{summary.todo.map(t => <li key={t.text}><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}</ul>
+                  </details>
+                )}
+              </>
+            )}
             {error && <p className="pn-banner" role="alert">No se pudo publicar: {error}</p>}
-            {!online
-              ? <p className="pn-note" role="status">Para publicar necesitás una cuenta.</p>
-              : otherPaid
-                ? <p className="pn-note" role="status">Ya contrataste {planById(paidPlan)?.name}: por ahora el plan no se puede cambiar.</p>
-                : null}
-            <div className="pn-actions is-end">
-              <button type="button" className="pn-btn is-ghost" disabled={step === 'paying'} onClick={() => setStep(pub ? 'manage' : 'choose')}>Volver</button>
+            <div className="pz-pay">
               {!online
-                ? <Link to="/crear/cuenta" className="pn-btn" onClick={onClose}>Crear cuenta para publicar</Link>
+                ? <>
+                    <Link to="/crear/cuenta" className="pn-btn pz-cta" onClick={onClose}>Crear cuenta para publicar</Link>
+                    <p className="pz-pay-note">Para publicar necesitás una cuenta. Lo que armaste pasa a tu cuenta.</p>
+                  </>
                 : otherPaid
-                  ? <button type="button" className="pn-btn" disabled={blocked} onClick={() => paidPlan && choose(paidPlan)}>Publicar {planById(paidPlan)?.name}</button>
+                  ? <button type="button" className="pn-btn pz-cta" disabled={blocked} onClick={() => paidPlan && choose(paidPlan)}>Publicar {planById(paidPlan)?.name}</button>
                   : mustPay
-                  ? <button type="button" className="pn-btn" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={goPay}>
-                      {step === 'paying' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Un momento…</> : `Ir a pagar ${formatPrice(amount)}`}
-                    </button>
-                  : <button type="button" className="pn-btn" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={pay}>
-                      {step === 'paying' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Publicando…</> : 'Publicar'}
-                    </button>}
+                    ? <>
+                        <button type="button" className="pn-btn pz-cta" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={goPay}>
+                          {step === 'paying' ? <><Loader2 size={18} className="pn-spin" aria-hidden="true" /> Te llevamos a Mercado Pago…</> : `Pagar ${formatPriceWithSign(amount).replace(/^ARS /, '')}`}
+                        </button>
+                        <p className="pz-pay-note">El pago se hace en Mercado Pago. Cuando se confirma, tu página se publica sola.</p>
+                      </>
+                    : <button type="button" className="pn-btn pz-cta" disabled={step === 'paying' || blocked} aria-busy={step === 'paying'} onClick={pay}>
+                        {step === 'paying' ? <><Loader2 size={18} className="pn-spin" aria-hidden="true" /> Publicando…</> : `Publicar ${plan.name}`}
+                      </button>}
             </div>
           </>
         )}
         {step === 'done' && pub && plan && (
           <>
-            <DialogTitle>¡Tu sitio está publicado!</DialogTitle>
-            <DialogDescription>Ya lo puede abrir cualquiera que tenga el link.</DialogDescription>
-            <dl className="pn-pay">
-              <div><dt>Plan</dt><dd>{plan.name}</dd></div>
-              <div><dt>Tu link</dt><dd><code>{path}</code></dd></div>
-            </dl>
-            <div className="pn-actions">
-              <a className="pn-btn" href={path} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
-              <button type="button" className="pn-btn is-ghost" onClick={copyLink}>{copied ? 'Link copiado' : 'Copiar link'}</button>
-            </div>
-            <p className="pn-note">Tu sitio está publicado: cualquiera con el link lo puede abrir. Desde «Publicado», arriba a la derecha, lo podés actualizar o bajar cuando quieras.</p>
-            <div className="pn-actions is-end"><button type="button" className="pn-btn is-ghost" onClick={onClose}>Listo</button></div>
+            <DialogTitle className="pn-sr">Tu página está publicada</DialogTitle>
+            <DialogDescription className="pn-sr">Ya la puede abrir cualquiera que tenga el link.</DialogDescription>
+            <Published planId={plan.id} onNavigate={onClose} />
+            <div className="pz-close"><button type="button" className="pn-btn is-ghost" onClick={onClose}>Listo</button></div>
           </>
         )}
         {step === 'manage' && pub && (
