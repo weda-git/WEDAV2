@@ -239,3 +239,12 @@
   .ic-tl-step, .ic-tl-step.is-current { padding-top: clamp(14px, 3.6vh, 36px); padding-bottom: clamp(14px, 3.6vh, 36px); }
   .ic-hero { height: clamp(150px, 27vh, 260px); }
 }
+
+/* Compu: el título de la guía con más presencia (pedido de la dueña, 2026-12-09). */
+@media (min-width: 1024px) {
+  .ic-steps-head { align-items: center; padding: 18px 22px 10px; }
+  .pn-app .pn-main .ic-home h2.ic-t { font-size: 28px !important; line-height: 34px !important; letter-spacing: -.02em !important; }
+  .ic-steps-head p { margin-top: 4px; font-size: 16px; line-height: 24px; }
+  .ic-ring { width: 68px; height: 68px; margin: 0; }
+  .ic-ring text { font-size: 13px; }
+}
