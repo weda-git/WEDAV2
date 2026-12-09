@@ -9,7 +9,8 @@ beforeAll(async () => {
   const pub = async (email: string, a: string, b: string, date: string | null) => { const c = env.client(); await signUp(c, email); await publishWith(c, draftFor(a, b, { date })); return c; };
   await pub('lucia@correo.com', 'Lucía', 'Tomás', '2027-03-20');
   await pub('lucia2@correo.com', 'Lucía', 'Pedro', '2026-12-12');
-  await pub('ana@correo.com', 'Ana', 'Leo', null);
+  // Desde 2026-12-07 no se publica sin fecha (lo mínimo del sitio): todas las publicadas la tienen.
+  await pub('ana@correo.com', 'Ana', 'Leo', '2027-05-08');
   const draftOnly = env.client(); await signUp(draftOnly, 'borrador@correo.com'); await saveDraft(draftOnly, draftFor('Lucía', 'Borrador'));
   const down = await pub('baja@correo.com', 'Lucía', 'Baja', '2027-01-01');
   expect((await down.post('/api/wedding/unpublish')).status).toBe(200);
@@ -37,7 +38,8 @@ describe('buscar un casamiento por nombre', () => {
   it('cada resultado trae solo nombres, fecha y enlace (CA-3)', async () => {
     const [r] = (await search('ana leo')).body.results;
     expect(Object.keys(r).sort()).toEqual(['dateLabel', 'names', 'path']);
-    expect(r).toMatchObject({ names: 'Ana & Leo', dateLabel: null });
+    expect(r.names).toBe('Ana & Leo');
+    expect(typeof r.dateLabel).toBe('string');
     expect(r.path).toMatch(/^\/sitio\/[a-z0-9-]+$/);
     const site = await env.client().get(`/api/public/${r.path.split('/').pop()}`);
     expect(site.status).toBe(200);

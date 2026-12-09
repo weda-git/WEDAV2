@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addCatalogGift, addCustomGift, addGroup, addGuest, addSet, applyRsvp, assignGuest, emptyState, guestStats, isSafeMapsUrl, mapsLink,
   updateGroup, validateCapacity, cleanCbu, validateCbu, isSamplePhoto, isValidOptionalEmail, moveGift, moveGiftTo, resolvePhoto, parseAmount, receivedGifts, receivedTotal, removeSetGifts, readiness, tasks, removeGift, removeGroup, removeSet, setPlan, slugify, updateGuest, validateAlias, validateGift,
-  validateGroupName, validateOnboarding, draftsFor, spotifyEmbed, contributionsFromState, contributionsFromServer, countsAsGift, invitationPath,
+  validateGroupName, validateOnboarding, draftsFor, spotifyEmbed, spotifyLink, contributionsFromState, contributionsFromServer, countsAsGift, invitationPath,
 } from '@/lib/weda/logic';
 import { SETS } from '@/lib/weda/catalog';
 import { formatPrice, normalizePlanId, operates, planById, planForOperation, planRank, PLANS, publishes, trialRemaining, type Access, type Feature } from '@/lib/weda/plans';
@@ -84,13 +84,13 @@ describe('planes', () => {
   });
   it('bajar de Celebración a Regalos oculta el sitio sin borrarlo y lo informa como borrador', () => {
     const p = { ...seedState(), planId: 'invitacion' as const };
-    const n = p.site.playlist.tracks.length;
+    const link = p.site.playlist.spotify;
     const down = setPlan(p, 'regalos');
     expect(siteFromState(down).blocks.invitation).toBe(false);
-    expect(down.site.playlist.tracks).toHaveLength(n);
+    expect(down.site.playlist.spotify).toBe(link);
     expect(draftsFor(down, 'regalos').length).toBeGreaterThan(0);
     expect(draftsFor(down, 'invitacion')).toEqual([]);
-    expect(siteFromState(setPlan(down, 'invitacion')).blocks.playlist).toBe(n > 0);
+    expect(siteFromState(setPlan(down, 'invitacion')).blocks.playlist).toBe(link !== '');
   });
   it('cambiar de plan conserva los datos', () => {
     const s = setPlan(seedState(), 'regalos');
@@ -346,7 +346,7 @@ describe('ordenar regalos arrastrando', () => {
 describe('eventos con nombre propio', () => {
   it('sin nombre se llaman Evento 1, 2, 3 y con nombre usan el que puso la pareja', () => {
     const s = seedState();
-    const site = { ...s.site, events: s.site.events.map((e, i) => ({ ...e, title: i === 1 ? 'After beach' : '' })) };
+    const site = { ...s.site, events: s.site.events.map((e, i) => ({ ...e, enabled: true, title: i === 1 ? 'After beach' : '' })) };
     const labels = siteFromState({ ...s, site }).events.map(e => e.label);
     expect(labels).toEqual(['Evento 1', 'After beach', 'Evento 3']);
   });
@@ -430,11 +430,12 @@ describe('recorrido guiado (journey)', () => {
     expect(stages(st)[0]!.status).toBe('review');
     expect(nextAction(st).label).toBe('Configurá cómo vas a recibir los aportes');
   });
-  it('prender una sección sin datos mínimos no la deja lista', () => {
+  it('el sitio queda listo con la fecha y un lugar: una sección prendida a medio completar no lo frena (2026-12-07)', () => {
     const s = seedState();
     const st = { ...s, site: { ...s.site, dressCode: { ...s.site.dressCode, enabled: true, title: '', text: '' } } };
-    expect(stages(st)[1]!.status).toBe('review');
-    expect(stages(st)[1]!.detail).toContain('Dress code');
+    expect(stages(st)[1]!.status).toBe('done');
+    expect(sectionGaps(st).map(g => g.label)).toContain('Dress code'); // se sigue avisando en el editor
+    expect(stages({ ...s, date: '' })[1]!.detail).toBe('Falta la fecha.');
   });
   it('los invitados son gestión: sin invitados igual se recomienda revisar y publicar, y no frenan el progreso', () => {
     const s = seedState();
@@ -459,7 +460,7 @@ describe('reglas de secciones (sectionGaps)', () => {
   });
   it('dress code, fotos y música prendidos sin datos son pendientes; un momento necesita nombre propio y lugar o dirección', () => {
     const s = seedState();
-    const site = { ...s.site, dressCode: { ...s.site.dressCode, enabled: true, title: '', text: '' }, gallery: { ...s.site.gallery, enabled: true, photos: [] }, playlist: { ...s.site.playlist, enabled: true, tracks: [] } };
+    const site = { ...s.site, dressCode: { ...s.site.dressCode, enabled: true, title: '', text: '' }, gallery: { ...s.site.gallery, enabled: true, photos: [] }, playlist: { ...s.site.playlist, enabled: true, spotify: '' } };
     expect(sectionGaps({ ...s, site }).map(g => g.id)).toEqual(expect.arrayContaining(['dress', 'fotos', 'musica']));
     const ev = s.site.events[0]!;
     expect(eventComplete({ ...ev, enabled: true, title: 'Ceremonia', name: 'Parroquia', address: '' })).toBe(true);
@@ -490,12 +491,11 @@ describe('resumen de publicación', () => {
   it('lista pendientes con acceso directo y solo de lo que el plan incluye', () => {
     const s = seedState();
     const sum = publishSummary({ ...s, date: '', gifts: { ...s.gifts, alias: '' } }, 'invitacion');
-    expect(sum.todo.map(x => x.to)).toEqual(expect.arrayContaining(['/panel']));
     // Sin la cuenta no se puede publicar (2026-11-29): va como bloqueo, con acceso directo a «Moneda y cobro».
-    expect(sum.blockers.map(x => x.to)).toEqual(['/panel/regalos']);
-    expect(sum.blockers[0]?.search).toEqual({ tab: 'cobro' });
-    // El plan Regalos no incluye el sitio: no se le pide la fecha.
-    expect(publishSummary({ ...s, date: '' }, 'regalos').todo.some(x => x.to === '/panel')).toBe(false);
+    expect(sum.blockers.find(x => x.to === '/panel/regalos')?.search).toEqual({ tab: 'cobro' });
+    // Los tres pasos van en orden (2026-12-07): la fecha también bloquea, con cualquier plan (Regalos incluido).
+    expect(sum.blockers.map(x => x.to)).toEqual(['/panel/regalos', '/panel']);
+    expect(publishSummary({ ...s, date: '' }, 'regalos').blockers.some(x => x.to === '/panel')).toBe(true);
   });
 });
 
@@ -598,5 +598,28 @@ describe('tiempo restante del trial (BR-63)', () => {
   it('el fin no se corre de día aunque en UTC ya sea otra fecha', () => {
     // 02:30 UTC del 19 = 23:30 del 18 en Argentina.
     expect(trialRemaining('2026-11-19T02:30:00.000Z', Date.parse('2026-11-10T00:00:00.000Z')).ends).toBe('18 de noviembre a las 23:30 (hora de Argentina)');
+  });
+});
+
+describe('playlist: solo con el link de Spotify (2026-12-07)', () => {
+  it('sin link válido la sección no se publica, aunque haya temas cargados de antes', () => {
+    const s = { ...seedState(), planId: 'invitacion' as const };
+    const sinLink = { ...s, site: { ...s.site, playlist: { ...s.site.playlist, enabled: true, spotify: '', tracks: [{ title: 'La Bachata', artist: 'Manuel Turizo' }] } } };
+    expect(siteFromState(sinLink).blocks.playlist).toBe(false);
+    const malLink = { ...s, site: { ...s.site, playlist: { ...s.site.playlist, enabled: true, spotify: 'https://youtube.com/watch?v=x' } } };
+    expect(siteFromState(malLink).blocks.playlist).toBe(false);
+    const conLink = { ...s, site: { ...s.site, playlist: { ...s.site.playlist, enabled: true, spotify: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc' } } };
+    expect(siteFromState(conLink).blocks.playlist).toBe(true);
+    expect(siteFromState(conLink).playlist.embed).toBe('https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M');
+  });
+});
+
+describe('link de la playlist para «Agregá canciones» (2026-12-07)', () => {
+  it('arma un link limpio de open.spotify.com y conserva si y pt', () => {
+    expect(spotifyLink('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE?si=abc&utm_source=whatsapp&pi=x')).toBe('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE?si=abc');
+    expect(spotifyLink('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE?si=abc&pt=tok_1')).toBe('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE?si=abc&pt=tok_1');
+    expect(spotifyLink('spotify:playlist:7lGB49tPcGednA0J5yHvXE')).toBe('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE');
+    expect(spotifyLink('https://evil.com/open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE')).toBeNull();
+    expect(spotifyLink('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE?pt="><x')).toBe('https://open.spotify.com/playlist/7lGB49tPcGednA0J5yHvXE');
   });
 });

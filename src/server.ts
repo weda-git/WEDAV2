@@ -69,6 +69,8 @@ function withRobotsHeader(request: Request, response: Response): Response {
   if (!isPrivateDemo && response.status !== 404) return response;
   const headers = new Headers(response.headers);
   headers.set("X-Robots-Tag", "noindex, nofollow");
+  // SITE-09: el sitio de una pareja depende de la cookie de acceso (contraseña). Que ninguna caché compartida guarde la versión desbloqueada.
+  if (pathname === "/sitio" || pathname.startsWith("/sitio/")) headers.set("cache-control", "private, no-store");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 

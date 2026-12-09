@@ -1,0 +1,188 @@
+/* =========================================================================
+   Invitación · paleta crema y pastel (rediseño 2026-12-05, cuarta vuelta, pedido de la dueña)
+   -------------------------------------------------------------------------
+   Vuelve a la invitación original (Save the date, tarjetas de ceremonia/recepción/fiesta, dress code sobre papel, confirmar,
+   regalos, playlist, fotos y cierre con foto) con su letra y sus formas. Lo único que cambia es el color: sin verdes,
+   todo en blancos, crema y arena. Se carga después de invitacion.css y solo pisa colores (y el texto corto del botón de la barra).
+   ========================================================================= */
+.dm-root {
+  --iv-btn: #ece3d6;      /* arena clara: botones y selecciones de la invitación */
+  --iv-btn-h: #e2d6c5;
+  --iv-btn-ink: #3b3c3a;
+  --iv-cream: #f6f2ec;    /* fondo clarito de ceremonia, recepción y fiesta */
+}
+
+/* Ceremonia, recepción y fiesta (pedido de la dueña, 2026-12-07): fondo clarito y una tarjeta blanca centrada con hasta tres momentos,
+   uno debajo del otro y separados por una línea. Cada momento: ícono a la izquierda; nombre, día y hora, lugar, dirección y «Cómo llegar» (sin nota: pedido de la dueña). */
+.dm-root .iv-section.iv-agenda { background-color: var(--iv-cream) !important; padding: clamp(48px, 7vw, 96px) 0; }
+.dm-root .iv-agenda-card { max-width: 760px; margin: 0 auto; padding: clamp(8px, 2vw, 24px) clamp(22px, 6vw, 88px); list-style: none; background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgb(59 60 58 / .04); }
+.dm-root .iv-agenda-ev { display: grid; grid-template-columns: clamp(50px, 8vw, 96px) 1fr; gap: clamp(14px, 3vw, 36px); align-items: start; padding: clamp(32px, 5vw, 56px) 0; text-align: left; }
+.dm-root .iv-agenda-ev + .iv-agenda-ev { border-top: 1px solid rgb(59 60 58 / .16); }
+.dm-root .iv-agenda-icon { display: grid; justify-items: center; padding-top: 2px; color: var(--iv-ink); }
+.dm-root .iv-agenda-icon svg { width: clamp(50px, 5.6vw, 72px) !important; height: clamp(50px, 5.6vw, 72px) !important; margin-top: -8px; }
+.dm-root .iv-agenda-body { min-width: 0; }
+.dm-root .iv .iv-agenda-label, .dm-root .iv-agenda .iv-agenda-label { margin: 0 0 12px; font: 500 clamp(18px, 1.6vw, 22px)/1.25 var(--iv-font) !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--iv-ink); overflow-wrap: anywhere; }
+.dm-root .iv-agenda-when { display: grid; margin: 0 0 12px; font: 400 clamp(19px, 1.5vw, 21px)/1.35 var(--iv-font); color: var(--iv-ink); }
+.dm-root .iv-agenda-place { margin: 0; font: 500 clamp(19px, 1.5vw, 21px)/1.35 var(--iv-font); color: var(--iv-ink); overflow-wrap: anywhere; }
+.dm-root .iv-agenda-addr { margin: 4px 0 0; font: 400 clamp(17px, 1.3vw, 19px)/1.45 var(--iv-font); color: var(--iv-muted); overflow-wrap: anywhere; }
+.dm-root .iv-agenda-map { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 8px; padding: 0; background: none; color: var(--iv-ink); font: 600 13px/1 var(--iv-font); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; }
+.dm-root .iv-agenda-map > span:first-child { padding-bottom: 3px; border-bottom: 1px solid currentColor; }
+.dm-root .iv-agenda-map svg { transition: transform .2s; }
+.dm-root .iv-agenda-map:hover svg { transform: translate(2px, -2px); }
+.dm-root .iv-agenda-map:focus-visible { outline: 2px solid var(--iv-ink); outline-offset: 3px; }
+
+/* Pie de Weda (pedido de la dueña, 2026-12-07): un gris oscuro propio, que no se usa en la invitación, para que no se confunda con el
+   sitio de la pareja. Texto claro. */
+.dm-root .iv-footer { background: #2a2c2f !important; color: #c9cacb !important; border-top: 0; }
+.dm-root .iv-footer p, .dm-root .iv-footer span { color: #c9cacb !important; }
+.dm-root .iv-footer .iv-footer-brand { color: #fff !important; }
+.dm-root .iv-footer .iv-footer-cta { color: #fff !important; }
+
+/* Barra: «Confirmar asistencia» en compu, «Confirmar» en el celular. */
+.dm-root .sv-nav-btn .sv-short { display: none; }
+/* Confirmar y regalos (pedido de la dueña, 2026-12-07): debajo del mapa, sobre crema, dos tarjetas blancas como la de los momentos. */
+.dm-root .iv-section.iv-duo { padding: clamp(48px, 7vw, 96px) 0; background: var(--iv-cream); } /* la misma crema de ceremonia, recepción y fiesta (pedido de la dueña, 2026-12-07) */
+.dm-root .iv-duo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(16px, 2vw, 24px); max-width: 1000px; margin: 0 auto; }
+.dm-root .iv-duo-grid:has(> :only-child) { max-width: 560px; }
+.dm-root .iv-duo-card { display: flex; flex-direction: column; align-items: center; padding: clamp(36px, 4.4vw, 56px) clamp(24px, 4vw, 48px); background: #fff; border-radius: 4px; box-shadow: 0 1px 2px rgb(116 98 70 / .05); text-align: center; }
+.dm-root .iv-duo-card.is-photo { padding-top: clamp(20px, 2.4vw, 28px); }
+.dm-root .iv-duo-photo { display: grid; place-items: center; width: 100%; height: clamp(120px, 13vw, 150px); margin-bottom: clamp(12px, 1.4vw, 18px); }
+.dm-root .iv-duo-card .iv-duo-photo img { display: block; width: auto !important; max-width: 100%; height: clamp(120px, 13vw, 150px) !important; object-fit: contain; } /* sobre y regalo, misma altura */
+.dm-root .iv-duo-card .iv-duo-photo.is-framed img { height: clamp(86px, 9.4vw, 108px) !important; border-radius: 8px; } /* la caja es horizontal: más baja para que pese lo mismo que el sobre; el título queda a la misma altura */
+.dm-root .iv-duo-icon { display: grid; place-items: center; color: var(--iv-muted); margin-bottom: clamp(14px, 1.6vw, 20px); }
+.dm-root .iv-duo-icon svg { width: clamp(42px, 3.6vw, 48px) !important; height: clamp(42px, 3.6vw, 48px) !important; }
+.dm-root .iv .iv-duo-title, .dm-root .iv-duo .iv-duo-title { margin: 0; font: 400 clamp(30px, 2.6vw, 38px)/1.12 'Cormorant Garamond', Garamond, Georgia, serif !important; letter-spacing: -.005em; color: var(--iv-ink); text-wrap: balance; }
+.dm-root .iv-duo-text { max-width: 30ch; margin: 12px 0 0; font: 400 clamp(17px, 1.3vw, 19px)/1.5 var(--iv-font); color: var(--iv-muted); text-wrap: pretty; overflow-wrap: anywhere; }
+.dm-root .iv-duo-card > :nth-last-child(2) { margin-bottom: clamp(24px, 2.6vw, 32px); }
+.dm-root .iv-duo .iv-duo-btn { margin-top: auto; } /* con dos tarjetas de alto distinto, los botones quedan a la misma altura */
+/* Botones de las tarjetas en tinta, no en arena (pedido de la dueña, 2026-12-07). */
+/* Botón de línea: sin relleno, borde fino y mayúsculas espaciadas, como «Cómo llegar» y los botones de la barra (pedido de la dueña, 2026-12-07). */
+.dm-root .iv-duo .iv-btn.iv-duo-btn { min-height: 48px; min-width: min(100%, 264px); padding: 0 28px; background: transparent; color: var(--iv-ink); border: 1px solid rgb(59 60 58 / .55); border-radius: 2px; box-shadow: none; font: 600 13px/1 var(--iv-font) !important; letter-spacing: .18em; text-transform: uppercase; transition: background-color .2s ease, border-color .2s ease; }
+.dm-root .iv-duo .iv-btn.iv-duo-btn:hover { background: var(--iv-cream); border-color: var(--iv-ink); }
+.dm-root .iv-duo .iv-btn.iv-duo-btn:focus-visible { outline: 2px solid var(--iv-ink); outline-offset: 3px; }
+
+@media (max-width: 640px) { .dm-root .sv-nav-btn .sv-long { display: none; } .dm-root .sv-nav-btn .sv-short { display: inline; } }
+
+/* Save the date (pedido de la dueña, 2026-12-07): jerarquía pareja y compacta. «¡Nos casamos!» manda; la fecha le sigue;
+   «Save the date» es una etiqueta suave; el mensaje de la pareja es opcional; la cuenta regresiva va separada por una línea fina. */
+.dm-root .iv-welcome { padding: clamp(44px, 6vw, 72px) 0 clamp(36px, 5vw, 56px); }
+.dm-root .iv-welcome .iv-wrap { max-width: 560px; }
+.dm-root .iv-welcome .iv-welcome-title { margin: 16px 0 0; font-size: 12px !important; letter-spacing: .22em !important; color: var(--iv-muted); opacity: .85; }
+.dm-root .iv-welcome .iv-welcome-hello { margin: 0; font: 400 clamp(40px, 4.4vw, 54px)/1.05 'Cormorant Garamond', Garamond, Georgia, serif !important; letter-spacing: -.005em !important; text-transform: none; color: var(--iv-ink); text-wrap: balance; }
+.dm-root .iv-welcome .iv-welcome-date { margin-top: 4px; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.25; letter-spacing: 0; white-space: normal; text-wrap: balance; }
+.dm-root .iv-welcome .iv-welcome-msg { max-width: 28em; margin: 14px auto 0; font: 400 17px/1.5 var(--iv-font); color: var(--iv-muted); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+.dm-root .iv-welcome .iv-count { gap: clamp(18px, 2.4vw, 28px); margin-top: 24px; padding-top: 20px; border-top: 1px solid rgb(59 60 58 / .14); }
+.dm-root .iv-welcome .iv-count-n { font-size: 24px; color: var(--iv-ink); }
+.dm-root .iv-welcome .iv-count-l { font-size: 11px; }
+.dm-root .iv-welcome .iv-welcome-btn { margin-top: 10px; font-size: 12px; }
+/* Mapa: su propia sección blanca, de punta a punta, debajo de la tarjeta de los momentos (pedido de la dueña, 2026-12-07). */
+.dm-root .iv-section.iv-map { padding: 0; border: 0; background: none; } /* solo el mapa, sin franjas blancas arriba ni abajo (pedido de la dueña, 2026-12-08) */
+.dm-root .iv-map-canvas { width: 100%; height: clamp(340px, 40vw, 560px); overflow: hidden; background: #f3f2ef; }
+
+@media (max-width: 640px) {
+  .dm-root .iv-agenda-when, .dm-root .iv-agenda-place { font-size: 18px; }
+  .dm-root .iv-agenda-addr { font-size: 16px; }
+  .dm-root .iv .iv-agenda-label, .dm-root .iv-agenda .iv-agenda-label { font-size: 16px !important; }
+  .dm-root .iv-agenda-map { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .dm-root .iv-agenda-map svg { transition: none; } }
+
+/* Pie del ejemplo (pedido de la dueña, 2026-12-07): «Empezar» discreto, un renglón subrayado. */
+.dm-root .iv-footer .iv-footer-cta { font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgb(255 255 255 / .45); }
+.dm-root .iv-footer .iv-footer-cta:hover { text-decoration-color: #fff; }
+
+/* =========================================================================
+   SITE-10 · Información para invitados (2026-12-08): cronograma, guía y preguntas frecuentes.
+   Minimalistas y en Cormorant, como el resto de la invitación. Los títulos llevan !important para ganarle a la regla general de h2/h3.
+   ========================================================================= */
+.dm-root .iv-info-title { margin: 0 0 clamp(28px, 4vw, 44px); text-align: center; font: 400 clamp(30px, 3.4vw, 44px)/1.1 'Cormorant Garamond', Garamond, Georgia, serif !important; letter-spacing: -.005em !important; color: var(--iv-ink); text-wrap: balance; }
+
+/* Cronograma: una línea vertical fina con puntos; la hora a la izquierda y el momento a la derecha. */
+.dm-root .iv-section.iv-schedule { background: #fff; }
+.dm-root .iv-schedule-list { display: grid; grid-template-columns: auto 15px minmax(0, auto); justify-content: center; column-gap: clamp(14px, 3vw, 24px); width: min(100%, 460px); margin: 0 auto; padding: 0; list-style: none; } /* el bloque entero (horas, línea y momentos) queda centrado */
+.dm-root .iv-schedule-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.dm-root .iv-schedule-time { justify-self: end; padding: 13px 0; font: 600 14px/1.2 'Cormorant Garamond', Garamond, Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: var(--iv-muted); font-variant-numeric: lining-nums tabular-nums; }
+/* La columna del medio ocupa todo el alto de la fila: la línea la cruza de punta a punta (en la primera y la última, hasta el punto). */
+.dm-root .iv-schedule-dot { position: relative; align-self: stretch; }
+.dm-root .iv-schedule-dot::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: rgb(59 60 58 / .22); }
+.dm-root .iv-schedule-row:first-child .iv-schedule-dot::before { top: 50%; }
+.dm-root .iv-schedule-row:last-child .iv-schedule-dot::before { bottom: 50%; }
+.dm-root .iv-schedule-dot::after { content: ''; position: absolute; left: 4px; top: calc(50% - 3.5px); width: 7px; height: 7px; border-radius: 50%; background: var(--iv-ink); }
+.dm-root .iv-schedule-label { padding: 13px 0; font: 500 clamp(19px, 1.6vw, 22px)/1.3 'Cormorant Garamond', Garamond, Georgia, serif; color: var(--iv-ink); overflow-wrap: anywhere; }
+/* En compu, horizontal (pedido de la dueña, 2026-12-08): una línea que cruza de lado a lado, la hora arriba de cada punto y el momento abajo. */
+@media (min-width: 900px) {
+  .dm-root .iv-schedule-list { display: flex; align-items: flex-start; justify-content: center; column-gap: 0; width: min(100%, 1040px); } /* arriba: un momento de dos renglones no corre su punto */
+  .dm-root .iv-schedule-row { flex: 1 1 0; max-width: 200px; grid-template-columns: 1fr; grid-template-rows: auto 15px auto; gap: 14px; justify-items: center; text-align: center; }
+  .dm-root .iv-schedule-time { justify-self: center; padding: 0; }
+  .dm-root .iv-schedule-dot { align-self: stretch; justify-self: stretch; }
+  .dm-root .iv-schedule-dot::before { left: 0; right: 0; top: 7px; bottom: auto; width: auto; height: 1px; }
+  .dm-root .iv-schedule-row:first-child .iv-schedule-dot::before { top: 7px; left: 50%; }
+  .dm-root .iv-schedule-row:last-child .iv-schedule-dot::before { bottom: auto; right: 50%; }
+  .dm-root .iv-schedule-row:only-child .iv-schedule-dot::before { display: none; }
+  .dm-root .iv-schedule-dot::after { left: calc(50% - 3.5px); top: 4px; }
+  .dm-root .iv-schedule-label { padding: 0 8px; text-wrap: balance; }
+}
+
+/* Guía: fondo blanco con hasta dos mini bloques como las tarjetas de regalos (pedido de la dueña, 2026-12-08): arriba un pedacito de la foto,
+   abajo el título y «Ver». Blanco y no crema para no pegarse a la playlist, que va arriba sobre crema. Lado a lado también en el celular. */
+.dm-root .iv-section.iv-guide { background: #fff; }
+.dm-root .iv-guide-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 22px); max-width: 500px; margin: 0 auto; padding: 0; list-style: none; }
+.dm-root .iv-guide-tiles[data-n='1'] { grid-template-columns: minmax(0, 1fr); max-width: 240px; }
+.dm-root .iv-guide-tiles[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
+@media (max-width: 639px) { .dm-root .iv-guide-tiles[data-n='3'] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dm-root .iv-guide-tiles[data-n='3'] > li:last-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - 12px) / 2); } }
+.dm-root .iv-guide-tile { display: grid; justify-items: center; width: 100%; padding: 8px 8px 20px; border: 0; border-radius: 13px; background: var(--iv-cream); color: var(--iv-ink); text-align: center; cursor: pointer; transition: background-color .2s; }
+.dm-root .iv-guide-tile:hover { background: #efe8de; }
+.dm-root .iv-guide-tile:focus-visible { outline: 2px solid var(--iv-ink); outline-offset: 3px; }
+.dm-root .iv-guide-photo { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 9px; background: #ece9df; }
+.dm-root .iv-guide-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dm-root .iv-guide-name { margin: 14px 0 9px; font: 400 clamp(20px, 1.8vw, 24px)/1.15 'Cormorant Garamond', Garamond, Georgia, serif; color: var(--iv-ink); }
+.dm-root .iv-guide-cta { font: 600 11px/1 'Cormorant Garamond', Garamond, Georgia, serif; letter-spacing: .18em; text-transform: uppercase; padding-bottom: 3px; border-bottom: 1px solid currentColor; }
+
+/* Preguntas frecuentes: acordeón con líneas finas. */
+.dm-root .iv-section.iv-faq { background: #fff; }
+.dm-root .iv-faq-list { width: min(100%, 680px); margin: 0 auto; border-top: 1px solid rgb(59 60 58 / .18); }
+.dm-root .iv-faq-item { border-bottom: 1px solid rgb(59 60 58 / .18); }
+.dm-root .iv-faq-q { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 12px 2px; cursor: pointer; list-style: none; font: 500 clamp(19px, 1.6vw, 22px)/1.3 'Cormorant Garamond', Garamond, Georgia, serif; color: var(--iv-ink); }
+.dm-root .iv-faq-q::-webkit-details-marker { display: none; }
+.dm-root .iv-faq-q::after { content: '+'; flex: none; font: 300 26px/1 'Cormorant Garamond', Garamond, Georgia, serif; transition: transform .2s; }
+.dm-root .iv-faq-item[open] > .iv-faq-q::after { transform: rotate(45deg); }
+.dm-root .iv-faq-q:focus-visible { outline: 2px solid var(--iv-ink); outline-offset: 2px; }
+.dm-root .iv-faq-a { margin: 0; padding: 0 2px 20px; font: 400 clamp(17px, 1.4vw, 19px)/1.55 'Cormorant Garamond', Garamond, Georgia, serif; color: var(--iv-muted); white-space: pre-line; }
+
+/* Ventana de la guía: va en un portal, fuera de .dm-root, así que lleva su propia letra y colores. Compu: centrada. Celular: hoja desde abajo. */
+.iv-sheet-overlay { position: fixed; inset: 0; z-index: 60; background: rgb(28 28 26 / .45); }
+.iv-sheet { position: fixed; z-index: 61; left: 50%; top: 50%; translate: -50% -50%; display: grid; grid-template-rows: auto 1fr; width: min(92vw, 560px); max-height: min(80dvh, 720px); background: #fbf9f5; color: #3b3c3a; border-radius: 4px; box-shadow: 0 20px 60px rgb(0 0 0 / .18); font-family: 'Cormorant Garamond', Garamond, Georgia, serif; outline: none; }
+.iv-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 16px 12px 24px; border-bottom: 1px solid rgb(59 60 58 / .14); }
+.iv-sheet h2.iv-sheet-title { margin: 0; font: 400 28px/1.15 'Cormorant Garamond', Garamond, Georgia, serif !important; letter-spacing: 0 !important; color: #3b3c3a; }
+.iv-sheet-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #3b3c3a; cursor: pointer; }
+.iv-sheet-close:hover { background: rgb(59 60 58 / .06); }
+.iv-sheet-close:focus-visible { outline: 2px solid #3b3c3a; outline-offset: 0; }
+.iv-sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 28px; }
+.iv-sheet-list { margin: 0; padding: 0; list-style: none; }
+.iv-sheet-item { padding: 18px 0; }
+.iv-sheet-item + .iv-sheet-item { border-top: 1px solid rgb(59 60 58 / .12); }
+.iv-sheet h3.iv-sheet-name { margin: 0 0 4px; font: 500 21px/1.25 'Cormorant Garamond', Garamond, Georgia, serif !important; letter-spacing: 0 !important; color: #3b3c3a; }
+.iv-sheet-meta { margin: 0 0 6px; font: 600 12px/1.3 'Cormorant Garamond', Garamond, Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: #575757; }
+.iv-sheet-text { margin: 0; font: 400 18px/1.5 'Cormorant Garamond', Garamond, Georgia, serif; color: #3b3c3a; white-space: pre-line; }
+.iv-sheet-body > .iv-sheet-text { padding-top: 16px; }
+.iv-sheet-code { margin: 8px 0 0; font: 400 17px/1.4 'Cormorant Garamond', Garamond, Georgia, serif; color: #575757; }
+.iv-sheet-code strong { font-weight: 600; letter-spacing: .06em; color: #3b3c3a; }
+.iv-sheet-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #3b3c3a; font: 600 13px/1 'Cormorant Garamond', Garamond, Georgia, serif; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; }
+.iv-sheet-link > span:first-child { padding-bottom: 3px; border-bottom: 1px solid currentColor; }
+.iv-sheet-link:focus-visible { outline: 2px solid #3b3c3a; outline-offset: 2px; }
+.iv-sheet-swatches { display: flex; flex-wrap: wrap; gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
+.iv-sheet-swatches li { display: grid; justify-items: center; gap: 8px; }
+.iv-sheet-swatches i { display: block; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(59 60 58 / .22); }
+.iv-sheet-swatches span { font: 400 15px/1.2 'Cormorant Garamond', Garamond, Georgia, serif; color: #575757; }
+.iv-sheet-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 639px) {
+  .iv-sheet { left: 0; right: 0; top: auto; bottom: 0; translate: none; width: 100%; max-height: 85dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .iv-sheet[data-state='open'] { animation: iv-sheet-in .22s ease-out; }
+  .iv-sheet-overlay[data-state='open'] { animation: iv-fade-in .2s ease-out; }
+  @media (max-width: 639px) { .iv-sheet[data-state='open'] { animation-name: iv-sheet-up; } }
+}
+@keyframes iv-sheet-in { from { opacity: 0; scale: .98; } }
+@keyframes iv-sheet-up { from { transform: translateY(100%); } }
+@keyframes iv-fade-in { from { opacity: 0; } }

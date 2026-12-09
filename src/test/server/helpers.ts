@@ -154,7 +154,8 @@ export function draftFor(first: string, second: string, over: Partial<AppState> 
       { id: 'g1', name: 'Cena frente al mar', text: '', amount: 180000, category: 'Luna de miel', icon: 'compass' },
       { id: 'g2', name: 'Spa para dos', text: '', amount: 300000, category: 'Luna de miel', icon: 'compass' },
     ] },
-    site: { ...s.site, rsvp: { ...s.site.rsvp, enabled: true } },
+    // Lo mínimo del sitio para publicar (2026-12-07): la fecha y el lugar de al menos un momento.
+    site: { ...s.site, rsvp: { ...s.site.rsvp, enabled: true }, events: s.site.events.map((e, i) => (i === 0 ? { ...e, enabled: true, title: 'Ceremonia', name: 'Capilla San Isidro' } : e)) },
     ...over,
   };
 }

@@ -6,6 +6,7 @@ import { RateLimiter } from './security';
 import { MAX_RECEIPT_BYTES, Service, type Session } from './service';
 import type { Authenticated } from './accounts';
 import { Admin, blockedWhileImpersonating, IMPERSONATION_MS } from './admin';
+import { SITE_ACCESS_DAYS, siteAccessCookie } from './site-access';
 
 const COOKIE = 'weda_session';
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
@@ -50,6 +51,10 @@ const setAsCookie = (cfg: ServerConfig, token: string | null) =>
 
 const setCookie = (cfg: ServerConfig, token: string | null) =>
   `${COOKIE}=${token ? encodeURIComponent(token) : ''}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${token ? 30 * 86400 : 0}${cfg.cookieSecure ? '; Secure' : ''}`;
+
+/** SITE-09: entrada del invitado a un sitio con contraseña. Una cookie por sitio; Path=/ para que cubra la página y la API pública. */
+const setSiteCookie = (cfg: ServerConfig, slug: string, token: string) =>
+  `${siteAccessCookie(slug)}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SITE_ACCESS_DAYS * 86400}${cfg.cookieSecure ? '; Secure' : ''}`;
 
 /** Defensa CSRF adicional a SameSite: si el navegador manda Origin, tiene que ser el propio host (o uno permitido). */
 function originOk(req: Request, cfg: ServerConfig): boolean {
@@ -221,6 +226,8 @@ async function route(req: Request, cfg: ServerConfig, injected: Service | undefi
         return json(200, saved);
       }
       if (b === 'payout' && !c && method === 'POST') { const body = await readJson(req); return json(200, await svc.changePayout(await session(), body)); }
+      if (b === 'site-password' && method === 'GET') return json(200, await svc.getSitePassword((await session()).userId));
+      if (b === 'site-password' && method === 'PUT') { const body = await readJson(req); return json(200, await svc.setSitePassword((await session()).userId, 'password' in body ? body['password'] : undefined)); }
       if (b === 'publish' && method === 'POST') { const r = (await svc.publish((await session()).userId)); await asSave('publish'); return json(200, r); }
       if (b === 'unpublish' && method === 'POST') { (await svc.unpublish((await session()).userId)); await asSave('unpublish'); return json(200, { ok: true }); }
     }
@@ -283,15 +290,22 @@ async function route(req: Request, cfg: ServerConfig, injected: Service | undefi
           return json(200, (await svc.attachReceipt(c, token, buf)));
         }
       }
-      if (b && !c && method === 'GET') return json(200, (await svc.getPublicSite(b)), { 'cache-control': 'no-store' });
+      const siteAccess = b ? cookieOf(req, siteAccessCookie(b)) : undefined;
+      if (b && !c && method === 'GET') return json(200, (await svc.getPublicSite(b, siteAccess)), { 'cache-control': 'no-store' });
+      // SITE-09: entrar con la contraseña. Usa el límite de las escrituras públicas (mejorarlo queda con WEDA-SEC-004, decisión de la dueña).
+      if (b && c === 'unlock' && method === 'POST') {
+        if (!publicWriteLimiter.take(`unl|${clientIp(req)}|${b}`)) throw new ApiError(429, 'too_many_requests');
+        const r = await svc.unlockSite(b, (await readJson(req))['password']);
+        return json(200, { ok: true }, { 'set-cookie': setSiteCookie(cfg, b, r.token) });
+      }
       if (b && c === 'rsvp' && method === 'POST') {
         if (!publicWriteLimiter.take(`rsvp|${clientIp(req)}|${b}`)) throw new ApiError(429, 'too_many_requests');
         const body = await readJson(req);
-        return json(200, (await svc.submitRsvp(b, body['people'], body['contact'])));
+        return json(200, (await svc.submitRsvp(b, body['people'], body['contact'], siteAccess)));
       }
       if (b && c === 'contributions' && method === 'POST') {
         if (!publicWriteLimiter.take(`apo|${clientIp(req)}|${b}`)) throw new ApiError(429, 'too_many_requests');
-        const r = (await svc.submitContribution(b, await readJson(req)));
+        const r = (await svc.submitContribution(b, await readJson(req), siteAccess));
         return json(r.replay ? 200 : 201, r);
       }
     }

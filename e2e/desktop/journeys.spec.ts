@@ -42,7 +42,7 @@ test.describe('Perfil A · pareja apurada: de la landing al panel en el menor n�
 
   test('el siguiente paso del Inicio es único y lleva a elegir regalos; no hay nada obligatorio antes de Publicar', async ({ page }) => {
     await onboard(page, 'Camila', 'Juan');
-    await expect(page.locator('.hs-item[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-11-21)
+    await expect(page.locator('.hx-row[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-11-21)
     await page.getByRole('link', { name: 'Armar mi lista' }).click();
     await expect(page).toHaveURL(/\/panel\/regalos/);
     // Publicar está siempre a mano y abre la elección de producto.
@@ -102,17 +102,14 @@ test.describe('Perfiles B/D · quien explora el ejemplo puede empezar el suyo si
   test('el pie de /ejemplo y /ejemplo/regalos ofrece crear el evento y lleva al registro; los sitios de parejas no lo muestran', async ({ page }) => {
     for (const route of ['/ejemplo', '/ejemplo/regalos']) {
       await page.goto(route, { waitUntil: 'networkidle' });
-      // La lista pregunta la moneda al entrar (PR #49): se elige y se sigue.
-      const moneda = page.getByRole('dialog', { name: 'Elegí la moneda' });
-      if (route.endsWith('/regalos')) { await expect(moneda).toBeVisible(); await moneda.getByRole('button', { name: 'Cerrar' }).click(); }
-      const cta = page.getByRole('link', { name: 'Empezar gratis' });
+      const cta = page.getByRole('link', { name: 'Empezar', exact: true });
       await expect(cta).toBeVisible();
       await cta.click();
       await expect(page).toHaveURL(/\/crear\/cuenta/);
     }
     await onboard(page);
     await page.goto('/sitio/lucia-y-violeta?borrador', { waitUntil: 'networkidle' });
-    await expect(page.getByRole('link', { name: 'Empezar gratis' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Empezar', exact: true })).toHaveCount(0);
   });
 });
 
@@ -122,7 +119,7 @@ test.describe('Fecha y lugar opcionales: qué pasa en cada pantalla que los usa'
     // Inicio: el banner muestra solo los pasos, sin nombres ni fecha.
     await expect(page.getByRole('region', { name: /tres pasos/ })).not.toContainText('Fecha por definir');
     // El siguiente paso no depende de la fecha ni del lugar.
-    await expect(page.locator('.hs-item[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-11-21)
+    await expect(page.locator('.hx-row[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-11-21)
     // Editor: la portada marca la fecha como pendiente y los eventos no inventan un lugar.
     await nav(page, 'Tu sitio').click();
     await expect(page.getByRole('button', { name: /Editar Portada.*Falta la fecha/ })).toBeVisible();

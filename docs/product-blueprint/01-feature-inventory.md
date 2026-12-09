@@ -112,7 +112,7 @@ Anexo del [Product Blueprint](00-product-blueprint.md). Fecha de la auditoría: 
 | SITE-01 | Constructor de secciones: portada (obligatoria), save the date, eventos, regalos, confirmación, dress code, texto libre, fotos, playlist de Spotify, mensaje final | DOCUMENTADO | **Implementada** (`panel.sitio.tsx`) | U (`section-order`: 17) · E2E | |
 | SITE-02 | Reordenar, mostrar u ocultar, agregar y quitar secciones | DOCUMENTADO | **Implementada** | U (`section-order`) | |
 | SITE-03 | Eventos con búsqueda de lugar en Google Maps | DOCUMENTADO | **Implementada**; la clave de producción se probó solo en local | E2E (`place-search`) | |
-| SITE-04 | Galería, dress code, mensaje final, música | DOCUMENTADO (planes) | **Implementada** (la música es solo configuración y vista previa) | U (planes) | No hay conexión real con Spotify |
+| SITE-04 | Galería, dress code, mensaje final, música | DOCUMENTADO (planes) | **Implementada**. La música es el reproductor de Spotify con el link que pega la pareja; sin link válido la sección no se muestra (2026-12-07). Ya no hay lista de temas cargada a mano | U (planes, playlist) | No hay conexión con la API de Spotify: los invitados escuchan, no agregan temas |
 | SITE-05 | Fotos como archivos con nombre por hash | DOCUMENTADO | **Implementada y probada** (`media.ts`) | U (`media`) | El borrador sigue limitado a 6 MB por guardado |
 | SITE-06 | Bloques como filas independientes, edición concurrente por sección, historial de versiones, restaurar | **DECIDIDO** (A8) | **No implementada**: el borrador es un JSON único con revisión optimista | U (`wedding-flow`: conflicto 409) | |
 | SITE-07 | Tipografía y estilos de la página pública | DECIDIDO (`CLAUDE.md`) | **Implementada** | — | |

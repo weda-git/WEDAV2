@@ -231,7 +231,7 @@ export const DEFAULT_EVENT_ICON: Record<string, EventIconId> = { ceremonia: 'rin
 export const EVENT_ICON_IDS: EventIconId[] = ['rings', 'church', 'heart', 'clink', 'wine', 'dinner', 'hall', 'music', 'sparkle', 'sun'];
 
 /** Orden de fábrica de la invitación. */
-export const DEFAULT_ORDER: BlockId[] = ['fecha', 'eventos', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'mensaje'];
+export const DEFAULT_ORDER: BlockId[] = ['fecha', 'eventos', 'cronograma', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'guia', 'faq', 'mensaje'];
 
 /** Orden válido a partir de cualquier valor: sin repetidos ni desconocidos. Las secciones que falten (por ejemplo, las que se agregaron después de guardar el orden)
  *  se ubican donde les corresponde según el orden de fábrica: justo después de la anterior que sí esté (el mensaje final, al final). */
@@ -269,6 +269,7 @@ export const defaultSite = (): SiteConfig => ({
     { key: 'fiesta', icon: 'hall', enabled: false, title: '', name: '', address: '', time: '', note: '', mapsUrl: '' },
   ],
   saveDate: true,
+  saveDateText: '',
   countdown: true,
   rsvp: { enabled: true, deadline: '', menus: true },
   dressCode: { enabled: false, title: '', text: '', showColors: true, colors: defaultColors() },
@@ -277,13 +278,60 @@ export const defaultSite = (): SiteConfig => ({
   gallery: { enabled: false, photos: [], hashtag: '', handle: '' },
   playlist: { enabled: false, name: '', spotify: '', tracks: [] },
   message: { enabled: false, title: 'Que vengas ya es un regalo.', text: '' },
+  schedule: { enabled: false, items: [] },
+  guide: { enabled: false, stays: [], tips: [] },
+  faq: { enabled: false, items: [] },
 });
+
+/* ------------------------------------------------------------------ SITE-10 · información para invitados */
+
+/** Límites de la información para invitados (SITE-10): pocas filas, textos cortos. Los aplica el saneado y los respetan los editores. */
+export const GUEST_INFO = { schedule: 8, stays: 8, tips: 8, faq: 10, short: 80, note: 280, answer: 600, url: 500, code: 40 } as const;
+
+/** Un enlace que carga la pareja (hotel, recomendación): solo `https:`, sin credenciales; cualquier otra cosa queda vacía. */
+export function httpsUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const v = raw.trim();
+  if (!v || v.length > GUEST_INFO.url) return '';
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && !u.username && !u.password ? u.toString() : '';
+  } catch { return ''; }
+}
+
+/** Filas del cronograma con algo escrito (las vacías no se muestran). */
+export const scheduleRows = (site: SiteConfig) => site.schedule.items.filter(r => r.label.trim() !== '');
+/** Alojamientos con nombre y recomendaciones con título (los vacíos no se muestran). */
+export const guideStays = (site: SiteConfig) => site.guide.stays.filter(x => x.name.trim() !== '');
+export const guideTips = (site: SiteConfig) => site.guide.tips.filter(x => x.title.trim() !== '');
+/** La guía tiene algo para mostrar: al menos uno de sus tres accesos. */
+export const guideHasContent = (site: SiteConfig) => guideStays(site).length > 0 || guideTips(site).length > 0;
+/** Preguntas con pregunta y respuesta (sin respuesta no se publican: no se inventan respuestas). */
+export const faqRows = (site: SiteConfig) => site.faq.items.filter(x => x.q.trim() !== '' && x.a.trim() !== '');
+/** Preguntas sugeridas para empezar: la pareja escribe la respuesta. */
+export const FAQ_SUGGESTIONS = ['¿Puedo ir con chicos?', '¿Hay estacionamiento?', '¿Hasta qué hora es la fiesta?', '¿Puedo llevar acompañante?', '¿Cómo vuelvo después de la fiesta?'];
 
 /** Link de una playlist o un álbum de Spotify → dirección del reproductor embebido. Cualquier otra cosa → null. */
 export function spotifyEmbed(v: string): string | null {
   const m = v.trim().match(/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(playlist|album)\/|spotify:(playlist|album):)([A-Za-z0-9]{22})(?:[/?#].*)?$/);
   if (!m) return null;
   return `https://open.spotify.com/embed/${m[1] ?? m[2]}/${m[3]}`;
+}
+
+/** Link de la playlist para el botón «Agregá canciones»: siempre de open.spotify.com, limpio (sin rastreo). Conserva `si` y `pt`, así
+ *  un link de «Invitar colaboradores» sigue sirviendo para sumar canciones. Cualquier otra cosa → null. */
+export function spotifyLink(v: string): string | null {
+  const embed = spotifyEmbed(v);
+  if (!embed) return null;
+  const [, kind, id] = embed.match(/\/embed\/(playlist|album)\/([A-Za-z0-9]{22})$/) ?? [];
+  if (!kind || !id) return null;
+  const q = new URLSearchParams();
+  try {
+    const url = new URL(v.trim());
+    for (const k of ['si', 'pt']) { const x = url.searchParams.get(k); if (x && /^[A-Za-z0-9_-]{1,128}$/.test(x)) q.set(k, x); }
+  } catch { /* spotify:playlist:… no es una URL: va sin parámetros */ }
+  const qs = q.toString();
+  return `https://open.spotify.com/${kind}/${id}${qs ? `?${qs}` : ''}`;
 }
 
 /** Validaciones de la cuenta (las usan el registro y el perfil). */
@@ -477,7 +525,7 @@ export function draftsFor(s: AppState, planId: PlanId): { feature: Feature; labe
     ['site', 'La página del casamiento', s.site.events.some(hasEventDetails)],
     ['guests', 'Los invitados', s.guests.length > 0],
     ['groups', 'Las mesas y grupos', tablesInUse(s)],
-    ['playlist', 'La música de la fiesta', s.site.playlist.tracks.length > 0 || !!spotifyEmbed(s.site.playlist.spotify)],
+    ['playlist', 'La música de la fiesta', !!spotifyEmbed(s.site.playlist.spotify)],
     ['gallery', 'La galería de fotos', s.site.gallery.photos.length > 0],
     ['message', 'El mensaje final', s.site.message.text.trim() !== ''],
   ];

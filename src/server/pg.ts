@@ -310,6 +310,12 @@ export const PG_MIGRATIONS: string[] = [
   `
   ALTER TABLE payout_methods ADD COLUMN holder TEXT NOT NULL DEFAULT '';
   `,
+  // 8 · SITE-09 (2026-12-07, aprobado por la dueña): contraseña del sitio. Solo el hash (scrypt), fuera del borrador; NULL = sitio abierto.
+  // La versión sube con cada cambio o borrado e invalida las entradas de los invitados. Solo agrega columnas.
+  `
+  ALTER TABLE weddings ADD COLUMN site_password_hash TEXT;
+  ALTER TABLE weddings ADD COLUMN site_password_version INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 /** Corre las migraciones pendientes, en orden y una sola vez, con un candado para que dos procesos no las corran a la vez (CA-3). */

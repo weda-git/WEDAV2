@@ -157,3 +157,47 @@ export function WineIcon(props: Props) {
     </Base>
   );
 }
+
+/** Confirmar asistencia: un sobre cerrado, solo el contorno y la solapa. Minimalista (pedido de la dueña, 2026-12-07). */
+export function EnvelopeIcon(props: Props) {
+  return (
+    <Base {...props}>
+      <rect x="7" y="13" width="34" height="23" rx="1.5" />
+      <path d="M7.5 14 24 26.5 40.5 14" />
+    </Base>
+  );
+}
+
+/** Regalos: una caja con tapa, una cinta y un moño chico. Trazo simple, como el sobre. */
+export function GiftBoxIcon(props: Props) {
+  return (
+    <Base {...props}>
+      <rect x="9" y="19" width="30" height="7" rx="1" />
+      <path d="M11 26v13h26V26M24 19v20" />
+      <path d="M24 19c-2-4-6-6-7.5-4.2S19.5 19 24 19c4.5 0 9-2.4 7.5-4.2S26 15 24 19" />
+    </Base>
+  );
+}
+
+/** Dress code: la silueta de un vestido largo, en trazo muy fino (pedido de la dueña, 2026-12-07: «algo más fino»). */
+export function GownIcon(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="M20 6.5c.4 3.2 1 6 1.4 8.5M28 6.5c-.4 3.2-1 6-1.4 8.5" />
+      <path d="M21.4 15c-.6 2.6-.9 5-.8 7.2h6.8c.1-2.2-.2-4.6-.8-7.2Z" />
+      <path d="M20.6 22.2C17.5 28 14 35 11.5 41.5c4 .9 8.2 1.3 12.5 1.3s8.5-.4 12.5-1.3C34 35 30.5 28 27.4 22.2" />
+    </Base>
+  );
+}
+
+/** Guía para invitados · alojamiento: una cama con almohada, en trazo simple (SITE-10, 2026-12-08). */
+export function BedIcon(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="M7 36.5V13.5M41 36.5V27.5c0-3-1.8-4.8-4.8-4.8H7" />
+      <path d="M7 31h34" />
+      <path d="M11.5 22.6c.2-2.6 1.6-3.8 4.2-3.8h3.6c2.4 0 3.6 1.3 3.7 3.8" />
+    </Base>
+  );
+}
+

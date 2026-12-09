@@ -8,6 +8,7 @@ import { hasGiftsPage, useSite } from '@/lib/weda/site-model';
 import '@/demo.css';
 import '@/ejemplo.css';
 import '@/invitacion.css';
+import '@/invitacion-secciones.css';
 import { WedaLogo } from '@/components/weda-logo';
 
 // `to` recibe rutas dinámicas (/sitio/tomas-y-martina): el router solo conoce los patrones, no cada valor.
@@ -62,14 +63,14 @@ function SiteNav() {
         </div>
         <div className="sv-nav-right">
           {showGifts && <Link to={to(site.giftsPath)} className="sv-nav-btn" activeProps={{ 'aria-current': 'page' }}>Regalos</Link>}
-          {showRsvp && <button type="button" className="sv-nav-btn is-fill" onClick={rsvp.open}>RSVP</button>}
+          {showRsvp && <button type="button" className="sv-nav-btn is-fill" onClick={rsvp.open}><span className="sv-long">Confirmar asistencia</span><span className="sv-short">Confirmar</span></button>}
           {(showInvitation || showGifts || showRsvp) && <button type="button" className="sv-nav-burger" aria-label={open ? 'Cerrar el menú' : 'Abrir el menú'} aria-expanded={open} aria-controls="ej-bar-menu" onClick={() => setOpen(o => !o)}>{open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}</button>}
         </div>
       </nav>
       <div id="ej-bar-menu" className="sv-menu" hidden={!open}>
         {showInvitation && <Link to={to(site.homePath)} hash="top" className="menu-row" onClick={() => setOpen(false)}><span className="menu-tile"><Mail size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>Los detalles</small><strong>Invitación</strong></span></Link>}
         {showGifts && <Link to={to(site.giftsPath)} className="menu-row" onClick={() => setOpen(false)}><span className="menu-tile"><Gift size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>Lista de regalos</small><strong>Regalos</strong></span></Link>}
-        {showRsvp && <button type="button" className="menu-row" onClick={() => { setOpen(false); rsvp.open(); }}><span className="menu-tile"><CalendarCheck size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>{site.rsvp.deadline ? `Antes del ${site.rsvp.deadline}` : 'Contanos si venís'}</small><strong>RSVP</strong></span></button>}
+        {showRsvp && <button type="button" className="menu-row" onClick={() => { setOpen(false); rsvp.open(); }}><span className="menu-tile"><CalendarCheck size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><small>{site.rsvp.deadline ? `Antes del ${site.rsvp.deadline}` : 'Contanos si venís'}</small><strong>Confirmar asistencia</strong></span></button>}
         <Link to={to(site.exit.href)} className="menu-row is-exit" onClick={() => setOpen(false)}><span className="menu-tile"><ArrowLeft size={22} strokeWidth={1.4} aria-hidden="true" /></span><span><strong>{site.exit.label}</strong></span></Link>
       </div>
     </header>
@@ -78,7 +79,7 @@ function SiteNav() {
 
 /* Títulos y nombres en un solo renglón: si un texto corto no entra en su ancho, se achica lo justo (hasta un 72 %) para que entre; si aun así no entra, queda en dos
    renglones parejos (text-wrap: balance). Se recalcula al cambiar el ancho, el contenido o cuando carga la tipografía. */
-const ONE_LINE = '.iv-h2, .iv-dress-title, .iv-playlist-title, .iv-cover-title, .iv-welcome-date';
+const ONE_LINE = '.iv-h2, .iv-dress-title, .iv-cover-title';
 function useFitOneLine(root: RefObject<HTMLElement | null>, selector: string, minScale = 0.72) {
   useEffect(() => {
     const el = root.current;
@@ -118,9 +119,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <footer className="iv-footer"><div className="iv-wrap">
       <Link to="/" className="iv-footer-brand seed-logo" aria-label="Weda, volver a la página principal"><WedaLogo /></Link>
       <p>{site.kind === 'demo'
-        ? 'Este sitio fue creado con Weda: lista de regalos, sitio del casamiento y confirmación de asistencia en un solo lugar.'
+        ? 'Este sitio fue creado con Weda.'
         : `Sitio de ${site.names} creado con Weda.`}</p>
-      {site.kind === 'demo' && <Link to="/crear/cuenta" className="iv-footer-cta">Empezar gratis</Link>}
+      {site.kind === 'demo' && <Link to="/crear/cuenta" className="iv-footer-cta">Empezar</Link>}
       <span>© 2026 Weda</span>
     </div></footer>
   </div></RsvpProvider>;

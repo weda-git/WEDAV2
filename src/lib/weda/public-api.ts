@@ -21,6 +21,8 @@ const TEXT: Record<string, string> = {
   free_amount_disabled: 'Los novios ya no reciben aportes libres. Quitalo de tu regalo y elegí uno de la lista.',
   invalid_free_amount: 'Revisá el monto de tu aporte libre.',
   invalid_gifts: 'Elegí al menos un regalo.',
+  site_locked: 'Volvé a escribir la contraseña de la invitación y probá de nuevo.',
+  wrong_site_password: 'La contraseña no es correcta.',
 };
 const messageFor = (e: unknown) => (e instanceof ApiFailure ? TEXT[e.code] : undefined) ?? 'No pudimos completar el envío. Probá de nuevo en un rato.';
 
@@ -48,4 +50,10 @@ export async function sendGift(slug: string, gifts: Gift[], giver: Giver, extra:
       idempotencyKey: extra.attempt.key, manageToken: extra.attempt.token, currency: extra.currency, giftIds: gifts.filter(g => !isFreeGift(g)).map(g => g.id), freeAmount: gifts.find(isFreeGift)?.amount, giverName: giver.name, giverEmail: giver.email, giverPhone: giver.phone, groupNames: giver.group ?? '', marketingOptIn: giver.marketingOptIn, message: giver.message, how: giver.how, receipt,
     });
   } catch (e) { throw new Error(messageFor(e)); }
+}
+
+/** SITE-09: entrar a un sitio con contraseña. Si acierta, el servidor deja la cookie de entrada (30 días). */
+export async function unlockSite(slug: string, password: string): Promise<void> {
+  try { await api('POST', `/api/public/${encodeURIComponent(slug)}/unlock`, { password }); }
+  catch (e) { throw new Error(messageFor(e)); }
 }

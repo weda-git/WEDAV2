@@ -127,6 +127,8 @@ describe('ADM-01 · administración de cuentas', () => {
     expect((await boss.post('/api/auth/sessions/close-others')).body.error).toBe('not_allowed_as_admin');
     expect((await boss.post('/api/checkout', { planId: 'completo' })).body.error).toBe('not_allowed_as_admin');
     expect((await boss.post('/api/orders', { planId: 'completo' })).body.error).toBe('not_allowed_as_admin');
+    expect((await boss.get('/api/wedding/site-password')).body.error).toBe('not_allowed_as_admin');
+    expect((await boss.put('/api/wedding/site-password', { password: 'Mesa ocho' })).body.error).toBe('not_allowed_as_admin');
     // Una cuenta común con la cookie de otra persona no entra como nadie.
     const thief = env.client(); await signUp(thief, 'ladron@correo.com');
     const asCookie = boss.cookie.split('; ').find(x => x.startsWith('weda_as='))!;

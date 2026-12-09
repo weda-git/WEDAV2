@@ -80,7 +80,7 @@ Solo se usa el posicionamiento que respaldan `PRODUCT.md` y las decisiones docum
 
 **Regla comercial central.** Una única contratación por evento con **vigencia de 12 meses desde la confirmación del pago de Weda**; pagar significa **activar y publicar** el evento; sin renovación, extensión ni reactivación; al vencer, la URL queda «no disponible» y el evento se cierra para todos. *(DECIDIDO.)* **El código hace otra cosa** (cap. 4 y 9).
 
-**Fuera de alcance (no existe ni está comprometido)**: marketplace de proveedores, cupones y referidos, Spotify real, directorio público de invitaciones, envío de invitaciones por correo o WhatsApp (todavía sin decidir), tarjeta de crédito como medio de regalo (sin decidir), planes en USD (sin decidir). Ver DP-10, DP-16, DP-18, DP-22 y PO-04…PO-07.
+**Fuera de alcance (no existe ni está comprometido)**: marketplace de proveedores, cupones y referidos, integración con la API de Spotify (que los invitados sumen temas a la playlist; la invitación solo muestra el reproductor del link de la pareja), directorio público de invitaciones, envío de invitaciones por correo o WhatsApp (todavía sin decidir), tarjeta de crédito como medio de regalo (sin decidir), planes en USD (sin decidir). Ver DP-10, DP-16, DP-18, DP-22 y PO-04…PO-07.
 
 **Lo que no se afirma:** no hay datos de mercado, métricas de uso ni testimonios verificados. Los testimonios de la landing son los cargados por la dueña el 2026-10-29 y su autenticidad y permiso están sin confirmar (DP-19).
 

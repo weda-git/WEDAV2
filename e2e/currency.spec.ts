@@ -59,14 +59,9 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   const slug = await publishCelebration(page);
   const guest = await context.newPage();
   await guest.goto(`/sitio/${slug}/regalos`, { waitUntil: 'networkidle' });
-  // Al entrar, se pregunta la moneda (2026-11-24); después queda como filtro (AR$ / US$).
-  const guestAsk = guest.getByRole('dialog', { name: 'Elegí la moneda' });
-  await expect(guestAsk).toBeVisible();
-  await guest.waitForTimeout(400);
-  await shot(guest, '6a-preguntar');
-  if (process.env['SHOTS']) { await guest.setViewportSize({ width: 1280, height: 800 }); await guest.waitForTimeout(300); await shot(guest, '6a-compu'); await guest.setViewportSize({ width: 320, height: 700 }); await guest.waitForTimeout(300); await shot(guest, '6a-320'); await guest.setViewportSize({ width: 390, height: 844 }); }
-  await guestAsk.getByRole('radio', { name: 'Pesos' }).click();
-  await expect(guestAsk).toHaveCount(0);
+  // Al entrar no se pregunta la moneda: arranca en pesos y se cambia con el desplegable (2026-12-07).
+  await expect(guest.getByRole('dialog')).toHaveCount(0);
+  await expect(guest.getByLabel('Moneda', { exact: true })).toHaveValue('ARS');
   const gift = guest.locator('article').filter({ hasText: 'Excursión en barco' });
   await expect(gift).toContainText('$ 250.000');
   await guest.getByLabel('Moneda', { exact: true }).selectOption('USD');
@@ -74,10 +69,9 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   await guest.waitForTimeout(300);
   await shot(guest, '6-invitado');
   if (process.env['SHOTS']) { await guest.setViewportSize({ width: 1280, height: 800 }); await guest.locator('#regalos').scrollIntoViewIfNeeded(); await guest.waitForTimeout(400); await shot(guest, '6-compu'); await guest.setViewportSize({ width: 390, height: 844 }); }
-  // Recargar no vuelve a preguntar: recuerda lo elegido en esta pestaña.
+  // Recargar recuerda lo elegido en esta pestaña.
   await guest.reload({ waitUntil: 'networkidle' });
   await expect(gift).toContainText('US$ 170');
-  await expect(guestAsk).toHaveCount(0);
   await gift.getByRole('button', { name: 'Regalar' }).click();
   const dlg = guest.getByRole('dialog');
   await expect(dlg).toContainText('US$ 170');
@@ -95,14 +89,12 @@ test('pesos y dólares: elegir al empezar, los dos precios, una cuenta por moned
   await shot(guest, '7-regalar');
 });
 
-test('el ejemplo (Agustina y Tomás) está en pesos y dólares: pregunta al entrar y deja la moneda como desplegable', async ({ page }) => {
+test('el ejemplo (Agustina y Tomás) está en pesos y dólares: abre en pesos sin preguntar y la moneda es un desplegable', async ({ page }) => {
   await page.goto('/ejemplo/regalos', { waitUntil: 'networkidle' });
-  const ask = page.getByRole('dialog', { name: 'Elegí la moneda' });
-  await expect(ask).toBeVisible();
-  await page.waitForTimeout(400);
-  await shot(page, 'ej-1-pregunta');
-  await ask.getByRole('radio', { name: 'Dólares' }).click();
-  await expect(ask).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByLabel('Moneda', { exact: true })).toHaveValue('ARS');
+  await expect(page.locator('article').first()).toContainText('$');
+  await page.getByLabel('Moneda', { exact: true }).selectOption('USD');
   await expect(page.getByLabel('Moneda', { exact: true })).toHaveValue('USD');
   await expect(page.getByLabel('Categoría', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Ordenar o filtrar por monto')).toBeVisible();

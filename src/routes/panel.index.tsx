@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { CalendarHeart } from 'lucide-react';
 import { CoupleDialog } from '@/components/panel/couple-form';
-import { GetStarted } from '@/components/panel/get-started';
+import { GetStarted, HomeHero } from '@/components/panel/get-started';
 import { coupleLabel } from '@/lib/weda/logic';
 import { useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
 
-const fmtLong = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
-const daysTo = (d: string) => Math.ceil((new Date(`${d}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
 
 export const Route = createFileRoute('/panel/')({
   // «?editar=datos» abre «Datos del casamiento» al entrar (lo usa el pendiente «Definí la fecha» del diálogo de publicar).
@@ -50,13 +47,9 @@ function Home() {
 
 
   return (
-    <div className="pn-page pn-journey hd-home">
-      {/* Bloque de bienvenida (2026-12-03, referencia de la dueña): foto de la novia con calas de fondo, oscurecida a la izquierda para leer el saludo. */}
-      <header className="hd-head">
-        <span className="hd-banner-bg" aria-hidden="true" />
-        <h1>{firstVisit ? '¡Bienvenidos,' : 'Hola,'} <span>{coupleLabel(s.couple)}{firstVisit ? '!' : ''}</span></h1>
-        {s.date && <p className="hd-date"><CalendarHeart size={15} aria-hidden="true" />{fmtLong(s.date)}{daysTo(s.date) > 0 ? ` · faltan ${daysTo(s.date)} días` : ''}</p>}
-      </header>
+    <div className="pn-page pn-journey hd-home hx-home">
+      {/* Bienvenida (2026-12-07, referencia de la dueña): estado, saludo, fecha y lugar, y los botones del momento, sobre su foto de hojas. */}
+      <HomeHero greeting={firstVisit ? '¡Bienvenidos,' : 'Hola,'} names={coupleLabel(s.couple)} firstVisit={firstVisit} />
 
       {askWa && (
         <section className="pn-wa-nudge" aria-label="Tu WhatsApp">

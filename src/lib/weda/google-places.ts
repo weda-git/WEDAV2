@@ -5,12 +5,12 @@
 
 /** `hits`: tramos de `main` que coinciden con lo escrito (para resaltarlos), como [inicio, fin). */
 export type PlaceSuggestion = { id: string; main: string; secondary: string; hits: [number, number][]; select: () => Promise<PickedPlace> };
-export type PickedPlace = { name: string; address: string; mapsUrl: string };
+export type PickedPlace = { name: string; address: string; mapsUrl: string; lat?: number | undefined; lng?: number | undefined };
 
 /* Tipos mínimos de lo que se usa de google.maps.places (la librería no trae tipos y no se agrega @types solo por esto). */
 type FormattableText = { text: string; matches?: { startOffset?: number; endOffset: number }[] };
 type PlacePrediction = { placeId: string; text: FormattableText; mainText?: FormattableText | null; secondaryText?: FormattableText | null; toPlace: () => GPlace };
-type GPlace = { formattedAddress?: string | null; fetchFields: (o: { fields: string[] }) => Promise<unknown> };
+type GPlace = { formattedAddress?: string | null; location?: { lat: () => number; lng: () => number } | null; fetchFields: (o: { fields: string[] }) => Promise<unknown> };
 type PlacesLib = {
   AutocompleteSessionToken: new () => object;
   AutocompleteSuggestion: { fetchAutocompleteSuggestions: (req: Record<string, unknown>) => Promise<{ suggestions: { placePrediction?: PlacePrediction | null }[] }> };
@@ -22,20 +22,21 @@ const KEY = (import.meta.env['VITE_GOOGLE_MAPS_KEY'] as string | undefined)?.tri
 /** ¿Hay clave de Google configurada? (o una versión de prueba ya cargada en la página, para los tests) */
 export const placesEnabled = () => KEY !== '' || (typeof window !== 'undefined' && !!(window as unknown as { google?: GoogleMaps }).google?.maps?.importLibrary);
 
-let loading: Promise<PlacesLib> | null = null;
+type ImportLibrary = (name: string) => Promise<unknown>;
+let loading: Promise<ImportLibrary> | null = null;
 
-/** Carga la Maps JavaScript API una sola vez y devuelve la librería de lugares. */
-function loadPlaces(): Promise<PlacesLib> {
+/** Carga la Maps JavaScript API una sola vez (la usan el buscador del panel y el mapa de la invitación) y devuelve `importLibrary`. */
+export function loadGoogleMaps(): Promise<ImportLibrary> {
   if (loading) return loading;
-  loading = new Promise<PlacesLib>((resolve, reject) => {
+  loading = new Promise<ImportLibrary>((resolve, reject) => {
     const w = window as unknown as { google?: GoogleMaps; __wedaMapsReady?: () => void };
     const ready = () => {
       const imp = w.google?.maps?.importLibrary;
-      if (!imp) { reject(new Error('Google Maps no cargó')); return; }
-      imp('places').then(lib => resolve(lib as PlacesLib), reject);
+      if (!imp) { loading = null; reject(new Error('Google Maps no cargó')); return; }
+      resolve(imp);
     };
     if (w.google?.maps?.importLibrary) { ready(); return; }
-    if (!KEY) { reject(new Error('Falta VITE_GOOGLE_MAPS_KEY')); return; }
+    if (!KEY) { loading = null; reject(new Error('Falta VITE_GOOGLE_MAPS_KEY')); return; }
     w.__wedaMapsReady = ready;
     const s = document.createElement('script');
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&loading=async&libraries=places&language=es&region=AR&callback=__wedaMapsReady`;
@@ -45,6 +46,8 @@ function loadPlaces(): Promise<PlacesLib> {
   });
   return loading;
 }
+
+const loadPlaces = async (): Promise<PlacesLib> => (await loadGoogleMaps())('places') as Promise<PlacesLib>;
 
 /** Una sesión de búsqueda (Google cobra por sesión: muchas letras + una elección = una sola sesión). */
 export function placesSession() {
@@ -68,12 +71,14 @@ export function placesSession() {
             // Solo la dirección: es un campo «Essentials» (el más barato). El nombre ya viene en la sugerencia y el enlace de Google Maps
             // se arma con el id del lugar (formato oficial de URL de Maps), así no se piden campos «Pro» como displayName o googleMapsURI.
             const place = p.toPlace();
-            await place.fetchFields({ fields: ['formattedAddress'] });
+            // `location` también es «Essentials»: se guarda para el mapa de la invitación (SITE-08).
+            await place.fetchFields({ fields: ['formattedAddress', 'location'] });
             token = null; // la elección cierra la sesión
             const name = p.mainText?.text ?? p.text.text;
             const address = place.formattedAddress ?? p.secondaryText?.text ?? '';
             const query = encodeURIComponent([name, address].filter(Boolean).join(', '));
-            return { name, address, mapsUrl: `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${encodeURIComponent(p.placeId)}` };
+            const loc = place.location;
+            return { name, address, mapsUrl: `https://www.google.com/maps/search/?api=1&query=${query}&query_place_id=${encodeURIComponent(p.placeId)}`, ...(loc ? { lat: loc.lat(), lng: loc.lng() } : {}) };
           },
         }];
       });

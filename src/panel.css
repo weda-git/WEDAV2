@@ -3718,3 +3718,26 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pn-pending .pn-btn:hover { background: var(--weda-primary-h); }
 .pn-pending .pn-pending-error { flex-basis: 100%; color: #7a2c20; }
 @media (max-width: 640px) { .pn-pending .pn-btn { width: 100%; justify-content: center; } }
+
+/* SITE-09 · Privacidad: contraseña del sitio. */
+.ed-privacy .ed-card-head h2 { display: inline-flex; align-items: center; gap: 8px; }
+.ed-privacy-form { display: grid; gap: 12px; }
+.ed-privacy .pn-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* SITE-10 · Editores de cronograma, guía y preguntas frecuentes (2026-12-08): filas que se agregan y se quitan, con el estilo de los eventos. */
+.gi-rows { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.gi-row.is-schedule { display: grid; grid-template-columns: 112px minmax(0, 1fr) 44px; gap: 8px; align-items: start; }
+.gi-row .pn-field { margin: 0; }
+.gi-card { display: grid; gap: 0; padding: 6px 14px 10px; border-radius: 16px; background: #faf9f5; border: 1px solid #efede6; }
+.gi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.gi-card-head strong { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.gi-remove { flex: none; }
+.gi-sub { margin: 18px 0 2px; font-size: 13px !important; font-weight: 600 !important; letter-spacing: .06em !important; text-transform: uppercase; color: var(--pn-muted); }
+.gi-sub:first-of-type { margin-top: 10px; }
+.gi-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.gi-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--pn-line-s); border-radius: 999px; background: #fff; color: var(--text-main); font: inherit; font-size: 14px; cursor: pointer; }
+.gi-chip:hover { background: #faf9f5; }
+@media (max-width: 520px) {
+  .gi-row.is-schedule { grid-template-columns: 96px minmax(0, 1fr) 44px; }
+  .gi-card .ed-ev-row { grid-template-columns: minmax(0, 1fr); }
+}

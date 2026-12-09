@@ -1,7 +1,7 @@
 // Recorrido guiado del panel: las cuatro etapas del casamiento, su estado y el siguiente paso recomendado.
 // Todo se deriva del AppState real (nadie marca nada a mano) y no bloquea nada: sirve para orientar, no para exigir.
 // `tasks`/`readiness` de logic.ts siguen existiendo para el resto del panel; esta es la vista de «recorrido» del Inicio.
-import { hasEventDetails, spotifyEmbed } from './logic';
+import { faqRows, guideHasContent, hasEventDetails, scheduleRows, spotifyEmbed } from './logic';
 import type { AppState, SiteEvent } from './types';
 
 export type StageId = 'regalos' | 'sitio' | 'invitados' | 'publicar';
@@ -43,7 +43,11 @@ export function sectionGaps(s: AppState): SectionGap[] {
   if (s.site.dressCode.enabled && s.site.dressCode.title.trim() === '' && s.site.dressCode.text.trim() === '') out.push({ id: 'dress', label: 'Dress code' });
   if (s.site.note.enabled && s.site.note.title.trim() === '' && s.site.note.text.trim() === '') out.push({ id: 'texto', label: 'Texto libre' });
   if (s.site.gallery.enabled && s.site.gallery.photos.length === 0) out.push({ id: 'fotos', label: 'Fotos' });
-  if (s.site.playlist.enabled && s.site.playlist.tracks.length === 0 && !spotifyEmbed(s.site.playlist.spotify)) out.push({ id: 'musica', label: 'Playlist de Spotify' });
+  if (s.site.playlist.enabled && !spotifyEmbed(s.site.playlist.spotify)) out.push({ id: 'musica', label: 'Playlist de Spotify' });
+  // SITE-10: prendidas sin nada que mostrar (en el sitio no aparecen hasta completarlas).
+  if (s.site.schedule.enabled && scheduleRows(s.site).length === 0) out.push({ id: 'cronograma', label: 'Cronograma' });
+  if (s.site.guide.enabled && !guideHasContent(s.site)) out.push({ id: 'guia', label: 'Guía para invitados' });
+  if (s.site.faq.enabled && faqRows(s.site).length === 0) out.push({ id: 'faq', label: 'Preguntas frecuentes' });
   return out;
 }
 
@@ -64,14 +68,18 @@ export function giftsStage(s: AppState): Stage {
   };
 }
 
+/** El sitio está listo con lo mínimo: la fecha y al menos un momento con su lugar (decisión de la dueña, 2026-12-07: para no trabar a nadie en
+ *  este paso). Lo demás (secciones prendidas a medio completar) no lo frena: se avisa en el editor y se puede seguir editando después de publicar. */
+export const siteReady = (s: AppState): boolean => !!s.date && s.site.events.some(eventComplete);
+
 export function siteStage(s: AppState): Stage {
-  const withData = s.site.events.filter(hasEventDetails);
   const complete = s.site.events.filter(eventComplete);
-  const gaps = incompleteSections(s);
-  const status: StageStatus = complete.length === 0 ? (withData.length > 0 ? 'doing' : 'todo') : gaps.length > 0 ? 'review' : 'done';
-  const detail = status === 'todo' ? 'Todavía no cargaste ningún lugar ni horario.'
-    : gaps.length > 0 ? `Falta completar: ${gaps.join(', ')}.`
-    : `${plural(complete.length, 'momento listo', 'momentos listos')} en tu sitio.`;
+  const started = !!s.date || s.site.events.some(hasEventDetails);
+  const status: StageStatus = siteReady(s) ? 'done' : started ? 'doing' : 'todo';
+  const missing = [!s.date && 'la fecha', complete.length === 0 && 'el lugar de la ceremonia o la fiesta'].filter(Boolean) as string[];
+  const detail = status === 'done' ? `Fecha y ${plural(complete.length, 'momento listo', 'momentos listos')}. Podés seguir sumando lo que quieras.`
+    : status === 'todo' ? 'Cargá la fecha y el lugar. Lo demás es opcional.'
+    : `Falta ${missing.join(' y ')}.`;
   return {
     id: 'sitio', step: 'Paso 2', title: 'Diseñá tu invitación', description: 'Personalizá el sitio de tu casamiento y elegí qué querés mostrar.',
     status, detail, cta: ctaFor(status), to: '/panel/sitio', optional: false, locked: false,

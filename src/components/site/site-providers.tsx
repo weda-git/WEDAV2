@@ -13,6 +13,7 @@ import { demoSiteData, siteFromState, SiteProvider, type SiteActions } from '@/l
 import { update, useAppState, useHydrated } from '@/lib/weda/store';
 import type { GivenGift, PlanId } from '@/lib/weda/types';
 import { SiteShell } from './site-shell';
+import { SiteLock } from './site-lock';
 import '@/demo.css';
 import '@/ejemplo.css';
 import '@/invitacion.css';
@@ -73,6 +74,8 @@ export function AppSite({ slug, remote, children }: { slug: string; remote?: Pub
   const preview = isPreviewSearch(search) || stickyPreview;
   if (preview && typeof window !== 'undefined') stickyPreview = true;
   if (remote?.status === 'live' && !preview) return <PublishedSite slug={slug} lookup={remote}>{children}</PublishedSite>;
+  // SITE-09: sitio con contraseña y sin entrada vigente. La pareja se ve a sí misma en la vista previa (borrador local), sin contraseña.
+  if (remote?.status === 'locked' && !preview) return <SiteLock slug={slug} names={remote.names} />;
   if (remote?.status === 'unpublished' && !preview) return <Notice title="Esta página no está publicada" text="Sus dueños la bajaron por ahora. Volvé a probar más tarde." to="/" cta="Ir a Weda" />;
   return <LocalSite slug={slug}>{children}</LocalSite>;
 }

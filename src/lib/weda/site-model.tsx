@@ -10,8 +10,8 @@ import {
   type Category, type Gift, type WeddingEvent,
 } from '@/lib/demo-wedding';
 import { publishes } from './plans';
-import { coverPlace, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, DEFAULT_ORDER, freeAmountMin, MIN_AMOUNT, normalizeOrder, shortAddress, coupleLabel, dateLabel, dateShort, dayMonth, isSamplePhoto, mapsLink, parseDate, photoPosition, resolvePhoto, sitePath, spotifyEmbed } from './logic';
-import type { AppState, BlockId, GivenGift } from './types';
+import { faqRows, guideStays, guideTips, httpsUrl, scheduleRows, coverPlace, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TEXT, DEFAULT_GIFTS_TITLE, DEFAULT_ORDER, freeAmountMin, MIN_AMOUNT, normalizeOrder, shortAddress, coupleLabel, dateLabel, dateShort, dayMonth, isSamplePhoto, mapsLink, parseDate, photoPosition, resolvePhoto, sitePath, spotifyEmbed, spotifyLink } from './logic';
+import type { AppState, BlockId, FaqItem, GivenGift, GuideStay, GuideTip, ScheduleItem } from './types';
 
 export type SiteData = {
   kind: 'demo' | 'app';
@@ -27,6 +27,8 @@ export type SiteData = {
   /** Encuadre propio de la foto de portada (object-position), sin las marcas de una imagen de muestra. Lo usa el ejemplo. */
   coverPosition?: string | undefined;
   coverText: string;
+  /** Mensaje de la pareja en «Save the date». Opcional porque las publicaciones anteriores no lo guardaron. */
+  saveDateText?: string | undefined;
   /** «Pilar, Buenos Aires»: localidad y provincia que van junto a la fecha en la portada. Las publicaciones anteriores no lo tienen. */
   place?: string | undefined;
   /** AAAA-MM-DD o null (todavía sin fecha). */
@@ -44,14 +46,20 @@ export type SiteData = {
    * «Esta lista todavía se está armando») y se llega desde el menú; `giftsSection`: se muestra el acceso a la lista dentro de la invitación; `note`: caja de texto libre.
    * `giftsPage` es opcional porque las publicaciones anteriores no lo guardaron: para ellas vale `gifts.length > 0` (ver `hasGiftsPage`).
    */
-  blocks: { invitation: boolean; save: boolean; countdown: boolean; day: boolean; rsvp: boolean; dress: boolean; photos: boolean; playlist: boolean; message: boolean; gifts: boolean; giftsPage?: boolean | undefined; giftsSection: boolean; note: boolean };
+  blocks: { invitation: boolean; save: boolean; countdown: boolean; day: boolean; rsvp: boolean; dress: boolean; photos: boolean; playlist: boolean; message: boolean; gifts: boolean; giftsPage?: boolean | undefined; giftsSection: boolean; note: boolean;
+    /** SITE-10 · Opcionales: las publicaciones anteriores no los traen (no se muestran). */
+    schedule?: boolean | undefined; guide?: boolean | undefined; faq?: boolean | undefined };
+  /** SITE-10 · Cronograma del día, guía para invitados (los enlaces ya filtrados: solo https) y preguntas frecuentes. */
+  schedule?: ScheduleItem[] | undefined;
+  guide?: { stays: GuideStay[]; tips: GuideTip[] } | undefined;
+  faq?: FaqItem[] | undefined;
   giftsSection: { title: string; text: string; button: string };
   note: { title: string; text: string };
   rsvp: { deadline: string | null; menus: readonly { id: string; name: string }[] | null };
   dressCode: { title: string; text: string; palette: { name: string; color: string }[] };
   gallery: { photos: { src: string; alt: string; pos?: string | undefined }[]; hashtag: string; handle: string };
-  /** `embed`: reproductor de Spotify (si la pareja conectó su playlist); si no, la lista de temas. */
-  playlist: { name: string; tracks: { title: string; artist: string }[]; embed?: string | null | undefined };
+  /** `embed`: reproductor de Spotify de la playlist que pegó la pareja (sin link válido, la sección no se muestra). `link`: a dónde lleva «Agregá canciones». */
+  playlist: { name: string; embed: string | null; link: string | null };
   message: { title: string; text: string };
   gifts: Gift[];
   /** Monedas en que se muestra la lista (GIFT-10 v2): pesos, dólares o las dos (el invitado elige, D3). Las páginas publicadas antes no lo tienen: son pesos. */
@@ -103,6 +111,7 @@ export const demoSiteData: SiteData = {
   coverPosition: '50% 26%', // la foto es vertical: en pantallas anchas el recorte sube para que se vean las caras
   photoAlt: 'Agustina y Tomás bajo un árbol: él le da un beso en la frente',
   coverText: '¡Nos casamos!',
+  saveDateText: 'Queremos compartir con ustedes este día tan importante.',
   place: coverPlace(demoEvents),
   eventDate: demoEventDate,
   eventOffset: demoOffset,
@@ -111,8 +120,11 @@ export const demoSiteData: SiteData = {
   dateShort: demoWedding.dateShort,
   calendarTitle: calendar.title,
   events: demoEvents,
-  order: DEFAULT_ORDER,
-  blocks: { invitation: true, save: true, countdown: true, day: true, rsvp: true, dress: true, photos: true, playlist: true, message: true, gifts: false, giftsPage: true, giftsSection: false, note: false },
+  // Recorrido del invitado (2026-12-05): cuándo → dónde → qué ponerse → confirmar → regalos → música y fotos → cierre.
+  // Orden del ejemplo (pedido de la dueña, 2026-12-07): confirmar y regalos, debajo el dress code y después las fotos del hashtag y la playlist.
+  // SITE-10 (2026-12-08): el cronograma va debajo de los eventos; la guía y las preguntas, después de la música.
+  order: ['fecha', 'eventos', 'cronograma', 'rsvp', 'regalos', 'dress', 'fotos', 'musica', 'guia', 'faq', 'texto', 'mensaje'],
+  blocks: { invitation: true, save: true, countdown: true, day: true, rsvp: true, dress: true, photos: true, playlist: true, message: false, gifts: false, giftsPage: true, giftsSection: true, note: false, schedule: true, guide: true, faq: true }, // sin el cierre (pedido de la dueña, 2026-12-07)
   giftsSection: { title: DEFAULT_GIFTS_TITLE, text: DEFAULT_GIFTS_TEXT, button: DEFAULT_GIFTS_BUTTON },
   note: { title: '', text: '' },
   rsvp: { deadline: demoDeadline, menus: demoMenus },
@@ -124,8 +136,33 @@ export const demoSiteData: SiteData = {
     { src: '/ejemplo-novios-arbol.webp', alt: 'Tomás besa a Agustina en la frente bajo un árbol, ella con el ramo', pos: 'center 30%' },
     { src: '/ejemplo-mesa-campo.webp', alt: 'Mesa larga con mantel blanco, velas y flores en el campo', pos: 'center 60%' },
   ], hashtag: demoSocial.hashtag, handle: demoSocial.handle },
-  playlist: demoPlaylist,
+  playlist: { name: demoPlaylist.name, embed: spotifyEmbed(demoPlaylist.spotify), link: spotifyLink(demoPlaylist.spotify) },
   message: { title: 'Que vengas ya es un regalo.', text: '' },
+  // Datos de muestra del ejemplo (SITE-10): coinciden con los horarios de la ceremonia y la fiesta. Los alojamientos no llevan enlace.
+  schedule: [
+    { time: '17:00', label: 'Ceremonia' },
+    { time: '20:30', label: 'Recepción' },
+    { time: '22:00', label: 'Cena' },
+    { time: '00:30', label: 'Fiesta' },
+    { time: '04:00', label: 'Desayuno de despedida' },
+  ],
+  guide: {
+    stays: [
+      { name: 'Hotel de muestra · Centro', area: 'A 10 minutos del salón', note: 'Habitaciones dobles y triples. Desayuno incluido.', url: '', code: 'AGUSYTOMI' },
+      { name: 'Posada de muestra', area: 'A 5 minutos del salón', note: 'Casitas para 4 personas con pileta.', url: '', code: '' },
+      { name: 'Apart de muestra', area: 'Pilar centro', note: 'Departamentos con cocina, ideales para familias.', url: '', code: '' },
+    ],
+    tips: [
+      { title: 'Almorzar el sábado', note: 'Hay muchos restaurantes sobre la calle principal de Pilar centro.', url: '' },
+      { title: 'Si llegan el viernes', note: 'La reserva natural está abierta hasta las 18.', url: '' },
+    ],
+  },
+  faq: [
+    { q: '¿Puedo ir con chicos?', a: 'Sí, son bienvenidos. Hay menú infantil: avisanos al confirmar.' },
+    { q: '¿Hay estacionamiento?', a: 'Sí, el salón tiene estacionamiento propio y gratuito.' },
+    { q: '¿Hasta qué hora es la fiesta?', a: 'Hasta las 4 de la mañana, con desayuno de despedida.' },
+    { q: '¿Cómo vuelvo después de la fiesta?', a: 'Va a haber traffic a Capital a las 4 y a las 5.' },
+  ],
   gifts: demoGifts,
   // El ejemplo muestra la lista en pesos y dólares (2026-11-24): así se ve la pregunta al entrar y el desplegable de moneda.
   currencies: ['ARS', 'USD'],
@@ -147,12 +184,12 @@ export function siteFromState(s: AppState): SiteData {
   const names = coupleLabel(s.couple);
   const date = s.date && parseDate(s.date) ? s.date : null;
   const spotify = spotifyEmbed(s.site.playlist.spotify);
-  const premiumMusic = publishes(s.planId, 'playlist') && s.site.playlist.enabled && (s.site.playlist.tracks.length > 0 || !!spotify);
+  const premiumMusic = publishes(s.planId, 'playlist') && s.site.playlist.enabled && !!spotify;
   const events: WeddingEvent[] = publishes(s.planId, 'site')
     // Un evento aparece apenas se prende «Mostrar», aunque esté vacío: mientras falta el lugar, la tarjeta dice «Lugar a confirmar».
     ? s.site.events.filter(e => e.enabled).map(e => ({
         key: e.key, icon: e.icon, label: e.title.trim() || `Evento ${SLOT[e.key]}`, time: e.time ? `${e.time} hs` : '', name: e.name.trim() || (e.address.trim() ? e.title.trim() || `Evento ${SLOT[e.key]}` : 'Lugar a confirmar'), address: shortAddress(e.address),
-        note: e.note, maps: mapsLink(e),
+        note: e.note, maps: mapsLink(e), lat: e.lat, lng: e.lng,
       }))
     : [];
   const first = events.find(e => /^\d{2}:\d{2}/.test(e.time));
@@ -164,6 +201,13 @@ export function siteFromState(s: AppState): SiteData {
   }));
   const present = demoCategories.filter(c => gifts.some(g => g.category === c));
   const hasPhotos = publishes(s.planId, 'gallery') && s.site.gallery.enabled && s.site.gallery.photos.length > 0;
+  // SITE-10: en los dos planes (decisión de la dueña, 2026-12-07); solo aparecen prendidas y con contenido. Los enlaces, solo https (CA-6).
+  const schedule = scheduleRows(s.site).map(r => ({ time: r.time, label: r.label.trim() }));
+  const guide = {
+    stays: guideStays(s.site).map(x => ({ name: x.name.trim(), area: x.area.trim(), note: x.note.trim(), url: httpsUrl(x.url), code: x.code.trim() })),
+    tips: guideTips(s.site).map(x => ({ title: x.title.trim(), note: x.note.trim(), url: httpsUrl(x.url) })),
+  };
+  const faq = faqRows(s.site).map(x => ({ q: x.q.trim(), a: x.a.trim() }));
   const dressOn = s.site.dressCode.enabled && (s.site.dressCode.title.trim() !== '' || s.site.dressCode.text.trim() !== '');
   return {
     kind: 'app',
@@ -175,6 +219,7 @@ export function siteFromState(s: AppState): SiteData {
     photoAlt: isSamplePhoto(s.photo) ? '' : `${s.couple.first} y ${s.couple.second}`,
     coverSample: isSamplePhoto(s.photo) ? photoPosition(s.photo) : undefined,
     coverText: s.site.coverText.trim(),
+    saveDateText: (s.site.saveDateText ?? '').trim(), // los estados guardados antes de este campo no lo traen (el servidor no los pasa por el saneado)
     place: publishes(s.planId, 'site') ? coverPlace(s.site.events.filter(e => e.enabled)) : '',
     eventDate: date,
     eventOffset: demoOffset,
@@ -199,13 +244,19 @@ export function siteFromState(s: AppState): SiteData {
       giftsPage: publishes(s.planId, 'gifts'),
       giftsSection: publishes(s.planId, 'gifts') && gifts.length > 0 && s.site.giftsSection.enabled,
       note: publishes(s.planId, 'site') && s.site.note.enabled && (s.site.note.title.trim() !== '' || s.site.note.text.trim() !== ''),
+      schedule: s.site.schedule.enabled && schedule.length > 0,
+      guide: s.site.guide.enabled && (guide.stays.length > 0 || guide.tips.length > 0),
+      faq: s.site.faq.enabled && faq.length > 0,
     },
+    schedule,
+    guide,
+    faq,
     giftsSection: { title: s.site.giftsSection.title.trim() || DEFAULT_GIFTS_TITLE, text: s.site.giftsSection.text.trim() || DEFAULT_GIFTS_TEXT, button: s.site.giftsSection.button.trim() || DEFAULT_GIFTS_BUTTON },
     note: { title: s.site.note.title.trim(), text: s.site.note.text.trim() },
     rsvp: { deadline: s.site.rsvp.deadline && parseDate(s.site.rsvp.deadline) ? dayMonth(s.site.rsvp.deadline) : null, menus: s.site.rsvp.menus ? demoMenus : null },
     dressCode: { title: s.site.dressCode.title.trim(), text: s.site.dressCode.text.trim(), palette: s.site.dressCode.showColors ? s.site.dressCode.colors : [] },
     gallery: { photos: s.site.gallery.photos.map(p => ({ src: p.src, alt: p.alt || `${s.couple.first} y ${s.couple.second}` })), hashtag: s.site.gallery.hashtag.trim(), handle: s.site.gallery.handle.trim() },
-    playlist: { name: s.site.playlist.name.trim() || `Nuestra fiesta · ${names}`, tracks: s.site.playlist.tracks, embed: spotify },
+    playlist: { name: s.site.playlist.name.trim() || `Nuestra fiesta · ${names}`, embed: spotify, link: spotifyLink(s.site.playlist.spotify) },
     message: { title: s.site.message.title.trim() || 'Que vengas ya es un regalo.', text: s.site.message.text.trim() },
     gifts,
     currencies: shownCurrencies(listMode(s.gifts)),

@@ -19,6 +19,7 @@ import { isStoredPhone } from '@/lib/weda/phone';
 import { layout, sendMail, unsubscribeUrl, verifyUnsubscribe } from './mail';
 import { providerFor, signedTestNotification, type Outcome } from './payments';
 import { externalizeImages } from './media';
+import { checkSiteAccess, hashSitePassword, siteAccessToken, SITE_PASSWORD_MAX, SITE_PASSWORD_MIN, verifySitePassword } from './site-access';
 import type { Files } from './storage';
 import { ALLOWED_PROPS, CLIENT_EVENTS, type EventProps, type ServerEvent } from '@/lib/analytics-events';
 
@@ -424,13 +425,19 @@ export class Service {
   }
 
   /**
-   * Sin la cuenta de cada moneda que muestra la lista no se publica una lista de regalos (decisión de la dueña, 2026-11-29): los invitados no
-   * sabrían a dónde transferir. Se exige al publicar y antes de cobrar el plan; no al confirmarse un pago (ese ya se cobró y se publica igual).
+   * Lo mínimo para publicar, con cualquier plan (los tres pasos van en orden; decisión de la dueña, 2026-12-07): la lista de regalos (al menos un
+   * regalo y la cuenta de cada moneda que muestra, 2026-11-29: si no, los invitados no sabrían a dónde transferir) y lo mínimo del sitio (la fecha y
+   * el lugar de al menos un momento). Se exige al publicar y antes de cobrar el plan; no al confirmarse un pago (ese ya se cobró y se publica igual).
+   * Es la misma regla que muestra el panel (`publishSummary().blockers`).
    */
-  private async assertPayoutReady(wid: string, planId: PlanId, draft?: DraftState) {
-    if (!publishes(planId, 'gifts')) return;
+  private async assertPublishReady(wid: string, draft?: DraftState) {
     const d = draft ?? (await this.withPayout(JSON.parse(((await this.db.get('SELECT draft FROM weddings WHERE id = ?', wid)) as Row)['draft'] as string) as DraftState, wid));
-    if (d.gifts.items.length > 0 && !hasPayout(d)) throw conflict('payout_required');
+    if (!(d.gifts?.items?.length > 0)) throw conflict('gifts_required');
+    if (!hasPayout(d)) throw conflict('payout_required');
+    if (!d.date) throw conflict('date_required');
+    // Misma regla que `eventComplete` (journey.ts), tolerante con borradores viejos a los que les falte algún campo.
+    const txt = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+    if (!(d.site?.events ?? []).some(e => !!e?.enabled && txt(e.title) !== '' && (txt(e.name) !== '' || txt(e.address) !== ''))) throw conflict('place_required');
   }
 
   /**
@@ -445,7 +452,7 @@ export class Service {
       // Con el trial vencido solo se publica contratando: con la compuerta, la orden pagada ya saca de la pausa; sin ella, no se publica (BR-64).
       (await this.assertNotPaused(wid));
       const planId = (await this.entitledPlan(wid, draft.planId));
-      if (opts.requirePayout) (await this.assertPayoutReady(wid, planId, draft));
+      if (opts.requirePayout) (await this.assertPublishReady(wid, draft));
       let slug = w['slug'] as string | null;
       if (!slug) {
         const base = slugify(draft.couple.first, draft.couple.second) || 'casamiento';
@@ -492,14 +499,59 @@ export class Service {
 
   /* ------------------------------------------------------------------ sitio público (sin sesión) */
 
-  private async livePublication(slug: string): Promise<{ wid: string; snapshot: SiteData; status: string; }> {
-    const row = (await this.db.get('SELECT w.id AS wid, p.snapshot AS snapshot, p.status AS status FROM weddings w JOIN publications p ON p.wedding_id = w.id WHERE w.slug = ?', slug)) as Row | undefined;
+  private async livePublication(slug: string): Promise<{ wid: string; snapshot: SiteData; status: string; pwHash: string | null; pwVersion: number }> {
+    const row = (await this.db.get('SELECT w.id AS wid, w.site_password_hash AS pw_hash, w.site_password_version AS pw_version, p.snapshot AS snapshot, p.status AS status FROM weddings w JOIN publications p ON p.wedding_id = w.id WHERE w.slug = ?', slug)) as Row | undefined;
     if (!row) throw notFound('site_not_found');
     if (row['status'] !== 'live') throw new ApiError(410, 'site_unpublished');
     // ADM-01: el sitio de una cuenta suspendida no se ve, pero sigue publicado (reactivar lo devuelve tal cual).
     if ((await this.db.get('SELECT 1 FROM account_suspensions s JOIN weddings w ON w.owner_id = s.user_id WHERE w.id = ?', row['wid'] as string))) throw new ApiError(410, 'site_unavailable');
     // Sin vencimiento (BR-65): la página, las confirmaciones y los regalos siguen activos mientras esté publicada.
-    return { wid: row['wid'] as string, snapshot: JSON.parse(row['snapshot'] as string) as SiteData, status: 'live' };
+    return { wid: row['wid'] as string, snapshot: JSON.parse(row['snapshot'] as string) as SiteData, status: 'live', pwHash: (row['pw_hash'] as string | null) ?? null, pwVersion: Number(row['pw_version'] ?? 0) };
+  }
+
+  /* ------------------------------------------------------------------ SITE-09 · contraseña del sitio */
+
+  /** ¿El invitado puede ver este sitio? Abierto (sin contraseña) o con un token vigente para la versión actual. */
+  private canSee(p: { wid: string; pwHash: string | null; pwVersion: number }, access: string | undefined): boolean {
+    return !p.pwHash || checkSiteAccess(this.cfg.secret, p.wid, p.pwVersion, access);
+  }
+
+  /** Las escrituras públicas de un sitio cerrado exigen haber entrado con la contraseña. */
+  private async openPublication(slug: string, access: string | undefined) {
+    const p = (await this.livePublication(slug));
+    if (!this.canSee(p, access)) throw new ApiError(401, 'site_locked');
+    return p;
+  }
+
+  /** Entrar con la contraseña. Devuelve el token para la cookie; el error es siempre el mismo. */
+  async unlockSite(slug: string, raw: unknown): Promise<{ token: string }> {
+    const p = (await this.livePublication(slug));
+    if (!p.pwHash) return { token: siteAccessToken(this.cfg.secret, p.wid, p.pwVersion) };
+    // Mismo recorte que al guardarla: un espacio de más al final no la vuelve incorrecta.
+    const pw = typeof raw === 'string' ? raw.slice(0, SITE_PASSWORD_MAX * 4).trim() : '';
+    if (!pw || !(await verifySitePassword(pw, p.pwHash))) throw new ApiError(401, 'wrong_site_password');
+    return { token: siteAccessToken(this.cfg.secret, p.wid, p.pwVersion) };
+  }
+
+  /** ¿El sitio pide contraseña? Nunca devuelve la contraseña ni su hash. */
+  async getSitePassword(userId: string): Promise<{ sitePassword: boolean }> {
+    const w = (await this.ensureWedding(userId));
+    return { sitePassword: !!w['site_password_hash'] };
+  }
+
+  /** La pareja pone, cambia o quita la contraseña (`null` explícito la quita; cualquier otra cosa que no sea texto es inválida). Cada cambio sube la versión: los invitados tienen que volver a escribirla. */
+  async setSitePassword(userId: string, raw: unknown): Promise<{ sitePassword: boolean }> {
+    const w = (await this.ensureWedding(userId));
+    const wid = w['id'] as string;
+    if (raw === null) {
+      await this.db.run('UPDATE weddings SET site_password_hash = NULL, site_password_version = site_password_version + 1 WHERE id = ?', wid);
+      return { sitePassword: false };
+    }
+    if (typeof raw !== 'string') throw invalid('invalid_site_password');
+    const pw = raw.trim();
+    if ([...pw].length < SITE_PASSWORD_MIN || [...pw].length > SITE_PASSWORD_MAX) throw invalid('invalid_site_password');
+    await this.db.run('UPDATE weddings SET site_password_hash = ?, site_password_version = site_password_version + 1 WHERE id = ?', await hashSitePassword(pw), wid);
+    return { sitePassword: true };
   }
 
   /**
@@ -514,26 +566,29 @@ export class Service {
     if (!this.searchLimiter.take(`search|${ip}`)) throw new ApiError(429, 'too_many_requests');
     const names = "translate(lower(p.snapshot::jsonb->>'names'), 'áéíóúüñàèìòùäëïö', 'aeiouunaeiouaeio')";
     const where = words.map(() => `${names} LIKE ?`).join(' AND ');
-    const rows = (await this.db.all(`SELECT w.slug AS slug, p.snapshot AS snapshot FROM publications p JOIN weddings w ON w.id = p.wedding_id WHERE p.status = 'live' AND w.slug IS NOT NULL AND NOT EXISTS (SELECT 1 FROM account_suspensions s WHERE s.user_id = w.owner_id) AND ${where} LIMIT 50`, ...words.map(w => `%${w}%`))) as Row[];
+    const rows = (await this.db.all(`SELECT w.slug AS slug, w.site_password_hash IS NOT NULL AS locked, p.snapshot AS snapshot FROM publications p JOIN weddings w ON w.id = p.wedding_id WHERE p.status = 'live' AND w.slug IS NOT NULL AND NOT EXISTS (SELECT 1 FROM account_suspensions s WHERE s.user_id = w.owner_id) AND ${where} LIMIT 50`, ...words.map(w => `%${w}%`))) as Row[];
     const today = Date.now();
     const found = rows.map(r => {
       const site = JSON.parse(r['snapshot'] as string) as SiteData;
       const t = site.eventDate ? Date.parse(site.eventDate) : NaN;
-      return { names: site.names, dateLabel: site.dateLabel ?? null, path: `/sitio/${r['slug'] as string}`, d: Number.isNaN(t) ? Infinity : Math.abs(t - today) };
+      const locked = r['locked'] === true || r['locked'] === 1;
+      return { names: site.names, dateLabel: locked ? null : (site.dateLabel ?? null), path: `/sitio/${r['slug'] as string}`, d: locked || Number.isNaN(t) ? Infinity : Math.abs(t - today) };
     }).sort((a, b) => a.d - b.d).slice(0, 10).map(({ names, dateLabel, path }) => ({ names, dateLabel, path }));
     return { results: found };
   }
 
   /** Solo el snapshot publicado. Ningún dato de aportes: los regalos son repetibles (BR-19) y lo público no muestra cuántos se regalaron (BR-27). */
-  async getPublicSite(slug: string) {
+  /** Sitio cerrado sin entrada vigente: solo los nombres (SITE-09, decisión de la dueña), nada más de la celebración. */
+  async getPublicSite(slug: string, access?: string): Promise<{ site: SiteData } | { locked: true; names: string }> {
     const p = (await this.livePublication(slug));
+    if (!this.canSee(p, access)) return { locked: true, names: p.snapshot.names };
     (await this.track('public_invitation_opened'));
     return { site: p.snapshot };
   }
 
   /** Confirmación de asistencia. No devuelve datos de invitados: ni existentes ni propios. */
-  async submitRsvp(slug: string, peopleRaw: unknown, contactRaw?: unknown) {
-    const p = (await this.livePublication(slug));
+  async submitRsvp(slug: string, peopleRaw: unknown, contactRaw?: unknown, access?: string) {
+    const p = (await this.openPublication(slug, access));
     if (!p.snapshot.blocks.rsvp) throw conflict('rsvp_disabled');
     const people = parseRsvp(peopleRaw, p.snapshot.rsvp.menus !== null);
     // Correo opcional de quien responde (queda en cada persona de este envío). Novedades de Weda: solo con correo y casilla tildada.
@@ -568,9 +623,9 @@ export class Service {
   /* ------------------------------------------------------------------ aportes */
 
   /** El invitado informa que regala/aportó. Los montos salen del snapshot publicado; la clave de idempotencia evita duplicados al reintentar. */
-  async submitContribution(slug: string, raw: unknown) {
+  async submitContribution(slug: string, raw: unknown, access?: string) {
     const b = (raw ?? {}) as Row;
-    const p = (await this.livePublication(slug));
+    const p = (await this.openPublication(slug, access));
     if (b['how'] === 'tarjeta') throw new ApiError(501, 'card_not_available');
     if (b['how'] !== 'alias') throw invalid('invalid_how');
     const key = reqStr(b['idempotencyKey'], 8, 100, 'invalid_idempotency_key');
@@ -814,7 +869,7 @@ export class Service {
     const w = (await this.ensureWedding(userId));
     const plan = planById(planIdRaw)!;
     (await this.assertNoPlanChange(w['id'] as string, plan.id));
-    if ((await this.access(w['id'] as string)).state !== 'paused') (await this.assertPayoutReady(w['id'] as string, plan.id));
+    if ((await this.access(w['id'] as string)).state !== 'paused') (await this.assertPublishReady(w['id'] as string));
     const id = newId('ord');
     const t = now();
     (await this.db.run("INSERT INTO orders (id,wedding_id,plan_id,amount,status,created_at,updated_at) VALUES (?,?,?,?,'pending',?,?)", id, w['id'] as string, plan.id, plan.price, t, t));
@@ -860,7 +915,7 @@ export class Service {
       const plan = planById(planIdRaw)!;
       (await this.assertNoPlanChange(wid, plan.id));
       // En pausa (trial vencido) no se puede cargar la cuenta: contratar no la exige; se carga después y se publica con «Actualizar».
-      if ((await this.access(wid)).state !== 'paused') (await this.assertPayoutReady(wid, plan.id));
+      if ((await this.access(wid)).state !== 'paused') (await this.assertPublishReady(wid));
       // Sin mejoras ni cobros adicionales (D-05): se cobra el precio completo del plan, una sola vez.
       const amount = plan.price;
       const open = (await this.db.get("SELECT id FROM orders WHERE wedding_id = ? AND plan_id = ? AND amount = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1", wid, plan.id, amount)) as Row | undefined;
