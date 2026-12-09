@@ -1,6 +1,6 @@
 # Integración de pagos
 
-Estado al 2026-10-29. **Hay arquitectura y adaptador de prueba; no hay proveedor real.** No existe cuenta comercial ni credenciales de Mercado Pago u otro proveedor, así que no se intentó una integración real ni se simula que exista.
+Estado al 2026-12-09. **Hay adaptador de Mercado Pago Checkout Pro (PAY-06), sin activar en producción.** Se activa con `WEDA_PAYMENTS_PROVIDER=mercadopago`, `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` (Secret en Vercel). Detalle y pasos de activación en [specs/PAY-06-mercado-pago](../../specs/PAY-06-mercado-pago/plan.md). Lo que sigue describe la arquitectura común y el adaptador de prueba.
 
 ## Qué está implementado y probado
 

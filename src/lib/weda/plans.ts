@@ -68,7 +68,7 @@ export const PLANS: Plan[] = [
     product: 'La lista de regalos',
     highlights: [
       { icon: 'gift', label: 'Lista de regalos' },
-      { icon: 'card', label: 'Alias y tarjeta para recibir' },
+      { icon: 'card', label: 'Alias para recibir' },
       { icon: 'receipt', label: 'Regalos recibidos y quién los hizo' },
       { icon: 'link', label: 'Link para compartir' },
     ],
@@ -76,7 +76,7 @@ export const PLANS: Plan[] = [
     items: [
       'Lista de regalos personalizada',
       'Regalos simbólicos: elegí de los sets o creá los tuyos',
-      'Alias y tarjeta como medios para recibir regalos',
+      'Alias para recibir los regalos por transferencia', // sin «tarjeta» mientras no exista (DP-20, decisión de la dueña 2026-12-09)
       'Enlace para compartir la lista con tus invitados',
       'Registro de los regalos recibidos y de quién los hizo',
     ],

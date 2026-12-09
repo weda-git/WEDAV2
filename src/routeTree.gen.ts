@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArrepentimientoRouteImport } from './routes/arrepentimiento'
 import { Route as ComprobanteRouteImport } from './routes/comprobante'
 import { Route as CrearRouteImport } from './routes/crear'
 import { Route as EjemploRouteImport } from './routes/ejemplo'
@@ -51,6 +52,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArrepentimientoRoute = ArrepentimientoRouteImport.update({
+  id: '/arrepentimiento',
+  path: '/arrepentimiento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComprobanteRoute = ComprobanteRouteImport.update({
@@ -212,6 +218,7 @@ const SitioSlugRegalosRoute = SitioSlugRegalosRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/arrepentimiento': typeof ArrepentimientoRoute
   '/comprobante': typeof ComprobanteRoute
   '/crear': typeof CrearRouteWithChildren
   '/ejemplo': typeof EjemploRouteWithChildren
@@ -246,6 +253,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arrepentimiento': typeof ArrepentimientoRoute
   '/comprobante': typeof ComprobanteRoute
   '/encontrar': typeof EncontrarRoute
   '/lista-de-regalos': typeof ListaDeRegalosRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/arrepentimiento': typeof ArrepentimientoRoute
   '/comprobante': typeof ComprobanteRoute
   '/crear': typeof CrearRouteWithChildren
   '/ejemplo': typeof EjemploRouteWithChildren
@@ -315,6 +324,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/arrepentimiento'
     | '/comprobante'
     | '/crear'
     | '/ejemplo'
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/arrepentimiento'
     | '/comprobante'
     | '/encontrar'
     | '/lista-de-regalos'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/arrepentimiento'
     | '/comprobante'
     | '/crear'
     | '/ejemplo'
@@ -416,6 +428,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ArrepentimientoRoute: typeof ArrepentimientoRoute
   ComprobanteRoute: typeof ComprobanteRoute
   CrearRoute: typeof CrearRouteWithChildren
   EjemploRoute: typeof EjemploRouteWithChildren
@@ -444,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arrepentimiento': {
+      id: '/arrepentimiento'
+      path: '/arrepentimiento'
+      fullPath: '/arrepentimiento'
+      preLoaderRoute: typeof ArrepentimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comprobante': {
@@ -750,6 +770,7 @@ const SitioSlugRouteWithChildren = SitioSlugRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  ArrepentimientoRoute: ArrepentimientoRoute,
   ComprobanteRoute: ComprobanteRoute,
   CrearRoute: CrearRouteWithChildren,
   EjemploRoute: EjemploRouteWithChildren,
