@@ -251,3 +251,15 @@
 }
 .pz-done-main, .pz-done-card { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .pz-done .pz-link { min-width: 0; }
+
+/* Publicado, versión corta (pedido de la dueña): una sola caja centrada con la tilde, «Pago confirmado», «¡Felicitaciones!» y compartir. */
+.pz-done, .pz-page .pz-done { display: block; max-width: 520px; margin: 0 auto; }
+.pz-done .pz-done-card { display: grid; justify-items: center; gap: 0; padding: clamp(26px, 4vw, 36px) clamp(18px, 3vw, 28px) clamp(18px, 3vw, 24px); border-radius: 24px; background: #fff; text-align: center; }
+.pz-done .pz-done-check { margin-bottom: 16px; }
+.pz-done .pz-done-mark { margin: 0 0 6px; }
+.pz-done .pz-done-lead { margin: 8px 0 22px; }
+.pz-done .pz-link, .pz-done .pz-done-actions { width: 100%; }
+.pz-done .pz-link { text-align: left; }
+.pz-done .pz-done-actions { margin-top: 8px; }
+.pz-page:has(.pz-done) { max-width: 560px; }
+.pz-page:has(.pz-done) .pz-done { margin-top: clamp(0px, 6vh, 64px); }
