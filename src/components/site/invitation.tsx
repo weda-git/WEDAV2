@@ -3,17 +3,16 @@
 // Es la MISMA página para /ejemplo y para el sitio de cada pareja: todo viene de useSite().
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, CalendarPlus } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { eventIcon } from '@/components/event-icons';
 import { useRsvp } from '@/components/rsvp-dialog';
 import { EventsMap } from './events-map';
 import { FaqBlock, GuideBlock, ScheduleBlock } from './guest-info';
 import { SiteCover } from './site-cover';
-import { buildIcs, downloadIcs, parseTime } from '@/lib/ics';
 import { getCountdown, type Countdown } from '@/lib/countdown';
 import { DEFAULT_EVENT_ICON, DEFAULT_ORDER } from '@/lib/weda/logic';
 import type { BlockId } from '@/lib/weda/types';
-import { monthName, slugify } from '@/lib/weda/logic';
+import { monthName } from '@/lib/weda/logic';
 import { hasGiftsPage, useSite } from '@/lib/weda/site-model';
 
 /* Cuenta regresiva: solo en el cliente (evita desajustes de hidratación) y nunca muestra valores negativos. */
@@ -37,17 +36,12 @@ function CountdownRow({ start }: { start: string }) {
   );
 }
 
-/* «Save the date»: «¡Nos casamos!», la fecha, la cuenta regresiva (opcional) y «Guardar la fecha». Es una sección reordenable más (por defecto va justo después de la portada). */
+/* «Save the date»: «¡Nos casamos!», la fecha y la cuenta regresiva (opcional). Es una sección reordenable más (por defecto va justo después de la portada).
+   Sin botón «Guardar la fecha» (pedido de la dueña, 2026-12-09). */
 function Welcome() {
   const site = useSite();
-  const canSave = !!site.eventDate && site.events.some(e => parseTime(e.time));
   // Sin fecha, la portada ya dice «Fecha a confirmar»: no se repite.
   if (!site.eventDate) return null;
-  const save = () => {
-    if (!site.eventDate) return;
-    const file = site.kind === 'demo' ? 'casamiento-agustina-y-tomas.ics' : `casamiento-${slugify(site.names.split('&')[0] ?? '', site.names.split('&')[1] ?? '')}.ics`;
-    downloadIcs(buildIcs({ events: site.events, date: site.eventDate, offset: site.eventOffset, title: site.calendarTitle }), file);
-  };
   return (
     <section className="iv-welcome" id="save-the-date" aria-labelledby="iv-welcome-title">
       <div className="iv-wrap">
@@ -56,11 +50,6 @@ function Welcome() {
         <p className="iv-welcome-date">{site.dateLabel ?? 'Fecha a confirmar'}</p>
         {site.saveDateText && <p className="iv-welcome-msg">{site.saveDateText}</p>}
         {site.blocks.countdown && site.weddingStart && <CountdownRow start={site.weddingStart} />}
-        {canSave && (
-          <button type="button" className="iv-link iv-welcome-btn" onClick={save}>
-            <CalendarPlus size={16} aria-hidden="true" /><span>Guardar la fecha</span>
-          </button>
-        )}
       </div>
     </section>
   );
