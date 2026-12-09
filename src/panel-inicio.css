@@ -1,0 +1,131 @@
+/* =========================================================================
+   Inicio en cajas (2026-12-09). Referencia de la dueña: designbookmark.com/motion, pasada a fondo claro.
+   Lo que se toma de ahí: cajas grandes de radio 20 con 8 px de margen interno y un tono de diferencia con el fondo (sin bordes ni sombras);
+   adentro, un «escenario» con el objeto y un pie con el nombre en 13 px y botones parejos; el texto chico en 13 px; el título en 32 px peso 500;
+   píldoras de 28 px; la grilla ocupa todo el ancho, con 12 px entre cajas.
+   ========================================================================= */
+.ic-home {
+  --ic-bg: #f1f1ee;          /* fondo de la página */
+  --ic-card: #ffffff;        /* caja */
+  --ic-panel: #f5f5f2;       /* escenario y paneles adentro de la caja */
+  --ic-soft: #ebebe7;        /* botones secundarios */
+  --ic-soft-h: #e2e2dd;
+  --ic-ink: #1d1e1a;
+  --ic-mute: #6e6f68;
+  --ic-faint: #a3a49c;
+  --ic-green: var(--weda-primary);
+  --ic-green-h: var(--weda-primary-h);
+}
+.pn-root:has(.ic-home), .pn-root:has(.ic-home) > .pn-main { background: #f1f1ee !important; }
+.pn-app .pn-page.ic-home { display: grid; gap: 20px; max-width: none; width: 100%; color: var(--ic-ink); }
+@media (min-width: 1024px) { .pn-app .pn-page.ic-home { gap: 24px; } }
+
+/* ---------- Encabezado ---------- */
+.ic-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.pn-app .pn-main .ic-home h1.ic-title { margin: 0; font-size: 26px !important; line-height: 32px !important; font-weight: 500 !important; letter-spacing: -.02em !important; color: var(--ic-ink); }
+@media (min-width: 1024px) { .pn-app .pn-main .ic-home h1.ic-title { font-size: 32px !important; line-height: 38px !important; } }
+.ic-sub { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: var(--ic-mute); }
+@media (min-width: 1024px) { .ic-sub { font-size: 16px; line-height: 24px; } }
+.ic-chip { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ic-card); font-size: 13px; color: var(--ic-ink); white-space: nowrap; }
+.ic-chip i { width: 7px; height: 7px; border-radius: 50%; background: #c9962a; }
+.ic-chip.is-live i { background: #3d8a55; }
+
+/* ---------- Grilla ---------- */
+.ic-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 760px) { .ic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .ic-card.is-wide, .ic-card.is-full { grid-column: 1 / -1; } }
+@media (min-width: 1180px) {
+  .ic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ic-card.is-wide { grid-column: span 2; }
+  .ic-card.is-full { grid-column: 1 / -1; }
+}
+
+/* ---------- Caja ---------- */
+.ic-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border-radius: 20px; background: var(--ic-card); }
+.ic-stage { position: relative; display: grid; align-content: center; flex: 1 1 auto; min-height: 180px; padding: 20px; border-radius: 14px; background: var(--ic-panel); }
+@media (min-width: 1024px) { .ic-stage { min-height: 210px; padding: 24px; } }
+.ic-foot { display: grid; gap: 8px; padding: 4px 6px 2px; }
+.ic-foot-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.pn-app .pn-main .ic-home h2.ic-t { margin: 0; font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; letter-spacing: -.005em !important; color: var(--ic-ink); }
+.ic-meta { flex: none; font-size: 13px; line-height: 18px; color: var(--ic-mute); font-variant-numeric: tabular-nums; }
+.ic-acts { display: flex; gap: 6px; }
+.ic-acts > * { flex: 1 1 0; }
+
+/* ---------- Botones ---------- */
+.ic-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 14px; background: var(--ic-soft); color: var(--ic-ink);
+  font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color .15s ease, transform .1s ease;
+}
+.ic-btn:hover { background: var(--ic-soft-h); }
+.ic-btn:active { transform: scale(.98); }
+.ic-btn:focus-visible, .ic-field-btn:focus-visible, .ic-stage-cover:focus-visible { outline: 2px solid var(--ic-ink); outline-offset: 2px; }
+.ic-btn.is-primary { background: var(--ic-green); color: #fff; }
+.ic-btn.is-primary:hover { background: var(--ic-green-h); }
+.ic-btn.is-soft { background: #fff; }
+.ic-btn.is-soft:hover { background: #fafaf8; }
+.ic-btn.is-small { min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--ic-panel); font-size: 13px; color: var(--ic-ink); }
+.ic-btn.is-small:hover { background: var(--ic-soft); }
+.ic-btn.is-ghost { background: transparent; color: var(--ic-mute); }
+.ic-btn.is-ghost:hover { background: var(--ic-panel); color: var(--ic-ink); }
+@media (min-width: 1024px) { .ic-btn.is-small { min-height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .ic-btn:active { transform: none; } }
+
+/* ---------- Los tres pasos ---------- */
+.ic-stage-steps { gap: 22px; justify-items: center; text-align: center; }
+.ic-steps { display: flex; width: min(100%, 440px); margin: 0; padding: 0; list-style: none; }
+.ic-step { position: relative; flex: 1 1 0; display: grid; justify-items: center; gap: 8px; }
+.ic-step + .ic-step::before { content: ''; position: absolute; top: 17px; right: 50%; width: 100%; height: 3px; margin-right: 18px; border-radius: 2px; background: #dcdcd6; }
+.ic-step.is-done + .ic-step::before { background: var(--ic-green); }
+.ic-step + .ic-step::before { width: calc(100% - 36px); }
+.ic-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #d6d6d0; font-size: 14px; font-weight: 500; color: var(--ic-faint); font-variant-numeric: tabular-nums; }
+.ic-step.is-done .ic-dot { background: var(--ic-green); box-shadow: none; color: #fff; }
+.ic-step.is-current .ic-dot { box-shadow: inset 0 0 0 2px var(--ic-ink); color: var(--ic-ink); }
+.ic-step-name { font-size: 13px; line-height: 18px; color: var(--ic-mute); }
+.ic-step.is-done .ic-step-name, .ic-step.is-current .ic-step-name { color: var(--ic-ink); }
+.ic-now { display: grid; gap: 4px; max-width: 420px; }
+.ic-now-t { margin: 0; font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -.01em; color: var(--ic-ink); }
+.ic-now-d { margin: 0; font-size: 14px; line-height: 20px; color: var(--ic-mute); }
+.ic-stage-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(100%, 440px); }
+.ic-stage-acts > * { flex: 1 1 160px; }
+
+/* ---------- Portada ---------- */
+.ic-stage-cover { overflow: hidden; min-height: 240px; padding: 0; border: 0; cursor: pointer; background: #2b2c26; }
+.ic-stage-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.ic-stage-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .45), rgb(0 0 0 / 0) 55%); }
+.ic-stage-cover:hover img { transform: scale(1.03); }
+.ic-cover-names { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 18px; font-family: 'Cormorant Garamond', serif; font-size: 30px; line-height: 1.05; font-weight: 500; color: #fff; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .ic-stage-cover img { transition: none; } .ic-stage-cover:hover img { transform: none; } }
+
+/* ---------- Paneles con filas (regalos, invitados) ---------- */
+.ic-panel { display: grid; gap: 6px; margin: 0; }
+.ic-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #fff; }
+.ic-row dt { display: grid; gap: 2px; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ic-ink); }
+.ic-row dt span { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ic-mute); }
+.ic-row dd { flex: none; margin: 0; }
+.ic-num { font-size: 26px; line-height: 1; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ic-ink); }
+.ic-ok { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ic-green); color: #fff; }
+.ic-miss { font-size: 13px; font-weight: 500; color: #a2493c; }
+
+/* ---------- Enlace ---------- */
+.ic-stage-link { gap: 10px; }
+.ic-link-label { margin: 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); }
+.ic-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 52px; padding: 0 6px 0 16px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px #e4e4df; }
+.ic-field span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ic-ink); }
+.ic-field-btn { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--ic-panel); color: var(--ic-ink); cursor: pointer; }
+.ic-field-btn:hover { background: var(--ic-soft); }
+
+/* ---------- WhatsApp ---------- */
+.ic-wa { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 16px 16px 20px; }
+.ic-wa-body { flex: 1 1 280px; }
+.ic-wa-body p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); }
+.ic-wa .ic-acts { flex: 0 1 340px; }
+@media (max-width: 759px) { .ic-wa .ic-acts { flex: 1 1 100%; } }
+
+/* Los estilos globales de botón (typography.css) fijan 16 px con !important: acá manda la escala de las cajas. */
+.pn-app .ic-home .ic-btn { font-size: 14px !important; letter-spacing: 0 !important; }
+.pn-app .ic-home .ic-btn.is-small { font-size: 13px !important; }
+@media (max-width: 759px) { .ic-stage { min-height: 0; } .ic-stage-cover { min-height: 220px; } }
+/* La regla global de <button> tiene una especificidad altísima y usa var(--type-button-size): se ajusta la variable en cada botón. */
+.ic-home .ic-btn { --type-button-size: 14px; }
+.ic-home .ic-btn.is-small { --type-button-size: 13px; }
