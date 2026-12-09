@@ -99,3 +99,10 @@
 .pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-n { color: #fff; }
 .pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-plan-what,
 .pn-dialog.pz.is-choose .pz-plan.is-invitacion .pz-stage .pz-price-u { color: rgb(255 255 255 / .76); }
+
+/* Regalos: verde oliva medio, cerca del de Celebración (#4f5336) pero más claro; letra blanca en los dos. */
+.pn-dialog.pz.is-choose .pz-plan.is-regalos .pz-stage { background: #767a58; color: #fff; }
+.pn-dialog.pz.is-choose .pz-plan.is-regalos .pz-stage h3.pz-plan-name.pz-plan-name,
+.pn-dialog.pz.is-choose .pz-plan.is-regalos .pz-stage .pz-price-n { color: #fff; }
+.pn-dialog.pz.is-choose .pz-plan.is-regalos .pz-stage .pz-plan-what,
+.pn-dialog.pz.is-choose .pz-plan.is-regalos .pz-stage .pz-price-u { color: rgb(255 255 255 / .9); }
