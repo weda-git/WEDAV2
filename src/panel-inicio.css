@@ -131,9 +131,67 @@
     border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important;
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
-  .pn-root:has(.ic-home) > .pn-main { min-height: 0; height: 100%; padding: 12px 14px 14px 12px !important; overflow: hidden; }
+  .pn-root:has(.ic-home) > .pn-main { min-height: 0; height: 100%; padding: 12px 14px 14px 12px !important; overflow-y: auto; }
   .pn-app .pn-main > .pn-page.ic-home { display: flex; flex-direction: column; gap: 12px; height: 100%; max-width: none !important; margin: 0 !important; }
-  .ic-hero-card { flex: 1 1 auto; min-height: 180px; }
-  .ic-hero { height: 100%; min-height: 0; }
-  .ic-steps-card, .ic-wa { flex: none; }
+}
+
+/* ---------- Lo importante es la guía (pedido de la dueña, 2026-12-09) ----------
+   El banner queda chico y fijo; la caja de los tres pasos crece hasta llenar la pantalla, en compu y en celu.
+   Los tres pasos reparten el alto en partes iguales y la línea une el centro de cada círculo con el siguiente. */
+.ic-home { --ic-dot: 32px; --ic-gap: 6px; }
+.ic-hero-card, .ic-wa { flex: none; }
+.ic-steps-card { flex: 1 1 auto; min-height: 0; }
+.ic-tl { flex: 1 1 auto; grid-template-rows: repeat(3, minmax(min-content, 1fr)); gap: var(--ic-gap); padding: 4px 0 0; }
+.ic-tl-step, .ic-tl-step.is-current { padding: 14px 16px; }
+.ic-tl-step:not(:last-child)::before { left: calc(16px + var(--ic-dot) / 2 - 1px); top: calc(50% + var(--ic-dot) / 2 + 3px); height: calc(100% - var(--ic-dot) - 6px + var(--ic-gap)); }
+.ic-dot { width: var(--ic-dot); height: var(--ic-dot); }
+.ic-tl-step { grid-template-columns: var(--ic-dot) minmax(0, 1fr) auto; }
+.ic-tl-step.is-current { align-content: center; }
+
+@media (min-width: 1024px) {
+  .ic-home { --ic-dot: 40px; --ic-gap: 8px; }
+  .ic-hero { height: clamp(150px, 22vh, 210px); min-height: 0; }
+  .ic-steps-card { padding: 10px; }
+  .ic-steps-head { padding: 12px 14px 6px; }
+  .pn-app .pn-main .ic-home h2.ic-t { font-size: 20px !important; line-height: 26px !important; }
+  .ic-steps-head p { font-size: 14px; line-height: 20px; }
+  .ic-count { height: 30px; line-height: 30px; padding: 0 12px; font-size: 14px; }
+  .ic-tl-step, .ic-tl-step.is-current { padding: 18px 22px; column-gap: 20px; }
+  .ic-tl-step:not(:last-child)::before { left: calc(22px + var(--ic-dot) / 2 - 1px); }
+  .ic-dot { font-size: 16px; }
+  .ic-dot svg { width: 20px; height: 20px; }
+  .pn-app .pn-main .ic-home .ic-tl-step h3 { font-size: 19px !important; line-height: 26px !important; }
+  .ic-tl-body p { font-size: 14px; line-height: 20px; }
+  .ic-tag { font-size: 13px; }
+  .ic-link { font-size: 14px; }
+  .ic-home .ic-link { --type-button-size: 14px; }
+  .ic-tl-acts .ic-btn { min-height: 46px; padding: 0 22px; border-radius: 14px; }
+  .ic-home .ic-tl-acts .ic-btn { --type-button-size: 15px; font-size: 15px; }
+}
+
+/* Celu y tablet: el Inicio ocupa exactamente la pantalla entre la barra de arriba y la de abajo. */
+@media (max-width: 1023px) {
+  .pn-root.pn-app:has(.ic-home) { height: 100dvh; min-height: 0 !important; grid-template-rows: auto minmax(0, 1fr) !important; overflow: hidden; }
+  .pn-root:has(.ic-home) > .pn-main { min-height: 0; height: 100%; padding-bottom: 12px !important; overflow-y: auto; }
+  .pn-app .pn-main > .pn-page.ic-home { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+}
+@media (max-width: 759px) {
+  .ic-home { --ic-gap: 4px; }
+  .ic-tl-step, .ic-tl-step.is-current { padding: 12px 14px; }
+  .ic-tl-step:not(:last-child)::before { left: calc(14px + var(--ic-dot) / 2 - 1px); }
+  .ic-steps-head p { display: block; }
+  /* Con lugar de sobra, los pasos hechos también dicen qué quedó listo. */
+  .ic-tl-step.is-done .ic-tl-body { display: grid; gap: 1px; }
+  .ic-tl-step.is-done p { display: block; white-space: normal; }
+}
+/* La lista toma el alto que le deja la caja (base 0): así cada paso mide lo suyo y el sobrante se reparte, sin agrandar la caja. */
+.ic-steps-card > .ic-tl { flex: 1 1 0; min-height: 0; }
+@media (max-width: 759px) {
+  .ic-hero { padding: 16px 16px 14px; }
+  .pn-app .pn-main .ic-home h1.ic-title { font-size: 23px !important; line-height: 28px !important; }
+}
+/* Celus bajos (tipo iPhone SE): se esconde lo secundario para que entre todo sin scroll. */
+@media (max-width: 759px) and (max-height: 740px) {
+  .ic-steps-head p, .ic-tl-step.is-done p { display: none; }
+  .ic-hero { gap: 4px; padding: 14px 16px 12px; }
 }
