@@ -1,11 +1,10 @@
 // Inicio (rediseño 2026-12-09, referencia de la dueña: designbookmark.com/motion, pasada a fondo claro). Dos cajas, una debajo de la otra:
-// la bienvenida con la foto de hojas y los tres pasos en vertical; cada paso lleva adentro lo de su sección (regalos, sitio, enlace).
+// la bienvenida con la foto de hojas y la guía de tres pasos (1, 2, 3), que dice qué hacer en cada uno, sin datos de más.
 // Cada paso se marca solo, según los datos reales (journey.ts). El botón verde está solo en el paso que toca.
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronRight } from 'lucide-react';
 import { usePlans } from '@/components/panel/ui';
-import { coupleLabel, coverPlace, resolvePhoto, sitePath } from '@/lib/weda/logic';
+import { coverPlace, sitePath } from '@/lib/weda/logic';
 import { giftsStage, nextAction, siteStage } from '@/lib/weda/journey';
 import { isLive } from '@/lib/weda/payments';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -77,92 +76,47 @@ export function HomeHero({ greeting, names, firstVisit }: { greeting: string; na
   );
 }
 
-/** Lo que muestra cada paso adentro: los datos de su sección y sus botones. */
-function StepContent({ step, isCurrent }: { step: Step; isCurrent: boolean }) {
-  const s = useAppState();
-  const [copied, setCopied] = useState(false);
-  const path = sitePath(s);
-  const live = isLive(s);
-  const copy = () => {
-    void navigator.clipboard?.writeText(new URL(path, window.location.origin).toString())
-      .then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }, () => undefined);
-  };
-  if (step.key === 'regalos') {
-    const n = s.gifts.items.length, alias = s.gifts.alias.trim() !== '';
-    return (
-      <>
-        <dl className="ic-facts">
-          <div className="ic-fact"><dt>Regalos elegidos</dt><dd className="ic-num">{n}</dd></div>
-          <div className="ic-fact"><dt>Cómo los recibís</dt><dd className={alias ? 'ic-ok' : 'ic-miss'}>{alias ? <Check size={16} strokeWidth={2.5} aria-label="Cargado" /> : 'Falta'}</dd></div>
-        </dl>
-        <div className="ic-acts">
-          {isCurrent ? <PrimaryCta step={step} /> : <Link to="/panel/regalos" className="ic-btn is-small">Editar lista</Link>}
-          <Link to="/panel/regalos" search={{ tab: 'cobro' } as never} className="ic-btn is-small">Cobro</Link>
-        </div>
-      </>
-    );
-  }
-  if (step.key === 'sitio') {
-    return (
-      <>
-        <button type="button" className="ic-thumb" onClick={() => openPreview('home')} aria-label="Ver la vista previa de mi sitio">
-          <img src={resolvePhoto(s.photo)} alt="" loading="lazy" />
-          <span>{coupleLabel(s.couple)}</span>
-        </button>
-        <div className="ic-acts">
-          {isCurrent ? <PrimaryCta step={step} /> : <Link to="/panel/sitio" className="ic-btn is-small">Editar sitio</Link>}
-          <button type="button" className="ic-btn is-small" onClick={() => openPreview('home')}>Vista previa</button>
-        </div>
-      </>
-    );
-  }
-  return (
-    <>
-      <div className="ic-field">
-        <span>{window.location.host}{path}</span>
-        <button type="button" className="ic-field-btn" onClick={copy} aria-label={copied ? 'Enlace copiado' : 'Copiar el enlace'}>
-          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-        </button>
-      </div>
-      <div className="ic-acts">
-        {isCurrent && <PrimaryCta step={step} />}
-        {live
-          ? <a className="ic-btn is-small" href={path} target="_blank" rel="noreferrer">Ver mi sitio<ArrowUpRight size={14} aria-hidden="true" /></a>
-          : <button type="button" className="ic-btn is-small" onClick={() => openPreview('home')}>Vista previa</button>}
-      </div>
-    </>
-  );
-}
-
-/** Bloque 2 · Los tres pasos, uno debajo del otro. Cada paso lleva adentro lo de su sección (regalos, sitio, enlace). */
+/** Bloque 2 · Tu casamiento en tres pasos: una guía 1, 2, 3 en línea de tiempo (horizontal en compu, vertical en celu).
+ *  Cada paso dice solo qué hacer; el que toca lleva el botón verde y los hechos, un acceso para editarlos. */
 export function GetStarted() {
   const s = useAppState();
-  const { steps, current, doneCount } = useSteps(s);
+  const { steps, current, doneCount, live } = useSteps(s);
+  const tag = (x: Step) => x.done ? 'Listo' : x.key === current?.key ? 'Ahora' : 'Próximo';
+  const edit = (x: Step) => x.key === 'publicar'
+    ? <a className="ic-link" href={sitePath(s)} target="_blank" rel="noreferrer">Ver mi sitio<ArrowUpRight size={14} aria-hidden="true" /></a>
+    : <Link to={x.key === 'regalos' ? '/panel/regalos' : '/panel/sitio'} className="ic-link">Editar<span className="pn-sr"> {x.title}</span><ChevronRight size={14} aria-hidden="true" /></Link>;
   return (
     <section className="ic-card ic-steps-card" aria-labelledby="ic-steps-title">
-      <ol className="ic-vsteps">
+      <header className="ic-steps-head">
+        <div>
+          <h2 className="ic-t" id="ic-steps-title">Tu casamiento en tres pasos</h2>
+          <p>{live ? 'Tu invitación ya está en línea.' : 'Armá tu lista, personalizá tu sitio y publicalo para compartirlo.'}</p>
+        </div>
+        <span className="ic-count">{doneCount} de 3</span>
+      </header>
+      <ol className="ic-tl">
         {steps.map((x, i) => {
           const isCurrent = x.key === current?.key;
           const state = x.done ? 'is-done' : isCurrent ? 'is-current' : 'is-next';
           return (
-            <li key={x.key} className={`ic-vstep ${state}`} aria-current={isCurrent ? 'step' : undefined}>
+            <li key={x.key} className={`ic-tl-step ${state}`} aria-current={isCurrent ? 'step' : undefined}>
               <span className="ic-dot" aria-hidden="true">{x.done ? <Check size={16} strokeWidth={3} /> : i + 1}</span>
-              <div className="ic-vstep-main">
-                <div className="ic-vstep-head">
-                  <h3>{x.title}<span className="pn-sr">{x.done ? ' (listo)' : ''}</span></h3>
-                  <span className="ic-meta">{x.done ? 'Listo' : isCurrent ? 'Ahora' : 'Próximo'}</span>
-                </div>
-                <p className="ic-vstep-d">{x.done ? x.doneText : isCurrent ? x.now : x.later}</p>
-                {(x.done || isCurrent) && <div className="ic-vstep-body"><StepContent step={x} isCurrent={isCurrent} /></div>}
+              <div className="ic-tl-body">
+                <span className="ic-tag">{tag(x)}</span>
+                <h3>{x.title}<span className="pn-sr">{x.done ? ' (listo)' : ''}</span></h3>
+                <p>{x.done ? x.doneText : isCurrent ? x.now : x.later}</p>
+                {(isCurrent || x.done) && (
+                  <div className="ic-tl-acts">
+                    {isCurrent && <PrimaryCta step={x} />}
+                    {isCurrent && x.key === 'publicar' && <button type="button" className="ic-link" onClick={() => openPreview('home')}>Vista previa</button>}
+                    {x.done && edit(x)}
+                  </div>
+                )}
               </div>
             </li>
           );
         })}
       </ol>
-      <div className="ic-foot-row ic-steps-foot">
-        <h2 className="ic-t" id="ic-steps-title">Tu casamiento en tres pasos</h2>
-        <span className="ic-meta">{doneCount} de 3</span>
-      </div>
     </section>
   );
 }

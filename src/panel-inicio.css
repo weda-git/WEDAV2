@@ -23,7 +23,7 @@
 /* ---------- Bloque 1 · Bienvenida ---------- */
 .ic-hero {
   position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: start; align-content: end; gap: 8px;
-  min-height: 200px; padding: 22px 20px; border-radius: 14px; background: #3c3f2b;
+  min-height: 168px; padding: 20px 18px; border-radius: 14px; background: #3c3f2b;
 }
 @media (min-width: 1024px) { .ic-hero { min-height: 190px; padding: 28px 32px; } }
 .ic-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/inicio-hojas.webp') center 50% / cover no-repeat; }
@@ -39,52 +39,45 @@
 .ic-chip i { width: 7px; height: 7px; border-radius: 50%; background: #c9962a; }
 .ic-chip.is-live i { background: #3d8a55; }
 
-/* ---------- Bloque 2 · Los tres pasos (en vertical) ---------- */
-.ic-vsteps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ic-vstep { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding: 18px 16px; border-radius: 14px; background: var(--ic-panel); }
-@media (min-width: 1024px) { .ic-vstep { gap: 18px; padding: 18px 24px; } .ic-vstep-body { margin-top: 8px; } }
-.ic-vstep.is-next { background: transparent; box-shadow: inset 0 0 0 1px #ececE7; }
-.ic-dot { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #d6d6d0; font-size: 14px; font-weight: 500; color: var(--ic-faint); font-variant-numeric: tabular-nums; }
-.ic-vstep.is-done .ic-dot { background: var(--ic-green); box-shadow: none; color: #fff; }
-.ic-vstep.is-current .ic-dot { box-shadow: inset 0 0 0 2px var(--ic-ink); color: var(--ic-ink); }
-.ic-vstep-main { display: grid; gap: 4px; min-width: 0; padding-top: 6px; }
-.ic-vstep-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.pn-app .pn-main .ic-home .ic-vstep h3 { margin: 0; font-size: 17px !important; line-height: 24px !important; font-weight: 500 !important; letter-spacing: -.01em !important; color: var(--ic-ink) !important; }
-.pn-app .pn-main .ic-home .ic-vstep.is-next h3 { color: var(--ic-mute) !important; }
-.ic-vstep-d { margin: 0; font-size: 14px; line-height: 20px; color: var(--ic-mute); overflow-wrap: anywhere; }
-.ic-vstep-body { display: grid; gap: 10px; margin-top: 12px; }
+/* ---------- Bloque 2 · Tu casamiento en tres pasos: guía 1, 2, 3 en línea de tiempo ---------- */
+.ic-steps-card { padding: 8px; }
+.ic-steps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 12px 4px; }
+.ic-steps-head p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); }
+.pn-app .pn-main .ic-home h2.ic-t { margin: 0; font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; letter-spacing: -.01em !important; color: var(--ic-ink); }
+.ic-count { flex: none; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--ic-panel); font-size: 13px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Celu: vertical, los círculos unidos por una línea. */
+.ic-tl { position: relative; display: grid; gap: 0; margin: 0; padding: 14px 16px 16px; border-radius: 14px; background: var(--ic-panel); list-style: none; }
+.ic-tl-step { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; padding-bottom: 18px; }
+.ic-tl-step:last-child { padding-bottom: 0; }
+.ic-tl-step:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; border-radius: 2px; background: #dcdcd6; }
+.ic-tl-step.is-done:not(:last-child)::before { background: var(--ic-green); }
+.ic-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #d6d6d0; font-size: 14px; font-weight: 500; color: var(--ic-faint); font-variant-numeric: tabular-nums; }
+.ic-tl-step.is-done .ic-dot { background: var(--ic-green); box-shadow: none; color: #fff; }
+.ic-tl-step.is-current .ic-dot { background: var(--ic-ink); box-shadow: none; color: #fff; }
+.ic-tl-body { display: grid; justify-items: start; gap: 2px; min-width: 0; padding-top: 1px; }
+.ic-tag { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ic-faint); }
+.ic-tl-step.is-done .ic-tag { color: var(--ic-green); }
+.ic-tl-step.is-current .ic-tag { color: var(--ic-ink); }
+.pn-app .pn-main .ic-home .ic-tl-step h3 { margin: 0; font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; letter-spacing: -.01em !important; color: var(--ic-ink) !important; }
+.pn-app .pn-main .ic-home .ic-tl-step.is-next h3 { color: var(--ic-mute) !important; }
+.ic-tl-body p { margin: 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); overflow-wrap: anywhere; }
+.ic-tl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; }
+.ic-tl-step.is-done .ic-tl-acts { margin-top: 2px; }
+.ic-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--ic-ink); text-decoration: none; cursor: pointer; }
+.ic-home .ic-link { --type-button-size: 13px; }
+.ic-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ic-link:focus-visible { outline: 2px solid var(--ic-ink); outline-offset: 2px; border-radius: 4px; }
+
+/* Compu: también uno debajo del otro (decisión de la dueña), con más aire. */
 @media (min-width: 760px) {
-  .ic-vstep-body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
-  .ic-vstep-body .ic-acts { justify-content: flex-end; }
+  .ic-tl { padding: 18px 24px 20px; }
+  .ic-tl-step { gap: 16px; padding-bottom: 18px; }
+  .ic-tl-acts { margin-top: 10px; }
 }
-.ic-meta { flex: none; font-size: 13px; line-height: 18px; color: var(--ic-mute); font-variant-numeric: tabular-nums; }
-.ic-vstep.is-current .ic-meta { color: var(--ic-ink); font-weight: 500; }
-.ic-steps-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 8px 4px; }
-.pn-app .pn-main .ic-home h2.ic-t { margin: 0; font-size: 14px !important; line-height: 20px !important; font-weight: 500 !important; letter-spacing: -.005em !important; color: var(--ic-ink); }
-
-/* Datos de cada paso: chiquitos, en blanco sobre el panel. */
-.ic-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.ic-fact { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px 6px 14px; border-radius: 12px; background: #fff; }
-.ic-fact dt { font-size: 13px; line-height: 18px; color: var(--ic-mute); }
-.ic-fact dd { margin: 0; }
-.ic-num { min-width: 32px; font-size: 20px; line-height: 1; font-weight: 500; text-align: center; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ic-ink); }
-.ic-ok { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 2px; border-radius: 50%; background: var(--ic-green); color: #fff; }
-.ic-miss { padding-right: 6px; font-size: 13px; font-weight: 500; color: #a2493c; }
-
-.ic-thumb { position: relative; display: block; width: 100%; max-width: 260px; height: 80px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #2b2c26; cursor: pointer; }
-.ic-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
-.ic-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .5), transparent 70%); }
-.ic-thumb span { position: absolute; z-index: 1; left: 12px; bottom: 9px; font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 500; color: #fff; }
-.ic-thumb:hover img { transform: scale(1.04); }
-
-.ic-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 48px; padding: 0 4px 0 14px; border-radius: 12px; background: #fff; }
-.ic-field span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ic-ink); }
-.ic-field-btn { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--ic-panel); color: var(--ic-ink); cursor: pointer; }
-.ic-field-btn:hover { background: var(--ic-soft); }
 
 /* ---------- Botones ---------- */
 .ic-acts { display: flex; flex-wrap: wrap; gap: 6px; }
-@media (max-width: 759px) { .ic-acts > * { flex: 1 1 0; } }
 .ic-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px;
   border: 0; border-radius: 12px; background: #fff; color: var(--ic-ink);
@@ -93,16 +86,17 @@
 }
 /* La regla global de <button> (typography.css) usa var(--type-button-size) con una especificidad altísima: se ajusta la variable acá. */
 .ic-home .ic-btn { --type-button-size: 14px; font-size: 14px; letter-spacing: 0; }
+.ic-tl-acts .ic-btn { min-height: 40px; padding: 0 16px; }
 .ic-home .ic-btn.is-small { --type-button-size: 13px; font-size: 13px; }
 .ic-btn:hover { background: var(--ic-soft); }
 .ic-btn:active { transform: scale(.98); }
-.ic-btn:focus-visible, .ic-field-btn:focus-visible, .ic-thumb:focus-visible { outline: 2px solid var(--ic-ink); outline-offset: 2px; }
+.ic-btn:focus-visible { outline: 2px solid var(--ic-ink); outline-offset: 2px; }
 .ic-btn.is-primary { background: var(--ic-green); color: #fff; }
 .ic-btn.is-primary:hover { background: var(--ic-green-h); }
 .ic-btn.is-ghost { background: transparent; color: var(--ic-mute); }
 .ic-btn.is-ghost:hover { background: var(--ic-panel); color: var(--ic-ink); }
 @media (min-width: 1024px) { .ic-btn { min-height: 40px; } }
-@media (prefers-reduced-motion: reduce) { .ic-btn:active, .ic-thumb:hover img { transform: none; } .ic-thumb img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ic-btn:active { transform: none; } }
 
 /* ---------- WhatsApp ---------- */
 .ic-wa { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 14px 14px 20px; }
@@ -112,3 +106,29 @@
 .ic-wa .ic-btn.is-small:not(.is-ghost):hover { background: var(--ic-soft); }
 @media (max-width: 759px) { .ic-wa .ic-acts { flex: 1 1 100%; } }
 @media (max-width: 759px) { .ic-hero-meta { gap: 2px 14px; } .ic-hero-meta > span + span::before { content: none; } }
+
+/* Celu: que entre todo en una pantalla. Los pasos hechos quedan en una línea (título y «Editar»); el que toca se explica entero. */
+@media (max-width: 759px) {
+  .ic-hero { min-height: 0; padding: 18px 18px 16px; gap: 6px; }
+  .pn-app .pn-main .ic-home h1.ic-title { font-size: 24px !important; line-height: 30px !important; }
+  .ic-hero-meta { font-size: 14px; line-height: 20px; }
+  .ic-steps-head { padding: 8px 10px 2px; }
+  .ic-steps-head p { display: none; }
+  .ic-tl { padding: 14px 14px 16px; }
+  .ic-tl-step { padding-bottom: 14px; }
+}
+
+/* Pasos hechos: una línea con el título, lo que quedó listo y «Editar» a la derecha. */
+.ic-tl-step.is-done { grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+.ic-tl-step.is-done .ic-tl-body { display: contents; }
+.ic-tl-step.is-done .ic-tag { display: none; }
+.ic-tl-step.is-done h3 { grid-column: 2; }
+.ic-tl-step.is-done p { display: none; }
+.ic-tl-step.is-done .ic-tl-acts { grid-column: 3; grid-row: 1; margin: 0; }
+@media (min-width: 760px) {
+  .ic-tl-step.is-done { grid-template-columns: 32px auto minmax(0, 1fr) auto; }
+  .ic-tl-step.is-done p { display: block; grid-column: 3; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ic-tl-step.is-done .ic-tl-acts { grid-column: 4; }
+}
+/* El Inicio arranca más arriba en compu: menos aire sobre el banner. */
+@media (min-width: 1024px) { .pn-app .pn-page.ic-home { margin-top: -12px; } }
