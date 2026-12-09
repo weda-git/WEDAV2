@@ -192,3 +192,5 @@
 .pn-dialog.pz.is-review h2.pz-title.pz-title.pz-title { font-size: 26px !important; line-height: 32px !important; letter-spacing: -.02em !important; color: var(--pc-ink) !important; }
 .pn-dialog.pz.is-review .pz-price-n { font-size: 34px; color: var(--pc-ink); }
 .pn-dialog.pz.is-review .pz-price-u { color: var(--pc-mute); }
+/* Confirmar: un poco más de aire entre «‹ Planes» / la cruz y la cabecera. */
+.pn-dialog.pz.is-review .pz-back { margin-bottom: 6px; }
