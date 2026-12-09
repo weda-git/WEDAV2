@@ -7,7 +7,6 @@ import { usePlans } from '@/components/panel/ui';
 import { coverPlace, sitePath } from '@/lib/weda/logic';
 import { giftsStage, nextAction, siteStage } from '@/lib/weda/journey';
 import { isLive } from '@/lib/weda/payments';
-import { openPreview } from '@/lib/weda/preview-event';
 import { useAppState } from '@/lib/weda/store';
 import type { AppState } from '@/lib/weda/types';
 
@@ -105,14 +104,13 @@ export function GetStarted() {
                 <span className="ic-tag">{tag(x)}</span>
                 <h3>{x.title}<span className="pn-sr">{x.done ? ' (listo)' : ''}</span></h3>
                 <p>{x.done ? x.doneText : isCurrent ? x.now : x.later}</p>
-                {(isCurrent || x.done) && (
-                  <div className="ic-tl-acts">
-                    {isCurrent && <PrimaryCta step={x} />}
-                    {isCurrent && x.key === 'publicar' && <button type="button" className="ic-link" onClick={() => openPreview('home')}>Vista previa</button>}
-                    {x.done && edit(x)}
-                  </div>
-                )}
               </div>
+              {(isCurrent || x.done) && (
+                <div className="ic-tl-acts">
+                  {isCurrent && <PrimaryCta step={x} />}
+                  {x.done && edit(x)}
+                </div>
+              )}
             </li>
           );
         })}
