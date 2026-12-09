@@ -184,8 +184,9 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
             {summary && (
               <>
                 <h3 className="pz-list-title">Se publica</h3>
+                {/* Solo lo principal (decisión de la dueña, 2026-12-09): la lista y la página. */}
                 <ul className="pz-feats is-cols" aria-label="Se publica">
-                  {summary.published.map(i => <li key={i.feature}><Check size={16} aria-hidden="true" /><span>{i.label}</span></li>)}
+                  {summary.published.filter(i => i.feature === 'gifts' || i.feature === 'site').map(i => <li key={i.feature}><Check size={16} aria-hidden="true" /><span>{i.label}</span></li>)}
                 </ul>
                 {summary.todo.length > 0 && (
                   <details className="pz-more">

@@ -186,3 +186,9 @@
 .pn-dialog.pz.is-review .pz-pay { gap: 8px; margin: 2px 0 0; }
 .pn-dialog.pz.is-review .pn-btn.pz-cta { --type-button-size: 15px; width: 100%; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 500; letter-spacing: 0; }
 .pn-dialog.pz.is-review .pz-pay-note { font-size: 13px; line-height: 18px; color: var(--pc-mute); }
+
+/* Confirmar: la cabecera vuelve a ser clara (pedido de la dueña), en una caja blanca con la letra del panel. */
+.pn-dialog.pz.is-review .pz-review-stage, .pn-dialog.pz.is-review.is-invitacion .pz-review-stage { padding: 22px 22px 20px; background: #fff; color: var(--pc-ink); }
+.pn-dialog.pz.is-review h2.pz-title.pz-title.pz-title { font-size: 26px !important; line-height: 32px !important; letter-spacing: -.02em !important; color: var(--pc-ink) !important; }
+.pn-dialog.pz.is-review .pz-price-n { font-size: 34px; color: var(--pc-ink); }
+.pn-dialog.pz.is-review .pz-price-u { color: var(--pc-mute); }
