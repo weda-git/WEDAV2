@@ -118,7 +118,7 @@ function GiftsPreview() {
   const { giftsPath, giftsSection } = useSite();
   return (
     <article className="iv-duo-card is-photo" id="regalos" aria-labelledby="iv-gifts-title">
-      <span className="iv-duo-photo is-framed" aria-hidden="true"><img src="/regalos-caja.webp" alt="" loading="lazy" decoding="async" /></span>
+      <span className="iv-duo-photo" aria-hidden="true"><img src="/regalos-caja.webp" alt="" loading="lazy" decoding="async" /></span>
       <h2 id="iv-gifts-title" className="iv-duo-title">{giftsSection.title}</h2>
       <Link to={giftsPath as never} className="iv-btn iv-duo-btn">{giftsSection.button}</Link>
     </article>
