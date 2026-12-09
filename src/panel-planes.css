@@ -263,3 +263,10 @@
 .pz-done .pz-done-actions { margin-top: 8px; }
 .pz-page:has(.pz-done) { max-width: 560px; }
 .pz-page:has(.pz-done) .pz-done { margin-top: clamp(0px, 6vh, 64px); }
+
+/* Publicado como aviso que aparece encima (se cierra y deja en el Inicio). La cruz, en círculo gris claro dentro de la caja. */
+.pn-dialog.pz.is-done { max-width: 480px !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+.pn-dialog.pz.is-done .pz-done { max-width: none; margin: 0; padding: 0; background: none; }
+.pn-dialog.pz.is-done .pz-done-card { box-shadow: 0 24px 60px rgb(20 22 16 / .18); }
+.pn-dialog.pz.is-done > button.absolute { top: 12px !important; right: 12px !important; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f1f1ee; opacity: 1; }
+.pn-dialog.pz.is-done > button.absolute:hover { background: #e6e6e1; }

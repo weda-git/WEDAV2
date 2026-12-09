@@ -224,7 +224,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
             <DialogTitle className="pn-sr">Tu página está publicada</DialogTitle>
             <DialogDescription className="pn-sr">Ya la puede abrir cualquiera que tenga el link.</DialogDescription>
             <Published planId={plan.id} onNavigate={onClose} />
-            <div className="pz-close"><button type="button" className="pn-btn is-ghost" onClick={onClose}>Listo</button></div>
           </>
         )}
         {step === 'manage' && pub && (

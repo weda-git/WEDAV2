@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { Loader2 } from 'lucide-react';
 import { Published } from '@/components/panel/publish-flow';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { usePlans } from '@/components/panel/ui';
 import { formatPriceWithSign, planById } from '@/lib/weda/plans';
 import { publishPaid } from '@/lib/weda/payments';
@@ -24,6 +25,8 @@ const POLL_MS = 3000, POLL_MAX = 20;
 
 function PaymentReturn() {
   const { orden, vista } = Route.useSearch();
+  const navigate = useNavigate();
+  const toHome = () => void navigate({ to: '/panel' });
   const { user, settled } = useRemote();
   const plans = usePlans();
   const [order, setOrder] = useState<OrderStatus | null>(null);
@@ -65,12 +68,12 @@ function PaymentReturn() {
   // Rediseño 2026-12-09: una sola cosa por pantalla, grande y en el centro; al publicarse, la pantalla de «ya está en línea».
   // Solo en desarrollo: /panel/pago?vista=publicado|regalos muestra la pantalla de «publicado» sin pagar, para diseñarla.
   if (import.meta.env.DEV && (vista === 'publicado' || vista === 'regalos')) {
-    return <div className="pn-page pz-page"><h1 className="pn-sr">Tu pago</h1><Published planId={vista === 'regalos' ? 'regalos' : 'invitacion'} paid={vista === 'regalos' ? 120000 : 140000} /></div>;
+    return <div className="pn-page pz-page"><h1 className="pn-sr">Tu pago</h1><Done planId={vista === 'regalos' ? 'regalos' : 'invitacion'} paid={vista === 'regalos' ? 120000 : 140000} onClose={toHome} /></div>;
   }
   return (
     <div className="pn-page pz-page">
       <h1 className="pn-sr">Tu pago</h1>
-      {pub === 'done' && order ? <Published planId={order.planId as PlanId} paid={order.amount} /> : (
+      {pub === 'done' && order ? <Done planId={order.planId as PlanId} paid={order.amount} onClose={toHome} /> : (
         <section className="pz-state" aria-live="polite">
           {!orden && <Msg title="No encontramos el pago" text="Si empezaste a pagar, volvé a «Publicar» para retomarlo." action={<button type="button" className="pn-btn pz-cta" onClick={plans.open}>Ir a publicar</button>} />}
           {orden && settled && !user && <Msg title="Ingresá para ver tu pago" text="El estado del pago se ve desde tu cuenta." action={<Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="pn-btn pz-cta">Ingresar</Link>} />}
@@ -92,6 +95,19 @@ function PaymentReturn() {
         </section>
       )}
     </div>
+  );
+}
+
+/** «¡Felicitaciones!» como un aviso que aparece encima: al cerrarlo (cruz, Escape o tocando afuera) quedás en el Inicio. */
+function Done({ planId, paid, onClose }: { planId: PlanId; paid: number; onClose: () => void }) {
+  return (
+    <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
+      <DialogContent className="pn-dialog pz is-done">
+        <DialogTitle className="pn-sr">Tu página está publicada</DialogTitle>
+        <DialogDescription className="pn-sr">Pago confirmado. Ya pueden compartir su link.</DialogDescription>
+        <Published planId={planId} paid={paid} />
+      </DialogContent>
+    </Dialog>
   );
 }
 
