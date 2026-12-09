@@ -1714,9 +1714,9 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 
 /* Botón de arrepentimiento: plazo destacado, dos tarjetas (cómo pedirlo y qué pasa después) y una nota final. Misma jerarquía en celular y compu. */
 .arr { display: grid; gap: 16px; }
+body:has(.arr) { background: oklch(0.977 0.004 106); }
 .arr .legal-brand { margin-bottom: 12px; }
-.arr-head h1 { margin: 0 0 8px; }
-.arr-lead { margin: 0; color: var(--text-soft); font-size: var(--fs-18); line-height: 1.5; }
+.arr-head h1 { margin: 0; }
 .arr-term { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px; border-radius: var(--r-md); background: var(--muted, #f1f1ef); }
 .arr-term svg { flex: none; }
 .arr-term p { margin: 0; }

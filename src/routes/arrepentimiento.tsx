@@ -25,7 +25,6 @@ function Regret() {
 
       <header className="arr-head">
         <h1>Botón de arrepentimiento</h1>
-        <p className="arr-lead">Si compraste un plan de Weda, podés arrepentirte y recibir la devolución total, sin dar explicaciones.</p>
       </header>
 
       <section className="arr-term" aria-label="Plazo">
