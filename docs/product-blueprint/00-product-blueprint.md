@@ -2,6 +2,8 @@
 
 **Auditoría integral y documento maestro del producto** · Fecha de la auditoría: 2026-10-31
 
+> **Actualización 2026-12-09 (dueña): sin período de prueba.** Se eliminaron el trial de 14 días y la pausa en solo lectura (BR-63 y BR-64 derogadas): armar es gratis y sin plazo, y se paga para publicar.
+
 > **Actualización 2026-11-04 (D-06, [PAY-07](../../specs/PAY-07-trial-contratacion-permanencia/spec.md)): modelo comercial vigente.** Trial de 14 días desde que se crea la celebración (BR-63) → pausa en solo lectura si no se contrata, sin perder datos (BR-64) → contratar = pagar y publicar en un solo momento (BR-01) → **permanencia indefinida, sin vencimiento ni renovación** (BR-65). Todo lo que este documento diga sobre vigencia de 6 o 12 meses, cierre del evento, archivo, avisos de vencimiento o condiciones de vigencia queda **reemplazado**; se conserva como historia.
 >
 > **Actualización 2026-11-03 (decisiones de la dueña, [anexo 03 §4](03-open-decisions-and-risks.md)).** Lo que sigue se escribió el 2026-10-31; donde contradiga esto, manda esto:

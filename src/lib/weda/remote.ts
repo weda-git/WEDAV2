@@ -254,11 +254,6 @@ async function flush(): Promise<void> {
   if (frozen || !remote.user) return;
   if (inFlight) { rerun = true; return; }
   const local = getState();
-  // BR-64 (PAY-07): con el trial vencido y sin contratar, el servidor rechaza los guardados. No se envía nada ni se pierde lo local; se avisa una vez.
-  if (remote.access?.state === 'paused') {
-    if (!remote.notice) set({ notice: 'Terminó tu período gratuito: tu proyecto está guardado. Elegí un plan para publicarlo y seguir editando.' });
-    baselineRef = local; return;
-  }
   // BR-62: sin el plan publicado y vigente, el servidor rechaza invitados y mesas. Lo que haya local (de antes de la cuenta) no se pierde:
   // queda en este navegador y se sube cuando se habilite; el resto del borrador se guarda igual (PAY-01, riesgo R-2).
   const guestsOk = operates(remote.access, 'guests'), groupsOk = operates(remote.access, 'groups');
@@ -305,9 +300,6 @@ async function flush(): Promise<void> {
         frozen = true;
         set({ save: 'conflict', error: 'revision_conflict' });
       }
-    } else if (e instanceof ApiFailure && e.status === 403 && e.code === 'trial_ended') {
-      // Venció el trial mientras el panel estaba abierto: se toma el estado del servidor y no se reintenta.
-      set({ save: 'error', error: 'trial_ended', access: remote.access ? { ...remote.access, state: 'paused', plan: null } : remote.access });
     } else if (e instanceof ApiFailure && e.status === 401) {
       frozen = true;
       set({ save: 'error', error: 'session_expired', user: null });
@@ -502,7 +494,6 @@ export const ERROR_TEXT: Record<string, string> = {
   too_many_changes: 'Ya cambiaste tus datos de cobro 3 veces hoy. Por seguridad, probá de nuevo mañana.',
   feature_requires_plan: 'Esto se habilita al publicar con Celebración.',
   plan_change_pending: 'Por ahora el plan no se puede cambiar después de contratarlo.',
-  trial_ended: 'Terminó tu período gratuito. Tu proyecto está guardado: elegí un plan para publicarlo y seguir editando.',
 };
 export const errorText = (code: string | null) => (code && ERROR_TEXT[code]) || 'Algo salió mal de nuestro lado. Probá de nuevo en un rato.';
 

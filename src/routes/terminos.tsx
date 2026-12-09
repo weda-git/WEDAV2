@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { formatPrice, PLANS, TRIAL_DAYS } from '@/lib/weda/plans';
+import { formatPrice, PLANS } from '@/lib/weda/plans';
 import { pageMeta } from '@/lib/site';
 import { WedaLogo } from '@/components/weda-logo';
 
@@ -30,7 +30,7 @@ function Terms() {
       <p>Para guardar y publicar tu casamiento necesitás una cuenta con correo y clave. Sos responsable de los datos que cargás y de mantener tu clave en reserva. Si la olvidás, podés <Link to="/clave">pedir un enlace para cambiarla</Link>.</p>
 
       <h2>3. Planes, precio y pago</h2>
-      <p>Al crear tu casamiento tenés {TRIAL_DAYS} días para armarlo gratis, sin tarjeta. Si en ese plazo no contratás un plan, tu proyecto queda en pausa: se conserva y lo podés ver, pero no editar ni publicar hasta que contrates. Pagás una sola vez, al contratar, según el plan que elijas: {PLANS.map(p => `${p.name} ${formatPrice(p.price)}`).join(', ')}. Los precios incluyen <Decide>impuestos incluidos o no</Decide>. Por ahora el plan no se puede cambiar después de contratarlo.</p>
+      <p>Armar tu casamiento es gratis, sin tarjeta y sin límite de tiempo. Para publicarlo, contratás un plan y pagás una sola vez, al contratar, según el plan que elijas: {PLANS.map(p => `${p.name} ${formatPrice(p.price)}`).join(', ')}. Los precios incluyen <Decide>impuestos incluidos o no</Decide>. Por ahora el plan no se puede cambiar después de contratarlo.</p>
       <p>Arrepentimiento y reembolsos: tenés 10 días corridos desde que se confirmó el pago para arrepentirte y recibir la devolución total. Se pide con el <Link to="/arrepentimiento">botón de arrepentimiento</Link>, escribiéndonos; te respondemos con un número de trámite dentro de las 24 horas. Al devolverse, la página deja de estar publicada y lo que armaste queda guardado. Pasado ese plazo no hay devolución, y bajar la página tampoco la genera. Los pagos se procesan con Mercado Pago.</p>
 
       <h2>4. Publicación</h2>

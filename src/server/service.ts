@@ -9,7 +9,7 @@ import { newId, newToken, RateLimiter, sha256 } from './security';
 import type { Accounts, Authenticated } from './accounts';
 import type { ServerConfig } from './config';
 import { cleanCbu, emptyState, FREE_AMOUNT_LABEL, isEmail, maskAlias, maskCbu, MAX_AMOUNT, MIN_AMOUNT, slugify, strongPassword, validateAlias, validateCbu } from '@/lib/weda/logic';
-import { planById, isPlanId, normalizePlanId, operates, planForOperation, planRank, publishes, TRIAL_DAYS, type Access, type Operation } from '@/lib/weda/plans';
+import { planById, isPlanId, normalizePlanId, operates, planForOperation, planRank, publishes, type Access, type Operation } from '@/lib/weda/plans';
 import { hasPayout } from '@/lib/weda/publish';
 import type { Guest, PlanId } from '@/lib/weda/types';
 import type { SiteData } from '@/lib/weda/site-model';
@@ -275,7 +275,6 @@ export class Service {
       const w = (await this.ensureWedding(userId));
       const wid = w['id'] as string;
       if (w['revision'] !== input.baseRevision) throw new ApiError(409, 'revision_conflict', String(w['revision']));
-      (await this.assertNotPaused(wid));
       // BR-62: el contenido se guarda siempre; las operaciones de gestión (invitados, mesas) solo con el plan publicado y vigente. Todo o nada.
       if (upserts.length > 0 || removes.length > 0) (await this.assertOperates(wid, 'guests'));
       const before = sanitizeDraft(JSON.parse(w['draft'] as string));
@@ -284,8 +283,6 @@ export class Service {
       const next = (w['revision'] as number) + 1;
       // El destino de cobro que mande el cliente se descarta: solo cambia por changePayout (con clave).
       (await this.db.run('UPDATE weddings SET draft = ?, revision = ?, updated_at = ? WHERE id = ?', JSON.stringify((await this.withPayout(draft, wid))), next, t, wid));
-      // BR-63: el trial empieza al crear la celebración (onboarding con los dos nombres), una sola vez. Ni el login, ni otro dispositivo, ni editar lo reinician.
-      if (draft.onboarded && draft.couple.first.trim() && draft.couple.second.trim()) (await this.db.run('UPDATE weddings SET trial_started_at = ? WHERE id = ? AND trial_started_at IS NULL', t, wid));
       // Invitados en lotes (auditoría 2026-12-04): antes eran dos consultas por invitado contra la base remota.
       // 1) Ningún id puede ser de otro casamiento. 2) Alta o cambio en una sola sentencia por lote (ON CONFLICT no toca created_at).
       for (const part of chunks(upserts, GUEST_BATCH)) {
@@ -338,7 +335,6 @@ export class Service {
     if (isChange && !(await this.accounts.checkPassword(s.userId, s.email, password))) throw invalid('wrong_password');
     const prev = await this.db.tx('weda', async () => {
       const wid = (await this.ensureWedding(s.userId))['id'] as string;
-      (await this.assertNotPaused(wid));
       const cur = (await this.activePayout(wid, currency));
       if (cur.version !== baseVersion) throw conflict('payout_changed', String(cur.version));
       if (cur.alias === next.alias && cur.bank === next.bank && cur.cbu === next.cbu && cur.holder === next.holder) throw invalid('payout_unchanged');
@@ -379,34 +375,23 @@ export class Service {
    * - `active`: publicada (con la compuerta de pago, con una orden pagada de ese plan). Sin vencimiento: sigue activa indefinidamente (BR-65).
    *   Bajar la página no la cierra (PAY-01, supuesto S-1).
    * - `paid_unpublished`: pago confirmado y publicación pendiente o fallida; se reintenta sin cobrar. No opera.
-   * - `trial`: 14 días desde que se creó la celebración (BR-63); sin `trial_started_at` todavía, el trial no empezó.
-   * - `paused`: venció el trial sin contratar (BR-64). Solo lectura; los datos se conservan.
+   * - `draft`: todavía sin plan contratado. Se arma sin límite de tiempo (sin período de prueba ni pausa desde el 2026-12-09, decisión de la dueña).
    * Sin compuerta (desarrollo y pruebas, IC-17) la publicación alcanza para `active`. El plan del borrador nunca cuenta.
    */
   private async access(wid: string): Promise<Access> {
     const paid = ((await this.db.all("SELECT plan_id FROM orders WHERE wedding_id = ? AND status = 'paid'", wid)) as Row[]).map(r => normalizePlanId(r['plan_id'] as PlanId));
     const pub = (await this.db.get('SELECT plan_id FROM publications WHERE wedding_id = ?', wid)) as Row | undefined;
-    const w = (await this.db.get('SELECT trial_started_at FROM weddings WHERE id = ?', wid)) as Row;
-    const started = (w['trial_started_at'] as string | null) ?? null;
-    const trialEndsAt = started ? new Date(Date.parse(started) + TRIAL_DAYS * 86_400_000).toISOString() : null;
     const plan = pub ? normalizePlanId(pub['plan_id'] as PlanId) : null;
     // Publicado sin una orden pagada de su plan (por ejemplo, antes de encender la compuerta): no opera.
-    if (plan && (!this.cfg.requirePaidOrder || paid.includes(plan))) return { state: 'active', plan, trialEndsAt };
-    if (paid.length) return { state: 'paid_unpublished', plan: null, trialEndsAt };
-    if (trialEndsAt && Date.parse(trialEndsAt) <= Date.now()) return { state: 'paused', plan: null, trialEndsAt };
-    return { state: 'trial', plan: null, trialEndsAt };
+    if (plan && (!this.cfg.requirePaidOrder || paid.includes(plan))) return { state: 'active', plan };
+    if (paid.length) return { state: 'paid_unpublished', plan: null };
+    return { state: 'draft', plan: null };
   }
 
   /** Rechaza la operación si el plan publicado no la incluye (403). Las lecturas no pasan por acá. Sin vencimiento posterior a publicar (BR-65). */
   private async assertOperates(wid: string, op: Operation) {
     const a = (await this.access(wid));
-    if (a.state === 'paused') throw new ApiError(403, 'trial_ended');
     if (!operates(a, op)) throw new ApiError(403, 'feature_requires_plan', `${op}:${planForOperation(op)?.id ?? ''}`);
-  }
-
-  /** BR-64: con el trial vencido y sin contratar, la celebración se lee pero no se edita. Contratar (checkout) sigue disponible. */
-  private async assertNotPaused(wid: string) {
-    if ((await this.access(wid)).state === 'paused') throw new ApiError(403, 'trial_ended');
   }
 
   /** Plan con el que se publica: el que el servidor puede respaldar. Con `requirePaidOrder`, el de la orden pagada; si no, el elegido en el borrador. */
@@ -450,8 +435,6 @@ export class Service {
       const w = (await this.db.get('SELECT * FROM weddings WHERE id = ?', wid)) as Row;
       const draft = (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid));
       if (!draft.couple.first.trim() || !draft.couple.second.trim()) throw conflict('incomplete', 'couple_names');
-      // Con el trial vencido solo se publica contratando: con la compuerta, la orden pagada ya saca de la pausa; sin ella, no se publica (BR-64).
-      (await this.assertNotPaused(wid));
       const planId = (await this.entitledPlan(wid, draft.planId));
       if (opts.requirePayout) (await this.assertPublishReady(wid, draft));
       let slug = w['slug'] as string | null;
@@ -481,12 +464,10 @@ export class Service {
 
   /**
    * ADM-01: vuelve a poner en línea la última versión publicada, sin publicar los cambios del borrador (la administración no publica por la pareja).
-   * Respeta la pausa del trial (BR-64) como cualquier publicación.
    */
   async restorePublication(userId: string) {
     const w = (await this.weddingOf(userId));
     if (!w) throw notFound();
-    (await this.assertNotPaused(w['id'] as string));
     const r = (await this.db.run("UPDATE publications SET status='live', updated_at=? WHERE wedding_id=? AND status='taken_down'", now(), w['id'] as string));
     if (Number(r.changes) === 0) throw conflict('not_taken_down');
   }
@@ -870,7 +851,7 @@ export class Service {
     const w = (await this.ensureWedding(userId));
     const plan = planById(planIdRaw)!;
     (await this.assertNoPlanChange(w['id'] as string, plan.id));
-    if ((await this.access(w['id'] as string)).state !== 'paused') (await this.assertPublishReady(w['id'] as string));
+    (await this.assertPublishReady(w['id'] as string));
     const id = newId('ord');
     const t = now();
     (await this.db.run("INSERT INTO orders (id,wedding_id,plan_id,amount,status,created_at,updated_at) VALUES (?,?,?,?,'pending',?,?)", id, w['id'] as string, plan.id, plan.price, t, t));
@@ -918,8 +899,7 @@ export class Service {
       const wid = w['id'] as string;
       const plan = planById(planIdRaw)!;
       (await this.assertNoPlanChange(wid, plan.id));
-      // En pausa (trial vencido) no se puede cargar la cuenta: contratar no la exige; se carga después y se publica con «Actualizar».
-      if ((await this.access(wid)).state !== 'paused') (await this.assertPublishReady(wid));
+      (await this.assertPublishReady(wid));
       // Sin mejoras ni cobros adicionales (D-05): se cobra el precio completo del plan, una sola vez.
       const amount = plan.price;
       const open = (await this.db.get("SELECT id FROM orders WHERE wedding_id = ? AND plan_id = ? AND amount = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1", wid, plan.id, amount)) as Row | undefined;

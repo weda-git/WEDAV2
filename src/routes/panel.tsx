@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/components/panel/ui';
 import { coupleLabel, publicPages, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { openPreview, OPEN_PREVIEW, type PreviewRequest } from '@/lib/weda/preview-event';
-import { formatPrice, PLANS, TRIAL_DAYS } from '@/lib/weda/plans';
+import { formatPrice, PLANS } from '@/lib/weda/plans';
 import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemote, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
 import { useAppSelector, useAppState, useHydrated, useStorageFull } from '@/lib/weda/store';
 import { isLive } from '@/lib/weda/payments';
@@ -161,8 +161,7 @@ function PublishButton() {
 function HelpDialog({ onClose }: { onClose: () => void }) {
   const prices = PLANS.map(p => `${p.name} ${formatPrice(p.price)}`).join(', ');
   const faq: [string, string][] = [
-    ['¿Cuánto cuesta y cuándo pago?', `Tenés ${TRIAL_DAYS} días para armar todo gratis, sin tarjeta. Cuando está listo, elegís un plan y pagás una sola vez: ${prices}. Al confirmarse el pago, tu sitio se publica.`],
-    ['¿Qué pasa si no contrato en esos días?', 'Tu proyecto queda guardado y en pausa: lo podés ver, pero no editar ni publicar. Elegís un plan cuando quieras y seguís desde donde lo dejaste.'],
+    ['¿Cuánto cuesta y cuándo pago?', `Armar tu sitio es gratis y sin tarjeta, sin límite de tiempo. Cuando está listo, elegís un plan y pagás una sola vez: ${prices}. Al confirmarse el pago, tu sitio se publica.`],
     ['¿Puedo cambiar de plan después de publicar?', 'Por ahora no: el plan que elegís al publicar no se puede cambiar después de contratarlo.'],
     ['¿Cómo comparto mi sitio?', 'Al publicar se genera el link de tu sitio. Lo podés mandar a todos tus contactos.'],
     ['¿Cómo recibo los regalos?', 'Cargás el alias de tu cuenta en Regalos → Datos de cobro. Tus invitados eligen un regalo, te transfieren directo a esa cuenta y adjuntan el comprobante. No hay comisión: el dinero va directo a tu banco y podés validar cada regalo con su comprobante.'],
@@ -201,19 +200,6 @@ function SyncBanner() {
   );
   if (r.notice) return <p className="pn-banner is-info" role="status">{r.notice} <button type="button" className="pn-link" onClick={dismissNotice}>Entendido</button></p>;
   if (r.user) return <p className="pn-sr" role="status" aria-live="polite">{r.save === 'saving' ? 'Guardando…' : r.save === 'saved' ? 'Cambios guardados en tu cuenta' : ''}</p>;
-  return null;
-}
-
-/* Trial y pausa (PAY-07, BR-63, BR-64): solo cuando el período gratuito terminó, que el proyecto quedó guardado (durante la prueba no se muestra nada desde el 2026-11-23). El estado lo
-   calcula el servidor (`access`); acá solo se muestra, sin ventanas que interrumpan. Sin cuenta (borrador local) no hay trial que mostrar. */
-function TrialBanner() {
-  const access = useRemote().access;
-  const plans = usePlans();
-  if (!access?.trialEndsAt || (access.state !== 'trial' && access.state !== 'paused')) return null;
-  if (access.state === 'paused') return (
-    <p className="pn-banner is-info pn-trial-end" role="status"><strong>Terminó tu período gratuito.</strong> Tu proyecto está guardado. Elegí un plan para publicarlo y seguir editando. <button type="button" className="pn-link" onClick={plans.open}>Elegir plan</button></p>
-  );
-  // Sin el aviso «Prueba gratis: te quedan…» durante la prueba (pedido de la dueña, 2026-11-23). Queda solo el aviso de cuando terminó.
   return null;
 }
 
@@ -333,13 +319,9 @@ function PanelLayout() {
         <main id="main" className="pn-main">
           <ImpersonationBar />
           <SyncBanner />
-          <TrialBanner />
           <PendingBanner />
           {full && <p className="pn-banner" role="alert">No hay más lugar para guardar fotos en este navegador. Quitá alguna foto: los últimos cambios no se guardaron.</p>}
-          {/* BR-64: en pausa todo el panel queda en solo lectura (se ve, no se edita); contratar sigue disponible desde «Elegir plan» y «Publicar». */}
-          {remote.access?.state === 'paused'
-            ? <fieldset className="pn-readonly" disabled><legend className="pn-sr">Solo lectura: terminó el período gratuito</legend><Outlet /></fieldset>
-            : <Outlet />}
+          <Outlet />
         </main>
       </div>
       {help && <HelpDialog onClose={() => setHelp(false)} />}

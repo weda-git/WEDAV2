@@ -112,25 +112,22 @@ export function ConfirmDialog({ open, title, text, confirmLabel, onConfirm, onCa
 
 /**
  * Aviso de una operación bloqueada (BR-62): la sección se sigue viendo y los botones de gestión quedan deshabilitados; esto explica qué los
- * desbloquea. `id` va en el `aria-describedby` de esos botones. Con el trial vencido (BR-64) explica cómo seguir.
+ * desbloquea. `id` va en el `aria-describedby` de esos botones.
  */
 export function OperationNotice({ id, op }: { id: string; op: Operation }) {
   const plans = usePlans();
   const access = useRemote().access;
   const plan = planForOperation(op);
-  const paused = access?.state === 'paused';
   const paidWaiting = access?.state === 'paid_unpublished';
   return (
     <div className="pn-opnotice" id={id} role="note">
       <Lock size={16} strokeWidth={1.6} aria-hidden="true" />
       <p>
-        {paused
-          ? `Terminó tu período gratuito. Se habilita al contratar y publicar con ${plan?.name ?? 'Celebración'}.`
-          : paidWaiting
+        {paidWaiting
             ? `Tu pago está confirmado: se habilita cuando publiques tu sitio.`
             : <><strong>{op === 'guests' || op === 'groups' ? 'Invitados y mesas vienen' : 'Esto viene'} con {plan?.name ?? 'Celebración'}.</strong> Se activa al publicar con ese plan.</>}
       </p>
-      <button type="button" className="pn-link" onClick={plans.open}>{paidWaiting ? 'Publicar' : paused ? 'Elegir plan' : 'Ver qué incluye'}</button>
+      <button type="button" className="pn-link" onClick={plans.open}>{paidWaiting ? 'Publicar' : 'Ver qué incluye'}</button>
     </div>
   );
 }

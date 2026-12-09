@@ -39,7 +39,7 @@ function Privacy() {
       <h2>Qué es público</h2>
       <p>Cuando una pareja publica su página, la puede abrir cualquiera que tenga el link, y además aparece en el buscador de Weda (<a href="/encontrar">Encontrá un casamiento</a>) buscando los nombres de los novios. El buscador muestra solo los nombres, la fecha y el link; nunca correos, invitados ni regalos. Las páginas no se ofrecen a buscadores como Google. <Todo>revisión legal de esta sección</Todo></p>
       <h2>Cuánto tiempo los guardamos</h2>
-      <p>Los datos del casamiento, mientras la cuenta esté activa: la página publicada no vence, y un proyecto en pausa por no haber contratado se conserva (<Todo>plazo de conservación de proyectos en pausa</Todo>). Los datos de novedades, hasta que te des de baja (guardamos la baja como constancia). <Todo>plazo de conservación luego de cerrar la cuenta</Todo>.</p>
+      <p>Los datos del casamiento, mientras la cuenta esté activa: la página publicada no vence, y un proyecto sin publicar se conserva (<Todo>plazo de conservación de proyectos sin publicar</Todo>). Los datos de novedades, hasta que te des de baja (guardamos la baja como constancia). <Todo>plazo de conservación luego de cerrar la cuenta</Todo>.</p>
 
       <h2>Tus derechos</h2>
       <p>Podés pedir acceso, rectificación, actualización o supresión de tus datos escribiendo a <a href="mailto:hola@weda.app">hola@weda.app</a>. Respondemos el acceso dentro de los 10 días corridos y la rectificación o supresión dentro de los 5 días hábiles, como indica la Ley 25.326. Para dejar de recibir novedades, usá el enlace «darte de baja» de cualquier correo.</p>

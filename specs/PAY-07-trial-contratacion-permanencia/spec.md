@@ -1,5 +1,7 @@
 # PAY-07 · Trial de 14 días, contratar y publicar en un solo momento, permanencia indefinida — spec
 
+> **2026-12-09, dueña: se eliminó el período de prueba.** Ya no hay trial de 14 días ni pausa en solo lectura (BR-63 y BR-64 derogadas): generaba fricción y en la práctica trababa el camino a pagar. El estado `trial`/`paused` pasó a `draft` (sin plan, sin plazo). La columna `weddings.trial_started_at` queda en la base sin uso (no se tocó el esquema). Lo demás de esta spec (contratar = publicar, sin vencimiento) sigue vigente.
+
 - **Estado:** aprobada (2026-11-04, la dueña, junto con el plan). En construcción.
 - **Tamaño:** crítica (dinero, estados, permisos y esquema).
 - **Plan:** [plan.md](plan.md)
