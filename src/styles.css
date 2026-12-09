@@ -1711,3 +1711,33 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 }
 /* Landing: las fotos no se ofrecen para guardar (iOS: sin el menú al mantener apretado; compu: sin arrastrarlas ni seleccionarlas). */
 .lp-protect img, .lp-protect video { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* Botón de arrepentimiento: plazo destacado, dos tarjetas (cómo pedirlo y qué pasa después) y una nota final. Misma jerarquía en celular y compu. */
+.rg { display: grid; gap: 16px; }
+.rg .legal-brand { margin-bottom: 12px; }
+.rg-head h1 { margin: 0 0 8px; }
+.rg-lead { margin: 0; color: var(--text-soft); font-size: var(--fs-18); line-height: 1.5; }
+.rg-term { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px; border-radius: var(--r-md); background: var(--muted, #f1f1ef); }
+.rg-term svg { flex: none; }
+.rg-term p { margin: 0; }
+.rg-card { display: grid; gap: 12px; padding: 22px; border-radius: var(--r-lg, 16px); background: #fff; box-shadow: var(--ring-inset); }
+.rg-card h2 { margin: 0; font-size: var(--fs-18); }
+.rg-card p { margin: 0; }
+.rg-checks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.legal-page .rg-checks li + li { margin-top: 0; }
+.rg-checks li { display: flex; align-items: flex-start; gap: 10px; }
+.rg-checks svg { flex: none; margin-top: 5px; }
+.rg-note { color: var(--text-soft); font-size: var(--fs-14); }
+.legal-page .rg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; min-height: 48px; margin-top: 4px; padding: 0 22px; border-radius: var(--r-pill); background: #3b3c3a; color: #fff; font-weight: 500; text-decoration: none; }
+.rg-btn:focus-visible { outline: 2px solid #3b3c3a; outline-offset: 3px; }
+.rg-steps { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.legal-page .rg-steps li + li { margin-top: 0; }
+.rg-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.rg-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--muted, #f1f1ef); font-size: var(--fs-14); font-weight: 500; }
+.rg-steps strong { display: block; font-weight: 500; line-height: 1.4; padding-top: 4px; }
+.rg-steps p { color: var(--text-soft); font-size: var(--fs-15, 15px); }
+.rg-foot { margin: 4px 0 0; color: var(--text-soft); font-size: var(--fs-14); }
+@media (max-width: 520px) {
+  .rg-card { padding: 18px; }
+  .legal-page .rg-btn { justify-self: stretch; }
+}

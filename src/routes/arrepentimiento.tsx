@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { pageMeta } from '@/lib/site';
+import { Check, Clock, Mail } from 'lucide-react';
 import { WedaLogo } from '@/components/weda-logo';
 
 /* Botón de arrepentimiento (DP-03, PAY-06, CA-9). BORRADOR (2026-12-09): no fue revisado por un abogado (PA-4) y por eso la página no se indexa.
@@ -19,23 +20,40 @@ const MAILTO = 'mailto:hola@weda.app?subject=' + encodeURIComponent('Arrepentimi
 
 function Regret() {
   return (
-    <main className="legal-page" id="main">
+    <main className="legal-page rg" id="main">
       <p className="legal-brand"><Link to="/" className="seed-logo" aria-label="Weda, ir al inicio"><WedaLogo /></Link></p>
-      <h1>Botón de arrepentimiento</h1>
-      <p>Si compraste un plan de Weda, tenés <strong>10 días corridos</strong> desde que se confirmó el pago para arrepentirte y recibir la devolución total, sin dar explicaciones.</p>
 
-      <h2>Cómo pedirlo</h2>
-      <p>Escribinos a <a href={MAILTO}>hola@weda.app</a> con el asunto «Arrepentimiento de compra». Contanos:</p>
-      <ul>
-        <li>el correo con el que creaste tu cuenta en Weda;</li>
-        <li>los nombres de la pareja, como aparecen en la página.</li>
-      </ul>
-      <p>No hace falta iniciar sesión ni explicar por qué. Dentro de las 24 horas te respondemos con un <strong>número de trámite</strong>.</p>
-      <p><a href={MAILTO}>Escribir para arrepentirme</a></p>
+      <header className="rg-head">
+        <h1>Botón de arrepentimiento</h1>
+        <p className="rg-lead">Si compraste un plan de Weda, podés arrepentirte y recibir la devolución total, sin dar explicaciones.</p>
+      </header>
 
-      <h2>Qué pasa después</h2>
-      <p>Revisamos el pedido y te devolvemos el total al mismo medio con el que pagaste, a través de Mercado Pago. Tu página deja de estar publicada y todo lo que armaste queda guardado en tu cuenta. Los plazos de acreditación dependen de tu medio de pago.</p>
-      <p>Pasados los 10 días, la compra no tiene devolución. Más detalles en los <Link to="/terminos">términos y condiciones</Link>.</p>
+      <section className="rg-term" aria-label="Plazo">
+        <Clock size={20} aria-hidden="true" />
+        <p><strong>10 días corridos</strong> desde que se confirmó el pago.</p>
+      </section>
+
+      <section className="rg-card" aria-labelledby="rg-how">
+        <h2 id="rg-how">Cómo pedirlo</h2>
+        <p>Escribinos a <a href={MAILTO}>hola@weda.app</a> con el asunto «Arrepentimiento de compra» e incluí:</p>
+        <ul className="rg-checks">
+          <li><Check size={16} aria-hidden="true" /><span>El correo con el que creaste tu cuenta en Weda.</span></li>
+          <li><Check size={16} aria-hidden="true" /><span>Los nombres de la pareja, como aparecen en la página.</span></li>
+        </ul>
+        <p className="rg-note">No hace falta iniciar sesión ni explicar el motivo.</p>
+        <a className="rg-btn" href={MAILTO}><Mail size={18} aria-hidden="true" />Escribir para arrepentirme</a>
+      </section>
+
+      <section className="rg-card" aria-labelledby="rg-next">
+        <h2 id="rg-next">Qué pasa después</h2>
+        <ol className="rg-steps">
+          <li><span className="rg-num" aria-hidden="true">1</span><div><strong>Te respondemos en 24 horas</strong><p>Con un número de trámite para seguir tu pedido.</p></div></li>
+          <li><span className="rg-num" aria-hidden="true">2</span><div><strong>Te devolvemos el total</strong><p>Al mismo medio con el que pagaste, a través de Mercado Pago. Los plazos de acreditación dependen de tu medio de pago.</p></div></li>
+          <li><span className="rg-num" aria-hidden="true">3</span><div><strong>Tu página deja de estar publicada</strong><p>Todo lo que armaste queda guardado en tu cuenta.</p></div></li>
+        </ol>
+      </section>
+
+      <p className="rg-foot">Pasados los 10 días, la compra no tiene devolución. Más detalles en los <Link to="/terminos">términos y condiciones</Link>.</p>
     </main>
   );
 }
