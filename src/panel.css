@@ -3752,7 +3752,7 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pn-dialog.pz.is-done { max-width: 920px !important; padding: clamp(20px, 3.2vw, 40px) !important; }
 :is(.pz, .pz-page) :is(h1, h2, h3).pz-title.pz-title.pz-title, .pz-title { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 500 !important; font-size: clamp(30px, 4vw, 42px) !important; line-height: 1.05 !important; letter-spacing: -.01em !important; color: var(--pz-ink, #2f302e); }
 .pz-sub { margin: 10px 0 0; max-width: 56ch; font-size: 16px; line-height: 1.5; color: var(--pz-mute, #6f6f68); }
-.pz-head { margin: 0 0 24px; padding-right: 32px; }
+.pz-head { margin: 0 0 20px; padding-right: 32px; }
 .pz-head.is-review { margin-bottom: 20px; }
 
 /* Los dos planes */
@@ -3790,9 +3790,9 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pz-foot { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--pz-mute); }
 
 /* La página de la pareja, achicada: un celular que asoma desde abajo */
-.pz-shot { position: relative; height: 210px; overflow: hidden; background: inherit; }
-.pz-shot iframe { position: absolute; left: 50%; top: 24px; width: 390px; height: 844px; border: 0; border-radius: 28px 28px 0 0; background: #fff; transform: translateX(-50%) scale(.56); transform-origin: top center; pointer-events: none; box-shadow: 0 0 0 8px #fff; }
-@media (min-width: 760px) { .pz-shot { height: 280px; } .pz-shot iframe { top: 32px; transform: translateX(-50%) scale(.66); } }
+.pz-shot { position: relative; height: 200px; overflow: hidden; background: inherit; }
+.pz-shot iframe { position: absolute; left: 50%; top: 24px; width: 390px; height: 844px; border: 0; border-radius: 28px 28px 0 0; background: #fff; transform: translateX(-50%) scale(.46); transform-origin: top center; pointer-events: none; box-shadow: 0 0 0 8px #fff; }
+@media (min-width: 760px) { .pz-shot { height: 236px; } .pz-shot iframe { top: 28px; transform: translateX(-50%) scale(.5); } }
 
 /* Confirmar */
 .pz-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -8px 0 8px -6px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--pz-mute); cursor: pointer; }
@@ -3836,7 +3836,7 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pz-receipt { margin: 20px 0 0; font-size: 13px; color: var(--pz-mute, #6f6f68); }
 .pz-done-shot { height: 420px; border-radius: 24px; background: var(--pz-soft, #f5f4ef); }
 .pz-done-shot iframe { transform: translateX(-50%) scale(.62); }
-@media (max-width: 819px) { .pz-done-shot { order: -1; height: 220px; } .pz-done-shot iframe { transform: translateX(-50%) scale(.5); top: 20px; } }
+@media (max-width: 819px) { .pz-done-shot { order: -1; height: 240px; } .pz-done-shot iframe { transform: translateX(-50%) scale(.44); top: 20px; } }
 .pz-close { display: flex; justify-content: flex-end; margin-top: 20px; }
 
 /* Vuelta de Mercado Pago: una cosa por pantalla, en el centro */
