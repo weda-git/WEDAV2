@@ -3788,6 +3788,7 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pn-btn.pz-cta { width: 100%; min-height: 52px; border-radius: 999px; font-size: 16px; font-weight: 600; }
 .pz-peek { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--pz-ink); text-decoration: underline; text-underline-offset: 3px; }
 .pz-foot { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--pz-mute); }
+.pz-foot .pn-link { min-height: 0; display: inline; }
 
 /* La página de la pareja, achicada: un celular que asoma desde abajo */
 .pz-shot { position: relative; height: 200px; overflow: hidden; background: inherit; }
@@ -3802,8 +3803,11 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pz-block { margin: 0 0 20px; padding: 16px 18px; border-radius: 16px; background: #fbefe9; color: #7a3524; }
 .pz-block p { margin: 0 0 8px; }
 .pz-block ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pz-block li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15px; }
-.pz-block li svg { flex: none; }
+.pz-block li { display: grid; grid-template-columns: 18px 1fr; gap: 2px 10px; font-size: 15px; line-height: 1.4; }
+.pz-block li svg { margin-top: 1px; }
+.pz-block li .pn-link { grid-column: 2; justify-self: start; min-height: 32px; color: inherit; font-weight: 600; }
+.pz-block p { font-size: 15px; }
+.pn-btn.pz-cta:disabled { opacity: .45; cursor: not-allowed; }
 :is(.pz, .pz-page) h3.pz-list-title.pz-list-title.pz-list-title, .pz-list-title { margin: 0; font-family: inherit !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1.4 !important; letter-spacing: 0 !important; }
 .pz-todo { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .pz-todo li { display: flex; flex-wrap: wrap; gap: 4px 10px; }

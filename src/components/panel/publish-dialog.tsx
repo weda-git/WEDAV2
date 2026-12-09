@@ -6,7 +6,7 @@ import { track } from '@/lib/analytics';
 // COBRO (docs/auditoria-ux-conversion/payment-integration.md): con un proveedor configurado, si el plan no está pagado el botón lleva al checkout
 // («Ir a pagar»); el pago lo confirma el servidor (webhook) y recién ahí se puede publicar (/panel/pago). Esta pantalla NUNCA dice que se pagó por su
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Check, CircleAlert, ChevronDown, ChevronLeft, ExternalLink, Loader2 } from 'lucide-react';
 import { fullUrl, PlanShot, Published } from '@/components/panel/publish-flow';
@@ -38,6 +38,8 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   // «Actualizar mi página»: la página pública es una copia del momento de publicar; esto la actualiza con lo que se editó después.
   const [refresh, setRefresh] = useState<'idle' | 'busy' | 'done'>('idle');
 
+  // Cada paso empieza arriba de todo (en el celu la hoja quedaba en la mitad del paso anterior).
+  useEffect(() => { document.querySelector('.pn-dialog.pz')?.scrollTo({ top: 0 }); }, [step]);
   const plan = planById(picked);
   // Con un plan ya pagado se publica ese, sin otro cobro; otro plan no se puede contratar mientras DP-23 siga pendiente (D-05).
   const mustPay = charging && !!plan && paidPlan === null;
@@ -144,7 +146,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
               <div className="pz-block" role="group" aria-label="Antes de publicar">
                 <p><strong>Antes de publicar, falta:</strong></p>
                 <ul>
-                  {summary.blockers.map(t => <li key={t.text}><CircleAlert size={16} aria-hidden="true" /><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}
+                  {summary.blockers.map(t => <li key={t.text}><CircleAlert size={18} aria-hidden="true" /><span>{t.text}</span><Link to={t.to as never} {...(t.search ? { search: t.search as never } : {})} className="pn-link" onClick={close}>{t.cta}</Link></li>)}
                 </ul>
               </div>
             )}
