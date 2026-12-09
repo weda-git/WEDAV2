@@ -9,7 +9,7 @@ import { track } from '@/lib/analytics';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Check, CircleAlert, ChevronDown, ChevronLeft, ExternalLink, Loader2 } from 'lucide-react';
-import { fullUrl, PlanShot, Published } from '@/components/panel/publish-flow';
+import { fullUrl, Published } from '@/components/panel/publish-flow';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
 import { isLive, publishPaid, republish, takeDown } from '@/lib/weda/payments';
@@ -107,11 +107,13 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 const locked = paidPlan !== null && !mine;
                 return (
                   <article key={p.id} className={`pz-plan is-${p.id}${locked ? ' is-locked' : ''}`} aria-labelledby={`pz-${p.id}`}>
-                    <PlanShot planId={p.id} />
-                    <div className="pz-plan-body">
+                    {/* Cabecera de color en lugar de la foto: verde claro el plan más barato, verde oscuro el más completo. */}
+                    <div className="pz-stage">
                       <h3 id={`pz-${p.id}`} className="pz-plan-name">{p.name}</h3>
                       <p className="pz-plan-what">{p.product}</p>
                       <p className="pz-price"><span className="pz-price-n">{formatPriceWithSign(p.price).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></p>
+                    </div>
+                    <div className="pz-plan-body">
                       {base && <p className="pz-base">Todo lo de {base.name}, y además:</p>}
                       <ul className="pz-feats">
                         {p.highlights.map(h => <li key={h.label}><Check size={16} aria-hidden="true" /><span>{h.label}</span></li>)}
