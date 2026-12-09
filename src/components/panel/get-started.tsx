@@ -75,6 +75,18 @@ export function HomeHero({ greeting, names, firstVisit }: { greeting: string; na
   );
 }
 
+/** Rosquita de avance: cuántos de los tres pasos están listos. */
+function Ring({ done }: { done: number }) {
+  const r = 22, c = 2 * Math.PI * r;
+  return (
+    <svg className="ic-ring" viewBox="0 0 56 56" role="img" aria-label={`${done} de 3 pasos listos`}>
+      <circle cx="28" cy="28" r={r} className="ic-ring-track" />
+      <circle cx="28" cy="28" r={r} className="ic-ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - done / 3)} transform="rotate(-90 28 28)" />
+      <text x="28" y="33" textAnchor="middle">{done}/3</text>
+    </svg>
+  );
+}
+
 /** Bloque 2 · Tu casamiento en tres pasos: una guía 1, 2, 3 en línea de tiempo (horizontal en compu, vertical en celu).
  *  Cada paso dice solo qué hacer; el que toca lleva el botón verde y los hechos, un acceso para editarlos. */
 export function GetStarted() {
@@ -91,7 +103,7 @@ export function GetStarted() {
           <h2 className="ic-t" id="ic-steps-title">Tu casamiento en tres pasos</h2>
           <p>{live ? 'Tu invitación ya está en línea.' : 'Armá tu lista, personalizá tu sitio y publicalo para compartirlo.'}</p>
         </div>
-        <span className="ic-count">{doneCount} de 3</span>
+        <Ring done={doneCount} />
       </header>
       <ol className="ic-tl">
         {steps.map((x, i) => {

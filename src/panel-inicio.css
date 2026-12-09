@@ -195,3 +195,16 @@
   .ic-steps-head p, .ic-tl-step.is-done p { display: none; }
   .ic-hero { gap: 4px; padding: 14px 16px 12px; }
 }
+
+/* Otra regla del panel le pone 24 px de separación a las páginas: acá, banner y pasos van a 12 px (10 en celu). */
+.pn-app .pn-main > .pn-page.ic-home { gap: 12px !important; }
+@media (max-width: 759px) { .pn-app .pn-main > .pn-page.ic-home { gap: 10px !important; } }
+
+/* Rosquita de avance (como la del Inicio anterior): pista clara, arco verde y «2/3» en el centro. */
+.ic-ring { flex: none; width: 52px; height: 52px; margin: -4px -2px -6px 0; }
+.ic-ring-track { fill: none; stroke: #ecebe5; stroke-width: 4; }
+.ic-ring-fill { fill: none; stroke: var(--ic-green); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.ic-ring text { font-size: 14px; font-weight: 700; fill: var(--ic-ink); font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { .ic-ring { width: 60px; height: 60px; } }
+@media (max-width: 759px) { .ic-ring { width: 46px; height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .ic-ring-fill { transition: none; } }
