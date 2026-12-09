@@ -270,3 +270,26 @@
 .pn-dialog.pz.is-done .pz-done-card { box-shadow: 0 24px 60px rgb(20 22 16 / .18); }
 .pn-dialog.pz.is-done > button.absolute { top: 12px !important; right: 12px !important; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f1f1ee; opacity: 1; }
 .pn-dialog.pz.is-done > button.absolute:hover { background: #e6e6e1; }
+
+/* =========================================================================
+   Tu publicación (cuando ya está publicada): fondo gris, título arriba, una caja blanca con los datos y ver / copiar; «Bajar la página» abajo, discreto.
+   ========================================================================= */
+.pn-dialog.pz.is-manage { max-width: 480px !important; }
+.pz-manage-head { padding: 14px 54px 4px 14px; }
+.pn-dialog.pz.is-manage h2.pz-title.pz-title.pz-title { font-family: inherit !important; font-size: 22px !important; line-height: 28px !important; font-weight: 500 !important; letter-spacing: -.015em !important; color: var(--pc-ink) !important; }
+.pz-manage-data { display: grid; margin: 0; padding: 4px 14px; border-radius: 14px; background: var(--pc-panel); }
+.pz-manage-data > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; }
+.pz-manage-data > div + div { border-top: 1px solid #e6e6e0; }
+.pz-manage-data dt { flex: none; font-size: 14px; color: var(--pc-mute); }
+.pz-manage-data dd { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; text-align: right; }
+.pz-manage-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block !important; }
+.pz-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #b9b9b0; }
+.pz-dot.is-live { background: #4f9a5c; box-shadow: 0 0 0 3px rgb(79 154 92 / .16); }
+.pz-manage-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pn-dialog.pz.is-manage .pz-manage-actions .pn-btn { --type-button-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; border-radius: 14px; font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.pz-manage-ok { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 6px; font-size: 14px; color: #3f7d4a; }
+.pz-manage-off { --type-button-size: 14px; justify-self: center; min-height: 40px; margin: 2px 0 0; padding: 0 14px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 500; color: var(--pc-mute); cursor: pointer; }
+.pz-manage-off:hover { color: #a33a2c; background: #fff; }
+.pz-manage-down { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: #fff; }
+.pz-manage-down p { margin: 0; font-size: 14px; line-height: 1.5; }
+@media (max-width: 420px) { .pz-manage-actions { grid-template-columns: 1fr; } }

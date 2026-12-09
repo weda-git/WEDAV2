@@ -8,7 +8,7 @@ import { track } from '@/lib/analytics';
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Check, CircleAlert, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Loader2 } from 'lucide-react';
+import { Check, CircleAlert, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, Loader2 } from 'lucide-react';
 import { fullUrl, Published } from '@/components/panel/publish-flow';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
@@ -99,7 +99,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!o) close(); }}>
-      <DialogContent className={`pn-dialog pz${step === 'choose' ? ' is-choose' : step === 'done' ? ' is-done' : (step === 'review' || step === 'paying') && plan ? ` is-review is-${plan.id}` : ''}`} onInteractOutside={e => { if (step === 'paying') e.preventDefault(); }} onEscapeKeyDown={e => { if (step === 'paying') e.preventDefault(); }}>
+      <DialogContent className={`pn-dialog pz${step === 'choose' ? ' is-choose' : step === 'done' ? ' is-done' : step === 'manage' ? ' is-review is-manage' : (step === 'review' || step === 'paying') && plan ? ` is-review is-${plan.id}` : ''}`} onInteractOutside={e => { if (step === 'paying') e.preventDefault(); }} onEscapeKeyDown={e => { if (step === 'paying') e.preventDefault(); }}>
         {step === 'choose' && (
           <>
             <header className="pz-head">
@@ -228,54 +228,41 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
         )}
         {step === 'manage' && pub && (
           <>
-            <DialogTitle>Tu publicación</DialogTitle>
-            <DialogDescription>{live ? `Tu sitio está publicado con el plan ${planById(pub.planId)?.name}.` : `Diste de baja tu sitio. Tu plan ${planById(pub.planId)?.name} sigue contratado: podés volver a publicarlo cuando quieras.`}</DialogDescription>
-            <dl className="pn-pay">
-              <div><dt>Estado</dt><dd>{live ? (pending ? 'Publicado, con cambios para actualizar' : 'Publicado') : 'Dado de baja'}</dd></div>
-              <div><dt>Plan</dt><dd>{planById(pub.planId)?.name}</dd></div>
-              <div><dt>Publicado desde</dt><dd>{since}</dd></div>
-              {live && <div><dt>Tu link</dt><dd><code>{path}</code></dd></div>}
-            </dl>
-            {live && (
-              <>
-                <div className="pn-actions">
-                  <a className="pn-btn" href={path} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
-                  <button type="button" className="pn-btn is-ghost" onClick={copyLink}>{copied ? 'Link copiado' : 'Copiar link'}</button>
-                </div>
-                <div className="pn-refresh">
-                  {refresh === 'done' && upToDate
-                    ? <p className="pn-note" role="status"><Check size={16} aria-hidden="true" /> Listo: tu sitio ya muestra los cambios.</p>
-                    : upToDate
-                      ? <p className="pn-hint">Tu sitio ya muestra todo lo que guardaste. Si cambiás algo en el panel, te avisamos acá para que lo publiques.</p>
-                      : <>
-                          {pending
-                            ? <p className="pn-note" role="status">Tenés cambios que tus invitados todavía no ven. Actualizá tu sitio para mostrarlos. El link no cambia.</p>
-                            : <p className="pn-hint">Lo que cambies en el panel se ve en tu sitio cuando tocás «Actualizar mi sitio». El link no cambia.</p>}
-                          <button type="button" className={`pn-btn${pending ? ' pn-update-btn' : ' is-ghost'}`} disabled={refresh === 'busy'} aria-busy={refresh === 'busy'}
-                            onClick={() => { setRefresh('busy'); setError(null); void publishRemote().then(r => { if (r.ok) setRefresh('done'); else { setRefresh('idle'); setError(errorText(r.code)); } }); }}>
-                            {refresh === 'busy' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Actualizando…</> : 'Actualizar mi sitio'}
-                          </button>
-                        </>}
-                </div>
-              </>
-            )}
-            <p className="pn-hint">Por ahora el plan no se puede cambiar después de contratarlo.</p>
-            {confirmDown ? (
-              <div className="pn-note" role="alertdialog" aria-label="Confirmar bajar el sitio">
-                <p><strong>¿Bajar tu sitio?</strong> Deja de estar publicado. Tu plan sigue contratado: podés volver a publicarlo cuando quieras.</p>
-                <div className="pn-actions is-end">
+            {/* Rediseño 2026-12-09 (pedido de la dueña): solo los datos necesarios (estado, plan, desde cuándo, link) y ver, copiar o bajar. */}
+            <header className="pz-manage-head">
+              <DialogTitle className="pz-title">Tu publicación</DialogTitle>
+              <DialogDescription className="pn-sr">{live ? `Tu sitio está publicado con el plan ${planById(pub.planId)?.name}.` : `Diste de baja tu sitio. Tu plan ${planById(pub.planId)?.name} sigue contratado: podés volver a publicarlo cuando quieras.`}</DialogDescription>
+            </header>
+            <div className="pz-review-card">
+              <dl className="pz-manage-data">
+                <div><dt>Estado</dt><dd><span className={`pz-dot${live ? ' is-live' : ''}`} aria-hidden="true" />{live ? (pending ? 'Publicado, con cambios para actualizar' : 'Publicado') : 'Dado de baja'}</dd></div>
+                <div><dt>Plan</dt><dd>{planById(pub.planId)?.name}</dd></div>
+                <div><dt>Publicado desde</dt><dd>{since}</dd></div>
+                {live && <div><dt>Link</dt><dd className="pz-manage-link">{fullUrl(path).replace(/^https?:\/\//, '')}</dd></div>}
+              </dl>
+              {live && !upToDate && (
+                <button type="button" className="pn-btn pz-cta" disabled={refresh === 'busy'} aria-busy={refresh === 'busy'}
+                  onClick={() => { setRefresh('busy'); setError(null); void publishRemote().then(r => { if (r.ok) setRefresh('done'); else { setRefresh('idle'); setError(errorText(r.code)); } }); }}>
+                  {refresh === 'busy' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Actualizando…</> : 'Actualizar mi sitio'}
+                </button>
+              )}
+              {live && refresh === 'done' && upToDate && <p className="pz-manage-ok" role="status"><Check size={16} aria-hidden="true" /> Tu sitio ya muestra los cambios.</p>}
+              {live
+                ? <div className="pz-manage-actions">
+                    <a className={`pn-btn${!upToDate ? ' is-ghost' : ' pz-cta'}`} href={path} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
+                    <button type="button" className="pn-btn is-ghost" onClick={copyLink}>{copied ? <><Check size={16} aria-hidden="true" /> Link copiado</> : <><Copy size={16} aria-hidden="true" /> Copiar link</>}</button>
+                  </div>
+                : <button type="button" className="pn-btn pz-cta" onClick={() => { const apply = () => update(republish); if (online) runRemote(publishRemote, apply); else apply(); }}>Volver a publicar</button>}
+            </div>
+            {live && (confirmDown ? (
+              <div className="pz-manage-down" role="alertdialog" aria-label="Confirmar bajar la página">
+                <p><strong>¿Bajar tu página?</strong> Deja de estar publicada. Tu plan sigue contratado: podés volver a publicarla cuando quieras.</p>
+                <div className="pz-manage-actions">
                   <button type="button" className="pn-btn is-ghost" onClick={() => setConfirmDown(false)}>Cancelar</button>
-                  <button type="button" className="pn-btn is-danger" onClick={() => { const apply = () => { update(takeDown); setConfirmDown(false); }; if (online) runRemote(unpublishRemote, apply); else apply(); }}>Sí, bajar el sitio</button>
+                  <button type="button" className="pn-btn is-danger" onClick={() => { const apply = () => { update(takeDown); setConfirmDown(false); }; if (online) runRemote(unpublishRemote, apply); else apply(); }}>Sí, bajar la página</button>
                 </div>
               </div>
-            ) : (
-              <div className="pn-actions is-end">
-                {live
-                  ? <button type="button" className="pn-btn is-ghost" onClick={() => setConfirmDown(true)}>Bajar la página</button>
-                  : <button type="button" className="pn-btn" onClick={() => { const apply = () => update(republish); if (online) runRemote(publishRemote, apply); else apply(); }}>Volver a publicar</button>}
-                <button type="button" className="pn-btn is-ghost" onClick={onClose}>Cerrar</button>
-              </div>
-            )}
+            ) : <button type="button" className="pz-manage-off" onClick={() => setConfirmDown(true)}>Bajar la página</button>)}
             {error && <p className="pn-banner" role="alert">{error}</p>}
           </>
         )}
