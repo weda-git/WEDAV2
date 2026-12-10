@@ -12,10 +12,10 @@ import { Check, CircleAlert, ChevronDown, ChevronLeft, ChevronRight, Copy, Exter
 import { fullUrl, Published } from '@/components/panel/publish-flow';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { dateLabel, draftsFor, sitePath } from '@/lib/weda/logic';
-import { isLive, publishPaid, republish, takeDown } from '@/lib/weda/payments';
+import { isLive, publishPaid, republish } from '@/lib/weda/payments';
 import { publishSummary } from '@/lib/weda/publish';
 import { formatPrice, formatPriceWithSign, normalizePlanId, PLANS, planById, type Plan } from '@/lib/weda/plans';
-import { errorText, publishRemote, startCheckout, unpublishRemote, useRemote } from '@/lib/weda/remote';
+import { errorText, publishRemote, startCheckout, useRemote } from '@/lib/weda/remote';
 import { getState, update, useAppState } from '@/lib/weda/store';
 import type { PlanId } from '@/lib/weda/types';
 import '@/panel-planes.css';
@@ -43,7 +43,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const [step, setStep] = useState<Step>(pub ? 'manage' : 'choose');
   const [picked, setPicked] = useState<PlanId | null>(null);
   const [detail, setDetail] = useState<PlanId | null>(null);
-  const [confirmDown, setConfirmDown] = useState(false);
   const [copied, setCopied] = useState(false);
   // «Actualizar mi página»: la página pública es una copia del momento de publicar; esto la actualiza con lo que se editó después.
   const [refresh, setRefresh] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -254,15 +253,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                   </div>
                 : <button type="button" className="pn-btn pz-cta" onClick={() => { const apply = () => update(republish); if (online) runRemote(publishRemote, apply); else apply(); }}>Volver a publicar</button>}
             </div>
-            {live && (confirmDown ? (
-              <div className="pz-manage-down" role="alertdialog" aria-label="Confirmar bajar la página">
-                <p><strong>¿Bajar tu página?</strong> Deja de estar publicada. Tu plan sigue contratado: podés volver a publicarla cuando quieras.</p>
-                <div className="pz-manage-actions">
-                  <button type="button" className="pn-btn is-ghost" onClick={() => setConfirmDown(false)}>Cancelar</button>
-                  <button type="button" className="pn-btn is-danger" onClick={() => { const apply = () => { update(takeDown); setConfirmDown(false); }; if (online) runRemote(unpublishRemote, apply); else apply(); }}>Sí, bajar la página</button>
-                </div>
-              </div>
-            ) : <button type="button" className="pz-manage-off" onClick={() => setConfirmDown(true)}>Bajar la página</button>)}
             {error && <p className="pn-banner" role="alert">{error}</p>}
           </>
         )}
