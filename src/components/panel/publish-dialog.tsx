@@ -3,7 +3,7 @@ import { track } from '@/lib/analytics';
 // ver el link, mejorar de plan o bajar la página.
 // Publicar exige cuenta: el servidor es el que publica (la página se abre para cualquiera con el link). Sin cuenta, el diálogo pide crearla
 // (lo armado pasa a la cuenta) y no muestra nada como publicado. Si el servidor falla, no se marca nada como publicado.
-// COBRO (docs/auditoria-ux-conversion/payment-integration.md): con un proveedor configurado, si el plan no está pagado el botón lleva al checkout
+// COBRO (docs/pagos.md): con un proveedor configurado, si el plan no está pagado el botón lleva al checkout
 // («Ir a pagar»); el pago lo confirma el servidor (webhook) y recién ahí se puede publicar (/panel/pago). Esta pantalla NUNCA dice que se pagó por su
 // cuenta: nada de «Pagaste» ni «Total pagado» sin una orden pagada en el servidor. Sin proveedor, publicar no cobra.
 import { useState } from 'react';

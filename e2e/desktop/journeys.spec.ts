@@ -1,6 +1,6 @@
 import { closePreview, expect, fillNamesAndContinue, nav, onboard, publishCelebration, openPreview, previewText, skipDateAndPlace, stored, test } from '../helpers';
 
-/* Recorridos de compu (1280 × 800). Cada test es un perfil conductual del documento docs/e2e-coverage.md (A–J).
+/* Recorridos de compu (1280 × 800). Cada test es un perfil conductual (A–J).
    Verifican resultados (contenido visible, URL, estado guardado), no solo que los botones existan. */
 
 const register = async (page: import('@playwright/test').Page, email = 'pareja@example.com', pass = 'Clave1234') => {

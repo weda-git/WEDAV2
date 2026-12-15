@@ -6,6 +6,14 @@ Anexo del [Product Blueprint](00-product-blueprint.md). Ver también: [inventari
 
 ## 0. Veredicto
 
+> **Actualización 2026-12-15.** Desde este veredicto cambió lo siguiente:
+> - La base, las cuentas y los archivos están en Supabase (OPS-08).
+> - El sitio se publica en Vercel. Falta confirmarlo y tener respaldos (DP-14, RK-01).
+> - El adaptador de Mercado Pago está construido y sin activar (PAY-06).
+> - El arrepentimiento de 10 días está decidido e implementado (DP-03).
+>
+> Sigue sin poder cobrar hasta activar el proveedor y resolver la factura y los impuestos (DP-15). Siguen pendientes el correo probado de punta a punta y la revisión legal de los términos.
+
 > **No hay evidencia para declarar que Weda esté lista para vender.** El producto funciona como una plataforma de armado y publicación para uso **gratuito y controlado**, con una base técnica sólida en el servidor (195 pruebas pasan), pero **no puede cobrar, no tiene dónde alojarse ni respaldarse, y lo que promete (6 meses, publicación manual, regalos que se agotan) no es lo que se decidió (12 meses, pagar = publicar, regalos repetibles)**.
 
 Esto coincide con lo que ya decía `docs/auditoria-ux-conversion/production-readiness.md` («Weda no está lista para cobrar», 2026-10-29); esta auditoría lo **verificó en el código** y agrega que las decisiones de las últimas rondas de diseño lo alejan aún más del estado vendible hasta que se construyan.
@@ -22,7 +30,7 @@ Esto coincide con lo que ya decía `docs/auditoria-ux-conversion/production-read
 
 | ID | Ítem | Motivo | Evidencia | Dependencia | Estado |
 |---|---|---|---|---|---|
-| MV-01 | Hosting con **disco persistente**, HTTPS, Node 22.5 o superior y proxy de confianza | SQLite y los archivos se pierden en hosting efímero; ya falló en Vercel (`backend-readiness.md` §1) | `deployment-checklist.md`: «no se hizo ningún despliegue»; DP-14 abierta | Decidir DP-14 | **No hecho** |
+| MV-01 | Hosting con **disco persistente**, HTTPS, Node 22.5 o superior y proxy de confianza | ~~SQLite y los archivos se pierden en hosting efímero~~ (desde OPS-08 todo está en Supabase) | *2026-12-15:* Vercel despliega `main` a producción; DP-14 abierta para confirmarlo | Confirmar DP-14 | **Parcial** |
 | MV-02 | **Respaldos y restauración probada** de `weda.db`, `receipts/` y `media/` | Sin ellos se pierden cuentas, comprobantes y fotos | No existe ningún mecanismo | MV-01 | **No hecho** |
 | MV-03 | Variables secretas y de producción correctas (`WEDA_SECRET` largo, `WEDA_PAYMENTS_PROVIDER` **nunca** `test`, cookie `Secure`) | Una mala configuración publica sin cobrar o expone la firma | `config.ts` exige `WEDA_SECRET` en producción (verificado); el resto depende del despliegue | MV-01 | **Diseñado, sin desplegar** |
 | MV-04 | Correo transaccional **configurado y probado de punta a punta** (Resend, dominio verificado, SPF/DKIM) | Sin correo no hay constancia de regalo, ni pedido de comprobante, ni recuperación de la clave | `production-readiness.md`: «No salen correos»; el envío real nunca se probó | Cuenta de Resend y DNS | **No hecho** |
@@ -136,8 +144,8 @@ No bloquean empezar a vender, pero **deben existir antes de que el primer evento
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Se puede mostrar el producto y usarlo gratis con un grupo controlado? | **Sí, con un hosting persistente y respaldos**, que hoy no existen. Con 195 pruebas y sin pagos reales |
-| ¿Se puede cobrar hoy? | **No**: no hay proveedor real, ni política de reembolsos, ni facturación |
+| ¿Se puede mostrar el producto y usarlo gratis con un grupo controlado? | **Sí, con un hosting persistente y respaldos**, que hoy no existen. Con 195 pruebas y sin pagos reales. *2026-12-15: el hosting existe (Vercel); los respaldos siguen faltando* |
+| ¿Se puede cobrar hoy? | **No**: no hay proveedor real, ni política de reembolsos, ni facturación. *2026-12-15: Mercado Pago construido sin activar, reembolsos decididos (DP-03); falta la facturación* |
 | ¿Se puede publicar a clientes hoy? | **No de forma responsable**: sin hosting, sin respaldos, sin correo probado, con términos en borrador y con promesas que no coinciden con las decisiones |
 | ¿Cuántos bloqueantes hay? | **22** (MV-01 a MV-22). Resueltos: 1 (MV-16). Parciales: 2 (MV-03, MV-05). **19 sin resolver**, de los cuales 5 son decisiones tuyas o de asesores (MV-07, MV-12, MV-17, MV-19, MV-20) |
 | ¿Qué es lo más corto para una primera venta controlada? | Resolver MV-01 a MV-11, MV-13 y MV-14, más MV-17 y MV-22. Detalle y orden en el [roadmap](05-implementation-roadmap.md) (fases R0 a R3) |

@@ -1,5 +1,7 @@
 # Estrategia de monetización · 2026-12-07
 
+> **Después de este documento (2026-12-09), la dueña decidió:** el proveedor de cobro, Mercado Pago Checkout Pro (DP-15 parcial); el arrepentimiento de 10 días (DP-03); y no prometer la tarjeta (DP-20). Ver el [anexo 03](product-blueprint/03-open-decisions-and-risks.md).
+
 **Tipo:** recomendación, no decisión. Nada de esto cambia el modelo vigente hasta que la dueña lo decida (con fecha, en `docs/product-blueprint/`).
 **Base:** el código (`src/lib/weda/plans.ts`, `src/server/`), el Blueprint, las decisiones abiertas (DP) y la auditoría de seguridad del mismo día.
 **Qué no es:** un análisis financiero, contable ni legal. Lo marcado ⚖️ necesita un contador o un abogado antes de decidir.

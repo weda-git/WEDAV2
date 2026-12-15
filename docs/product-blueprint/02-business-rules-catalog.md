@@ -9,7 +9,7 @@ Anexo del [Product Blueprint](00-product-blueprint.md). Ver también: [inventari
 - **Aprobación:** **DECIDIDO** (aprobada de forma explícita por la dueña en el trabajo de diseño: decisiones A1–A8, Q1–Q8, D1–D5, P2, P11, P13, P15, P17, P19, P20, P22–P24, P29, P31–P33, la vigencia única de 12 meses y «pagar = activar + publicar») · **PROPUESTA ADOPTADA** (P34) · **DOCUMENTADO** (figura en documentos sin aprobación confirmada) · **PENDIENTE** (falta una decisión).
 - **Implementación:** estado verificado en el código (ver [inventario](01-feature-inventory.md)): IMPLEMENTADO · PARCIAL · NO IMPLEMENTADO · CONTRADICE (el código hace lo opuesto a la regla).
 - **Pruebas:** «U (archivo)» = prueba automática que pasó el 2026-10-31; «—» = ninguna.
-- **Documentos:** `02d` = `data-architecture/02d-event-lifecycle-and-final-export.md`; `02` = `02-domain-model.md`; `02b` = retención; `05`/`05b` = analítica y métricas; `06` = consolidación; `UX` = `docs/ux-flows.md`; `PR` = `auditoria-ux-conversion/production-readiness.md`; `PI` = `payment-integration.md`; `BR` = `backend-readiness.md`; `DP` = `datos-personales.md`.
+- **Documentos:** `02d` = `data-architecture/02d-event-lifecycle-and-final-export.md`; `02` = `02-domain-model.md`; `02b` = retención; `05`/`05b` = analítica y métricas; `06` = consolidación; `UX` = `docs/ux-flows.md`; `PR` = `auditoria-ux-conversion/production-readiness.md` y `BR` = `backend-readiness.md` (los dos se borraron el 2026-12-15 y siguen en el historial de git); `PI` = `payment-integration.md`, hoy [`docs/pagos.md`](../pagos.md); `DP` = `datos-personales.md`.
 
 ---
 
@@ -104,7 +104,7 @@ Anexo del [Product Blueprint](00-product-blueprint.md). Ver también: [inventari
 |---|---|---|---|---|---|---|
 | BR-50 | Los eventos del navegador permanecen apagados hasta definir política y consentimiento (P14) | DECIDIDO | `05` | **IMPLEMENTADO** (`VITE_ANALYTICS=on` los enciende) | U parcial (`funnel`) | |
 | BR-51 | Los eventos del servidor miden el embudo desde el registro, sin datos personales | DECIDIDO | `05` | **PARCIAL** (6 eventos, sin identidad) | U (`funnel`) | |
-| BR-52 | Tres capas: eventos seudónimos (13 meses), fotografía mensual por boda (25 meses) y agregados sin vencimiento automático **solo tras evaluación de riesgo**; misma base SQLite con separación lógica | DECIDIDO (plazos y base) | `05` §3 | **NO IMPLEMENTADO** | — | |
+| BR-52 | Tres capas: eventos seudónimos (13 meses), fotografía mensual por boda (25 meses) y agregados sin vencimiento automático **solo tras evaluación de riesgo**; misma base con separación lógica (era SQLite; desde D-07, PostgreSQL de Supabase) | DECIDIDO (plazos y base) | `05` §3 | **NO IMPLEMENTADO** | — | |
 | BR-53 | La analítica no es fuente de verdad; los importes salen del libro y de `Payment`, por moneda; no se identifican invitados | DECIDIDO | `05` | **NO IMPLEMENTADO** (no hay analítica de negocio) | — | |
 | BR-54 | Un umbral numérico no garantiza anonimización; se exigen medidas combinadas | DECIDIDO | `05` §7 | **NO IMPLEMENTADO** | — | |
 | BR-55 | Los eventos de pago confirmado, publicación, confirmación y regalo los registra solo el servidor | DOCUMENTADO | `analytics-events.ts` | **IMPLEMENTADO** | U (`funnel`) | |

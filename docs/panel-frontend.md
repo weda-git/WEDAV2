@@ -1,7 +1,7 @@
 # Weda · Frontend de creación y gestión de casamientos
 
 **Alcance:** recorrido `Landing → Crear mi evento → Datos del casamiento → Plan → Panel → Configuración → Vista previa`.
-El estado del panel (`AppState`) vive en `localStorage` de este navegador y, cuando hay sesión, se sincroniza con el servidor (`src/lib/weda/remote.ts`). Este documento se escribió antes del servidor (2026-10-26): donde dice que no hay cuentas, correos o publicación reales, describe ese momento. Servidor y API: [backend-readiness.md](backend-readiness.md); estado vigente: [product-blueprint/](product-blueprint/00-product-blueprint.md).
+El estado del panel (`AppState`) vive en `localStorage` de este navegador y, cuando hay sesión, se sincroniza con el servidor (`src/lib/weda/remote.ts`). Este documento se escribió antes del servidor (2026-10-26): donde dice que no hay cuentas, correos o publicación reales, describe ese momento. Desde OPS-08 (2026-11-05) el servidor guarda todo en Supabase: base PostgreSQL, cuentas y archivos. Las pantallas del panel cambiaron mucho en diciembre (rediseño mobile, Inicio, Regalos, Invitados y mesas). Para el recorrido actual mandan la última sección de [ux-flows.md](ux-flows.md) y la última de [design-system.md](design-system.md). Estado vigente: [product-blueprint/](product-blueprint/00-product-blueprint.md).
 
 ## 1. Arquitectura que ya existía (auditoría)
 
@@ -29,7 +29,7 @@ El estado del panel (`AppState`) vive en `localStorage` de este navegador y, cua
 | `/sitio/$slug`, `/sitio/$slug/regalos` | Página pública **simulada** de la pareja (ej.: `/sitio/tomas-y-martina`). Mismos componentes que `/ejemplo`. |
 
 Modificadas: `/ejemplo*` (ahora usan los componentes compartidos; se ve y funciona igual), landing (los CTA «Crear mi evento», «Crear mi lista de regalos» y «Elegir plan» llevan a `/crear/cuenta`), barra flotante.
-`/ejemplo`, `/encontrar`, `/crear`, `/panel` y `/sitio` llevan `noindex` (meta + cabecera `X-Robots-Tag`, que también se envía en cualquier 404). `/robots.txt` y `/sitemap.xml` los genera `src/server.ts` con `src/lib/site.ts`; los metadatos de cada página salen de `pageMeta()` (misma fuente). Estado de SEO y producción: [frontend-production-readiness.md](frontend-production-readiness.md).
+`/ejemplo`, `/encontrar`, `/crear`, `/panel` y `/sitio` llevan `noindex` (meta + cabecera `X-Robots-Tag`, que también se envía en cualquier 404). `/robots.txt` y `/sitemap.xml` los genera `src/server.ts` con `src/lib/site.ts`; los metadatos de cada página salen de `pageMeta()` (misma fuente).
 Se eligió `/sitio/$slug` y no `/$slug` para no chocar con las rutas existentes; el slug se normaliza (`Tomás & Martina` → `tomas-y-martina`).
 
 ## 3. Componentes reutilizados / compartidos

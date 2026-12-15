@@ -181,7 +181,7 @@ function GuestsModule() {
       {vista === 'mesas' ? null : (
         <>
       {/* Los totales aparecen cuando hay invitados (refinamiento 2026-11-27: en cero solo hacían ruido). */}
-      {/* Números que filtran al tocarlos (docs/auditoria-ux-mobile-2026-12-01.md §5). */}
+      {/* Números que filtran al tocarlos. */}
       {/* Cuatro contadores que filtran al tocarlos (pedido de la dueña, 2026-12-04): invitados, confirmados, con restricciones y en una mesa. */}
       {st.total > 0 && <div className="gl-nums" role="group" aria-label="Filtrar invitados">
         {([
