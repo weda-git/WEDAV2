@@ -78,7 +78,7 @@ function SeedLink({ children, pill = false, href, to, disabled }: SeedLinkProps)
 }
 /* Antes: cuatro «testimonios» de parejas inventadas (nombres y fotos ficticios). Publicar experiencias de clientes que no existen puede ser publicidad
    engañosa (Ley 24.240): hasta tener testimonios reales y con consentimiento, la sección muestra lo que Weda hace, sin fingir clientes
-   (auditoría 2026-10-28, docs/auditoria-ux-conversion/findings.md F-10). Cada frase describe una función que existe hoy. */
+   (auditoría 2026-10-28, hallazgo F-10). Cada frase describe una función que existe hoy. */
 const benefits: { text: string; title: string; Icon: WedaIcon }[] = [
   { text: 'Tu lista de regalos y tu invitación, en un solo link para compartir con todos tus invitados.', title: 'Un solo link', Icon: GiftIcon },
   { text: 'Ves quién te regaló, qué regalos eligió, el monto, la fecha, su mensaje y el comprobante de la transferencia.', title: 'Regalos con comprobante', Icon: ReceiptIcon },

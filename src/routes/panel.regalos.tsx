@@ -170,7 +170,7 @@ const SET_COVER: Record<string, string> = {
   casamiento: '/regalo-casamiento-anillos.svg', proyectos: '/regalo-casa.jpg', 'primer-hogar': '/lista-de-regalos-olla.jpg', escapada: '/regalo-cena-mar.webp', 'gift-cards': '/gift-card-pack.svg',
 };
 
-/* Regalo individual del catálogo en una fila compacta (docs/auditoria-ux-mobile-2026-12-01.md §5): miniatura, nombre, precio y una acción. */
+/* Regalo individual del catálogo en una fila compacta: miniatura, nombre, precio y una acción. */
 function CatalogRow({ gift, inList, onAdd, onRemove, mode }: { gift: Gift; inList: boolean; onAdd: () => void; onRemove: () => void; mode: ListMode }) {
   return (
     <li className={`cr-row${inList ? ' is-in' : ''}`}>

@@ -1,7 +1,7 @@
 import { expect, onboard, stored, test } from './helpers';
 import type { Page } from '@playwright/test';
 
-/* Auditoría UX y conversión (2026-10-28). Escenarios ejecutados de docs/auditoria-ux-conversion/personas-and-scenarios.md que no cubría otra prueba.
+/* Auditoría UX y conversión (2026-10-28). Escenarios de esa auditoría que no cubría otra prueba.
    Los IDs de cada test coinciden con el inventario. */
 
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

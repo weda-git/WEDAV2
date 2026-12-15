@@ -38,7 +38,7 @@ R4 y R7 pueden avanzar en paralelo con R3 una vez resueltos R1 y R2, si hay capa
 | **Objetivo** | Cerrar lo que bloquea el diseño de las fases siguientes y dejar la documentación leíble |
 | **Alcance** | Aprobar la redacción de las cláusulas 1 y 2 de la aceptación (DP-06); definir los mínimos de publicación (DP-05); elegir hosting y base (DP-14) y proveedor de pagos (DP-15); iniciar la política de cancelación y reembolso (DP-03), la revisión de términos y privacidad (MV-17) y la clasificación contable (DP-02); confirmar precios definitivos (DP-17); autorizar la actualización de los documentos originales (DP-21); reejecutar y registrar las E2E |
 | **Dependencias** | Asesores legal y contable; cuenta del proveedor de pagos |
-| **Entregables** | Decisiones registradas; `README.md`, `PRODUCT.md`, `ux-flows.md` y `backend-readiness.md` actualizados; informe de una corrida E2E |
+| **Entregables** | Decisiones registradas; `README.md`, `PRODUCT.md` y `ux-flows.md` actualizados (*hecho el 2026-12-15, DP-21; `backend-readiness.md` se borró*); informe de una corrida E2E |
 | **Criterios de aceptación** | DP-05, DP-06, DP-14, DP-15 cerradas; ningún documento vigente afirma que el producto es una demo sin backend ni un precio o plazo distinto del decidido |
 | **Pruebas necesarias** | Corrida completa de `npm run test:e2e` registrada con fecha |
 | **Riesgos** | Que las decisiones legales demoren R2 y R6 |
@@ -49,7 +49,7 @@ R4 y R7 pueden avanzar en paralelo con R3 una vez resueltos R1 y R2, si hay capa
 | | |
 |---|---|
 | **Objetivo** | Un entorno donde guardar datos reales sin perderlos |
-| **Alcance** | Hosting con disco persistente y HTTPS; Node con la versión fijada; proxy de confianza para `X-Forwarded-For`; variables de producción (`WEDA_SECRET`, cookie `Secure`, proveedor de pagos nunca `test`); respaldo diario de `weda.db`, `receipts/` y `media/`; **restauración probada**; correo transaccional (Resend con dominio verificado); registro de errores y alertas mínimas |
+| **Alcance** | Hosting con HTTPS (*2026-12-15: Vercel ya despliega `main`; falta confirmarlo, DP-14*); proxy de confianza para `X-Forwarded-For`; variables de producción (`WEDA_SECRET`, cookie `Secure`, Supabase, proveedor de pagos nunca `test`); respaldo diario de la base y del Storage de Supabase (*antes `weda.db`, `receipts/` y `media/`*); **restauración probada**; correo transaccional (Resend con dominio verificado); registro de errores y alertas mínimas |
 | **Dependencias** | DP-14, cuenta de correo y DNS |
 | **Entregables** | Entorno de producción y de prueba; procedimiento de respaldo y restauración; evidencia de un correo real entregado |
 | **Criterios de aceptación** | Se restaura una copia en un entorno limpio y la aplicación abre con los datos; un correo de recuperación de clave llega a una casilla real; un reinicio del servidor no pierde datos |

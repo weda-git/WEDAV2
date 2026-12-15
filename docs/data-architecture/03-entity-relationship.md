@@ -1,5 +1,7 @@
 # Weda · Arquitectura de datos · Fase 2 — Mapa de dominios y relaciones
 
+> **Desde 2026-11-05 (OPS-08, D-07):** donde este documento dice SQLite, la base es PostgreSQL de Supabase. Las cuentas usan Supabase Auth y los archivos, Supabase Storage. `01-current-state.md` se borró el 2026-12-15 por desactualizado (sigue en el historial de git).
+
 Fecha: 2026-10-30. Generado a partir del mismo catálogo que `04-data-dictionary.md`; no editar a mano (la fuente es el catálogo, ver `02-domain-model.md`). El archivo `03-entity-relationship.mmd` contiene exactamente este diagrama.
 
 Cada recuadro es un **dominio** (una frontera del monolito modular). Línea continua: relación dentro del dominio. Línea punteada: relación entre dominios, que se resuelve por identificador a través del servicio del dominio dueño. Marcas: **◆** pertenece a un casamiento (lleva su identificador y siempre se filtra por él) · **◇** referencia opcional a un casamiento · **●** referencia a un usuario. Esas referencias a los dos ejes (`Wedding` y `User`) no se dibujan como flechas para no tapar las fronteras reales. Borde grueso: se construye ahora · discontinuo: se prepara · gris punteado: solo documentado.

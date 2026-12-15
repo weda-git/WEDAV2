@@ -70,7 +70,7 @@ function originOk(req: Request, cfg: ServerConfig): boolean {
 const publicWriteLimiter = new RateLimiter(30, 10 * 60_000);
 /** Eventos del embudo: límite propio, así la analítica nunca agota el de las confirmaciones y los regalos. */
 const eventLimiter = new RateLimiter(120, 10 * 60_000);
-/** IP para los límites de uso. Detrás de un proxy de confianza usa X-Forwarded-For; si el servidor está expuesto directo, ese encabezado lo puede falsear quien llama (ver docs/backend-readiness.md). */
+/** IP para los límites de uso. Detrás de un proxy de confianza usa X-Forwarded-For; si el servidor está expuesto directo, ese encabezado lo puede falsear quien llama. */
 const clientIp = (req: Request) => (req.headers.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || 'local';
 
 async function readJson(req: Request): Promise<Record<string, unknown>> {

@@ -1,5 +1,7 @@
 # Weda · Arquitectura de datos · Fase 2 — Diagrama entidad-relación (detalle de cardinalidades)
 
+> **Desde 2026-11-05 (OPS-08, D-07):** donde este documento dice SQLite, la base es PostgreSQL de Supabase. Las cuentas usan Supabase Auth y los archivos, Supabase Storage. `01-current-state.md` se borró el 2026-12-15 por desactualizado (sigue en el historial de git).
+
 Fecha: 2026-10-30. Generado a partir del mismo catálogo que `04-data-dictionary.md`; no editar a mano (la fuente es el catálogo, ver `02-domain-model.md`). El archivo `03b-entity-relationship-detail.mmd` contiene exactamente este diagrama.
 
 Todas las relaciones del modelo, incluidas las de los ejes, con cardinalidad en notación *crow's foot*: `||--o{` uno a muchos · `||--|{` uno a uno o más · `||--o|` uno a cero o uno · `||--||` uno a uno · `}o--o|` muchos a cero o uno · `}o--||` muchos a uno. Sin columnas: eso es la Fase 5. Es ancho: abrilo en una pestaña aparte o usá el archivo `.mmd` en un editor de Mermaid.

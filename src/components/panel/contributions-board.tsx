@@ -102,7 +102,7 @@ export function ContributionsBoard({ list: all, shown, coupleNames, thanked, set
 
   return (
     <div className="cb">
-      {/* Resumen (docs/auditoria-ux-mobile-2026-12-01.md §5): lo recaudado grande, por moneda, y debajo los regalos y lo que falta agradecer. */}
+      {/* Resumen: lo recaudado grande, por moneda, y debajo los regalos y lo que falta agradecer. */}
       {/* Resumen (2026-12-02): un bloque por moneda que usa la lista y, con aportes, los regalos recibidos y los agradecidos. */}
       <ul className="cb-sum2" aria-label="Resumen de aportes recibidos">
         {curs.map(c => <li key={c}><span>Recaudado en {c === 'USD' ? 'dólares' : 'pesos'}</span><strong className="cb-mono">{formatMoney(total(c), c)}</strong></li>)}

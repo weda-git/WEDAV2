@@ -2,7 +2,7 @@
 // Capa de acceso a datos con el servidor (cuenta real + casamiento guardado en el servidor). El resto del panel sigue leyendo y
 // escribiendo el mismo AppState local (store.ts): este módulo lo sincroniza en segundo plano y expone el estado del guardado.
 //
-// Reglas (ver docs/backend-readiness.md):
+// Reglas:
 //  - Sin sesión, todo sigue como antes: borrador solo en este navegador (modo demostración).
 //  - Con sesión, el servidor es la fuente de verdad. Un guardado nunca se da por hecho hasta que el servidor responde 200.
 //  - Concurrencia optimista: cada guardado lleva la revisión que este dispositivo vio; si otro dispositivo guardó antes (409) se frena

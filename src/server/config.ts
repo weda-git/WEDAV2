@@ -1,4 +1,4 @@
-// Configuración del servidor, leída del entorno. Nada de esto llega al cliente (solo VITE_* se publica). Ver docs/backend-readiness.md.
+// Configuración del servidor, leída del entorno. Nada de esto llega al cliente (solo VITE_* se publica).
 const env = (k: string): string | undefined => {
   const v = process.env[k];
   return v && v.trim() !== '' ? v.trim() : undefined;

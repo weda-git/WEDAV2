@@ -13,8 +13,13 @@ Registro breve de decisiones de mantenimiento del repositorio (no de producto; p
 - **Auditorías fechadas** movidas a `docs/auditorias/`; `docs/` queda con los documentos vigentes.
 - **`.gitignore`:** se agregaron `.env*` (menos `.env.example`), `.claude/`, `.impeccable/*.local.json`, `.impeccable/hook.*` y `capturas/` (ya estaban excluidas de forma local en `.git/info/exclude`).
 
+## Limpieza de la documentación (2026-12-15)
+
+- Pedido de la dueña: borrar lo desactualizado y corregir lo vigente. Se borraron las auditorías e informes con fecha (`docs/auditorias/`, `docs/auditoria-landing/`, `docs/auditoria-ux-conversion/`, `docs/audits/`, `docs/architecture/` y los informes sueltos de `docs/`), `backend-readiness.md` (de la época de SQLite), `data-architecture/01-current-state.md` (foto del 2026-10-29) y `product-blueprint/06-executive-decisions-review.md` (propuesta del 2026-10-31, ya resuelta en el anexo 03). Siguen en el historial de git: el último commit que los tiene es `996e18f`.
+- `auditoria-ux-conversion/payment-integration.md` estaba al día y pasó a `docs/pagos.md`.
+- Hechos corregidos en los documentos vigentes: la base, las cuentas y los archivos están en Supabase (OPS-08), no en SQLite; el sitio se publica en Vercel (DP-14 sigue abierta para confirmarlo y para los respaldos); hay un adaptador de Mercado Pago construido y sin activar (PAY-06).
+
 ## Pendientes conocidos
 
-- `npm run test:e2e` no se pudo ejecutar en este entorno (no hay navegadores de Playwright instalados) y varios recorridos de `e2e/` están desactualizados respecto de la interfaz actual (por ejemplo, el alta de mesas). Hay que ponerlos al día antes de usarlos como red de seguridad.
-- 11 advertencias de ESLint que no son errores: `react-refresh/only-export-components` en archivos que mezclan proveedor de contexto y hook, y `exhaustive-deps` en el carrusel de testimonios de la landing (efectos que corren una sola vez a propósito).
-- Parte de la documentación de auditorías es histórica y describe estados anteriores de la interfaz.
+- Los recorridos de `e2e/` se pusieron al día con el rediseño mobile (#81) y con el de compu (#97). Cada cambio de interfaz puede volver a desactualizarlos: correrlos antes de confiar en ellos.
+- 10 advertencias de ESLint que no son errores (2026-12-15): `react-refresh/only-export-components` en archivos que mezclan proveedor de contexto y hook, y `exhaustive-deps` en el carrusel de testimonios de la landing (efectos que corren una sola vez a propósito).

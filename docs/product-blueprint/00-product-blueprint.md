@@ -2,6 +2,11 @@
 
 **Auditoría integral y documento maestro del producto** · Fecha de la auditoría: 2026-10-31
 
+> **Estado al 2026-12-15 (revisión de la documentación, pedido de la dueña).** Lo que sigue se escribió por capas desde el 2026-10-31. Donde contradiga esto, manda esto (detalle en el [anexo 03](03-open-decisions-and-risks.md)):
+> - **Infraestructura:** la base (PostgreSQL), las cuentas (Auth) y los archivos (Storage) están en Supabase desde OPS-08 (D-07, PR #15). Ya no hay SQLite. El sitio se publica en **Vercel**: `main` va a producción (www.weda.app, weda-v2.vercel.app) y cada rama o PR tiene su preview. Siguen abiertos (DP-14) confirmarlo como hosting definitivo y los respaldos diarios de la base con restauración probada.
+> - **Cobro:** el proveedor es Mercado Pago Checkout Pro (DP-15 parcial, 2026-12-09). El adaptador está construido y **sin activar** (PAY-06). Siguen pendientes la factura y los impuestos. Arrepentimiento de 10 días con devolución total (DP-03, decidida el 2026-12-09). El plan Regalos ya no promete tarjeta (DP-20).
+> - **Documentación:** las auditorías e informes con fecha se borraron el 2026-12-15 y siguen en el historial de git (último commit que los tiene: `996e18f`). Los documentos vigentes se corrigieron (DP-21).
+
 > **Actualización 2026-11-04 (D-06, [PAY-07](../../specs/PAY-07-trial-contratacion-permanencia/spec.md)): modelo comercial vigente.** Trial de 14 días desde que se crea la celebración (BR-63) → pausa en solo lectura si no se contrata, sin perder datos (BR-64) → contratar = pagar y publicar en un solo momento (BR-01) → **permanencia indefinida, sin vencimiento ni renovación** (BR-65). Todo lo que este documento diga sobre vigencia de 6 o 12 meses, cierre del evento, archivo, avisos de vencimiento o condiciones de vigencia queda **reemplazado**; se conserva como historia.
 >
 > **Actualización 2026-11-03 (decisiones de la dueña, [anexo 03 §4](03-open-decisions-and-risks.md)).** Lo que sigue se escribió el 2026-10-31; donde contradiga esto, manda esto:
@@ -105,7 +110,7 @@ Estado real = lo que se verificó en el código y las pruebas. Detalle por funci
 | **Administración interna** (ADM) | Operar Weda | **No existe** | Equipo Weda | Roles de personal | NO IMPLEMENTADO |
 | **Roles, membresías y eventos múltiples** (ACC) | Equipos y varios eventos | `weddings.owner_id UNIQUE`: un evento por cuenta | Pareja | Modelo de membresías | NO IMPLEMENTADO |
 | **Analítica** (ANL) | Medir el negocio | Tabla `funnel_events` simple; sin identidad ni retención | Equipo Weda | Diseño de tres capas | Solo la versión simple; el diseño de tres capas NO IMPLEMENTADO |
-| **Operación e infraestructura** (OPS) | Mantener el servicio | Servidor Nitro + SQLite local; `/api/health`; límites de uso en memoria | Equipo Weda | Hosting, respaldos | PARCIAL: sin hosting de producción, respaldos ni alertas definidos |
+| **Operación e infraestructura** (OPS) | Mantener el servicio | Servidor Nitro en Vercel + Supabase (PostgreSQL, Auth, Storage); `/api/health`; límites de uso en memoria | Equipo Weda | Hosting, respaldos | PARCIAL: se publica en Vercel (falta confirmarlo, DP-14); sin respaldos probados ni alertas |
 
 ---
 
@@ -215,7 +220,7 @@ El catálogo completo es el [anexo 02](02-business-rules-catalog.md): **61 regla
 
 **Dos modelos distintos que no deben confundirse.**
 - **Modelo conceptual** ([`docs/data-architecture/`](../data-architecture/)): 86 entidades en 13 dominios. Es un diseño; **no está implementado**.
-- **Base real** (`src/server/db.ts`): **16 tablas** en SQLite.
+- **Base real** (`src/server/pg.ts`): **19 tablas** en PostgreSQL de Supabase (al 2026-12-15; el 2026-10-31 eran 16 en SQLite).
 
 **Entidades fundamentales del diseño, por dominio** (cuáles existen hoy)
 
@@ -354,11 +359,11 @@ Este capítulo **no cierra ninguna decisión**. El registro completo (24 inconsi
 | IC-06 | `owner_id UNIQUE` | Sin eventos múltiples ni historial | `02c`, `02d` | `db.ts` | Aprobar la migración |
 | IC-22 | Sin aceptación versionada de condiciones | Sin evidencia de que se informó | `02d` | `crear.cuenta.tsx` | Aprobar la redacción (DP-06) |
 | IC-15 | Modelo de 86 entidades vs 16 tablas | Lo diseñado no existe | `data-architecture` | `db.ts` | Aprobar el orden de migración (cap. 11) |
-| IC-10 | Documentos originales desactualizados | Quien lea solo uno se confunde | README, PRODUCT, ux-flows, backend-readiness… | — | Autorizar su actualización (DP-21) |
+| IC-10 | ~~Documentos originales desactualizados~~ **Resuelta (2026-12-15)** | Quien lea solo uno se confunde | README, PRODUCT, ux-flows… | — | Corregidos; históricos borrados (DP-21) |
 
 **Decisiones sin tomar que bloquean trabajo** (resumen; todas en el anexo 03): hosting y base (DP-14), proveedor de pagos, medios, impuestos y facturación (DP-15), política de cancelación y reembolso (DP-03), mínimos de publicación (DP-05), redacción de las seis condiciones (DP-06), tratamiento posterior al cierre (DP-04), fundamento de la eliminación por inactividad (DP-07), precios definitivos (DP-17).
 
-**Documentos originales que contradicen el código o entre sí** (tabla en anexo 03 §1.1): `README.md`, `PRODUCT.md`, `docs/ux-flows.md`, `docs/backend-readiness.md`, `docs/e2e-coverage.md`, `docs/frontend-production-readiness.md`, `docs/auditoria-ux-conversion/findings.md`. No se modificaron.
+**Documentos originales que contradicen el código o entre sí** (tabla en anexo 03 §1.1): resuelto el 2026-12-15 (DP-21). `README.md`, `PRODUCT.md` y `docs/ux-flows.md` se corrigieron; los históricos se borraron.
 
 ---
 
@@ -370,7 +375,7 @@ Este capítulo **no cierra ninguna decisión**. El registro completo (24 inconsi
 
 | Grupo | Bloqueantes | Por qué | Depende de |
 |---|---|---|---|
-| Infraestructura y operación | MV-01 hosting persistente, MV-02 respaldos probados, MV-03 secretos, MV-04 correo probado, MV-05 alertas | Hoy un reinicio o un disco efímero pierde datos; el correo real nunca se probó | DP-14 |
+| Infraestructura y operación | MV-01 hosting persistente, MV-02 respaldos probados, MV-03 secretos, MV-04 correo probado, MV-05 alertas | La base y los archivos están en Supabase, pero sin respaldos probados (el plan gratis no tiene); el correo real nunca se probó | DP-14 |
 | Cobro, contratación y vigencia | MV-06 proveedor real, MV-07 cancelación y reembolso, MV-08 pagar = activar + publicar, MV-09 12 meses, MV-10 aceptación, MV-11 compuerta, MV-12 factura | No hay forma de cobrar; la regla comercial no está construida | DP-15, DP-03, DP-05, DP-06 |
 | Dinero de los regalos y seguridad | MV-13 revisión manual, MV-14 alias, MV-15 integridad, MV-16 aislamiento | La promesa central del producto necesita control real | DP-01 |
 | Privacidad y legal | MV-17 términos y privacidad, MV-18 AAIP, MV-19 derechos, MV-20 política posterior al cierre | Textos en borrador; sin procedimiento | Asesores |
@@ -422,7 +427,7 @@ Propuesta, **sin implementar nada**. El detalle de cada fase (objetivo, alcance,
 **Decisiones abiertas más importantes.** Hosting y base (DP-14); proveedor de pagos, impuestos y factura (DP-15); cancelación y reembolso (DP-03); mínimos de publicación (DP-05); redacción de las seis condiciones (DP-06); tratamiento posterior al cierre (DP-04); seguridad extra del alias (DP-01); precios definitivos (DP-17).
 
 **Los 5 mayores riesgos**
-1. **Pérdida de datos** por hosting sin disco persistente o sin respaldos probados (RK-01).
+1. **Pérdida de datos** por falta de respaldos probados de la base de Supabase (RK-01).
 2. **Cobro y publicación sin control**: no hay cobro real, publicar es gratis por defecto y no hay verificador ni política de reembolsos (RK-02, RK-03).
 3. **Promesa incumplida de la vigencia**: textos y servidor dicen 6 meses; tu decisión es 12 (RK-04).
 4. **Integridad del dinero y del alias**: sin libro, sin moneda, sin controles sobre adónde transfieren los invitados, y la interfaz no permite confirmar aportes (RK-05, RK-06, IC-08).

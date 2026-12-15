@@ -4,7 +4,7 @@ import { pageMeta } from '@/lib/site';
 import { WedaLogo } from '@/components/weda-logo';
 
 /* Términos de uso — BORRADOR (2026-10-29). No fue revisado por un abogado. Antes del lanzamiento: completar lo marcado «a completar», cerrar las
-   decisiones comerciales marcadas «decisión pendiente» y hacerlo revisar. Hasta entonces la página no se indexa. Ver docs/auditoria-ux-conversion/production-readiness.md. */
+   decisiones comerciales marcadas «decisión pendiente» y hacerlo revisar. Hasta entonces la página no se indexa. */
 export const Route = createFileRoute('/terminos')({
   head: () => {
     const { meta } = pageMeta({ title: 'Términos de uso • Weda', description: 'Las condiciones para usar Weda.', path: '/terminos' });

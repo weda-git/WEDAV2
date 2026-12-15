@@ -1,6 +1,6 @@
 # Datos personales, correos y base de novedades
 
-Estado al 2026-10-28. Qué está hecho en el código, qué falta configurar y qué hay que hacer antes del lanzamiento (Ley 25.326 de Protección de Datos Personales, Argentina).
+Estado al 2026-10-28, con actualizaciones posteriores (Supabase el 2026-11-05; hosting el 2026-12-15). Qué está hecho en el código, qué falta configurar y qué hay que hacer antes del lanzamiento (Ley 25.326 de Protección de Datos Personales, Argentina).
 Esto es una guía de trabajo, no asesoramiento legal: la política de privacidad y la inscripción conviene hacerlas con un abogado.
 
 ## 1. Qué datos junta Weda y dónde quedan
@@ -15,7 +15,7 @@ Esto es una guía de trabajo, no asesoramiento legal: la política de privacidad
 | Correo + consentimiento | Invitado que tildó «novedades» | `marketing_consents` | Novedades y promociones de Weda | Weda |
 | Registro de correos enviados (tipo, destinatario, resultado; nunca el contenido) | — | `mail_log` | Auditoría y no repetir recordatorios | Weda |
 
-**Dónde se guardan (OPS-08, D-07, 2026-11-05):** la base (PostgreSQL), las cuentas (Supabase Auth) y los archivos (fotos y comprobantes, Supabase Storage) están en **Supabase, región São Paulo (Brasil)**. Los correos salen por **Resend**. El servidor accede con su propia credencial y las tablas tienen seguridad por filas sin políticas: con la clave pública no se lee ni se escribe nada. Guardar datos en Brasil es una **transferencia internacional** (Ley 25.326, art. 12): hay que revisarla con un abogado antes del lanzamiento (ver §4).
+**Dónde se guardan (OPS-08, D-07, 2026-11-05):** la base (PostgreSQL), las cuentas (Supabase Auth) y los archivos (fotos y comprobantes, Supabase Storage) están en **Supabase, región São Paulo (Brasil)**. Los correos salen por **Resend**. La aplicación corre en **Vercel** (2026-12-15): por ahí pasan los datos, aunque no los guarda. La región de las funciones no se verificó. El servidor accede con su propia credencial y las tablas tienen seguridad por filas sin políticas: con la clave pública no se lee ni se escribe nada. Guardar datos en Brasil es una **transferencia internacional** (Ley 25.326, art. 12): hay que revisarla con un abogado antes del lanzamiento (ver §4).
 
 **Base de novedades (`marketing_consents`):** solo entra quien tilda la casilla aparte y destildada (texto en `src/lib/weda/consent.ts`, con versión). Guarda correo, origen (regalo o confirmación), casamiento de origen, versión del texto aceptado y fecha. La baja se marca en `revoked_at` (no se borra: queda la prueba). No se borra si la pareja borra su casamiento.
 
@@ -39,7 +39,7 @@ Esto es una guía de trabajo, no asesoramiento legal: la política de privacidad
 
 ## 4. Antes del lanzamiento (checklist)
 
-- [ ] **Política de privacidad definitiva:** completar razón social, CUIT, domicilio, proveedor de hosting, plazos de conservación y fecha; que la revise un abogado; quitar `noindex` de `/privacidad`. Supabase (São Paulo) y Resend ya están nombrados.
+- [ ] **Política de privacidad definitiva:** completar razón social, CUIT, domicilio, proveedor de hosting, plazos de conservación y fecha; que la revise un abogado; quitar `noindex` de `/privacidad`. Supabase (São Paulo) y Resend ya están nombrados; falta nombrar a Vercel si se confirma como hosting (DP-14).
 - [ ] **Transferencia internacional a Brasil (Supabase, São Paulo):** que el abogado confirme el encuadre (art. 12 de la Ley 25.326) y cómo se informa (RK-08).
 - [ ] **Términos de uso:** el registro los menciona y todavía no existen.
 - [ ] **Inscripción de las bases en la AAIP** (ver §5) y agregar el número de inscripción al pie de la política.

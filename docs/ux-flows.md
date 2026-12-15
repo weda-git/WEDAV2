@@ -188,7 +188,7 @@ Nota de la mejora visual (2026-10): en celular la lista de invitados es una fila
 
 ## 13. Auditoría de recorridos (2026-10-23)
 
-Detalle en [product-journey-audit.md](product-journey-audit.md), [conversion-opportunities.md](conversion-opportunities.md) y [e2e-coverage.md](e2e-coverage.md). Cambios de flujo:
+Cambios de flujo:
 - **Fecha y lugar opcionales** en el alta y en «Datos del casamiento» (vacío = «todavía no»). Consecuencias verificadas por prueba: la portada del panel dice «Fecha por definir»; el editor marca la portada como «Falta la fecha»; la vista previa y el sitio público dicen «Fecha a confirmar», sin cuenta regresiva ni «Guardar la fecha»; el diálogo de publicar lista «Definí la fecha del casamiento» entre los pendientes (solo con planes que publican la invitación); el siguiente paso del Inicio y los pasos de armado no dependen de ellos.
 - **Pendiente «Definí la fecha» del diálogo de publicar:** el botón «Definir la fecha» lleva a `/panel?editar=datos`, que abre «Datos del casamiento» (el parámetro se limpia al cerrar).
 - **Ejemplo (`/ejemplo`, `/ejemplo/regalos`):** el pie ofrece «Empezar gratis» (→ `/crear/cuenta`). Solo en la demo: los sitios de las parejas no lo muestran.
@@ -196,7 +196,7 @@ Detalle en [product-journey-audit.md](product-journey-audit.md), [conversion-opp
 
 ## Cuenta, guardado y sitio publicado reales (2026-10-26)
 
-Hay servidor y base de datos (detalle en [backend-readiness.md](backend-readiness.md)). Cambios de recorrido:
+Hay servidor y base de datos (desde OPS-08, en Supabase). Cambios de recorrido:
 
 - **Registrarse / ingresar con correo y clave es real** (sesión en el servidor). «Google» y «Apple» siguen siendo botones de simulación: continúan sin cuenta, en modo demostración.
 - **Sin cuenta, todo sigue como antes** (borrador solo en este navegador). Con cuenta, el panel guarda en segundo plano y muestra el estado: avisa si no pudo guardar (con «Reintentar ahora»), y si otro dispositivo guardó antes ofrece «Recargar lo guardado» en vez de pisarlo.
@@ -261,7 +261,6 @@ Hay servidor y base de datos (detalle en [backend-readiness.md](backend-readines
 
 ## Tu página: barra de contexto al editar y dos columnas desde 1024 px (2026-10-28)
 
-Detalle, mediciones y alternativas en [ui-iteration-audit.md](ui-iteration-audit.md).
 
 - **Mientras se edita una sección, una barra fija dice dónde estás y cómo volver:** flecha («Volver a Tu invitación»), ícono + nombre de la sección y «Listo», siempre a la vista aunque el formulario sea largo. Antes, «Listo» quedaba al final y la flecha al principio del formulario, y con Eventos uno de los dos estaba siempre fuera de la pantalla.
 - **Celular:** la ventana en vivo va pegada debajo de la barra, en el mismo bloque fijo y opaco, para que el formulario no asome por encima. Mientras se edita, del encabezado de la página queda solo «Editar | Cómo queda». En «Cómo queda», «← Seguir editando {sección}» vuelve a la misma sección. Los campos enfocados no quedan tapados por el bloque fijo, que se achica con el teclado.
@@ -395,7 +394,7 @@ Reemplaza el banner «Primeros pasos» y las secciones «Lo que vas a publicar»
 
 ## Auditoría UX y conversión (2026-10-28)
 
-Detalle completo en [auditoria-ux-conversion/](auditoria-ux-conversion/README.md). Cambios de flujo:
+Cambios de flujo:
 - **Publicar exige cuenta.** Sin cuenta, la revisión dice «Para publicar necesitás una cuenta…» y el botón es «Crear cuenta para publicar». Una publicación guardada solo en el navegador no se muestra como «Publicada».
 - **Sin pago simulado.** No hay proveedor de pagos: la revisión muestra «Precio» y el botón «Publicar». Nunca «Pagar», «Pagaste» ni «Total pagado» hasta que exista un pago confirmado por el proveedor.
 - **«Actualizar mi página»** en «Tu publicación»: la página pública es una copia del momento de publicar; este botón la actualiza con el mismo link.
@@ -405,7 +404,6 @@ Detalle completo en [auditoria-ux-conversion/](auditoria-ux-conversion/README.md
 
 ## Remediación post-auditoría (2026-10-29)
 
-Detalle: [auditoria-ux-conversion/post-audit-remediation.md](auditoria-ux-conversion/post-audit-remediation.md).
 - **Recuperar la clave:** «¿Olvidaste tu clave?» en Ingresar → `/clave` (el enlace llega por correo, vale una hora, un solo uso) → `/clave/nueva` → al cambiarla se cierran las sesiones.
 - **Pagos:** con proveedor configurado, «Ir a pagar ARS …» → checkout → `/panel/pago` consulta al servidor → «Pago confirmado» → «Publicar mi página». Sin proveedor, publicar no cobra. `/pago-de-prueba` solo con el proveedor de prueba.
 - **Vencimiento:** a los 6 meses de la primera publicación la página pública dice «Esta invitación ya no está disponible». Publicar cambios no lo extiende; vencida no se reabre sola.
@@ -584,3 +582,17 @@ Origen: [PAY-07](../specs/PAY-07-trial-contratacion-permanencia/spec.md). **Reem
 
   Quedan con «página» los textos que ven los invitados y los legales (términos y privacidad).
 - **Menú lateral:** al abrir o recoger el menú, los nombres quedan en un renglón (antes «Tu página» se partía en dos durante la animación). Recogido, los íconos quedan centrados con el botón del menú.
+
+## Cambios de recorrido del 2026-11-27 al 2026-12-09 (resumen agregado el 2026-12-15)
+
+Origen: los commits de `main` de esas fechas (pedidos de la dueña, PR #57 a #112). Se resume lo que cambia el recorrido, no cada ajuste visual. No se volvió a recorrer en el navegador para esta sección. Donde contradice a una sección anterior, manda esta.
+
+- **Alta:** el registro se abre encima de la landing, sin que la portada parpadee (#72, K-01). La bienvenida es por cuenta (#69).
+- **Inicio del panel:** entra en una pantalla, sin scroll, en celular, tablet y compu (#93, #94, #95). Tiene un banner con foto y el saludo, y «Tu casamiento en tres pasos» con el paso actual y su botón verde (#99, #100). En compu, la barra lateral es angosta y blanca, con Ayuda, Cerrar sesión (con confirmación) y la foto abajo (#96).
+- **Regalos:** la pestaña Aportes siempre muestra los contadores, la búsqueda, los filtros y la tabla, aunque todavía no haya regalos. Los montos van por moneda (#83, #100). En Mi lista, los regalos del catálogo solo se quitan; editar queda para los regalos propios (#96). Sin la cuenta de cada moneda no se publica ni se paga una lista de regalos (#73).
+- **Invitados y mesas:** pensado para unos 200 invitados. Hay cuatro contadores que filtran la lista (Invitados, Confirmados, Con restricciones, En una mesa) y la lista se muestra de a 40 con «Mostrar más» (#98). Cada mesa es una tarjeta con asientos numerados y descripción, y desde la tarjeta se sienta a los invitados (#106).
+- **Tu sitio:** hay un banner con la portada que abre la vista previa. Cada sección se despliega en su lugar, en celular y en compu (#85, #97, #98). Una franja avisa cuando los invitados todavía ven la versión anterior y ofrece «Actualizar mi sitio» (#103).
+- **Vista previa:** se ve en el formato del dispositivo, sin selector Compu/Celular, y no sale de la página pública (#101).
+- **Publicar:** los dos planes se eligen con un selector y hay un solo botón, el del plan elegido (#97).
+- **Página pública (invitación):** fecha y lugar van debajo de los nombres, sin «¡Nos casamos!» (#104). Se sumaron el mapa de eventos (SITE-08), la contraseña del sitio (SITE-09), el cronograma, la guía para invitados (alojamiento, recomendaciones y dress code) y las preguntas frecuentes (SITE-10). Confirmar asistencia y regalos van en tarjetas con foto (#108 a #110). El Save the date ya no tiene el botón «Guardar la fecha» (#111).
+- **Cobro (PAY-06, sin activar):** cuando se active, pagar el plan lleva a Mercado Pago Checkout Pro. Hay arrepentimiento dentro de los 10 días con devolución total y la página se baja (DP-03). La página es `/arrepentimiento`, enlazada desde el pie (#112). Detalle en [pagos.md](pagos.md).

@@ -9,7 +9,7 @@ Anexo del [Product Blueprint](00-product-blueprint.md). Fecha de la auditoría: 
 | Comprobación | Resultado |
 |---|---|
 | `npx tsc --noEmit` | **0 errores** |
-| `npx vitest run` | **18 archivos, 195 pruebas, todas pasan** (10 archivos de interfaz y lógica: 127 pruebas; 8 archivos de servidor sobre una base SQLite real temporal: 68) |
+| `npx vitest run` | **18 archivos, 195 pruebas, todas pasan** (10 archivos de interfaz y lógica: 127 pruebas; 8 archivos de servidor sobre una base SQLite real temporal: 68). *Corrida del 2026-12-15, sin las variables de Supabase: 24 archivos de interfaz y lógica, 193 pruebas pasan y 2 se saltean. Los 22 archivos de servidor necesitan el Supabase de desarrollo y no se corrieron* |
 | Pruebas E2E de navegador (`e2e/`, Playwright) | **No se ejecutaron en esta auditoría** (requieren Chromium y un servidor, y crearían cuentas). Existen ~105 pruebas escritas. Su resultado es **NO VERIFICADO** hoy; los documentos antiguos citan corridas de octubre |
 | Pruebas con personas, carga, base corrupta, proveedor de pagos o correo reales | **No existen / no se hicieron** |
 
@@ -182,21 +182,21 @@ Anexo del [Product Blueprint](00-product-blueprint.md). Fecha de la auditoría: 
 | ID | Funcionalidad | Estado documental | Estado en código | Tests | Observaciones |
 |---|---|---|---|---|---|
 | ANL-01 | Embudo mínimo: 6 eventos del servidor (registro, publicación, pago, confirmación, regalo, apertura) sin datos personales | DOCUMENTADO | **Implementada** (`funnel_events`) | U (`funnel`: 2) | Sin identidad de usuario ni sesión: no se pueden armar embudos por persona; `public_invitation_opened` cuenta cada recarga |
-| ANL-02 | Tres capas (eventos 13 meses, fotografía mensual 25 meses, agregados con evaluación de riesgo), seudónimos, idempotencia | **DECIDIDO** (plazos y misma base SQLite) | **No implementada** | — | |
+| ANL-02 | Tres capas (eventos 13 meses, fotografía mensual 25 meses, agregados con evaluación de riesgo), seudónimos, idempotencia | **DECIDIDO** (plazos y misma base; desde D-07, PostgreSQL de Supabase) | **No implementada** | — | |
 | ANL-03 | Métricas de negocio definidas (`05b`) | DOCUMENTADO (definiciones, sin aprobación formal de cada una) | **No implementada** | — | |
 
 ## 14. Operación e infraestructura (OPS)
 
 | ID | Funcionalidad | Estado documental | Estado en código | Tests | Observaciones |
 |---|---|---|---|---|---|
-| OPS-01 | Hosting con disco persistente | PENDIENTE (decisión de infraestructura) | **No definido**; no hay despliegue | — | `deployment-checklist.md`: «no se hizo ningún despliegue» |
+| OPS-01 | Hosting de producción | PENDIENTE de confirmar (DP-14) | **Parcial (2026-12-15):** Vercel despliega `main` a producción (www.weda.app) y una preview por rama. Con todo en Supabase ya no hace falta disco persistente. Faltan los respaldos (RK-01) | — | Verificado en los despliegues de GitHub; no se comprobó desde acá que la API responda en Vercel |
 | OPS-02 | Respaldos y restauración | PENDIENTE | **No existen** | — | |
 | OPS-03 | Migraciones automáticas al iniciar (`user_version`) | DOCUMENTADO | **Implementada y probada** (6 migraciones) | U (`hardening`) | |
 | OPS-04 | Límites de uso | DOCUMENTADO | **Implementada en memoria** (no compartida entre procesos) | U | La IP sale de `X-Forwarded-For` (falseable si el servidor está expuesto) |
 | OPS-05 | Registro de errores y métricas | PENDIENTE | **Parcial**: `console.error` | — | Sin logging estructurado |
 | OPS-06 | Endpoint de salud | — | **Implementada** (`/api/health`) | — | |
 | OPS-07 | Requisito de Node 22.5 (`node:sqlite`, experimental) | DOCUMENTADO | **Sin objeto** (2026-11-05, OPS-08: ya no se usa SQLite) | — | |
-| OPS-08 | Todo en Supabase: base PostgreSQL (en reemplazo de SQLite), cuentas con Supabase Auth y archivos en Supabase Storage | **DECIDIDO** (D-07, 2026-11-04); [spec](../../specs/OPS-08-base-supabase/spec.md) aprobada (2026-11-04) | **Implementada en la rama `feat/ops-08-supabase` (PR #15)**, probada contra el proyecto de desarrollo `weda-dev` (2026-11-05); pendientes CA-8, E2E y CA-12 (producción) | — | Reescribe `db.ts`, `service.ts` y las cuentas; la autorización de los datos sigue en el servidor |
+| OPS-08 | Todo en Supabase: base PostgreSQL (en reemplazo de SQLite), cuentas con Supabase Auth y archivos en Supabase Storage | **DECIDIDO** (D-07, 2026-11-04); [spec](../../specs/OPS-08-base-supabase/spec.md) aprobada (2026-11-04) | **Implementada e integrada en `main` (PR #15)**, probada contra el proyecto de desarrollo `weda-dev` (2026-11-05); pendientes CA-8, E2E y CA-12 (producción) | — | Reescribe `db.ts`, `service.ts` y las cuentas; la autorización de los datos sigue en el servidor |
 
 ---
 
@@ -244,7 +244,7 @@ Cada una de las 102 funcionalidades de este inventario recibe **una** clasificac
 
 **Lectura:** lo construido hoy es una plataforma de armado, publicación manual, confirmación de asistencia y regalos con comprobante, bien probada en el servidor. **Lo decidido en las últimas rondas de diseño** (pagar = activar + publicar, vigencia de 12 meses y cierre, libro, invitaciones con cupo, roles, retención, administración, analítica en capas) **está casi todo sin construir**.
 
-> **Actualización 2026-11-03 (D-01, D-02).** Los conteos de arriba son del 2026-10-31 y no se recalcularon. Desde entonces: PAY-01 describe dos planes; ONB-02, PAY-02 y DASH-03 pasan a **parcial** (IC-25, IC-26); PAY-03 queda **construida sin regla aprobada** (DP-23). GIFT-08 y las demás entregas de los PR #6 a #9 están en [`auditoria-estado-2026-11-03.md`](../auditoria-estado-2026-11-03.md) §4.1.
+> **Actualización 2026-11-03 (D-01, D-02).** Los conteos de arriba son del 2026-10-31 y no se recalcularon. Desde entonces: PAY-01 describe dos planes; ONB-02, PAY-02 y DASH-03 pasan a **parcial** (IC-25, IC-26); PAY-03 queda **construida sin regla aprobada** (DP-23). GIFT-08 y las demás entregas de los PR #6 a #9 estaban en la auditoría del estado del 2026-11-03 §4.1 (en el historial de git).
 
 
 > **Actualización 2026-11-04 (D-06, PAY-07).** ONB-05 es nueva; PAY-07 y PUB-06 están implementadas; PAY-08, PUB-05, PUB-07, PUB-09 y ACC-04 quedan sin objeto o reemplazadas. Los conteos de arriba siguen sin recalcularse.

@@ -1,9 +1,9 @@
 import { closePreview, expect, onboard, openPreview, stored, test } from './helpers';
 
 /* Pagos con el proveedor de PRUEBA (nunca cobra). Requiere un servidor con WEDA_PAYMENTS_PROVIDER=test en WEDA_PAY_URL
-   (con pagos, publicar exige pago: por eso no usa el mismo servidor que el resto de la suite). Ver payment-integration.md. */
+   (con pagos, publicar exige pago: por eso no usa el mismo servidor que el resto de la suite). Ver docs/pagos.md. */
 const PAY = process.env['WEDA_PAY_URL'];
-test.skip(!PAY, 'Falta WEDA_PAY_URL: un servidor con WEDA_PAYMENTS_PROVIDER=test (ver docs/auditoria-ux-conversion/test-results.md).');
+test.skip(!PAY, 'Falta WEDA_PAY_URL: un servidor con WEDA_PAYMENTS_PROVIDER=test.');
 test.use({ baseURL: PAY ?? 'http://127.0.0.1:1' });
 
 test('rechazado no publica ni muestra éxito; aprobado (confirmado por el servidor) publica en el mismo momento (BR-01, PAY-07)', async ({ page }) => {
