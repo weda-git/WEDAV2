@@ -9,6 +9,8 @@ import type { FaqItem, GuideStay, GuideTip, ScheduleItem, SiteConfig } from '@/l
 const patchSite = (fn: (s: SiteConfig) => SiteConfig) => update(x => ({ ...x, site: fn(x.site) }));
 /** Horarios cada 15 minutos, como los de los eventos. */
 const TIMES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
+/** Momentos de siempre, para sumar de un toque (2026-12-18). */
+const SCHEDULE_SUGGESTIONS = ['Ceremonia', 'Recepción', 'Cena', 'Vals', 'Fiesta', 'Torta'];
 const linkError = (v: string) => (v.trim() && !httpsUrl(v) ? 'Pegá un link completo que empiece con https://' : undefined);
 
 function RemoveRow({ label, onClick }: { label: string; onClick: () => void }) {
@@ -16,10 +18,10 @@ function RemoveRow({ label, onClick }: { label: string; onClick: () => void }) {
 }
 function AddRow({ label, disabled, max, onClick }: { label: string; disabled: boolean; max: number; onClick: () => void }) {
   return (
-    <div className="pn-actions is-tight">
-      <button type="button" className="pn-btn is-ghost is-small" disabled={disabled} onClick={onClick}><Plus size={15} aria-hidden="true" />{label}</button>
+    <>
+      <button type="button" className="ed-addrow" disabled={disabled} onClick={onClick}><Plus size={17} aria-hidden="true" />{label}</button>
       {disabled && <span className="pn-hint">Entran hasta {max}.</span>}
-    </div>
+    </>
   );
 }
 
@@ -28,9 +30,22 @@ export function ScheduleEditor() {
   const { site } = useAppState();
   const items = site.schedule.items;
   const set = (i: number, patch: Partial<ScheduleItem>) => patchSite(x => ({ ...x, schedule: { ...x.schedule, items: x.schedule.items.map((r, j) => (j === i ? { ...r, ...patch } : r)) } }));
+  // Si hay una fila vacía, la sugerencia la completa; si no, suma una nueva.
+  const addLabel = (label: string) => patchSite(x => {
+    const list = x.schedule.items;
+    const empty = list.findIndex(r => !r.label.trim());
+    return { ...x, schedule: { ...x.schedule, items: empty >= 0 ? list.map((r, j) => (j === empty ? { ...r, label } : r)) : [...list, { time: '', label }] } };
+  });
+  const quick = SCHEDULE_SUGGESTIONS.filter(q => !items.some(r => r.label.trim().toLowerCase() === q.toLowerCase()));
   return (
     <>
-      <p className="pn-muted">Los momentos del día, en orden. Las filas sin nombre no se muestran.</p>
+      <p className="ed-explain">Cargá cada momento con su hora, en orden. Los que no tengan nombre no se muestran.</p>
+      {/* Un toque suma el momento con su nombre; la hora la elige la pareja. */}
+      {quick.length > 0 && items.length < GUEST_INFO.schedule && (
+        <div className="gi-suggest" role="group" aria-label="Momentos sugeridos">
+          {quick.map(q => <button key={q} type="button" className="gi-chip" onClick={() => addLabel(q)}><Plus size={14} aria-hidden="true" />{q}</button>)}
+        </div>
+      )}
       <ol className="gi-rows">
         {items.map((r, i) => (
           <li key={i} className="gi-row is-schedule">
@@ -59,7 +74,7 @@ export function GuideEditor() {
   const setTip = (i: number, patch: Partial<GuideTip>) => setGuide(x => ({ ...x, tips: x.tips.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   return (
     <>
-      <p className="pn-muted">En tu sitio se ve como dos cuadros con foto. Cada uno abre una ventana con lo que cargues acá.</p>
+      <p className="ed-explain">En tu sitio se ve como dos cuadros con foto. Cada uno abre una ventana con lo que cargues acá.</p>
 
       <h3 className="gi-sub">Alojamiento</h3>
       <ol className="gi-rows">
@@ -106,7 +121,7 @@ export function FaqEditor() {
   const suggestions = FAQ_SUGGESTIONS.filter(q => !items.some(r => r.q.trim() === q));
   return (
     <>
-      <p className="pn-muted">Las preguntas sin respuesta no se muestran en tu sitio.</p>
+      <p className="ed-explain">Tocá una sugerida para sumarla y escribí la respuesta. Las que no tengan respuesta no se muestran.</p>
       {suggestions.length > 0 && !full && (
         <div className="gi-suggest" role="group" aria-label="Preguntas sugeridas">
           {suggestions.map(q => <button key={q} type="button" className="gi-chip" onClick={() => add(q)}><Plus size={14} aria-hidden="true" />{q}</button>)}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowDown, Type, ArrowUp, CircleHelp, Clock3, Luggage, CalendarClock, CalendarHeart, CalendarDays, Check, ChevronDown, ChevronRight, Eye, CircleAlert, ExternalLink, EyeOff, Gift as GiftIcon, MapPin, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUpDown, Type, ArrowUp, CircleHelp, Clock3, Luggage, CalendarClock, CalendarHeart, CalendarDays, Check, ChevronRight, Eye, CircleAlert, EyeOff, Gift as GiftIcon, Image as ImageIcon, Images, MessageSquareText, Music, Plus, Shirt, UserCheck, X, type LucideIcon } from 'lucide-react';
 import { EVENT_ICONS, eventIcon } from '@/components/event-icons';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { PlaceSearch } from '@/components/panel/place-search';
 import { SitePasswordCard } from '@/components/panel/site-password';
 import { FaqEditor, GuideEditor, ScheduleEditor } from '@/components/panel/guest-info-editors';
@@ -10,7 +11,7 @@ import { Field, useToast } from '@/components/panel/ui';
 import { placesEnabled } from '@/lib/weda/google-places';
 import { readImage } from '@/lib/weda/images';
 import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TITLE, defaultColors, faqRows, guideHasContent, scheduleRows, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
-import { eventBlank, eventComplete } from '@/lib/weda/journey';
+import { eventBlank, eventComplete, eventMissing } from '@/lib/weda/journey';
 import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
 import { update, useAppState } from '@/lib/weda/store';
@@ -60,51 +61,57 @@ const PURPOSE: Record<SectionId, string> = {
 };
 /** Las secciones que se pueden reordenar y su id en el orden guardado. */
 const BLOCK_SECTION: Record<BlockId, SectionId> = { fecha: 'fecha', eventos: 'eventos', regalos: 'regalos', rsvp: 'rsvp', dress: 'dress', texto: 'texto', fotos: 'fotos', musica: 'musica', mensaje: 'mensaje', cronograma: 'cronograma', guia: 'guia', faq: 'faq' };
-const photoWord = (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'}`;
 
-/** Estado de cada sección, derivado de los datos reales (misma regla que el Inicio: eventComplete/sectionGaps). */
+/** Una lista corta en palabras: «Ceremonia», «Ceremonia y Fiesta», «Ceremonia, Fiesta y 1 más». */
+const names = (xs: string[]) => xs.length <= 2 ? xs.join(' y ') : `${xs.slice(0, 2).join(', ')} y ${xs.length - 2} más`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Estado de cada sección, derivado de los datos reales (misma regla que el Inicio: eventComplete/sectionGaps).
+ * Rediseño 2026-12-18: el estado se dice en palabras simples. Si está lista, qué muestra; si falta algo, qué falta exactamente.
+ */
 function sectionsOf(s: AppState): Sec[] {
   const site = s.site;
   const on = site.events.filter(e => e.enabled);
   const done = site.events.filter(eventComplete);
   const gaps = on.filter(e => !eventComplete(e) && !eventBlank(e));
   const dressOk = site.dressCode.title.trim() !== '' || site.dressCode.text.trim() !== '';
+  const evStatus = on.length === 0 ? 'Sin eventos'
+    : gaps.length > 0 ? `Falta ${eventMissing(s)}`
+    : done.length === 0 ? 'Falta cargar el lugar y la hora'
+    : names(done.map(e => e.title.trim()));
   const list: Sec[] = [
-    { id: 'portada', label: 'Portada', title: 'Portada', status: s.date ? 'Completa' : 'Falta la fecha', tone: s.date ? 'ok' : 'todo' },
-    { id: 'fecha', label: 'Save the date', title: 'Save the date', status: s.date ? (site.countdown ? 'Con contador' : 'Sin contador') : 'Sin fecha todavía', tone: s.date ? 'ok' : 'off' },
-    { id: 'eventos', label: 'Eventos', title: 'Eventos', status: on.length === 0 ? 'Sin eventos' : gaps.length > 0 ? 'Falta completar' : done.length === 0 ? 'Sin cargar' : `${done.length} ${done.length === 1 ? 'listo' : 'listos'}`, tone: on.length === 0 ? 'off' : gaps.length > 0 || done.length === 0 ? 'todo' : 'ok' },
-    { id: 'rsvp', label: 'Confirmación', title: 'Confirmación de asistencia', status: site.rsvp.enabled ? 'Visible' : 'Oculta', tone: site.rsvp.enabled ? 'ok' : 'off' },
-    { id: 'dress', label: 'Dress code', title: 'Dress code', status: !site.dressCode.enabled ? 'Oculta' : dressOk ? 'Completa' : 'Falta completar', tone: !site.dressCode.enabled ? 'off' : dressOk ? 'ok' : 'todo' },
+    { id: 'portada', label: 'Portada', title: 'Portada', status: s.date ? 'Foto, nombres y fecha' : 'Falta la fecha', tone: s.date ? 'ok' : 'todo' },
+    { id: 'fecha', label: 'Save the date', title: 'Save the date', status: !s.date ? 'Falta la fecha' : site.countdown ? 'La fecha y cuántos días faltan' : 'La fecha, sin cuenta regresiva', tone: s.date ? 'ok' : 'todo' },
+    { id: 'eventos', label: 'Eventos', title: 'Eventos del día', status: evStatus, tone: on.length === 0 ? 'off' : gaps.length > 0 || done.length === 0 ? 'todo' : 'ok' },
+    { id: 'rsvp', label: 'Confirmación', title: 'Confirmación de asistencia', status: site.rsvp.enabled ? 'Tus invitados confirman desde tu sitio' : 'Oculta', tone: site.rsvp.enabled ? 'ok' : 'off' },
+    { id: 'dress', label: 'Dress code', title: 'Dress code', status: !site.dressCode.enabled ? 'Oculta' : dressOk ? (site.dressCode.title.trim() || 'Con indicaciones') : 'Falta decir cómo vestirse', tone: !site.dressCode.enabled ? 'off' : dressOk ? 'ok' : 'todo' },
   ];
   const gifts = s.gifts.items.length;
-  list.push({ id: 'regalos', label: 'Regalos', title: 'Regalos', status: !site.giftsSection.enabled ? 'Oculta' : gifts === 0 ? 'Todavía sin regalos' : `${gifts} ${gifts === 1 ? 'regalo' : 'regalos'}`, tone: !site.giftsSection.enabled ? 'off' : gifts === 0 ? 'todo' : 'ok' });
+  list.push({ id: 'regalos', label: 'Regalos', title: 'Regalos', status: !site.giftsSection.enabled ? 'Oculta' : gifts === 0 ? 'Todavía no elegiste regalos' : `Acceso a tu lista de ${plural(gifts, 'regalo', 'regalos')}`, tone: !site.giftsSection.enabled ? 'off' : gifts === 0 ? 'todo' : 'ok' });
   const noteOk = site.note.title.trim() !== '' || site.note.text.trim() !== '';
-  list.push({ id: 'texto', label: 'Texto libre', title: 'Texto libre', status: !site.note.enabled ? 'Oculta' : noteOk ? 'Completa' : 'Falta completar', tone: !site.note.enabled ? 'off' : noteOk ? 'ok' : 'todo' });
-  list.push({ id: 'fotos', label: 'Fotos', title: 'Fotos', status: !site.gallery.enabled ? 'Oculta' : site.gallery.photos.length ? photoWord(site.gallery.photos.length) : 'Sin fotos', tone: !site.gallery.enabled ? 'off' : site.gallery.photos.length ? 'ok' : 'todo' });
-  list.push({ id: 'mensaje', label: 'Mensaje final', title: 'Mensaje final', status: site.message.enabled ? 'Visible' : 'Oculta', tone: site.message.enabled ? 'ok' : 'off' });
-  list.push((() => {
-        const linked = !!spotifyEmbed(site.playlist.spotify);
-        return { id: 'musica' as const, label: 'Playlist de Spotify', title: 'Playlist de Spotify', status: !site.playlist.enabled ? 'Oculta' : linked ? 'Conectada' : 'Falta el link', tone: (!site.playlist.enabled ? 'off' : linked ? 'ok' : 'todo') as Tone };
-      })());
+  list.push({ id: 'texto', label: 'Texto libre', title: 'Texto libre', status: !site.note.enabled ? 'Oculta' : noteOk ? (site.note.title.trim() || 'Con tu mensaje') : 'Falta escribir el mensaje', tone: !site.note.enabled ? 'off' : noteOk ? 'ok' : 'todo' });
+  list.push({ id: 'fotos', label: 'Fotos', title: 'Fotos', status: !site.gallery.enabled ? 'Oculta' : site.gallery.photos.length ? `${site.gallery.photos.length} de ${MAX_PHOTOS} fotos` : 'Falta subir fotos', tone: !site.gallery.enabled ? 'off' : site.gallery.photos.length ? 'ok' : 'todo' });
+  list.push({ id: 'mensaje', label: 'Mensaje final', title: 'Mensaje final', status: site.message.enabled ? (site.message.title.trim() ? `«${site.message.title.trim()}»` : 'Al final de tu sitio') : 'Oculta', tone: site.message.enabled ? 'ok' : 'off' });
+  const linked = !!spotifyEmbed(site.playlist.spotify);
+  list.push({ id: 'musica', label: 'Playlist de Spotify', title: 'Playlist de Spotify', status: !site.playlist.enabled ? 'Oculta' : linked ? 'Playlist conectada' : 'Falta el link de Spotify', tone: !site.playlist.enabled ? 'off' : linked ? 'ok' : 'todo' });
   // SITE-10: cronograma, guía y preguntas frecuentes.
   const rows = scheduleRows(site).length, faqs = faqRows(site).length;
-  list.push({ id: 'cronograma', label: 'Cronograma', title: 'Cronograma del día', status: !site.schedule.enabled ? 'Oculta' : rows ? `${rows} ${rows === 1 ? 'momento' : 'momentos'}` : 'Falta completar', tone: !site.schedule.enabled ? 'off' : rows ? 'ok' : 'todo' });
-  list.push({ id: 'guia', label: 'Guía para invitados', title: 'Guía para invitados', status: !site.guide.enabled ? 'Oculta' : guideHasContent(site) ? 'Completa' : 'Falta completar', tone: !site.guide.enabled ? 'off' : guideHasContent(site) ? 'ok' : 'todo' });
-  list.push({ id: 'faq', label: 'Preguntas frecuentes', title: 'Preguntas frecuentes', status: !site.faq.enabled ? 'Oculta' : faqs ? `${faqs} ${faqs === 1 ? 'pregunta' : 'preguntas'}` : 'Falta completar', tone: !site.faq.enabled ? 'off' : faqs ? 'ok' : 'todo' });
+  const stays = site.guide.stays.filter(x => x.name.trim()).length, tips = site.guide.tips.filter(x => x.title.trim()).length;
+  list.push({ id: 'cronograma', label: 'Cronograma', title: 'Cronograma del día', status: !site.schedule.enabled ? 'Oculta' : rows ? plural(rows, 'momento', 'momentos') : 'Falta cargar los momentos', tone: !site.schedule.enabled ? 'off' : rows ? 'ok' : 'todo' });
+  list.push({ id: 'guia', label: 'Guía para invitados', title: 'Guía para invitados', status: !site.guide.enabled ? 'Oculta' : guideHasContent(site) ? [stays && plural(stays, 'alojamiento', 'alojamientos'), tips && plural(tips, 'recomendación', 'recomendaciones')].filter(Boolean).join(' · ') : 'Falta cargar alojamiento o recomendaciones', tone: !site.guide.enabled ? 'off' : guideHasContent(site) ? 'ok' : 'todo' });
+  list.push({ id: 'faq', label: 'Preguntas frecuentes', title: 'Preguntas frecuentes', status: !site.faq.enabled ? 'Oculta' : faqs ? plural(faqs, 'pregunta respondida', 'preguntas respondidas') : 'Falta responder las preguntas', tone: !site.faq.enabled ? 'off' : faqs ? 'ok' : 'todo' });
   // Mismo orden de fábrica que la página: así «Para agregar» las muestra donde van.
   const rank: SectionId[] = ['portada', 'fecha', 'eventos', 'cronograma', 'regalos', 'rsvp', 'dress', 'texto', 'fotos', 'musica', 'guia', 'faq', 'mensaje'];
   return list.sort((a, b) => rank.indexOf(a.id) - rank.indexOf(b.id));
 }
 
-/** La sección elegida: título, estado y solo sus campos. Agregar, quitar y ordenar viven en la estructura de la invitación. */
-function Panel({ sec, planTag, children }: { sec: Sec; planTag?: string | undefined; children: React.ReactNode }) {
-  return (
-    <section className="pn-spanel ed-panel" aria-labelledby={`panel-${sec.id}`}>
-      <h2 id={`panel-${sec.id}`} className="ed-panel-title">{sec.title}{planTag && <em className="pn-plantag">{planTag}</em>}</h2>
-      {children}
-    </section>
-  );
+/** Los campos de la sección elegida. El título, para qué sirve y «Listo» los pone la hoja que la abre (rediseño 2026-12-18). */
+function Panel({ children }: { sec: Sec; planTag?: string | undefined; children: React.ReactNode }) {
+  return <div className="ed-sheet-fields">{children}</div>;
 }
+/** Las secciones que solo trae un plan: la etiqueta va en el encabezado de la hoja. */
+const PLAN_FEATURE: Partial<Record<SectionId, Feature>> = { fotos: 'gallery', mensaje: 'message', musica: 'playlist' };
 
 /* Portada: foto, nombres, fecha y el texto sobre los nombres (puede quedar vacío). Todo se guarda al instante. */
 function CoverFields() {
@@ -153,23 +160,32 @@ function CoverFields() {
 
 
 const SLOT: Record<string, number> = { ceremonia: 1, recepcion: 2, fiesta: 3, civil: 4, brunch: 5 };
+const QUICK_EVENTS: { title: string; icon: SiteEvent['icon'] }[] = [{ title: 'Ceremonia', icon: 'church' }, { title: 'Civil', icon: 'rings' }, { title: 'Fiesta', icon: 'music' }, { title: 'Recepción', icon: 'clink' }, { title: 'Cena', icon: 'dinner' }];
 
 /** Un momento del día (rediseño 2026-11-25): oculto = una fila con su interruptor; prendido = sus campos a la vista, sin desplegable. */
 function EventRow({ ev }: { ev: SiteEvent }) {
   const set = (patch: Partial<SiteEvent>) => patchSite(s => ({ ...s, events: s.events.map(e => (e.key === ev.key ? { ...e, ...patch } : e)) }));
   const title = ev.title.trim() || `Evento ${SLOT[ev.key]}`;
   const EvIcon = eventIcon(ev.icon, 'rings');
+  // Qué le falta, dicho con precisión (un evento sin empezar no pide nada todavía).
+  const missing = eventBlank(ev) || eventComplete(ev) ? '' : !ev.title.trim() ? 'el nombre' : 'el lugar';
   return (
     <li className={`pn-ev ed-ev${ev.enabled ? ' is-open' : ' is-off'}`}>
       <div className="pn-ev-head">
         <span className="ed-ev-ico" aria-hidden="true"><EvIcon size={24} strokeWidth={1.5} /></span>
-        <span className="pn-ev-title" id={`sec-${ev.key}`}>{title}</span>
+        <span className="pn-ev-title" id={`sec-${ev.key}`}>{title}{ev.enabled && missing && <small className="ed-ev-miss">Falta {missing}</small>}</span>
         <label className="ed-switch"><input type="checkbox" role="switch" checked={ev.enabled} onChange={e => set({ enabled: e.target.checked })} aria-label={`Mostrar ${title}`} /><span className="ed-switch-ui" aria-hidden="true" /></label>
       </div>
       {ev.enabled && (
         <div className="pn-ev-body ed-ev-body" id={`ev-body-${ev.key}`}>
+          {/* Un toque para los nombres de siempre: pone el nombre y su ícono. */}
+          {!ev.title.trim() && (
+            <div className="ed-quick" role="group" aria-label="Nombres sugeridos">
+              {QUICK_EVENTS.map(q => <button key={q.title} type="button" className="ed-quick-chip" onClick={() => set({ title: q.title, icon: q.icon })}>{q.title}</button>)}
+            </div>
+          )}
           <div className="ed-ev-row is-time">
-            <Field label="Nombre del evento">{a => <input id={a.id} type="text" value={ev.title} placeholder="Ceremonia, fiesta…" onChange={e => set({ title: e.target.value })} />}</Field>
+            <Field label="Nombre del evento">{a => <input id={a.id} type="text" value={ev.title} placeholder="Ceremonia, fiesta…" onChange={e => set({ title: e.target.value })} aria-invalid={missing === 'el nombre' || undefined} />}</Field>
             <Field label="Hora">{a => (
               <select id={a.id} value={ev.time} onChange={e => set({ time: e.target.value })}>
                 <option value="">Sin horario</option>
@@ -187,6 +203,7 @@ function EventRow({ ev }: { ev: SiteEvent }) {
             <Field label="Nombre del lugar">{a => <input id={a.id} type="text" value={ev.name} placeholder="Parroquia San Isidro" onChange={e => set({ name: e.target.value })} />}</Field>
             {!placesEnabled() && <Field label="Dirección">{a => <input id={a.id} type="text" value={ev.address} placeholder="Calle 123, Ciudad" onChange={e => set({ address: e.target.value, mapsUrl: '', lat: undefined, lng: undefined })} />}</Field>}
           </div>
+          <span className="ed-sublabel" aria-hidden="true">Ícono</span>
           <div className="ed-icons-grid is-compact" role="radiogroup" aria-label={`Ícono de ${title}`}>
             {EVENT_ICONS.map(i => (
               <label key={i.id} className={`ed-ico-opt${ev.icon === i.id ? ' on' : ''}`} title={i.label}>
@@ -257,6 +274,7 @@ function SiteEditor() {
   // `null` = la estructura de la invitación; una sección = su edición.
   const [sel, setSel] = useState<SectionId | null>(null);
   const [announce, setAnnounce] = useState('');
+  const [sorting, setSorting] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
   const kb = useKeyboardState();
   const topRef = useRef<HTMLDivElement>(null);
@@ -277,13 +295,11 @@ function SiteEditor() {
   const visibleCount = rows.length;
   const readyCount = rows.filter(r => r.tone === 'ok').length;
   const sec = sel ? byId(sel) : null;
+  const daysLeft = s.date ? Math.ceil((new Date(`${s.date}T12:00:00`).getTime() - Date.now()) / 86400000) : null;
   const hiddenNow = sel ? !isOn(s, sel) : false;
 
-  const open = (id: SectionId) => {
-    setSel(id);
-    window.setTimeout(() => document.querySelector(`[data-section="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
-  };
-  const back = () => { const was = sel; setSel(null); window.setTimeout(() => { if (was) document.querySelector(`[data-section="${was}"]`)?.scrollIntoView({ block: 'nearest' }); }, 0); };
+  const open = (id: SectionId) => { setSorting(false); setSel(id); };
+  const back = () => setSel(null);
   const remove = (id: SectionId, label: string) => {
     setOn(id, false);
     if (sel === id) back();
@@ -303,7 +319,6 @@ function SiteEditor() {
       (same && !same.disabled ? same : document.querySelector<HTMLElement>(`[data-section="${id}"] [data-move="${-dir}"]`))?.focus();
     });
   };
-  const anchor = sel ? ANCHOR[sel] : undefined;
   const path = sitePath(s);
 
   const addPhotos = async (files: FileList | null) => {
@@ -336,8 +351,8 @@ function SiteEditor() {
           <Field label="Fecha del casamiento">{a => <input type="date" id={a.id} value={s.date ?? ''} onChange={e => update(x => ({ ...x, date: e.target.value || null }))} />}</Field>
           <Field label="Mensaje" optional>{a => <textarea id={a.id} rows={3} maxLength={220} value={site.saveDateText} placeholder="Ej.: Queremos compartir con ustedes este día tan importante." onChange={e => patchSite(x => ({ ...x, saveDateText: e.target.value }))} aria-describedby={a.describedBy} />}</Field>
           <label className="ed-option">
-            <span className="ed-option-text"><strong>Cuenta regresiva</strong></span>
-            <span className="ed-switch"><input type="checkbox" role="switch" checked={site.countdown} onChange={e => patchSite(x => ({ ...x, countdown: e.target.checked }))} aria-label="Mostrar la cuenta regresiva" /><span className="ed-switch-ui" aria-hidden="true" /></span>
+            <span className="ed-option-text"><strong>Mostrar cuántos días faltan</strong><span>{daysLeft !== null && daysLeft > 0 ? `En tu sitio se ve: «Faltan ${daysLeft} días»` : 'Una cuenta regresiva debajo de la fecha.'}</span></span>
+            <span className="ed-switch"><input type="checkbox" role="switch" checked={site.countdown} onChange={e => patchSite(x => ({ ...x, countdown: e.target.checked }))} aria-label="Mostrar la cuenta regresiva (cuántos días faltan)" /><span className="ed-switch-ui" aria-hidden="true" /></span>
           </label>
         </Panel>
       )}
@@ -348,15 +363,18 @@ function SiteEditor() {
       )}
       {sel === 'rsvp' && (
         <Panel sec={sec}>
-          <p className="pn-muted">Las respuestas te llegan a Invitados.</p>
-          <Link to="/panel/invitados" className="pn-link">Ver las respuestas en Invitados</Link>
+          <p className="ed-explain">Tus invitados tocan «Confirmar asistencia», escriben su nombre y responden si van. Cada respuesta llega sola a Invitados.</p>
+          <Link to="/panel/invitados" className="ed-golink"><UserCheck size={16} strokeWidth={1.6} aria-hidden="true" />Ver las respuestas en Invitados<ChevronRight size={16} aria-hidden="true" /></Link>
         </Panel>
       )}
       {sel === 'dress' && (
         <Panel sec={sec}>
         <Field label="Título">{a => <input id={a.id} type="text" value={site.dressCode.title} placeholder="Elegante sport" onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, title: e.target.value } }))} />}</Field>
         <Field label="Texto" optional>{a => <textarea id={a.id} rows={3} value={site.dressCode.text} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, text: e.target.value } }))} />}</Field>
-        <label className="pn-check"><input type="checkbox" checked={site.dressCode.showColors} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, showColors: e.target.checked } }))} /><span>Mostrar círculos de colores sugeridos</span></label>
+        <label className="ed-option">
+          <span className="ed-option-text"><strong>Colores sugeridos</strong><span>Círculos de color para inspirar a tus invitados.</span></span>
+          <span className="ed-switch"><input type="checkbox" role="switch" checked={site.dressCode.showColors} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, showColors: e.target.checked } }))} aria-label="Mostrar círculos de colores sugeridos" /><span className="ed-switch-ui" aria-hidden="true" /></span>
+        </label>
         {site.dressCode.showColors && (
           <div className="ed-colors-box">
             <ul className="ed-colors">
@@ -389,22 +407,25 @@ function SiteEditor() {
       )}
       {sel === 'fotos' && (
         <Panel sec={sec} planTag={tagFor('gallery')}>
-        {site.gallery.photos.length > 0 && (
-          <ul className="pn-photos">
-            {site.gallery.photos.map((p, i) => (
-              <li key={p.id}>
-                <img src={p.src} alt="" />
-                <div className="pn-gactions">
-                  <button type="button" className="pn-icon" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label={`Mover la foto ${i + 1} antes`}><ArrowUp size={15} aria-hidden="true" /></button>
-                  <button type="button" className="pn-icon" onClick={() => movePhoto(i, 1)} disabled={i === site.gallery.photos.length - 1} aria-label={`Mover la foto ${i + 1} después`}><ArrowDown size={15} aria-hidden="true" /></button>
-                  <button type="button" className="pn-icon" onClick={() => patchSite(x => ({ ...x, gallery: { ...x.gallery, photos: x.gallery.photos.filter(q => q.id !== p.id) } }))} aria-label={`Quitar la foto ${i + 1}`}><X size={15} aria-hidden="true" /></button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="pn-photos ed-photos">
+          {site.gallery.photos.map((p, i) => (
+            <li key={p.id}>
+              <img src={p.src} alt="" />
+              <div className="pn-gactions">
+                <button type="button" className="pn-icon" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label={`Mover la foto ${i + 1} antes`}><ArrowUp size={15} aria-hidden="true" /></button>
+                <button type="button" className="pn-icon" onClick={() => movePhoto(i, 1)} disabled={i === site.gallery.photos.length - 1} aria-label={`Mover la foto ${i + 1} después`}><ArrowDown size={15} aria-hidden="true" /></button>
+                <button type="button" className="pn-icon" onClick={() => patchSite(x => ({ ...x, gallery: { ...x.gallery, photos: x.gallery.photos.filter(q => q.id !== p.id) } }))} aria-label={`Quitar la foto ${i + 1}`}><X size={15} aria-hidden="true" /></button>
+              </div>
+            </li>
+          ))}
+          {site.gallery.photos.length < MAX_PHOTOS && (
+            <li className="ed-photo-add">
+              <button type="button" onClick={() => photoRef.current?.click()}><Plus size={22} aria-hidden="true" /><span>Agregar fotos</span><small>{site.gallery.photos.length} de {MAX_PHOTOS}</small></button>
+            </li>
+          )}
+        </ul>
         <input ref={photoRef} className="pn-sr" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-label="Elegir fotos" onChange={e => void addPhotos(e.target.files)} />
-        <div className="pn-actions is-tight"><button type="button" className="pn-btn is-ghost is-small" disabled={site.gallery.photos.length >= MAX_PHOTOS} onClick={() => photoRef.current?.click()}><Plus size={15} aria-hidden="true" />Agregar fotos</button><span className="pn-hint">{site.gallery.photos.length >= MAX_PHOTOS ? `Llegaste al máximo de ${MAX_PHOTOS} fotos. Quitá alguna para sumar otra.` : `${site.gallery.photos.length} de ${MAX_PHOTOS}.`}</span></div>
+        {site.gallery.photos.length >= MAX_PHOTOS && <p className="pn-hint">Llegaste al máximo de {MAX_PHOTOS} fotos. Quitá alguna para sumar otra.</p>}
         <Field label="Hashtag" optional>{a => <input id={a.id} type="text" value={site.gallery.hashtag} placeholder="#TomasYMartina2027" onChange={e => patchSite(x => ({ ...x, gallery: { ...x.gallery, hashtag: e.target.value } }))} />}</Field>
         <Field label="Usuario de Instagram" optional>{a => <input id={a.id} type="text" value={site.gallery.handle} placeholder="@tomasymartina" onChange={e => patchSite(x => ({ ...x, gallery: { ...x.gallery, handle: e.target.value } }))} />}</Field>
         </Panel>
@@ -420,7 +441,13 @@ function SiteEditor() {
           <Field label="Link de tu playlist de Spotify" error={site.playlist.spotify.trim() && !spotifyEmbed(site.playlist.spotify) ? 'Pegá el link de una playlist de Spotify (open.spotify.com/playlist/…).' : undefined}>
             {a => <input id={a.id} type="url" inputMode="url" value={site.playlist.spotify} placeholder="https://open.spotify.com/playlist/…" onChange={e => patchSite(x => ({ ...x, playlist: { ...x.playlist, spotify: e.target.value } }))} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
           </Field>
-          {!spotifyEmbed(site.playlist.spotify) && <p className="pn-hint">En Spotify: Compartir → Copiar enlace. Sin el link, la música no aparece en tu sitio.</p>}
+          {!spotifyEmbed(site.playlist.spotify) && (
+            <ol className="ed-steps-hint">
+              <li>Abrí tu playlist en Spotify.</li>
+              <li>Tocá <strong>Compartir</strong> y después <strong>Copiar enlace</strong>.</li>
+              <li>Pegalo acá arriba.</li>
+            </ol>
+          )}
         </Panel>
       )}
 
@@ -428,24 +455,28 @@ function SiteEditor() {
       {sel === 'guia' && <Panel sec={sec}><GuideEditor /></Panel>}
       {sel === 'faq' && <Panel sec={sec}><FaqEditor /></Panel>}
 
-                {REMOVABLE.includes(sel!) && !hiddenNow && (
-                  <div className="pn-actions ed-remove-row"><button type="button" className="pn-btn is-ghost is-small" onClick={() => remove(sel!, sec.label)}>Quitar de tu sitio</button></div>
-                )}
-
     </>
   ) : null;
 
+  const next = rows.find(r => r.tone === 'todo');
+  const pct = Math.round((readyCount / Math.max(visibleCount, 1)) * 100);
+  const planTag = sel && PLAN_FEATURE[sel] ? tagFor(PLAN_FEATURE[sel]!) : undefined;
+  const SelIcon = sel ? ICON[sel] : null;
+
   return (
     <div className="pn-page pn-editor ed-page pn-cajas" data-kb={kb} data-sel={sel ?? undefined}>
-      {/* Rediseño «Tu sitio» (2026-11-25, boceto): título, avance y un único acceso claro a «Ver mi sitio», como el Inicio. */}
+      {/* Rediseño «Tu sitio» como constructor (2026-12-18): el título dice cuánto falta; la lista dice qué falta en cada sección y cada una
+          se edita en su propia hoja (en el celular, a pantalla completa; en la compu, al costado). */}
       <header className="pn-page-head is-compact ed-head">
         <div>
           <h1>Tu sitio</h1>
+          <p className="cj-sub">{readyCount === visibleCount ? 'Todas tus secciones están listas.' : `${readyCount} de ${visibleCount} secciones listas`}</p>
         </div>
+        <span className="cj-meter" role="img" aria-label={`${pct}% de las secciones listas`}><span style={{ width: `${pct}%` }} /></span>
       </header>
       {/* Banner de tu sitio (2026-12-04, pedido de la dueña): la foto de portada que eligió la pareja, con lo mismo que muestra la vista previa
           (nombres, fecha y lugar). Todo el banner abre la vista previa. */}
-      <button type="button" className="ed-hero" onClick={() => openPreview('home', anchor)} aria-label={`Ver la vista previa de tu sitio: ${coupleLabel(s.couple)}`}>
+      <button type="button" className="ed-hero" onClick={() => openPreview('home')} aria-label={`Ver la vista previa de tu sitio: ${coupleLabel(s.couple)}`}>
         <span className="ed-hero-bg" aria-hidden="true" style={{ backgroundImage: `url(${resolvePhoto(s.photo)})`, backgroundPosition: photoPosition(s.photo) ?? 'center' }} />
         <span className="ed-hero-txt">
           <strong>{coupleLabel(s.couple)}</strong>
@@ -457,79 +488,116 @@ function SiteEditor() {
 
       <div className="ed-grid">
         <div className="ed-side" ref={topRef}>
-          {(
-            <>
-              <section className="ed-card ed-steps" aria-labelledby="ed-structure">
-                <div className="ed-card-head">
-                  <h2 id="ed-structure">Tus secciones</h2>
-                  <p className="ed-help">Tocá una para editarla. Con las flechas cambiás el orden.</p>
-                </div>
-                <ol className="ed-list">
-                  {rows.map((r, i) => {
-                    const Icon = ICON[r.id];
-                    const Status = STATUS_ICON[r.tone];
-                    return (
-                      <li key={r.id} className={`ed-item is-${r.tone}`} data-section={r.id}>
-                        <span className="ed-pos" aria-hidden="true">{i + 1}</span>
-                        <button type="button" className="ed-item-main" onClick={() => (sel === r.id ? back() : open(r.id))} aria-expanded={sel === r.id} aria-label={`Editar ${r.label}. ${r.status}`}>
+          <section className={`ed-card ed-steps${sorting ? ' is-sorting' : ''}`} aria-labelledby="ed-structure">
+            <div className="ed-card-head">
+              <div>
+                <h2 id="ed-structure">Tus secciones</h2>
+                <p className="ed-help">{sorting ? 'Subí o bajá cada sección. Así se ve en tu sitio, de arriba hacia abajo.' : 'Tocá una para editarla.'}</p>
+              </div>
+              <button type="button" className={`ed-sort${sorting ? ' on' : ''}`} onClick={() => setSorting(v => !v)} aria-pressed={sorting}>
+                {sorting ? <><Check size={16} aria-hidden="true" />Listo</> : <><ArrowUpDown size={16} aria-hidden="true" />Ordenar</>}
+              </button>
+            </div>
+            {/* Lo próximo para completar, a un toque. */}
+            {next && !sorting && (
+              <button type="button" className="ed-next" onClick={() => open(next.id)}>
+                <span className="ed-next-ico" aria-hidden="true"><CircleAlert size={18} /></span>
+                <span className="ed-next-text"><small>Seguí con</small><strong>{next.label}</strong><span>{next.status}</span></span>
+                <span className="ed-next-go">Completar<ChevronRight size={16} aria-hidden="true" /></span>
+              </button>
+            )}
+            <ol className="ed-list">
+              {rows.map((r, i) => {
+                const Icon = ICON[r.id];
+                const Status = STATUS_ICON[r.tone];
+                return (
+                  <li key={r.id} className={`ed-item is-${r.tone}`} data-section={r.id}>
+                    <span className="ed-pos" aria-hidden="true">{i + 1}</span>
+                    {sorting
+                      ? <span className="ed-item-main is-static">
+                          <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
+                          <span className="ed-item-text"><strong>{r.label}</strong></span>
+                        </span>
+                      : <button type="button" className="ed-item-main" onClick={() => open(r.id)} aria-label={`Editar ${r.label}. ${r.status}`}>
                           <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
                           <span className="ed-item-text">
                             <strong>{r.label}</strong>
-                            <span className={`ed-chip is-${r.tone}`}><Status size={12} strokeWidth={2.4} aria-hidden="true" />{r.status}</span>
+                            <span className={`ed-state is-${r.tone}`}><Status size={13} strokeWidth={2.4} aria-hidden="true" />{r.status}</span>
                           </span>
                           <ChevronRight size={18} className="ed-item-go" aria-hidden="true" />
+                        </button>}
+                    {sorting && (
+                      <div className="ed-item-acts">
+                        {r.movable
+                          ? <>
+                              <button type="button" className="ed-mini" data-move="-1" disabled={movableIds[0] === r.id} onClick={() => move(r.id, -1, r.label)} aria-label={`Subir ${r.label}`}><ArrowUp size={16} aria-hidden="true" /></button>
+                              <button type="button" className="ed-mini" data-move="1" disabled={movableIds[movableIds.length - 1] === r.id} onClick={() => move(r.id, 1, r.label)} aria-label={`Bajar ${r.label}`}><ArrowDown size={16} aria-hidden="true" /></button>
+                              {r.removable && <button type="button" className="ed-mini" onClick={() => remove(r.id, r.label)} aria-label={`Quitar ${r.label} de tu sitio`}><X size={16} aria-hidden="true" /></button>}
+                            </>
+                          : <span className="ed-fixed">{r.fixed}</span>}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <SitePasswordCard />
+
+          <section className="ed-card ed-more" aria-labelledby="ed-add">
+            <div className="ed-card-head">
+              <div>
+                <h2 id="ed-add">Sumá más secciones</h2>
+                <p className="ed-help">Tocá una para sumarla y completarla.</p>
+              </div>
+            </div>
+            {addable.length === 0
+              ? <p className="ed-help">Ya tenés todas las secciones en tu sitio.</p>
+              : <ul className="ed-tiles">
+                  {addable.map(x => {
+                    const Icon = ICON[x.id];
+                    return (
+                      <li key={x.id}>
+                        <button type="button" className="ed-tile" onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
+                          <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
+                          <span className="ed-tile-text"><strong>{x.label}</strong><span>{PURPOSE[x.id]}</span></span>
+                          <span className="ed-tile-plus" aria-hidden="true"><Plus size={16} strokeWidth={2.2} /></span>
                         </button>
-                        <div className="ed-item-acts">
-                          {r.movable
-                            ? <>
-                                <button type="button" className="ed-mini" data-move="-1" disabled={movableIds[0] === r.id} onClick={() => move(r.id, -1, r.label)} aria-label={`Subir ${r.label}`}><ArrowUp size={15} aria-hidden="true" /></button>
-                                <button type="button" className="ed-mini" data-move="1" disabled={movableIds[movableIds.length - 1] === r.id} onClick={() => move(r.id, 1, r.label)} aria-label={`Bajar ${r.label}`}><ArrowDown size={15} aria-hidden="true" /></button>
-                              </>
-                            : <span className="ed-fixed">{r.fixed}</span>}
-                          {r.removable && <button type="button" className="ed-mini" onClick={() => remove(r.id, r.label)} aria-label={`Quitar ${r.label} de tu sitio`}><X size={15} aria-hidden="true" /></button>}
-                        </div>
-                        {/* Se despliega acá mismo (2026-12-02): sin salir de la lista. */}
-                        {sel === r.id && sec && (
-                          <div className="ed-form ed-inline">
-                            {editor}
-                            <div className="pn-actions ed-inline-done"><button type="button" className="pn-btn" onClick={back}>Listo</button></div>
-                          </div>
-                        )}
                       </li>
                     );
                   })}
-                </ol>
-              </section>
+                </ul>}
+          </section>
+        </div>
+      </div>
 
-              <section className="ed-card ed-more" aria-labelledby="ed-add">
-                <div className="ed-card-head">
-                  <h2 id="ed-add">Sumá más secciones</h2>
-                  <p className="ed-help">Tocá una para sumarla a tu sitio.</p>
+      {/* Cada sección se edita en su hoja: título, para qué sirve, sus campos y «Listo» siempre a mano. */}
+      <Dialog open={!!sec} onOpenChange={o => { if (!o) back(); }}>
+        <DialogContent className="pn-dialog ed-sheet" aria-describedby="ed-sheet-desc">
+          {sec && sel && SelIcon && (
+            <>
+              <header className="ed-sheet-head">
+                <span className="ed-sheet-ico" aria-hidden="true"><SelIcon size={22} strokeWidth={1.5} /></span>
+                <div>
+                  <DialogTitle className="ed-sheet-title">{sec.title}{planTag && <em className="pn-plantag">{planTag}</em>}</DialogTitle>
+                  <DialogDescription id="ed-sheet-desc" className="ed-sheet-desc">{PURPOSE[sel]}</DialogDescription>
                 </div>
-                {addable.length === 0
-                  ? <p className="ed-help">Ya tenés todas las secciones en tu sitio.</p>
-                  : <ul className="ed-tiles">
-                      {addable.map(x => {
-                        const Icon = ICON[x.id];
-                        return (
-                          <li key={x.id}>
-                            <button type="button" className="ed-tile" title={PURPOSE[x.id]} onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
-                              <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
-                              <span className="ed-tile-text"><strong>{x.label}</strong></span>
-                              <span className="ed-tile-plus" aria-hidden="true"><Plus size={16} strokeWidth={2.2} /></span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>}
-              </section>
-
-              <SitePasswordCard />
+              </header>
+              <div className="ed-sheet-body ed-form">
+                {editor}
+                {REMOVABLE.includes(sel) && !hiddenNow && <button type="button" className="ed-sheet-remove" onClick={() => remove(sel, sec.label)}>Quitar de tu sitio</button>}
+              </div>
+              <footer className="ed-sheet-foot">
+                <div className="ed-sheet-acts">
+                  <button type="button" className="pn-btn is-ghost ed-sheet-see" onClick={() => { const at = ANCHOR[sel]; back(); openPreview('home', at || undefined); }}><Eye size={16} aria-hidden="true" />Ver cómo queda</button>
+                  <button type="button" className="pn-btn ed-sheet-done" onClick={back}>Listo</button>
+                </div>
+              </footer>
             </>
           )}
-        </div>
-
-      </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

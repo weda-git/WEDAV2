@@ -1,6 +1,6 @@
 // Resumen de publicación: qué se publicaría con cada plan y qué queda como borrador. Función pura sobre el AppState y la matriz de planes.
 // La publicación y el pago NO están conectados (no hay servidor): esto solo informa, no publica ni cobra nada.
-import { eventComplete, sectionGaps } from './journey';
+import { eventComplete, eventMissing, sectionGaps } from './journey';
 import { hasEventDetails, publicPages, spotifyEmbed } from './logic';
 import { publishes, planFor, type Feature } from './plans';
 import { listMode } from './money';
@@ -49,7 +49,7 @@ export function publishSummary(s: AppState, planId: PlanId): PublishSummary {
     if (mode !== 'ARS' && !s.gifts.usd?.alias.trim()) blockers.push({ text: 'Configurá tu cuenta en dólares (alias).', to: '/panel/regalos', cta: 'Configurar cobro', search: { tab: 'cobro' } });
   }
   if (!s.date) blockers.push({ text: 'Definí la fecha del casamiento.', to: '/panel', cta: 'Definir la fecha', search: { editar: 'datos' } });
-  if (!s.site.events.some(eventComplete)) blockers.push({ text: 'Cargá el lugar de la ceremonia o la fiesta.', to: '/panel/sitio', cta: 'Cargar el lugar' });
+  if (!s.site.events.some(eventComplete)) { const m = eventMissing(s); blockers.push({ text: `Cargá ${m}.`, to: '/panel/sitio', cta: m.startsWith('el nombre') ? 'Completar el evento' : 'Cargar el lugar' }); }
   if (publishes(planId, 'site')) for (const g of sectionGaps(s)) todo.push({ text: `Completá «${g.label}»: está activada pero le faltan datos.`, to: '/panel/sitio', cta: 'Completar' });
   return { items, todo, blockers, published: items.filter(i => i.state === 'published'), drafts: items.filter(i => i.state === 'draft'), empty: items.filter(i => i.state === 'empty'), warnings };
 }

@@ -70,13 +70,24 @@ export function giftsStage(s: AppState): Stage {
 
 /** El sitio está listo con lo mínimo: la fecha y al menos un momento con su lugar (decisión de la dueña, 2026-12-07: para no trabar a nadie en
  *  este paso). Lo demás (secciones prendidas a medio completar) no lo frena: se avisa en el editor y se puede seguir editando después de publicar. */
+/**
+ * Qué le falta al primer momento para estar completo, dicho con precisión (2026-12-18): un evento con lugar pero sin nombre no «necesita el
+ * lugar», necesita el nombre. Sin ningún momento empezado, se pide lo de siempre.
+ */
+export function eventMissing(s: AppState): string {
+  const started = s.site.events.find(e => e.enabled && !eventBlank(e) && !eventComplete(e));
+  if (!started) return 'el lugar de la ceremonia o la fiesta';
+  if (started.title.trim() === '') return 'el nombre del evento (Ceremonia, Fiesta…)';
+  return `el lugar de «${started.title.trim()}»`;
+}
+
 export const siteReady = (s: AppState): boolean => !!s.date && s.site.events.some(eventComplete);
 
 export function siteStage(s: AppState): Stage {
   const complete = s.site.events.filter(eventComplete);
   const started = !!s.date || s.site.events.some(hasEventDetails);
   const status: StageStatus = siteReady(s) ? 'done' : started ? 'doing' : 'todo';
-  const missing = [!s.date && 'la fecha', complete.length === 0 && 'el lugar de la ceremonia o la fiesta'].filter(Boolean) as string[];
+  const missing = [!s.date && 'la fecha', complete.length === 0 && eventMissing(s)].filter(Boolean) as string[];
   const detail = status === 'done' ? `Fecha y ${plural(complete.length, 'momento listo', 'momentos listos')}. Podés seguir sumando lo que quieras.`
     : status === 'todo' ? 'Cargá la fecha y el lugar. Lo demás es opcional.'
     : `Falta ${missing.join(' y ')}.`;

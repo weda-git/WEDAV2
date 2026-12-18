@@ -1,7 +1,7 @@
 // SITE-09 · Tarjeta «Privacidad» del editor del sitio: pedir contraseña para ver la invitación y la lista de regalos.
 // La contraseña no se guarda en el borrador ni se vuelve a mostrar: va directo al servidor, que guarda solo el hash.
 import { useEffect, useState, type FormEvent } from 'react';
-import { Lock } from 'lucide-react';
+import { Check, Globe, Lock } from 'lucide-react';
 import { Field, useToast } from '@/components/panel/ui';
 import { api, ApiFailure, useRemote } from '@/lib/weda/remote';
 
@@ -52,34 +52,46 @@ export function SitePasswordCard() {
     finally { setBusy(false); }
   }
 
+  // Rediseño 2026-12-18: dos opciones claras («¿Quién puede ver tu sitio?»), con la contraseña a la vista cuando se elige.
+  const choosePrivate = () => { setEditing(true); setError(''); };
+  const choosePublic = () => { if (on) void removePassword(); else { setEditing(false); setValue(''); setError(''); } };
+  const privateSelected = on || editing;
   return (
     <section className="ed-card ed-privacy" aria-labelledby="ed-privacy">
       <div className="ed-card-head">
         <div>
-          <h2 id="ed-privacy"><Lock size={17} strokeWidth={1.6} aria-hidden="true" /> Privacidad</h2>
-          <p className="ed-help">{on ? 'Tu sitio pide contraseña. Sin ella no se ve la invitación ni la lista de regalos.' : 'Cualquiera con el link puede ver tu sitio.'}</p>
+          <h2 id="ed-privacy">¿Quién puede ver tu sitio?</h2>
+          <p className="ed-help">Elegí si alcanza con el link o si además piden una contraseña.</p>
         </div>
       </div>
-      {editing || !on ? (
-        editing ? (
-          <form className="ed-privacy-form" onSubmit={save} noValidate>
-            <Field label={on ? 'Contraseña nueva' : 'Contraseña'} error={error} hint="Compartila con tus invitados junto con el link. Si la cambiás, van a tener que volver a escribirla.">
-              {a => <input type="text" id={a.id} value={value} onChange={e => setValue(e.target.value)} maxLength={MAX} autoComplete="off" spellCheck={false} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
-            </Field>
-            <div className="pn-actions">
-              <button type="submit" className="pn-btn" disabled={busy}>{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
-              <button type="button" className="pn-btn is-ghost" onClick={() => { setEditing(false); setValue(''); setError(''); }} disabled={busy}>Cancelar</button>
-            </div>
-          </form>
-        ) : (
-          <div className="pn-actions"><button type="button" className="pn-btn is-ghost" onClick={() => setEditing(true)}>Pedir contraseña</button></div>
-        )
-      ) : (
-        <div className="pn-actions">
-          <button type="button" className="pn-btn is-ghost" onClick={() => setEditing(true)} disabled={busy}>Cambiar contraseña</button>
-          <button type="button" className="pn-btn is-ghost" onClick={() => void removePassword()} disabled={busy}>Quitar contraseña</button>
+      <div className="ed-privacy-opts" role="radiogroup" aria-label="Quién puede ver tu sitio">
+        <button type="button" role="radio" aria-checked={!privateSelected} className={`ed-privacy-opt${!privateSelected ? ' on' : ''}`} onClick={choosePublic} disabled={busy}>
+          <span className="ed-privacy-ico" aria-hidden="true"><Globe size={20} strokeWidth={1.6} /></span>
+          <span className="ed-privacy-text"><strong>Cualquiera con el link</strong><span>Lo más simple para compartir.</span></span>
+          <span className="ed-privacy-radio" aria-hidden="true" />
+        </button>
+        <button type="button" role="radio" aria-checked={privateSelected} className={`ed-privacy-opt${privateSelected ? ' on' : ''}`} onClick={choosePrivate} disabled={busy} aria-label="Pedir contraseña: solo quienes la tengan">
+          <span className="ed-privacy-ico" aria-hidden="true"><Lock size={20} strokeWidth={1.6} /></span>
+          <span className="ed-privacy-text"><strong>Solo con contraseña</strong><span>Sin ella no se ve la invitación ni la lista de regalos.</span></span>
+          <span className="ed-privacy-radio" aria-hidden="true" />
+        </button>
+      </div>
+      {editing ? (
+        <form className="ed-privacy-form" onSubmit={save} noValidate>
+          <Field label={on ? 'Contraseña nueva' : 'Elegí la contraseña'} error={error} hint="Compartila con tus invitados junto con el link. Si la cambiás, van a tener que volver a escribirla.">
+            {a => <input type="text" id={a.id} value={value} onChange={e => setValue(e.target.value)} maxLength={MAX} autoComplete="off" spellCheck={false} autoFocus aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+          </Field>
+          <div className="pn-actions">
+            <button type="submit" className="pn-btn" disabled={busy}>{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
+            <button type="button" className="pn-btn is-ghost" onClick={() => { setEditing(false); setValue(''); setError(''); }} disabled={busy}>Cancelar</button>
+          </div>
+        </form>
+      ) : on ? (
+        <div className="ed-privacy-on">
+          <span><Check size={16} aria-hidden="true" />Tu sitio pide contraseña.</span>
+          <button type="button" className="pn-btn is-ghost is-small" onClick={() => setEditing(true)} disabled={busy}>Cambiar contraseña</button>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
