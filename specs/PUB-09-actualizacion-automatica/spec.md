@@ -9,7 +9,7 @@
 
 ## Reglas
 1. Solo actualiza una página en línea. Una página dada de baja no se vuelve a publicar sola.
-2. Si falta un dato obligatorio (regalos, cuenta, fecha, lugar), la página pública queda como estaba y el panel muestra una línea con qué falta. Al completarlo, se publica sola.
+2. Si falta un dato obligatorio (regalos, cuenta, fecha, lugar), la página pública queda como estaba sin ningún aviso en el panel (pedido de la dueña: «no quiero ningún banner»); lo que falta ya lo dice el paso «Tu sitio» del Inicio. Al completarlo, se publica sola.
 3. Cambiar de plan no se publica solo (DP-23 sigue pendiente; `plan_change_pending`).
 4. El alias o la cuenta solo cambian con la clave (DP-01 sin cambios); al confirmarse con la clave, llegan solos a la página.
 5. Guardar lo mismo, o cambiar solo invitados o mesas, no publica una versión nueva.
@@ -20,7 +20,7 @@
 - [ ] Sin lugar, el guardado responde `publishBlocked: place_required` y el sitio no cambia; al completarlo se publica (ídem).
 - [ ] Invitados y plan no publican solos; una página dada de baja tampoco (ídem).
 - [ ] Cambiar el alias con clave llega al sitio (ídem).
-- [ ] El panel y «Tu publicación» no ofrecen «Actualizar mi sitio» y muestran qué falta cuando está bloqueado (`publish-pending.test.tsx`).
+- [ ] El panel y «Tu publicación» no ofrecen «Actualizar mi sitio» ni ningún aviso cuando está bloqueado (`publish-pending.test.tsx`).
 
 ## A tener en cuenta
 - Los invitados ven los cambios casi al instante, también los que están a medio escribir (el panel guarda solo, unos segundos después de cada cambio).

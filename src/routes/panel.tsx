@@ -205,22 +205,19 @@ function SyncBanner() {
 /**
  * Lo publicado se actualiza solo (decisión de la dueña, 2026-12-18): no hay botón «Actualizar mi sitio». El servidor republica al guardar; si al
  * entrar todavía hay diferencias (por ejemplo, de antes de este cambio), se actualiza una vez acá, sin preguntar. Solo se muestra algo cuando no se
- * pudo porque falta un dato obligatorio: una línea chica con qué falta. Los invitados siguen viendo la última versión completa.
+ * pudo porque falta un dato obligatorio, no se muestra nada: los invitados siguen viendo la última versión completa.
  */
 function PendingBanner() {
   const remote = useRemote();
   const live = useAppSelector(s => isLive(s)) && !!remote.user;
   const tried = useRef(false);
-  const [blocked, setBlocked] = useState<string | null>(null);
   const pending = live && remote.publication?.pendingChanges === true;
   useEffect(() => {
     if (!pending || tried.current || remote.publishBlocked) return;
     tried.current = true;
-    void publishRemote().then(r => { if (!r.ok) setBlocked(r.code); });
+    void publishRemote();
   }, [pending, remote.publishBlocked]);
-  const code = remote.publishBlocked ?? blocked;
-  if (!live || !code || remote.publication?.pendingChanges === false) return null;
-  return <p className="pn-pending-line" role="status">Tus invitados ven la última versión completa. {errorText(code)}</p>;
+  return null; // sin ningún aviso (pedido de la dueña, 2026-12-18): lo que falta ya lo dice el paso «Tu sitio» del Inicio
 }
 
 /** Embudo: avances que se ven en el panel (una vez por navegador). Sin efecto si la analítica está apagada (analytics.ts). */

@@ -42,11 +42,11 @@ describe('«Tu publicación» con actualización automática', () => {
     expect(screen.queryByRole('button', { name: 'Actualizar mi sitio' })).toBeNull();
   });
 
-  it('si falta un dato obligatorio para actualizar: dice qué falta', () => {
+  it('si falta un dato obligatorio para actualizar: no muestra ningún aviso', () => {
     remote.state.publication = publication(true);
     remote.state.publishBlocked = 'place_required';
     render(<PublishDialog open onClose={() => {}} />);
-    expect(screen.getByText(/Tus invitados ven la última versión completa/)).toBeInTheDocument();
-    expect(screen.getByText(/cargá el lugar de la ceremonia o la fiesta/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tus invitados ven/)).toBeNull();
+    expect(screen.queryByText(/cargá el lugar/)).toBeNull();
   });
 });

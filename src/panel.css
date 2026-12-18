@@ -3719,9 +3719,6 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pn-pending .pn-pending-error { flex-basis: 100%; color: #7a2c20; }
 @media (max-width: 640px) { .pn-pending .pn-btn { width: 100%; justify-content: center; } }
 
-/* Lo publicado se actualiza solo (2026-12-18): solo queda una línea chica cuando falta un dato obligatorio para hacerlo. */
-.pn-pending-line { margin: 0 0 14px; color: #7a2c20; font-size: 14px; line-height: 1.45; }
-
 /* SITE-09 · Privacidad: contraseña del sitio. */
 .ed-privacy .ed-card-head h2 { display: inline-flex; align-items: center; gap: 8px; }
 .ed-privacy-form { display: grid; gap: 12px; }

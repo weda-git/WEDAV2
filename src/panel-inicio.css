@@ -272,6 +272,3 @@
 }
 /* Compus de pantalla baja (tipo 1280 × 720): el banner cede un poco de alto para que la guía entre sin scroll. */
 @media (min-width: 1024px) and (max-height: 780px) { .ic-hero { height: clamp(140px, 22vh, 200px); } }
-
-/* PUB-09: en el Inicio, el paso «Tu sitio» ya dice qué falta; la línea de «no se pudo actualizar» sería repetida. */
-.pn-root:has(.ic-home) .pn-pending-line { display: none; }

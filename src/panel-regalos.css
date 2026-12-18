@@ -79,6 +79,3 @@
 .pn-app .rg-cajas .cb-search { border-radius: 14px !important; }
 .pn-app .rg-cajas .cb-seg { background: var(--rg-panel) !important; }
 .pn-app .rg-cajas .cb-seg button.on { background: #fff !important; }
-
-/* PUB-09: la línea de qué falta para actualizar el sitio, sobre el gris y alineada con el título. */
-.pn-root:has(.rg-cajas) .pn-pending-line { margin: 4px 0 12px; }

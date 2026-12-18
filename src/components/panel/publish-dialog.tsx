@@ -235,7 +235,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
                 <div><dt>Publicado desde</dt><dd>{since}</dd></div>
                 {live && <div><dt>Link</dt><dd className="pz-manage-link">{fullUrl(path).replace(/^https?:\/\//, '')}</dd></div>}
               </dl>
-              {live && remoteState.publishBlocked && <p className="pn-pending-line" role="status">Tus invitados ven la última versión completa. {errorText(remoteState.publishBlocked)}</p>}
               {live
                 ? <div className="pz-manage-actions">
                     <a className="pn-btn pz-cta" href={path} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
