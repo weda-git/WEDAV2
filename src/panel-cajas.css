@@ -266,3 +266,89 @@
 }
 /* El diálogo base también lo corre con «translate» (no con «transform»): la hoja no lo usa. */
 .pn-dialog.ed-sheet { translate: none !important; scale: none !important; }
+
+/* =========================================================================
+   Versión minimalista (2026-12-18, pedido de la dueña): menos texto, bloques más chicos y la hoja centrada.
+   ========================================================================= */
+/* Hoja centrada (celu y compu) */
+.pn-dialog.ed-sheet {
+  top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(520px, calc(100vw - 24px)) !important; height: auto !important; max-height: min(720px, calc(100dvh - 32px)) !important;
+  border-radius: 22px !important; animation: ed-sheet-pop .22s cubic-bezier(.2, .8, .2, 1) !important;
+}
+@keyframes ed-sheet-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.ed-sheet-head { align-items: center; margin: 8px 8px 0; padding: 10px 52px 10px 10px; border-radius: 16px; }
+.ed-sheet-ico { width: 36px; height: 36px; border-radius: 11px; }
+.pn-dialog.ed-sheet .ed-sheet-title { font-size: 18px !important; line-height: 22px !important; }
+.pn-dialog.ed-sheet > button.absolute { top: 16px !important; right: 16px !important; width: 34px; height: 34px; }
+.pn-dialog.ed-sheet .ed-sheet-body { margin: 6px 8px 0; padding: 14px; border-radius: 16px; gap: 12px; }
+.ed-sheet-foot { padding: 8px; }
+.pn-dialog.ed-sheet .ed-sheet-done, .pn-dialog.ed-sheet .ed-sheet-see { min-height: 44px; }
+.ed-sheet .ed-option { padding: 10px 14px; }
+
+/* Encabezado: número chico junto a la barra */
+.pn-cajas .cj-sub { display: none; }
+.pn-app .pn-cajas > .pn-page-head { align-items: center; }
+.pn-cajas .cj-meter { margin: 0; width: 96px; }
+.pn-cajas .cj-meter::after { content: none; }
+
+/* Tarjetas más compactas */
+.pn-app .pn-cajas .ed-card { padding: 14px !important; gap: 10px !important; }
+.pn-app .pn-cajas .ed-card-head { align-items: center; }
+.pn-app .pn-cajas .ed-card-head h2 { font-size: 17px !important; line-height: 22px !important; margin: 0 !important; }
+.pn-cajas .ed-sort { min-height: 34px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+
+/* Próxima: una sola línea */
+.pn-cajas .ed-next { padding: 8px 8px 8px 12px; border-radius: 14px; gap: 10px; }
+.pn-cajas .ed-next-ico { width: 30px; height: 30px; border-radius: 9px; }
+.pn-cajas .ed-next-ico svg { width: 16px; height: 16px; }
+.pn-cajas .ed-next-text { display: flex; align-items: baseline; gap: 6px; }
+.pn-cajas .ed-next-text small { font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.pn-cajas .ed-next-text strong { font-size: 15px; }
+.pn-cajas .ed-next-go { min-height: 34px; font-size: 13.5px; border-radius: 10px; }
+
+/* Filas: nombre y, si hace falta, «Falta completar» */
+.pn-app .pn-cajas .ed-list { gap: 6px !important; }
+.pn-app .pn-cajas .ed-item, .pn-app .pn-cajas .ed-item-main { min-height: 52px !important; }
+.pn-app .pn-cajas .ed-item { border-radius: 14px !important; }
+.pn-app .pn-cajas .ed-item-main { gap: 10px; padding-top: 6px !important; padding-bottom: 6px !important; }
+.pn-cajas .ed-item .ed-tile-ico { width: 32px !important; height: 32px !important; }
+.pn-cajas .ed-item .ed-tile-ico svg { width: 18px; height: 18px; }
+.pn-cajas .ed-item-text strong { font-size: 15px !important; font-weight: 500; }
+.pn-cajas .ed-state.is-todo { font-size: 12.5px; }
+.pn-cajas .ed-ok { flex: none; margin-right: 4px; color: #4f9a5c; }
+.pn-cajas .ed-pos { width: 16px; font-size: 12px; }
+
+/* Sumá más: chips de dos o tres por fila */
+.pn-app .pn-cajas .ed-tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 6px !important; }
+@media (max-width: 759px) { .pn-app .pn-cajas .ed-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (min-width: 1180px) { .pn-app .pn-cajas .ed-side > .ed-more .ed-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.pn-app .pn-cajas .ed-tile { min-height: 48px !important; padding: 8px 10px !important; gap: 8px !important; border-radius: 14px !important; }
+.pn-cajas .ed-tile .ed-tile-ico { width: 28px !important; height: 28px !important; }
+.pn-cajas .ed-tile .ed-tile-ico svg { width: 17px; height: 17px; }
+.pn-cajas .ed-tile-text strong { font-size: 14px; line-height: 18px; }
+.pn-app .pn-cajas .ed-tile-plus { width: 24px; height: 24px; }
+.pn-app .pn-cajas .ed-tile-plus svg { width: 14px; height: 14px; }
+
+/* Privacidad: dos botones lado a lado, también en el celu */
+.pn-cajas .ed-privacy-opts, .pn-app .pn-cajas .ed-side > .ed-privacy .ed-privacy-opts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px; }
+.pn-cajas .ed-privacy-opt { min-height: 52px; padding: 8px 10px; gap: 8px; border-radius: 14px; }
+.pn-cajas .ed-privacy-ico { width: 30px; height: 30px; border-radius: 9px; }
+.pn-cajas .ed-privacy-ico svg { width: 16px; height: 16px; }
+.pn-cajas .ed-privacy-text strong { font-size: 14px; line-height: 18px; }
+.pn-cajas .ed-privacy-radio { width: 18px; height: 18px; }
+.pn-cajas .ed-privacy-opt.on .ed-privacy-radio { box-shadow: inset 0 0 0 5px #4f5336; }
+.pn-cajas .ed-privacy-on { padding: 8px 8px 8px 12px; border-radius: 14px; font-size: 13.5px; }
+.pn-cajas .ed-privacy-form { padding: 12px; }
+@media (max-width: 520px) {
+  .pn-cajas .ed-next-go { width: 34px; padding: 0; font-size: 0 !important; justify-content: center; }
+  .pn-app .pn-cajas .ed-tile-plus { display: none !important; }
+}
+.pn-cajas .ed-tile-text strong { overflow-wrap: normal; }
+.pn-cajas .ed-privacy-radio { display: none; }
+.pn-cajas .ed-privacy-text strong { white-space: nowrap; }
+@media (min-width: 1180px) {
+  .pn-app .pn-cajas .ed-side { grid-template-rows: auto 1fr; }
+  .pn-app .pn-cajas .ed-side > .ed-more { align-self: start; }
+}

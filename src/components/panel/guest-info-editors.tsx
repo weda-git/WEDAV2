@@ -39,7 +39,6 @@ export function ScheduleEditor() {
   const quick = SCHEDULE_SUGGESTIONS.filter(q => !items.some(r => r.label.trim().toLowerCase() === q.toLowerCase()));
   return (
     <>
-      <p className="ed-explain">Cargá cada momento con su hora, en orden. Los que no tengan nombre no se muestran.</p>
       {/* Un toque suma el momento con su nombre; la hora la elige la pareja. */}
       {quick.length > 0 && items.length < GUEST_INFO.schedule && (
         <div className="gi-suggest" role="group" aria-label="Momentos sugeridos">
@@ -121,7 +120,6 @@ export function FaqEditor() {
   const suggestions = FAQ_SUGGESTIONS.filter(q => !items.some(r => r.q.trim() === q));
   return (
     <>
-      <p className="ed-explain">Tocá una sugerida para sumarla y escribí la respuesta. Las que no tengan respuesta no se muestran.</p>
       {suggestions.length > 0 && !full && (
         <div className="gi-suggest" role="group" aria-label="Preguntas sugeridas">
           {suggestions.map(q => <button key={q} type="button" className="gi-chip" onClick={() => add(q)}><Plus size={14} aria-hidden="true" />{q}</button>)}

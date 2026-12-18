@@ -203,7 +203,6 @@ function EventRow({ ev }: { ev: SiteEvent }) {
             <Field label="Nombre del lugar">{a => <input id={a.id} type="text" value={ev.name} placeholder="Parroquia San Isidro" onChange={e => set({ name: e.target.value })} />}</Field>
             {!placesEnabled() && <Field label="Dirección">{a => <input id={a.id} type="text" value={ev.address} placeholder="Calle 123, Ciudad" onChange={e => set({ address: e.target.value, mapsUrl: '', lat: undefined, lng: undefined })} />}</Field>}
           </div>
-          <span className="ed-sublabel" aria-hidden="true">Ícono</span>
           <div className="ed-icons-grid is-compact" role="radiogroup" aria-label={`Ícono de ${title}`}>
             {EVENT_ICONS.map(i => (
               <label key={i.id} className={`ed-ico-opt${ev.icon === i.id ? ' on' : ''}`} title={i.label}>
@@ -351,7 +350,7 @@ function SiteEditor() {
           <Field label="Fecha del casamiento">{a => <input type="date" id={a.id} value={s.date ?? ''} onChange={e => update(x => ({ ...x, date: e.target.value || null }))} />}</Field>
           <Field label="Mensaje" optional>{a => <textarea id={a.id} rows={3} maxLength={220} value={site.saveDateText} placeholder="Ej.: Queremos compartir con ustedes este día tan importante." onChange={e => patchSite(x => ({ ...x, saveDateText: e.target.value }))} aria-describedby={a.describedBy} />}</Field>
           <label className="ed-option">
-            <span className="ed-option-text"><strong>Mostrar cuántos días faltan</strong><span>{daysLeft !== null && daysLeft > 0 ? `En tu sitio se ve: «Faltan ${daysLeft} días»` : 'Una cuenta regresiva debajo de la fecha.'}</span></span>
+            <span className="ed-option-text"><strong>{daysLeft !== null && daysLeft > 0 ? `Mostrar «Faltan ${daysLeft} días»` : 'Mostrar cuántos días faltan'}</strong></span>
             <span className="ed-switch"><input type="checkbox" role="switch" checked={site.countdown} onChange={e => patchSite(x => ({ ...x, countdown: e.target.checked }))} aria-label="Mostrar la cuenta regresiva (cuántos días faltan)" /><span className="ed-switch-ui" aria-hidden="true" /></span>
           </label>
         </Panel>
@@ -363,7 +362,6 @@ function SiteEditor() {
       )}
       {sel === 'rsvp' && (
         <Panel sec={sec}>
-          <p className="ed-explain">Tus invitados tocan «Confirmar asistencia», escriben su nombre y responden si van. Cada respuesta llega sola a Invitados.</p>
           <Link to="/panel/invitados" className="ed-golink"><UserCheck size={16} strokeWidth={1.6} aria-hidden="true" />Ver las respuestas en Invitados<ChevronRight size={16} aria-hidden="true" /></Link>
         </Panel>
       )}
@@ -372,7 +370,7 @@ function SiteEditor() {
         <Field label="Título">{a => <input id={a.id} type="text" value={site.dressCode.title} placeholder="Elegante sport" onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, title: e.target.value } }))} />}</Field>
         <Field label="Texto" optional>{a => <textarea id={a.id} rows={3} value={site.dressCode.text} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, text: e.target.value } }))} />}</Field>
         <label className="ed-option">
-          <span className="ed-option-text"><strong>Colores sugeridos</strong><span>Círculos de color para inspirar a tus invitados.</span></span>
+          <span className="ed-option-text"><strong>Colores sugeridos</strong></span>
           <span className="ed-switch"><input type="checkbox" role="switch" checked={site.dressCode.showColors} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, showColors: e.target.checked } }))} aria-label="Mostrar círculos de colores sugeridos" /><span className="ed-switch-ui" aria-hidden="true" /></span>
         </label>
         {site.dressCode.showColors && (
@@ -420,7 +418,7 @@ function SiteEditor() {
           ))}
           {site.gallery.photos.length < MAX_PHOTOS && (
             <li className="ed-photo-add">
-              <button type="button" onClick={() => photoRef.current?.click()}><Plus size={22} aria-hidden="true" /><span>Agregar fotos</span><small>{site.gallery.photos.length} de {MAX_PHOTOS}</small></button>
+              <button type="button" onClick={() => photoRef.current?.click()} aria-label={`Agregar fotos (${site.gallery.photos.length} de ${MAX_PHOTOS})`}><Plus size={22} aria-hidden="true" /><small>{site.gallery.photos.length}/{MAX_PHOTOS}</small></button>
             </li>
           )}
         </ul>
@@ -442,11 +440,7 @@ function SiteEditor() {
             {a => <input id={a.id} type="url" inputMode="url" value={site.playlist.spotify} placeholder="https://open.spotify.com/playlist/…" onChange={e => patchSite(x => ({ ...x, playlist: { ...x.playlist, spotify: e.target.value } }))} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
           </Field>
           {!spotifyEmbed(site.playlist.spotify) && (
-            <ol className="ed-steps-hint">
-              <li>Abrí tu playlist en Spotify.</li>
-              <li>Tocá <strong>Compartir</strong> y después <strong>Copiar enlace</strong>.</li>
-              <li>Pegalo acá arriba.</li>
-            </ol>
+            <p className="pn-hint">En Spotify: Compartir → Copiar enlace.</p>
           )}
         </Panel>
       )}
@@ -470,7 +464,7 @@ function SiteEditor() {
       <header className="pn-page-head is-compact ed-head">
         <div>
           <h1>Tu sitio</h1>
-          <p className="cj-sub">{readyCount === visibleCount ? 'Todas tus secciones están listas.' : `${readyCount} de ${visibleCount} secciones listas`}</p>
+          <p className="cj-sub">{readyCount}/{visibleCount} listas</p>
         </div>
         <span className="cj-meter" role="img" aria-label={`${pct}% de las secciones listas`}><span style={{ width: `${pct}%` }} /></span>
       </header>
@@ -492,7 +486,6 @@ function SiteEditor() {
             <div className="ed-card-head">
               <div>
                 <h2 id="ed-structure">Tus secciones</h2>
-                <p className="ed-help">{sorting ? 'Subí o bajá cada sección. Así se ve en tu sitio, de arriba hacia abajo.' : 'Tocá una para editarla.'}</p>
               </div>
               <button type="button" className={`ed-sort${sorting ? ' on' : ''}`} onClick={() => setSorting(v => !v)} aria-pressed={sorting}>
                 {sorting ? <><Check size={16} aria-hidden="true" />Listo</> : <><ArrowUpDown size={16} aria-hidden="true" />Ordenar</>}
@@ -502,7 +495,7 @@ function SiteEditor() {
             {next && !sorting && (
               <button type="button" className="ed-next" onClick={() => open(next.id)}>
                 <span className="ed-next-ico" aria-hidden="true"><CircleAlert size={18} /></span>
-                <span className="ed-next-text"><small>Seguí con</small><strong>{next.label}</strong><span>{next.status}</span></span>
+                <span className="ed-next-text"><small>Seguí con</small><strong>{next.label}</strong></span>
                 <span className="ed-next-go">Completar<ChevronRight size={16} aria-hidden="true" /></span>
               </button>
             )}
@@ -522,9 +515,9 @@ function SiteEditor() {
                           <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
                           <span className="ed-item-text">
                             <strong>{r.label}</strong>
-                            <span className={`ed-state is-${r.tone}`}><Status size={13} strokeWidth={2.4} aria-hidden="true" />{r.status}</span>
+                            {r.tone === 'todo' && <span className="ed-state is-todo">Falta completar</span>}
                           </span>
-                          <ChevronRight size={18} className="ed-item-go" aria-hidden="true" />
+                          {r.tone === 'ok' ? <Status size={16} strokeWidth={2.4} className="ed-ok" aria-hidden="true" /> : <ChevronRight size={18} className="ed-item-go" aria-hidden="true" />}
                         </button>}
                     {sorting && (
                       <div className="ed-item-acts">
@@ -549,7 +542,6 @@ function SiteEditor() {
             <div className="ed-card-head">
               <div>
                 <h2 id="ed-add">Sumá más secciones</h2>
-                <p className="ed-help">Tocá una para sumarla y completarla.</p>
               </div>
             </div>
             {addable.length === 0
@@ -561,7 +553,7 @@ function SiteEditor() {
                       <li key={x.id}>
                         <button type="button" className="ed-tile" onClick={() => add(x.id)} aria-label={`Agregar ${x.label} a tu sitio`}>
                           <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
-                          <span className="ed-tile-text"><strong>{x.label}</strong><span>{PURPOSE[x.id]}</span></span>
+                          <span className="ed-tile-text"><strong>{x.label}</strong></span>
                           <span className="ed-tile-plus" aria-hidden="true"><Plus size={16} strokeWidth={2.2} /></span>
                         </button>
                       </li>
@@ -581,7 +573,7 @@ function SiteEditor() {
                 <span className="ed-sheet-ico" aria-hidden="true"><SelIcon size={22} strokeWidth={1.5} /></span>
                 <div>
                   <DialogTitle className="ed-sheet-title">{sec.title}{planTag && <em className="pn-plantag">{planTag}</em>}</DialogTitle>
-                  <DialogDescription id="ed-sheet-desc" className="ed-sheet-desc">{PURPOSE[sel]}</DialogDescription>
+                  <DialogDescription id="ed-sheet-desc" className="pn-sr">{PURPOSE[sel]}</DialogDescription>
                 </div>
               </header>
               <div className="ed-sheet-body ed-form">

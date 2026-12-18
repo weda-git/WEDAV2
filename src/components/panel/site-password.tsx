@@ -60,25 +60,24 @@ export function SitePasswordCard() {
     <section className="ed-card ed-privacy" aria-labelledby="ed-privacy">
       <div className="ed-card-head">
         <div>
-          <h2 id="ed-privacy">¿Quién puede ver tu sitio?</h2>
-          <p className="ed-help">Elegí si alcanza con el link o si además piden una contraseña.</p>
+          <h2 id="ed-privacy">¿Quién ve tu sitio?</h2>
         </div>
       </div>
       <div className="ed-privacy-opts" role="radiogroup" aria-label="Quién puede ver tu sitio">
         <button type="button" role="radio" aria-checked={!privateSelected} className={`ed-privacy-opt${!privateSelected ? ' on' : ''}`} onClick={choosePublic} disabled={busy}>
           <span className="ed-privacy-ico" aria-hidden="true"><Globe size={20} strokeWidth={1.6} /></span>
-          <span className="ed-privacy-text"><strong>Cualquiera con el link</strong><span>Lo más simple para compartir.</span></span>
+          <span className="ed-privacy-text"><strong>Solo el link</strong></span>
           <span className="ed-privacy-radio" aria-hidden="true" />
         </button>
         <button type="button" role="radio" aria-checked={privateSelected} className={`ed-privacy-opt${privateSelected ? ' on' : ''}`} onClick={choosePrivate} disabled={busy} aria-label="Pedir contraseña: solo quienes la tengan">
           <span className="ed-privacy-ico" aria-hidden="true"><Lock size={20} strokeWidth={1.6} /></span>
-          <span className="ed-privacy-text"><strong>Solo con contraseña</strong><span>Sin ella no se ve la invitación ni la lista de regalos.</span></span>
+          <span className="ed-privacy-text"><strong>Con contraseña</strong></span>
           <span className="ed-privacy-radio" aria-hidden="true" />
         </button>
       </div>
       {editing ? (
         <form className="ed-privacy-form" onSubmit={save} noValidate>
-          <Field label={on ? 'Contraseña nueva' : 'Elegí la contraseña'} error={error} hint="Compartila con tus invitados junto con el link. Si la cambiás, van a tener que volver a escribirla.">
+          <Field label={on ? 'Contraseña nueva' : 'Elegí la contraseña'} error={error}>
             {a => <input type="text" id={a.id} value={value} onChange={e => setValue(e.target.value)} maxLength={MAX} autoComplete="off" spellCheck={false} autoFocus aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
           </Field>
           <div className="pn-actions">
@@ -88,7 +87,7 @@ export function SitePasswordCard() {
         </form>
       ) : on ? (
         <div className="ed-privacy-on">
-          <span><Check size={16} aria-hidden="true" />Tu sitio pide contraseña.</span>
+          <span><Check size={16} aria-hidden="true" />Contraseña activa</span>
           <button type="button" className="pn-btn is-ghost is-small" onClick={() => setEditing(true)} disabled={busy}>Cambiar contraseña</button>
         </div>
       ) : null}
