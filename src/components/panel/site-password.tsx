@@ -73,7 +73,7 @@ export function SitePasswordSwitch() {
       <Dialog open={editing} onOpenChange={o => { if (!o) close(); }}>
         <DialogContent className="pn-dialog ed-pass-dialog">
           <DialogTitle className="ed-pass-title">{on ? 'Cambiar contraseña' : 'Poner contraseña'}</DialogTitle>
-          <DialogDescription className="pn-sr">Tus invitados la escriben para ver tu sitio.</DialogDescription>
+          <DialogDescription className="ed-pass-desc">Tus invitados deberán ingresarla para acceder a tu sitio.</DialogDescription>
           <form onSubmit={save} noValidate className="ed-pass-form">
             <Field label={on ? 'Contraseña nueva' : 'Elegí la contraseña'} error={error}>
               {a => <input type="text" id={a.id} value={value} onChange={e => setValue(e.target.value)} maxLength={MAX} autoComplete="off" spellCheck={false} autoFocus aria-invalid={a.invalid} aria-describedby={a.describedBy} />}

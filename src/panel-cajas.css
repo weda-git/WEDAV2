@@ -370,3 +370,4 @@
 .pn-dialog.ed-pass-dialog .ed-pass-title { margin: 0; padding-right: 36px; font-family: inherit !important; font-size: 19px !important; line-height: 24px !important; font-weight: 500 !important; }
 .ed-pass-form { display: grid; gap: 14px; }
 .ed-pass-form .pn-btn { width: 100%; min-height: 48px; border-radius: 14px; }
+.pn-dialog.ed-pass-dialog .ed-pass-desc { margin: -6px 0 0; font-size: 14px; line-height: 20px; color: #6e6f68; }
