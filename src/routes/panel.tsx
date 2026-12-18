@@ -14,6 +14,7 @@ import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemo
 import { useAppSelector, useAppState, useHydrated, useStorageFull } from '@/lib/weda/store';
 import { isLive } from '@/lib/weda/payments';
 import { WedaLogo, WedaMark } from '@/components/weda-logo';
+import '@/panel-color.css';
 import { ImpersonationBar } from '@/components/admin/impersonation-bar';
 
 export const Route = createFileRoute('/panel')({
