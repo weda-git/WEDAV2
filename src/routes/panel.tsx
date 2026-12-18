@@ -202,23 +202,25 @@ function SyncBanner() {
 
 /* Cambios sin publicar (auditoría 2026-12-04): con el sitio publicado y cambios que el servidor todavía no muestra, una franja en todo el panel
    avisa que los invitados ven la versión anterior y deja actualizar ahí mismo (lo mismo que «Actualizar mi sitio» en «Tu publicación»). */
+/**
+ * Lo publicado se actualiza solo (decisión de la dueña, 2026-12-18): no hay botón «Actualizar mi sitio». El servidor republica al guardar; si al
+ * entrar todavía hay diferencias (por ejemplo, de antes de este cambio), se actualiza una vez acá, sin preguntar. Solo se muestra algo cuando no se
+ * pudo porque falta un dato obligatorio: una línea chica con qué falta. Los invitados siguen viendo la última versión completa.
+ */
 function PendingBanner() {
   const remote = useRemote();
   const live = useAppSelector(s => isLive(s)) && !!remote.user;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  if (!live || remote.publication?.pendingChanges !== true) return null;
-  const refresh = () => {
-    setBusy(true); setError(null);
-    void publishRemote().then(r => { setBusy(false); if (!r.ok) setError(errorText(r.code)); });
-  };
-  return (
-    <div className="pn-pending" role="status">
-      <p><strong>Tus invitados todavía ven la versión anterior.</strong> Actualizá tu sitio para que vean tus últimos cambios. El link no cambia.</p>
-      <button type="button" className="pn-btn" disabled={busy} aria-busy={busy} onClick={refresh}>{busy ? 'Actualizando…' : 'Actualizar mi sitio'}</button>
-      {error && <p className="pn-pending-error" role="alert">{error}</p>}
-    </div>
-  );
+  const tried = useRef(false);
+  const [blocked, setBlocked] = useState<string | null>(null);
+  const pending = live && remote.publication?.pendingChanges === true;
+  useEffect(() => {
+    if (!pending || tried.current || remote.publishBlocked) return;
+    tried.current = true;
+    void publishRemote().then(r => { if (!r.ok) setBlocked(r.code); });
+  }, [pending, remote.publishBlocked]);
+  const code = remote.publishBlocked ?? blocked;
+  if (!live || !code || remote.publication?.pendingChanges === false) return null;
+  return <p className="pn-pending-line" role="status">Tus invitados ven la última versión completa. {errorText(code)}</p>;
 }
 
 /** Embudo: avances que se ven en el panel (una vez por navegador). Sin efecto si la analítica está apagada (analytics.ts). */

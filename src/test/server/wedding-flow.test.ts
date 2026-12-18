@@ -85,13 +85,11 @@ describe('publicación y sitio público', () => {
     expect(text).not.toContain('pub@correo.com');
   });
 
-  it('los cambios sin publicar no aparecen hasta publicar de nuevo', async () => {
+  it('con la página en línea, guardar un cambio lo publica solo (PUB-09)', async () => {
     const owner = env.client(); await owner.post('/api/auth/login', { email: 'pub@correo.com', password: PASSWORD });
-    await saveDraft(owner, draftFor('Camila', 'Lucas', { site: { ...draftFor('a', 'b').site, coverText: 'Texto nuevo sin publicar' } }));
-    const anon = env.client();
-    expect(JSON.stringify((await anon.get('/api/public/camila-y-lucas')).body)).not.toContain('Texto nuevo sin publicar');
-    await owner.post('/api/wedding/publish');
-    expect((await anon.get('/api/public/camila-y-lucas')).body.site.coverText).toBe('Texto nuevo sin publicar');
+    const r = await saveDraft(owner, draftFor('Camila', 'Lucas', { site: { ...draftFor('a', 'b').site, coverText: 'Texto nuevo' } }));
+    expect(r.publishBlocked).toBeUndefined();
+    expect((await env.client().get('/api/public/camila-y-lucas')).body.site.coverText).toBe('Texto nuevo');
   });
 
   it('el orden de las secciones que eligió la pareja se guarda y llega a lo publicado', async () => {

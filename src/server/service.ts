@@ -1,7 +1,7 @@
 // Dominio de Weda en el servidor. TODA la autorización vive acá: cada función que toca datos privados recibe el `userId`
 // ya autenticado y filtra por él; ninguna confía en un identificador que venga del cliente. No depende de HTTP (ver api.ts).
 import { timingSafeEqual } from 'node:crypto';
-import { normalizeName, publicSite, sanitizeDraft, type DraftState } from './draft';
+import { normalizeName, publicSite, sanitizeDraft, storedDraft, type DraftState } from './draft';
 import { norm } from '@/lib/weda/logic';
 import type { Db } from './db';
 import { ApiError, conflict, forbidden, invalid, notFound, unauthorized } from './errors';
@@ -232,7 +232,7 @@ export class Service {
       id: wid,
       revision: w['revision'] as number,
       slug: (w['slug'] as string | null) ?? null,
-      draft: (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid)),
+      draft: (await this.withPayout(storedDraft(w['draft'] as string), wid)),
       guests: (await this.guestsOf(wid)),
       publication: pub ? { status: pub['status'] as string, planId: pub['plan_id'] as string, version: pub['version'] as number, publishedAt: pub['published_at'] as string, pendingChanges: (await this.pendingChanges(w)) } : null,
       payout: (await this.activePayout(wid)),
@@ -251,7 +251,7 @@ export class Service {
     const pub = (await this.db.get('SELECT plan_id, snapshot FROM publications WHERE wedding_id = ?', wid)) as Row | undefined;
     if (!pub || !slug) return null;
     // Con el destino de cobro vigente, como lo publicaría `publish`: cambiar el alias (con clave) enciende el aviso; un alias que viaje en el borrador no.
-    const draft = (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid));
+    const draft = (await this.withPayout(storedDraft(w['draft'] as string), wid));
     let planId = pub['plan_id'] as PlanId;
     try { planId = (await this.entitledPlan(wid, draft.planId)); } catch { /* sin plan o sin pago: publicar fallaría; se compara con el plan publicado */ }
     return JSON.stringify(publicSite(draft, planId, slug)) !== (pub['snapshot'] as string);
@@ -271,7 +271,8 @@ export class Service {
     // Un mismo id dos veces en un pedido: gana el último (como cuando se guardaba de a uno). Postgres no deja tocar la misma fila dos veces en un lote.
     const upserts = [...new Map(parseGuestInputs(input.guests?.upsert).map(g => [g.id, g] as const)).values()];
     const removes = Array.isArray(input.guests?.remove) ? (input.guests!.remove as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(0, 5000) : [];
-    return this.db.tx('weda', async () => {
+    let savedWid = '';
+    const res = await this.db.tx('weda', async () => {
       const w = (await this.ensureWedding(userId));
       const wid = w['id'] as string;
       if (w['revision'] !== input.baseRevision) throw new ApiError(409, 'revision_conflict', String(w['revision']));
@@ -294,8 +295,28 @@ export class Service {
             group_id=EXCLUDED.group_id, source=EXCLUDED.source, updated_at=EXCLUDED.updated_at WHERE guests.wedding_id = EXCLUDED.wedding_id`, ...params));
       }
       for (const part of chunks(removes, GUEST_BATCH)) (await this.db.run(`DELETE FROM guests WHERE wedding_id = ? AND id IN (${part.map(() => '?').join(',')})`, wid, ...part));
+      savedWid = wid;
       return { revision: next, guests: (await this.guestsOf(wid)), pendingChanges: (await this.pendingChanges({ ...w, draft: JSON.stringify(draft) })), access: (await this.access(wid)) };
     });
+    return this.autoUpdatePublished(savedWid, res);
+  }
+
+  /**
+   * Actualización automática de lo publicado (decisión de la dueña, 2026-12-18; reemplaza el botón «Actualizar mi sitio»): si la página está en
+   * línea y lo guardado cambia lo que ve un invitado, se vuelve a publicar en el momento, con las mismas reglas que publicar a mano.
+   * Si falta algo obligatorio (por ejemplo el lugar), la página pública queda como estaba y se informa qué falta (`publishBlocked`).
+   * Nunca hace fallar el guardado. Una página dada de baja no se vuelve a publicar sola.
+   */
+  private async autoUpdatePublished<T extends { pendingChanges: boolean | null; access: unknown }>(wid: string, res: T): Promise<T & { publishBlocked?: string; publishedVersion?: number }> {
+    if (!wid || res.pendingChanges !== true) return res;
+    const pub = (await this.db.get('SELECT status FROM publications WHERE wedding_id = ?', wid)) as Row | undefined;
+    if (pub?.['status'] !== 'live') return res;
+    try {
+      const p = await this.publishWedding(wid, { requirePayout: true, auto: true });
+      return { ...res, pendingChanges: false, access: p.access, publishedVersion: p.version };
+    } catch (e) {
+      return { ...res, publishBlocked: e instanceof ApiError ? e.code : 'publish_failed' };
+    }
   }
 
   /* ------------------------------------------------------------------ destino de cobro (GIFT-14, BR-30) */
@@ -322,7 +343,7 @@ export class Service {
    * Nunca edita una versión: agrega la siguiente. Avisa por correo al dueño (con los datos enmascarados), también en la primera carga.
    * Los invitados lo ven recién al publicar los cambios (la página pública es una copia).
    */
-  async changePayout(s: Session, input: Row): Promise<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null }> {
+  async changePayout(s: Session, input: Row): Promise<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null; publishBlocked?: string }> {
     const next = parsePayout(input);
     // GIFT-10 v2 (D4): cada moneda tiene su cuenta, con sus versiones; la clave, el límite diario y el aviso valen igual para las dos.
     const currency: Currency = input['currency'] === undefined ? 'ARS' : isCurrency(input['currency']) ? input['currency'] : (() => { throw invalid('invalid_currency'); })();
@@ -348,7 +369,10 @@ export class Service {
     this.payoutLimiter.reset(s.userId);
     void this.mailPayoutChanged(s.email, prev, next, currency);
     const w = (await this.ensureWedding(s.userId));
-    return { payout: (await this.activePayout(w['id'] as string)), payoutUsd: (await this.activePayout(w['id'] as string, 'USD')), pendingChanges: (await this.pendingChanges(w)) };
+    // La cuenta nueva llega sola a la página publicada, como cualquier otro cambio (2026-12-18).
+    const res = { payout: (await this.activePayout(w['id'] as string)), payoutUsd: (await this.activePayout(w['id'] as string, 'USD')), pendingChanges: (await this.pendingChanges(w)), access: null as unknown };
+    const { access: _a, ...out } = await this.autoUpdatePublished(w['id'] as string, res);
+    return out;
   }
 
   private mailPayoutChanged(to: string, prev: Payout, next: { alias: string; bank: string; cbu: string; holder: string }, currency: Currency) {
@@ -417,7 +441,7 @@ export class Service {
    * Es la misma regla que muestra el panel (`publishSummary().blockers`).
    */
   private async assertPublishReady(wid: string, draft?: DraftState) {
-    const d = draft ?? (await this.withPayout(JSON.parse(((await this.db.get('SELECT draft FROM weddings WHERE id = ?', wid)) as Row)['draft'] as string) as DraftState, wid));
+    const d = draft ?? (await this.withPayout(storedDraft(((await this.db.get('SELECT draft FROM weddings WHERE id = ?', wid)) as Row)['draft'] as string), wid));
     if (!(d.gifts?.items?.length > 0)) throw conflict('gifts_required');
     if (!hasPayout(d)) throw conflict('payout_required');
     if (!d.date) throw conflict('date_required');
@@ -430,10 +454,10 @@ export class Service {
    * Publica (o publica los cambios de) una celebración. La usan la pareja y, al confirmarse un pago, el propio servidor (BR-01: contratar y publicar
    * son un único momento). Todo o nada: si falla, no escribe y se puede reintentar sin volver a cobrar (DP-25).
    */
-  private async publishWedding(wid: string, opts: { requirePayout?: boolean } = {}) {
+  private async publishWedding(wid: string, opts: { requirePayout?: boolean; auto?: boolean } = {}) {
     return this.db.tx('weda', async () => {
       const w = (await this.db.get('SELECT * FROM weddings WHERE id = ?', wid)) as Row;
-      const draft = (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid));
+      const draft = (await this.withPayout(storedDraft(w['draft'] as string), wid));
       if (!draft.couple.first.trim() || !draft.couple.second.trim()) throw conflict('incomplete', 'couple_names');
       const planId = (await this.entitledPlan(wid, draft.planId));
       if (opts.requirePayout) (await this.assertPublishReady(wid, draft));
@@ -457,7 +481,7 @@ export class Service {
       else (await this.db.run("INSERT INTO publications (wedding_id,status,plan_id,snapshot,version,published_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,NULL)", wid, 'live', planId, JSON.stringify(snapshot), 1, t, t));
       // El plan publicado pasa a ser el del borrador (F-P1): una sola fuente para lo que se muestra como incluido. No cambia la revisión.
       (await this.db.run("UPDATE weddings SET draft = jsonb_set(draft::jsonb, '{planId}', to_jsonb(?::text))::text WHERE id = ?", planId, wid));
-      (await this.track('publication_completed', { plan_id: planId, is_republish: !!prev }));
+      if (!opts.auto) (await this.track('publication_completed', { plan_id: planId, is_republish: !!prev })); // la actualización automática no cuenta como publicación
       return { slug, planId, version: ((prev?.['version'] as number | undefined) ?? 0) + 1, access: (await this.access(wid)) };
     });
   }

@@ -45,7 +45,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const [detail, setDetail] = useState<PlanId | null>(null);
   const [copied, setCopied] = useState(false);
   // «Actualizar mi página»: la página pública es una copia del momento de publicar; esto la actualiza con lo que se editó después.
-  const [refresh, setRefresh] = useState<'idle' | 'busy' | 'done'>('idle');
 
   // Cada paso empieza arriba de todo (en el celu la hoja quedaba en la mitad del paso anterior).
   useEffect(() => { document.querySelector('.pn-dialog.pz')?.scrollTo({ top: 0 }); }, [step]);
@@ -66,9 +65,6 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const summary = picked ? publishSummary(state, picked) : null;
   const blocked = (summary?.blockers.length ?? 0) > 0;
   const live = !!pub && isLive(state);
-  // Lo calcula el servidor al guardar: true = la página pública muestra una versión anterior; false = está al día; undefined = todavía no se sabe.
-  const pending = remoteState.publication?.pendingChanges;
-  const upToDate = pending === false && remoteState.save !== 'saving';
   const amount = plan?.price ?? 0;
   const path = sitePath(state);
   const close = () => { if (step !== 'paying') onClose(); };
@@ -234,21 +230,15 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
             </header>
             <div className="pz-review-card">
               <dl className="pz-manage-data">
-                <div><dt>Estado</dt><dd><span className={`pz-dot${live ? ' is-live' : ''}`} aria-hidden="true" />{live ? (pending ? 'Publicado, con cambios para actualizar' : 'Publicado') : 'Dado de baja'}</dd></div>
+                <div><dt>Estado</dt><dd><span className={`pz-dot${live ? ' is-live' : ''}`} aria-hidden="true" />{live ? 'Publicado' : 'Dado de baja'}</dd></div>
                 <div><dt>Plan</dt><dd>{planById(pub.planId)?.name}</dd></div>
                 <div><dt>Publicado desde</dt><dd>{since}</dd></div>
                 {live && <div><dt>Link</dt><dd className="pz-manage-link">{fullUrl(path).replace(/^https?:\/\//, '')}</dd></div>}
               </dl>
-              {live && !upToDate && (
-                <button type="button" className="pn-btn pz-cta" disabled={refresh === 'busy'} aria-busy={refresh === 'busy'}
-                  onClick={() => { setRefresh('busy'); setError(null); void publishRemote().then(r => { if (r.ok) setRefresh('done'); else { setRefresh('idle'); setError(errorText(r.code)); } }); }}>
-                  {refresh === 'busy' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Actualizando…</> : 'Actualizar mi sitio'}
-                </button>
-              )}
-              {live && refresh === 'done' && upToDate && <p className="pz-manage-ok" role="status"><Check size={16} aria-hidden="true" /> Tu sitio ya muestra los cambios.</p>}
+              {live && remoteState.publishBlocked && <p className="pn-pending-line" role="status">Tus invitados ven la última versión completa. {errorText(remoteState.publishBlocked)}</p>}
               {live
                 ? <div className="pz-manage-actions">
-                    <a className={`pn-btn${!upToDate ? ' is-ghost' : ' pz-cta'}`} href={path} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
+                    <a className="pn-btn pz-cta" href={path} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
                     <button type="button" className="pn-btn is-ghost" onClick={copyLink}>{copied ? <><Check size={16} aria-hidden="true" /> Link copiado</> : <><Copy size={16} aria-hidden="true" /> Copiar link</>}</button>
                   </div>
                 : <button type="button" className="pn-btn pz-cta" onClick={() => { const apply = () => update(republish); if (online) runRemote(publishRemote, apply); else apply(); }}>Volver a publicar</button>}

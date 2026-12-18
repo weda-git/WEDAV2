@@ -27,6 +27,8 @@ export type RemoteState = {
   notice: string | null;
   /** `pendingChanges`: lo guardado difiere de la página pública (lo calcula el servidor). Sin dato todavía: undefined. */
   publication: { status: string; planId: string; version: number; publishedAt: string; pendingChanges?: boolean | null } | null;
+  /** Lo publicado se actualiza solo al guardar (2026-12-18). Si no se pudo porque falta algo obligatorio, el código de qué falta; si no, null. */
+  publishBlocked: string | null;
   /** Cobro: si el servidor tiene un proveedor de pagos y qué plan está pagado (confirmado por el proveedor). null = todavía no se sabe. */
   payments: { enabled: boolean; paidPlan: string | null } | null;
   /** Destino de cobro vigente según el servidor (solo cambia con la clave, `changePayout`). null = sin cuenta o todavía no se sabe. */
@@ -62,7 +64,7 @@ export async function api<T = any>(method: string, url: string, body?: unknown):
 
 /* ------------------------------------------------------------------ estado observable */
 
-let remote: RemoteState = { settled: false, user: null, save: 'idle', error: null, notice: null, publication: null, payments: null, payout: null, payoutUsd: null, pendingPayout: null, access: null, impersonating: null };
+let remote: RemoteState = { settled: false, user: null, save: 'idle', error: null, notice: null, publication: null, publishBlocked: null, payments: null, payout: null, payoutUsd: null, pendingPayout: null, access: null, impersonating: null };
 const listeners = new Set<() => void>();
 const set = (p: Partial<RemoteState>) => { remote = { ...remote, ...p }; listeners.forEach(l => l()); };
 const SERVER_REMOTE: RemoteState = remote;
@@ -317,7 +319,8 @@ async function flush(): Promise<void> {
     writeMeta();
     retry = 0;
     const pub = remote.publication;
-    set({ save: 'saved', error: null, ...(r.access ? { access: r.access as Access } : {}), ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges } } : {}) });
+    // El servidor ya actualizó la página pública si correspondía (`publishedVersion`) o dice qué falta para hacerlo (`publishBlocked`).
+    set({ save: 'saved', error: null, publishBlocked: typeof r.publishBlocked === 'string' ? r.publishBlocked : null, ...(r.access ? { access: r.access as Access } : {}), ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges, ...(typeof r.publishedVersion === 'number' ? { version: r.publishedVersion } : {}) } } : {}) });
   } catch (e) {
     if (e instanceof ApiFailure && e.status === 409 && e.code === 'revision_conflict') {
       // Si la revisión nueva del servidor la causó un guardado propio que se cortó (por ejemplo, al recargar), se toma esa revisión y se sigue
@@ -432,7 +435,7 @@ export async function publishRemote(): Promise<{ ok: true; slug: string } | { ok
     const r = await api<{ slug: string; planId: string; version: number; access?: Access }>('POST', '/api/wedding/publish');
     replace(adoptPublication({ ...getState(), slug: r.slug }, { status: 'live', planId: r.planId, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString() }));
     baselineRef = getState();
-    set({ ...(r.access ? { access: r.access } : {}), publication: { status: 'live', planId: r.planId, version: r.version, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString(), pendingChanges: false } });
+    set({ publishBlocked: null, ...(r.access ? { access: r.access } : {}), publication: { status: 'live', planId: r.planId, version: r.version, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString(), pendingChanges: false } });
     scheduleSave(0); // con las operaciones ya habilitadas, sube lo que hubiera quedado solo en este navegador
     return { ok: true, slug: r.slug };
   } catch (e) {
@@ -454,9 +457,9 @@ export async function changePayout(data: PayoutData, currentPassword: string, cu
   const base = currency === 'USD' ? remote.payoutUsd : remote.payout;
   if (!remote.user || !base) return { ok: false, code: 'session_expired' };
   try {
-    const r = await api<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null }>('POST', '/api/wedding/payout', { ...data, currency, currentPassword, baseVersion: base.version });
+    const r = await api<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null; publishBlocked?: string }>('POST', '/api/wedding/payout', { ...data, currency, currentPassword, baseVersion: base.version });
     const pub = remote.publication;
-    set({ payout: r.payout, payoutUsd: r.payoutUsd, pendingPayout: currency === 'ARS' ? null : remote.pendingPayout, ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges } } : {}) });
+    set({ payout: r.payout, payoutUsd: r.payoutUsd, pendingPayout: currency === 'ARS' ? null : remote.pendingPayout, publishBlocked: r.publishBlocked ?? null, ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges } } : {}) });
     replace(withPayoutUsd(withPayout(getState(), r.payout), r.payoutUsd));
     return { ok: true };
   } catch (e) {

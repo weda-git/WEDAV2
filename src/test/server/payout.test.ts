@@ -66,7 +66,7 @@ describe('cambiar el destino de cobro', () => {
     expect((await env.client().get('/api/public/ana-y-leo')).body.site.holder).toBe('Ana Pérez');
   });
 
-  it('cada cambio agrega una versión (la anterior se conserva) y los invitados lo ven recién al publicar', async () => {
+  it('cada cambio agrega una versión (la anterior se conserva) y llega solo a la página publicada (PUB-09)', async () => {
     const c = await couple();
     expect((await setPayout(c, { alias: 'ana.leo.mp', bank: 'Banco Uno', cbu: '0170-0992 2000 0067 7973 70' })).status).toBe(200);
     await c.post('/api/wedding/publish');
@@ -76,9 +76,7 @@ describe('cambiar el destino de cobro', () => {
 
     const r = await setPayout(c, { alias: 'nuevo.alias.mp' });
     expect(r.body.payout).toMatchObject({ version: 2, alias: 'nuevo.alias.mp', bank: '', cbu: '' });
-    expect((await site()).alias).toBe('ana.leo.mp'); // la página pública es una copia
-    await c.post('/api/wedding/publish');
-    expect((await site()).alias).toBe('nuevo.alias.mp');
+    expect((await site()).alias).toBe('nuevo.alias.mp'); // la página se actualiza sola
     const wid = (await c.get('/api/wedding')).body.id as string;
     expect((await versions(wid)).map(v => [v.version, v.alias, v.source])).toEqual([[1, 'ana.leo.mp', 'owner'], [2, 'nuevo.alias.mp', 'owner']]);
   });
