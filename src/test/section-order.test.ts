@@ -41,10 +41,10 @@ describe('orden de las secciones', () => {
     expect(sanitize(base).site.order).toEqual(['fecha', 'eventos', 'cronograma', 'regalos', 'rsvp', 'dress', 'texto', 'musica', 'guia', 'faq', 'fotos', 'mensaje']);
   });
 
-  it('la página pública recibe el orden de la pareja', () => {
+  it('la página pública usa el orden de Weda, no uno guardado', () => {
     const s = emptyState();
     s.site.order = ['musica', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos'];
-    expect(siteFromState(s).order).toEqual(['fecha', 'musica', 'guia', 'faq', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos', 'cronograma', 'mensaje']);
+    expect(siteFromState(s).order).toEqual(DEFAULT_ORDER);
   });
 });
 
@@ -67,12 +67,11 @@ describe('«Save the date» es una sección más del orden (la portada sigue sie
     expect(new Set(o).size).toBe(o.length);
   });
 
-  it('el orden con «Save the date» movido se guarda, se lee y llega a la página pública', () => {
+  it('la página pública usa siempre el orden de Weda, aunque haya un orden viejo guardado', () => {
     const s = emptyState();
     s.site.order = moveBlock(DEFAULT_ORDER, 'fecha', 1, () => true);
     const back = sanitize(JSON.parse(JSON.stringify(s)));
-    expect(back.site.order.slice(0, 3)).toEqual(['eventos', 'fecha', 'cronograma']);
-    expect(siteFromState(back).order.slice(0, 3)).toEqual(['eventos', 'fecha', 'cronograma']);
+    expect(siteFromState(back).order).toEqual(DEFAULT_ORDER);
   });
 });
 

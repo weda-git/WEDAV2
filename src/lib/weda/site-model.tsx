@@ -228,7 +228,8 @@ export function siteFromState(s: AppState): SiteData {
     dateShort: date ? dateShort(date) : null,
     calendarTitle: `Casamiento de ${names}`,
     events,
-    order: normalizeOrder(s.site.order),
+    // El orden lo define Weda (2026-12-18): un orden guardado antes se ignora.
+    order: DEFAULT_ORDER,
     blocks: {
       invitation: publishes(s.planId, 'site'),
       save: s.site.saveDate,

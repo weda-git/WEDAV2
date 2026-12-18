@@ -10,7 +10,7 @@ import { useKeyboardState } from '@/components/panel/live-card';
 import { Field, useToast } from '@/components/panel/ui';
 import { placesEnabled } from '@/lib/weda/google-places';
 import { readImage } from '@/lib/weda/images';
-import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TITLE, defaultColors, faqRows, guideHasContent, scheduleRows, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, moveBlock, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TITLE, defaultColors, faqRows, guideHasContent, scheduleRows, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, DEFAULT_ORDER, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
 import { eventBlank, eventComplete, eventMissing } from '@/lib/weda/journey';
 import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -273,7 +273,6 @@ function SiteEditor() {
   // `null` = la estructura de la invitación; una sección = su edición.
   const [sel, setSel] = useState<SectionId | null>(null);
   const [announce, setAnnounce] = useState('');
-  const [sorting, setSorting] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
   const kb = useKeyboardState();
   const topRef = useRef<HTMLDivElement>(null);
@@ -285,11 +284,10 @@ function SiteEditor() {
 
   /* Estructura: lo que hoy ve un invitado, de arriba hacia abajo. */
   const rows: Row[] = [{ id: 'portada', sec: byId('portada'), label: 'Portada', status: byId('portada').status, tone: byId('portada').tone, movable: false, removable: false, fixed: 'Siempre primera' }];
-  for (const b of site.order) {
+  for (const b of DEFAULT_ORDER) {
     const id = BLOCK_SECTION[b], sec = byId(id);
     if (isOn(s, id)) rows.push({ id, sec, label: sec.label, status: sec.status, tone: sec.tone, movable: true, removable: REMOVABLE.includes(id) });
   }
-  const movableIds = rows.filter(r => r.movable).map(r => r.id);
   const addable = sections.filter(x => x.id !== 'portada' && !isOn(s, x.id));
   const visibleCount = rows.length;
   const readyCount = rows.filter(r => r.tone === 'ok').length;
@@ -297,7 +295,7 @@ function SiteEditor() {
   const daysLeft = s.date ? Math.ceil((new Date(`${s.date}T12:00:00`).getTime() - Date.now()) / 86400000) : null;
   const hiddenNow = sel ? !isOn(s, sel) : false;
 
-  const open = (id: SectionId) => { setSorting(false); setSel(id); };
+  const open = (id: SectionId) => setSel(id);
   const back = () => setSel(null);
   const remove = (id: SectionId, label: string) => {
     setOn(id, false);
@@ -305,19 +303,6 @@ function SiteEditor() {
     toast(`Quitamos «${label}» de tu sitio. Lo que cargaste se guardó.`, 'ok', { label: 'Deshacer', onClick: () => setOn(id, true) });
   };
   const add = (id: SectionId) => { setOn(id, true); open(id); };
-  const move = (id: SectionId, dir: -1 | 1, label: string) => {
-    const b = (Object.keys(BLOCK_SECTION) as BlockId[]).find(k => BLOCK_SECTION[k] === id)!;
-    const next = moveBlock(site.order, b, dir, shown);
-    if (next === site.order) return;
-    patchSite(x => ({ ...x, order: next }));
-    const pos = next.filter(shown).indexOf(b) + 2; // la portada es la 1
-    setAnnounce(`${label} ahora es la sección ${pos} de ${visibleCount}.`);
-    // Al reordenar, la fila cambia de lugar: el foco vuelve al mismo botón para poder seguir moviéndola con el teclado.
-    window.requestAnimationFrame(() => {
-      const same = document.querySelector<HTMLButtonElement>(`[data-section="${id}"] [data-move="${dir}"]`);
-      (same && !same.disabled ? same : document.querySelector<HTMLElement>(`[data-section="${id}"] [data-move="${-dir}"]`))?.focus();
-    });
-  };
   const path = sitePath(s);
 
   const addPhotos = async (files: FileList | null) => {
@@ -482,17 +467,14 @@ function SiteEditor() {
 
       <div className="ed-grid">
         <div className="ed-side" ref={topRef}>
-          <section className={`ed-card ed-steps${sorting ? ' is-sorting' : ''}`} aria-labelledby="ed-structure">
+          <section className="ed-card ed-steps" aria-labelledby="ed-structure">
             <div className="ed-card-head">
               <div>
                 <h2 id="ed-structure">Tus secciones</h2>
               </div>
-              <button type="button" className={`ed-sort${sorting ? ' on' : ''}`} onClick={() => setSorting(v => !v)} aria-pressed={sorting}>
-                {sorting ? <><Check size={16} aria-hidden="true" />Listo</> : <><ArrowUpDown size={16} aria-hidden="true" />Ordenar</>}
-              </button>
             </div>
             {/* Lo próximo para completar, a un toque. */}
-            {next && !sorting && (
+            {next && (
               <button type="button" className="ed-next" onClick={() => open(next.id)}>
                 <span className="ed-next-ico" aria-hidden="true"><CircleAlert size={18} /></span>
                 <span className="ed-next-text"><small>Seguí con</small><strong>{next.label}</strong></span>
@@ -506,12 +488,7 @@ function SiteEditor() {
                 return (
                   <li key={r.id} className={`ed-item is-${r.tone}`} data-section={r.id}>
                     <span className="ed-pos" aria-hidden="true">{i + 1}</span>
-                    {sorting
-                      ? <span className="ed-item-main is-static">
-                          <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
-                          <span className="ed-item-text"><strong>{r.label}</strong></span>
-                        </span>
-                      : <button type="button" className="ed-item-main" onClick={() => open(r.id)} aria-label={`Editar ${r.label}. ${r.status}`}>
+                    {<button type="button" className="ed-item-main" onClick={() => open(r.id)} aria-label={`Editar ${r.label}. ${r.status}`}>
                           <span className="ed-tile-ico" aria-hidden="true"><Icon size={21} strokeWidth={1.5} /></span>
                           <span className="ed-item-text">
                             <strong>{r.label}</strong>
@@ -519,17 +496,6 @@ function SiteEditor() {
                           </span>
                           {r.tone === 'ok' ? <Status size={16} strokeWidth={2.4} className="ed-ok" aria-hidden="true" /> : <ChevronRight size={18} className="ed-item-go" aria-hidden="true" />}
                         </button>}
-                    {sorting && (
-                      <div className="ed-item-acts">
-                        {r.movable
-                          ? <>
-                              <button type="button" className="ed-mini" data-move="-1" disabled={movableIds[0] === r.id} onClick={() => move(r.id, -1, r.label)} aria-label={`Subir ${r.label}`}><ArrowUp size={16} aria-hidden="true" /></button>
-                              <button type="button" className="ed-mini" data-move="1" disabled={movableIds[movableIds.length - 1] === r.id} onClick={() => move(r.id, 1, r.label)} aria-label={`Bajar ${r.label}`}><ArrowDown size={16} aria-hidden="true" /></button>
-                              {r.removable && <button type="button" className="ed-mini" onClick={() => remove(r.id, r.label)} aria-label={`Quitar ${r.label} de tu sitio`}><X size={16} aria-hidden="true" /></button>}
-                            </>
-                          : <span className="ed-fixed">{r.fixed}</span>}
-                      </div>
-                    )}
                   </li>
                 );
               })}
