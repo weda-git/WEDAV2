@@ -22,18 +22,23 @@ export const Route = createFileRoute('/panel/invitados')({
 });
 
 /* Formulario de una persona: sirve para agregarla a mano y para editarla. El grupo es opcional. */
-function GuestForm({ initial, groups, submitLabel, onSubmit, onCancel, onDelete }: { initial?: Guest | undefined; groups: Group[]; submitLabel: string; onSubmit: (v: { first: string; last: string; status: GuestStatus; menu: string; groupId: string | null }) => void; onCancel: () => void; onDelete?: () => void }) {
+export function GuestForm({ initial, groups, submitLabel, onSubmit, onCancel, onDelete }: { initial?: Guest | undefined; groups: Group[]; submitLabel: string; onSubmit: (v: { first: string; last: string; status: GuestStatus; menu: string; groupId: string | null }) => void; onCancel: () => void; onDelete?: () => void }) {
   const [first, setFirst] = useState(initial?.first ?? '');
   const [last, setLast] = useState(initial?.last ?? '');
   const [status, setStatus] = useState<GuestStatus>(initial?.status ?? 'pending');
   const [menu, setMenu] = useState(initial?.menu ?? '');
   const [groupId, setGroupId] = useState(initial?.groupId ?? '');
   const [errors, setErrors] = useState<ReturnType<typeof validateGuest>>({});
+  // Un solo envío por formulario: un doble toque en «Agregar» agregaba dos veces al mismo invitado (auditoría 2026-12-18, F-05).
+  // Es una referencia y no un estado para que el segundo toque, que llega antes de volver a dibujar, ya la vea.
+  const sent = useRef(false);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (sent.current) return;
     const found = validateGuest({ first, last });
     setErrors(found);
     if (Object.keys(found).length) return;
+    sent.current = true;
     onSubmit({ first: first.trim(), last: last.trim(), status, menu: status === 'confirmed' ? menu : '', groupId: groupId || null });
   };
   return (

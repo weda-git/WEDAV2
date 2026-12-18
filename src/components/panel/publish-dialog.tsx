@@ -30,6 +30,16 @@ function chooseHighlights(p: Plan, base?: Plan): string[] {
   return first ? [first, ...own.slice(0, 3)] : own;
 }
 
+/* El plan elegido se recuerda en la pestaña: si la persona sale a resolver un pendiente (elegir regalos, cargar el cobro o el lugar) y vuelve
+   a tocar «Publicar», sigue en la revisión de ese plan en vez de elegirlo de nuevo (auditoría 2026-12-18, F-02). */
+const PLAN_KEY = 'weda:publicar-plan';
+function rememberedPlan(): PlanId | null {
+  try { const v = sessionStorage.getItem(PLAN_KEY); return v && planById(v as PlanId) ? (v as PlanId) : null; } catch { return null; }
+}
+function rememberPlan(id: PlanId | null) {
+  try { if (id) sessionStorage.setItem(PLAN_KEY, id); else sessionStorage.removeItem(PLAN_KEY); } catch { /* sin almacenamiento: no se recuerda */ }
+}
+
 export function PublishDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const state = useAppState();
   const remoteState = useRemote();
@@ -40,8 +50,8 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const [error, setError] = useState<string | null>(null);
   // Sin cuenta no hay publicación real: una guardada en este navegador (de antes) no se muestra como publicada.
   const pub = online ? state.publication : null;
-  const [step, setStep] = useState<Step>(pub ? 'manage' : 'choose');
-  const [picked, setPicked] = useState<PlanId | null>(null);
+  const [picked, setPicked] = useState<PlanId | null>(() => (pub ? null : rememberedPlan()));
+  const [step, setStep] = useState<Step>(() => (pub ? 'manage' : picked ? 'review' : 'choose'));
   const [detail, setDetail] = useState<PlanId | null>(null);
   const [copied, setCopied] = useState(false);
   // «Actualizar mi página»: la página pública es una copia del momento de publicar; esto la actualiza con lo que se editó después.
@@ -68,7 +78,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
   const amount = plan?.price ?? 0;
   const path = sitePath(state);
   const close = () => { if (step !== 'paying') onClose(); };
-  const choose = (id: PlanId) => { track('plan_selected', { plan_id: id }); setPicked(id); setStep('review'); };
+  const choose = (id: PlanId) => { track('plan_selected', { plan_id: id }); setPicked(id); rememberPlan(id); setStep('review'); };
   // Publica en el servidor (con cuenta). Si falla, se deshace y no se muestra como publicada. Sin cuenta no se llama: el botón lleva a crearla.
   const pay = () => {
     if (!picked || !online || step === 'paying') return;
@@ -77,7 +87,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
     const before = getState();
     update(s => publishPaid(s, id));
     void publishRemote().then(r => {
-      if (r.ok) { setStep('done'); return; }
+      if (r.ok) { rememberPlan(null); setStep('done'); return; }
       update(s => ({ ...s, publication: before.publication, planId: before.planId }));
       setError(errorText(r.code)); setStep('review');
     });
@@ -161,7 +171,7 @@ export function PublishDialog({ open, onClose }: { open: boolean; onClose: () =>
           <>
             {/* Confirmar (rediseño 2026-12-09, estilo cajas): volver a los planes arriba; la cabecera verde del plan con el precio;
                 debajo, en una caja blanca, el link, lo que se publica y el botón. */}
-            <button type="button" className="pz-back" disabled={step === 'paying'} onClick={() => setStep(pub ? 'manage' : 'choose')}><ChevronLeft size={16} aria-hidden="true" /> Planes</button>
+            <button type="button" className="pz-back" disabled={step === 'paying'} onClick={() => { rememberPlan(null); setStep(pub ? 'manage' : 'choose'); }}><ChevronLeft size={16} aria-hidden="true" /> Planes</button>
             <header className="pz-stage pz-review-stage">
               <DialogTitle className="pz-title">Publicar {plan.name}</DialogTitle>
               <DialogDescription className="pz-price is-review"><span className="pz-price-n">{formatPriceWithSign(amount).replace(/^ARS /, '')}</span><span className="pz-price-u">ARS · pago único</span></DialogDescription>

@@ -264,8 +264,10 @@
   .pn-app .pn-cajas .ed-side > .ed-privacy .ed-privacy-opts { grid-template-columns: minmax(0, 1fr); }
   .pn-app .pn-cajas .ed-side > .ed-more .ed-tiles { grid-template-columns: minmax(0, 1fr) !important; }
 }
-/* El diálogo base también lo corre con «translate» (no con «transform»): la hoja no lo usa. */
-.pn-dialog.ed-sheet { translate: none !important; scale: none !important; }
+/* El diálogo base también lo corre con «translate» (no con «transform»): la hoja no lo usa. Se anulan las variables de Tailwind además de
+   la propiedad, porque la compilación de producción descartaba «translate: none» y la hoja quedaba centrada dos veces, fuera de pantalla
+   en la compu (auditoría 2026-12-18, F-01). */
+.pn-dialog.ed-sheet { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; translate: 0px 0px !important; scale: 1 !important; }
 
 /* =========================================================================
    Versión minimalista (2026-12-18, pedido de la dueña): menos texto, bloques más chicos y la hoja centrada.
