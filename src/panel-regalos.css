@@ -73,3 +73,9 @@
 /* Catálogo, aportes y cobro: las tarjetas de adentro también son paneles gris claro, sin borde ni sombra. */
 .pn-app .rg-cajas :is(.rg-pack, .pn-card, .cb-table, .cb-stats, .mc-card, .rg-alias-banner) { border: 0 !important; background: var(--rg-panel) !important; box-shadow: none !important; }
 .pn-app .rg-cajas :is(.rg-pack, .pn-card, .mc-card) :is(.ml-photo, img) { border-radius: 12px; }
+/* Aportes: el aviso del plan, los totales, el buscador y los botones también en gris claro, sin borde. */
+.pn-app .rg-cajas :is(.pn-opnotice, .cb-sum2 > li, .cb-search, .cb-pill) { border: 0 !important; background: var(--rg-panel) !important; box-shadow: none !important; }
+.pn-app .rg-cajas :is(.pn-opnotice, .cb-sum2 > li) { border-radius: 16px !important; }
+.pn-app .rg-cajas .cb-search { border-radius: 14px !important; }
+.pn-app .rg-cajas .cb-seg { background: var(--rg-panel) !important; }
+.pn-app .rg-cajas .cb-seg button.on { background: #fff !important; }
