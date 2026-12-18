@@ -20,7 +20,7 @@
 .mk-alias span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk-alias svg { flex: none; color: #6f7070; }
 .mk-badge { position: absolute; left: 2%; top: 10%; z-index: 2; width: 30%; transform: rotate(-12deg); }
-.mk-badge circle { fill: #959571; }
+.mk-badge circle { fill: #4f5336; }
 .mk-badge text { fill: #fff; font-size: var(--fs-12); font-weight: 600; letter-spacing: .14em; }
 .mk-badge .mk-badge-big { font-size: var(--fs-30); letter-spacing: 0; }
 
