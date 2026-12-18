@@ -1,0 +1,100 @@
+/* =========================================================================
+   «Tu sitio» e «Invitados» en estilo cajas (2026-12-18), igual que el Inicio, Regalos y los planes:
+   fondo gris; en compu, la barra de arriba es un bloque blanco redondeado; el título va sobre el gris;
+   el contenido en cajas blancas grandes, con paneles gris claro adentro, sin bordes ni sombras. Misma letra del panel.
+   El sistema del panel fuerza fondos y bordes con !important: acá se gana con la misma fuerza, solo dentro de `.pn-cajas`.
+   ========================================================================= */
+.pn-root:has(.pn-cajas), .pn-root:has(.pn-cajas) > .pn-main { background: #f1f1ee !important; }
+.pn-cajas { --cj-ink: #1d1e1a; --cj-mute: #6e6f68; --cj-panel: #f5f5f2; --cj-panel-h: #ededE8; color: var(--cj-ink); }
+@media (min-width: 1024px) {
+  .pn-root:has(.pn-cajas) > .pn-top {
+    margin: 14px 14px 0 12px !important; height: 60px !important; min-height: 0 !important; padding: 0 10px 0 22px !important;
+    border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .pn-root:has(.pn-cajas) > .pn-main { padding: 12px 14px 24px 12px !important; }
+  .pn-app .pn-main > .pn-page.pn-cajas { max-width: none !important; margin: 0 !important; }
+}
+
+/* Título sobre el gris, con la letra del panel */
+.pn-app .pn-cajas > .pn-page-head { margin: 0 0 10px !important; padding: 14px 6px 4px !important; border: 0 !important; background: none !important; }
+.pn-app .pn-cajas > .pn-page-head h1 { margin: 0; font-family: inherit !important; font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.2 !important; font-weight: 500 !important; letter-spacing: -.02em !important; color: var(--cj-ink); }
+
+/* Botones de arriba (Exportar, Importar, Agregar): pastillas gris claro; el principal sigue en verde */
+.pn-app .pn-cajas .pn-head-actions .pn-btn.is-ghost { border: 0 !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .pn-head-actions .pn-btn { min-height: 44px; border-radius: 14px !important; }
+
+/* ---------- Tu sitio ---------- */
+.pn-app .pn-cajas.ed-page { display: grid; gap: 10px; }
+.pn-app .pn-cajas :is(.ed-hero, .ed-grid) { max-width: none !important; }
+.pn-app .pn-cajas .ed-hero { margin: 0 !important; border-radius: 20px !important; box-shadow: none !important; }
+.pn-app .pn-cajas .ed-hero-txt strong { font-family: inherit !important; font-weight: 500 !important; letter-spacing: -.02em; }
+.pn-app .pn-cajas .ed-grid { gap: 10px; }
+.pn-app .pn-cajas .ed-side { gap: 10px; }
+.pn-app .pn-cajas .ed-card { gap: 12px; padding: 18px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .ed-card-head { padding: 2px 4px 0; }
+.pn-app .pn-cajas .ed-card-head h2 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.pn-app .pn-cajas .ed-card-head p { font-size: 14px; color: var(--cj-mute); }
+/* Secciones: cada una es un panel gris claro */
+.pn-app .pn-cajas .ed-list { gap: 8px; }
+.pn-app .pn-cajas .ed-item { border: 0 !important; border-radius: 16px; background: var(--cj-panel); padding: 0 8px 0 10px; }
+.pn-app .pn-cajas .ed-item:hover { background: var(--cj-panel-h); }
+.pn-app .pn-cajas .ed-item-main:hover { background: none; }
+.pn-app .pn-cajas .ed-item-text strong { font-size: 16px; color: var(--cj-ink); }
+.pn-app .pn-cajas .ed-tile-ico { border: 0 !important; background: #fff !important; }
+.pn-app .pn-cajas .ed-chip { border: 0 !important; background: #fff !important; }
+.pn-app .pn-cajas .ed-mini:hover:not(:disabled) { background: #fff; }
+/* Sumá más secciones: paneles gris claro, sin el borde punteado */
+@media (min-width: 1024px) { .pn-app .pn-cajas .ed-tiles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+.pn-app .pn-cajas .ed-tile { min-height: 60px; border: 0 !important; border-radius: 16px; background: var(--cj-panel) !important; }
+.pn-app .pn-cajas .ed-tile:hover { background: var(--cj-panel-h) !important; }
+
+/* ---------- Invitados ---------- */
+.pn-app .pn-cajas.gi-page { display: grid; gap: 10px; }
+.pn-app .pn-cajas.gi-page > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* Pestañas: una caja blanca con la elegida en gris */
+.pn-app .pn-cajas .pn-tabs { gap: 4px !important; margin: 0 !important; padding: 6px !important; border: 0 !important; border-radius: 18px !important; background: #fff !important; }
+.pn-app .pn-cajas .pn-tabs button {
+  --type-button-size: 15px; flex: 1 0 auto; justify-content: center; min-height: 44px !important; margin: 0; padding: 0 16px;
+  border: 0 !important; border-radius: 12px !important; background: none !important; font-size: 15px !important; font-weight: 500; color: var(--cj-mute) !important; box-shadow: none !important;
+}
+.pn-app .pn-cajas .pn-tabs button:hover:not(.on) { background: var(--cj-panel) !important; color: var(--cj-ink) !important; }
+.pn-app .pn-cajas .pn-tabs button:is(.on, [aria-selected='true']) { background: #ecece7 !important; color: var(--cj-ink) !important; }
+/* Números: una caja blanca con cuatro paneles gris claro; el elegido, un poco más oscuro */
+.pn-app .pn-cajas .gl-nums { gap: 8px; padding: 8px; border-radius: 20px; background: #fff; }
+.pn-app .pn-cajas .gl-num { padding: 14px 16px 12px; border: 0 !important; border-radius: 14px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-num:hover { background: var(--cj-panel-h) !important; }
+.pn-app .pn-cajas .gl-num.on { background: #e6e6df !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-num strong { font-size: 24px; font-weight: 500; }
+.pn-app .pn-cajas .gl-num span { font-size: 13px; color: var(--cj-mute); }
+/* Buscador y filtros: caja blanca con campos gris claro */
+.pn-app .pn-cajas .gl-tools { padding: 10px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-tools :is(input, select) { border: 0 !important; border-radius: 12px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-tools :is(input, select):focus { box-shadow: inset 0 0 0 1px #c9c9c1 !important; }
+.pn-app .pn-cajas .gl-filter > span { padding-left: 4px; color: var(--cj-mute); }
+/* Lista: caja blanca con cada invitado en un panel gris claro */
+.pn-app .pn-cajas .gl-list { display: grid; gap: 6px; padding: 8px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-row { padding: 6px 6px 6px 10px; border: 0 !important; border-radius: 14px; background: var(--cj-panel); }
+.pn-app .pn-cajas .gl-row:hover { background: var(--cj-panel-h); }
+.pn-app .pn-cajas .gl-row .pn-avatar { border: 0 !important; background: #fff !important; }
+.pn-app .pn-cajas .pn-status-line { padding: 0 6px; color: var(--cj-mute); }
+/* Mesas y grupos, avisos y estados vacíos: cajas blancas sin borde, con paneles gris claro adentro */
+.pn-app .pn-cajas :is(.pn-card, .pn-empty, .pn-opnotice, .gt-board, .gt-group, .gt-card) { border: 0 !important; box-shadow: none !important; border-radius: 20px !important; }
+.pn-app .pn-cajas :is(.pn-card, .pn-empty, .pn-opnotice) { background: #fff !important; }
+/* Mesas: cada mesa es un panel gris claro; los lugares libres, blancos */
+.pn-app .pn-cajas .mt-card { border: 0 !important; border-radius: 18px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.pn-app .pn-cajas .mt-head { border-color: #e6e6e0 !important; }
+.pn-app .pn-cajas .mt-seat.is-empty { border: 0 !important; border-radius: 12px !important; background: #fff !important; }
+
+@media (max-width: 759px) {
+  .pn-app .pn-cajas > .pn-page-head { padding: 8px 4px 2px !important; }
+  .pn-app .pn-cajas :is(.ed-card, .gl-tools) { padding: 12px !important; border-radius: 18px !important; }
+  .pn-app .pn-cajas .pn-tabs { padding: 4px !important; border-radius: 16px !important; }
+  .pn-app .pn-cajas .pn-tabs button { min-height: 40px !important; font-size: 14px !important; padding: 0 10px; --type-button-size: 14px; }
+  .pn-app .pn-cajas .gl-nums { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px; padding: 6px; border-radius: 18px; }
+  .pn-app .pn-cajas .gl-num span { hyphens: none; -webkit-hyphens: none; }
+  .pn-app .pn-cajas .gl-num { padding: 10px 12px; }
+  .pn-app .pn-cajas .gl-num strong { font-size: 20px; }
+  .pn-app .pn-cajas .gl-list { padding: 6px !important; border-radius: 18px !important; }
+  .pn-app .pn-cajas .ed-tiles { gap: 8px; }
+}

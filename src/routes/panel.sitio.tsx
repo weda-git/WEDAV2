@@ -15,6 +15,7 @@ import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
 import { update, useAppState } from '@/lib/weda/store';
 import type { AppState, BlockId, SiteConfig, SiteEvent } from '@/lib/weda/types';
+import '@/panel-cajas.css';
 
 export const Route = createFileRoute('/panel/sitio')({ component: SiteEditor });
 
@@ -435,7 +436,7 @@ function SiteEditor() {
   ) : null;
 
   return (
-    <div className="pn-page pn-editor ed-page" data-kb={kb} data-sel={sel ?? undefined}>
+    <div className="pn-page pn-editor ed-page pn-cajas" data-kb={kb} data-sel={sel ?? undefined}>
       {/* Rediseño «Tu sitio» (2026-11-25, boceto): título, avance y un único acceso claro a «Ver mi sitio», como el Inicio. */}
       <header className="pn-page-head is-compact ed-head">
         <div>

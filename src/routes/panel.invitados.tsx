@@ -12,6 +12,7 @@ import { operates, publishes } from '@/lib/weda/plans';
 import { useRemote } from '@/lib/weda/remote';
 import { update, useAppState } from '@/lib/weda/store';
 import type { Group, Guest, GuestStatus } from '@/lib/weda/types';
+import '@/panel-cajas.css';
 
 /* Sin Celebración publicada y vigente la sección se ve pero no se opera (BR-62): estas filas muestran cómo se ve la lista con datos. */
 
@@ -156,7 +157,7 @@ function GuestsModule() {
   const seatedN = s.guests.filter(g => g.groupId && s.groups.some(x => x.id === g.groupId)).length;
 
   return (
-    <div className="pn-page">
+    <div className="pn-page gi-page pn-cajas">
       <header className="pn-page-head is-compact">
         <div>
           <h1>Invitados</h1>
