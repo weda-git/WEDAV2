@@ -18,6 +18,16 @@ export function sanitizeDraft(raw: unknown): DraftState {
   return { ...s, guests: [], gifts: { ...s.gifts, given: [] }, publication: null, email: '', seeded: false, slug: undefined };
 }
 
+/**
+ * Borrador tal como está guardado, completado con lo que se agregó a la app después (por ejemplo el cronograma).
+ * Un borrador guardado antes de un campo nuevo no lo trae, y leerlo sin completar rompía «Tu casamiento» con un error 500.
+ * Es lo mismo que se aplica al guardar, así que con datos actuales no cambia nada; si algo no se puede leer, se usa tal cual.
+ */
+export function storedDraft(text: string): DraftState {
+  const raw = JSON.parse(text) as DraftState;
+  try { return { ...sanitizeDraft(raw), email: raw.email ?? '', slug: raw.slug, seeded: raw.seeded ?? false }; } catch { return raw; }
+}
+
 /** Datos públicos del sitio. El plan lo decide el servidor, no el borrador; las rutas usan el slug real. */
 export function publicSite(draft: DraftState, planId: PlanId, slug: string): SiteData {
   const site = siteFromState({ ...draft, planId });
