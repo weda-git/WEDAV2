@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUpDown, Type, ArrowUp, CircleHelp, Clock3, Luggage, Cal
 import { EVENT_ICONS, eventIcon } from '@/components/event-icons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { PlaceSearch } from '@/components/panel/place-search';
-import { SitePasswordCard } from '@/components/panel/site-password';
+import { SitePasswordSwitch } from '@/components/panel/site-password';
 import { FaqEditor, GuideEditor, ScheduleEditor } from '@/components/panel/guest-info-editors';
 import { useKeyboardState } from '@/components/panel/live-card';
 import { Field, useToast } from '@/components/panel/ui';
@@ -455,14 +455,16 @@ function SiteEditor() {
       </header>
       {/* Banner de tu sitio (2026-12-04, pedido de la dueña): la foto de portada que eligió la pareja, con lo mismo que muestra la vista previa
           (nombres, fecha y lugar). Todo el banner abre la vista previa. */}
-      <button type="button" className="ed-hero" onClick={() => openPreview('home')} aria-label={`Ver la vista previa de tu sitio: ${coupleLabel(s.couple)}`}>
+      <div className="ed-hero">
+        {/* Todo el banner abre la vista previa; la contraseña va encima, en su lugar. */}
+        <button type="button" className="ed-hero-open" onClick={() => openPreview('home')} aria-label={`Ver la vista previa de tu sitio: ${coupleLabel(s.couple)}`} />
         <span className="ed-hero-bg" aria-hidden="true" style={{ backgroundImage: `url(${resolvePhoto(s.photo)})`, backgroundPosition: photoPosition(s.photo) ?? 'center' }} />
-        <span className="ed-hero-txt">
+        <span className="ed-hero-txt" aria-hidden="true">
           <strong>{coupleLabel(s.couple)}</strong>
           <span className="ed-hero-date"><CalendarHeart size={15} aria-hidden="true" />{s.date ? new Date(`${s.date}T12:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha a confirmar'}{coverPlace(s.site.events.filter(e => e.enabled)) ? ` — ${coverPlace(s.site.events.filter(e => e.enabled))}` : ''}</span>
         </span>
-        <span className="ed-hero-cta"><Eye size={16} aria-hidden="true" />Ver vista previa</span>
-      </button>
+        <SitePasswordSwitch />
+      </div>
       <p className="pn-sr" role="status" aria-live="polite">{announce}</p>
 
       <div className="ed-grid">
@@ -501,8 +503,6 @@ function SiteEditor() {
               })}
             </ol>
           </section>
-
-          <SitePasswordCard />
 
           <section className="ed-card ed-more" aria-labelledby="ed-add">
             <div className="ed-card-head">

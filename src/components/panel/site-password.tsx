@@ -1,13 +1,16 @@
-// SITE-09 · Tarjeta «Privacidad» del editor del sitio: pedir contraseña para ver la invitación y la lista de regalos.
+// SITE-09 · Contraseña del sitio (interruptor en el banner de «Tu sitio»): pedir contraseña para ver la invitación y la lista de regalos.
 // La contraseña no se guarda en el borrador ni se vuelve a mostrar: va directo al servidor, que guarda solo el hash.
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, Globe, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Field, useToast } from '@/components/panel/ui';
 import { api, ApiFailure, useRemote } from '@/lib/weda/remote';
 
 const MIN = 4, MAX = 64;
 
-export function SitePasswordCard() {
+/** Contraseña del sitio como un interruptor (2026-12-18, pedido de la dueña): va en el banner de «Tu sitio».
+ *  Prender abre un cuadro para elegirla; apagar la quita; con la contraseña puesta, «Cambiar» abre el mismo cuadro. */
+export function SitePasswordSwitch() {
   const remote = useRemote();
   const toast = useToast();
   const [on, setOn] = useState<boolean | null>(null);
@@ -24,8 +27,10 @@ export function SitePasswordCard() {
     return () => { alive = false; };
   }, [signedIn]);
 
-  // Sin cuenta (sitio local) no hay servidor que cierre nada: la tarjeta no aparece.
+  // Sin cuenta (sitio local) no hay servidor que cierre nada: no aparece.
   if (!signedIn || on === null) return null;
+
+  const close = () => { setEditing(false); setValue(''); setError(''); };
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -35,7 +40,7 @@ export function SitePasswordCard() {
     setError('');
     try {
       await api('PUT', '/api/wedding/site-password', { password: pw });
-      setOn(true); setEditing(false); setValue('');
+      setOn(true); close();
       toast('Listo: tu sitio pide contraseña.', 'ok');
     } catch (err) {
       setError(err instanceof ApiFailure && err.code === 'not_allowed_as_admin' ? 'La contraseña la cambia solo la pareja.' : 'No pudimos guardar la contraseña. Probá de nuevo.');
@@ -46,51 +51,37 @@ export function SitePasswordCard() {
     setBusy(true);
     try {
       await api('PUT', '/api/wedding/site-password', { password: null });
-      setOn(false); setEditing(false); setValue('');
+      setOn(false);
       toast('Tu sitio ya no pide contraseña.', 'ok');
     } catch { toast('No pudimos quitar la contraseña. Probá de nuevo.', 'error'); }
     finally { setBusy(false); }
   }
 
-  // Rediseño 2026-12-18: dos opciones claras («¿Quién puede ver tu sitio?»), con la contraseña a la vista cuando se elige.
-  const choosePrivate = () => { setEditing(true); setError(''); };
-  const choosePublic = () => { if (on) void removePassword(); else { setEditing(false); setValue(''); setError(''); } };
-  const privateSelected = on || editing;
   return (
-    <section className="ed-card ed-privacy" aria-labelledby="ed-privacy">
-      <div className="ed-card-head">
-        <div>
-          <h2 id="ed-privacy">¿Quién ve tu sitio?</h2>
-        </div>
+    <>
+      <div className="ed-pass">
+        <Lock size={15} strokeWidth={1.8} aria-hidden="true" />
+        <label className="ed-pass-label">
+          <span>Contraseña</span>
+          <span className="ed-switch">
+            <input type="checkbox" role="switch" checked={on} disabled={busy} onChange={e => { if (e.target.checked) setEditing(true); else void removePassword(); }} aria-label="Pedir contraseña para ver tu sitio" />
+            <span className="ed-switch-ui" aria-hidden="true" />
+          </span>
+        </label>
+        {on && <button type="button" className="ed-pass-change" onClick={() => setEditing(true)} disabled={busy}>Cambiar</button>}
       </div>
-      <div className="ed-privacy-opts" role="radiogroup" aria-label="Quién puede ver tu sitio">
-        <button type="button" role="radio" aria-checked={!privateSelected} className={`ed-privacy-opt${!privateSelected ? ' on' : ''}`} onClick={choosePublic} disabled={busy}>
-          <span className="ed-privacy-ico" aria-hidden="true"><Globe size={20} strokeWidth={1.6} /></span>
-          <span className="ed-privacy-text"><strong>Solo el link</strong></span>
-          <span className="ed-privacy-radio" aria-hidden="true" />
-        </button>
-        <button type="button" role="radio" aria-checked={privateSelected} className={`ed-privacy-opt${privateSelected ? ' on' : ''}`} onClick={choosePrivate} disabled={busy} aria-label="Pedir contraseña: solo quienes la tengan">
-          <span className="ed-privacy-ico" aria-hidden="true"><Lock size={20} strokeWidth={1.6} /></span>
-          <span className="ed-privacy-text"><strong>Con contraseña</strong></span>
-          <span className="ed-privacy-radio" aria-hidden="true" />
-        </button>
-      </div>
-      {editing ? (
-        <form className="ed-privacy-form" onSubmit={save} noValidate>
-          <Field label={on ? 'Contraseña nueva' : 'Elegí la contraseña'} error={error}>
-            {a => <input type="text" id={a.id} value={value} onChange={e => setValue(e.target.value)} maxLength={MAX} autoComplete="off" spellCheck={false} autoFocus aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
-          </Field>
-          <div className="pn-actions">
+      <Dialog open={editing} onOpenChange={o => { if (!o) close(); }}>
+        <DialogContent className="pn-dialog ed-pass-dialog">
+          <DialogTitle className="ed-pass-title">{on ? 'Cambiar contraseña' : 'Poner contraseña'}</DialogTitle>
+          <DialogDescription className="pn-sr">Tus invitados la escriben para ver tu sitio.</DialogDescription>
+          <form onSubmit={save} noValidate className="ed-pass-form">
+            <Field label={on ? 'Contraseña nueva' : 'Elegí la contraseña'} error={error}>
+              {a => <input type="text" id={a.id} value={value} onChange={e => setValue(e.target.value)} maxLength={MAX} autoComplete="off" spellCheck={false} autoFocus aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+            </Field>
             <button type="submit" className="pn-btn" disabled={busy}>{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
-            <button type="button" className="pn-btn is-ghost" onClick={() => { setEditing(false); setValue(''); setError(''); }} disabled={busy}>Cancelar</button>
-          </div>
-        </form>
-      ) : on ? (
-        <div className="ed-privacy-on">
-          <span><Check size={16} aria-hidden="true" />Contraseña activa</span>
-          <button type="button" className="pn-btn is-ghost is-small" onClick={() => setEditing(true)} disabled={busy}>Cambiar contraseña</button>
-        </div>
-      ) : null}
-    </section>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

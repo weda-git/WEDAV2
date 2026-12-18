@@ -352,3 +352,21 @@
   .pn-app .pn-cajas .ed-side { grid-template-rows: auto 1fr; }
   .pn-app .pn-cajas .ed-side > .ed-more { align-self: start; }
 }
+
+/* Banner de «Tu sitio» (2026-12-18): todo el banner abre la vista previa; la contraseña, como interruptor, va en el lugar del botón. */
+.pn-app .pn-cajas .ed-hero-open { position: absolute; inset: 0; z-index: 0; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: inherit; }
+.pn-app .pn-cajas .ed-hero-open:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.pn-app .pn-cajas .ed-hero-txt { position: relative; z-index: 1; pointer-events: none; }
+.pn-app .pn-cajas .ed-hero:focus-within .ed-hero-bg { transform: none; }
+.ed-pass { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 14px; border-radius: 999px; background: rgb(255 255 255 / .95); color: #1d1e1a; font-size: 14px; font-weight: 500; }
+.ed-pass > svg { color: #4f5336; }
+.ed-pass-label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.ed-pass .ed-switch input:checked + .ed-switch-ui { background: #4f5336; }
+.ed-pass-change { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #f1f1ee; color: #1d1e1a; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.ed-pass-change:hover { background: #e7e7e1; }
+.ed-pass:not(:has(.ed-pass-change)) { padding-right: 8px; }
+/* Cuadro para elegirla: chico y centrado */
+.pn-dialog.ed-pass-dialog { width: min(400px, calc(100vw - 32px)) !important; max-width: none !important; padding: 20px !important; border: 0 !important; border-radius: 22px !important; gap: 14px !important; }
+.pn-dialog.ed-pass-dialog .ed-pass-title { margin: 0; padding-right: 36px; font-family: inherit !important; font-size: 19px !important; line-height: 24px !important; font-weight: 500 !important; }
+.ed-pass-form { display: grid; gap: 14px; }
+.ed-pass-form .pn-btn { width: 100%; min-height: 48px; border-radius: 14px; }

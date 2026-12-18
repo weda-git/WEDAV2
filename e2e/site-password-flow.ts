@@ -22,13 +22,13 @@ export async function sitePasswordJourney(page: Page, consoleErrors: string[]) {
   expect(pub.status()).toBe(200);
   const slug = (await pub.json()).slug as string;
 
-  // La pareja pide contraseña desde «¿Quién puede ver tu sitio?» en el editor del sitio.
+  // La pareja prende la contraseña con el interruptor del banner de «Tu sitio».
   await page.goto('/panel/sitio', { waitUntil: 'networkidle' });
-  await page.getByRole('radio', { name: /Pedir contraseña/ }).click();
+  await page.getByRole('switch', { name: /Pedir contraseña/ }).click();
   await page.getByLabel('Elegí la contraseña').fill(SITE_PASSWORD);
   await page.getByRole('button', { name: 'Guardar contraseña' }).click();
   await expect(page.getByText('Listo: tu sitio pide contraseña.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Cambiar contraseña' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cambiar' })).toBeVisible();
 
   // Un invitado sin sesión: ve solo los nombres, ni la fecha ni los regalos (tampoco en la página de regalos).
   await page.context().clearCookies();
