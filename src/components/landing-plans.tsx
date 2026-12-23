@@ -41,6 +41,9 @@ export function LandingPlans() {
           <h2><span className="plans-l1">Armá tu casamiento gratis.</span> <span className="plans-l2">Publicalo cuando estés listo.</span></h2>
         </div>
         <div className="pl-grid">{PLANS.map(p => <PlanCard key={p.id} plan={p} />)}</div>
+        {/* R2-09 (auditoría, 2026-12-21): cómo se paga y qué pasa después, al lado del precio. Es la misma frase del diálogo de publicar
+            (verificada en el flujo real); no promete nada que el producto no haga. */}
+        <p className="pl-trust">El pago se hace en Mercado Pago. Cuando se confirma, tu página se publica sola. <Link to="/privacidad">Política de privacidad</Link></p>
       </div>
     </section>
   );

@@ -21,7 +21,8 @@ export type PaymentProvider = {
   checkoutUrl(order: { id: string; amount: number; title: string }, cfg: ServerConfig): Promise<string>;
   /** Verifica la autenticidad de la notificación (firma) y la traduce. Lanza `bad_signature` si no es válida. */
   verify(rawBody: string, headers: Headers, cfg: ServerConfig): Promise<Verified>;
-  /** Pide la devolución total de un pago. `approved`: ya está devuelto; `pending`: lo confirma una notificación posterior. */
+  /** Pide la devolución total de un pago (PAY-10). `approved`: ya está devuelto; `pending`: lo confirma una notificación posterior. */
+  refund(providerRef: string, idempotencyKey: string, cfg: ServerConfig): Promise<'approved' | 'pending'>;
 };
 
 const sign = (secret: string, body: string) => createHmac('sha256', secret).update(body).digest('hex');
@@ -39,7 +40,8 @@ export const testProvider: PaymentProvider = {
     if (typeof b['eventId'] !== 'string' || typeof b['orderId'] !== 'string' || (outcome !== 'paid' && outcome !== 'failed' && outcome !== 'cancelled' && outcome !== 'refunded')) throw new Error('bad_payload');
     return { eventId: b['eventId'], orderId: b['orderId'], outcome, providerRef: `test-${b['orderId']}` };
   },
-  // La devolución de prueba se aprueba en el momento (no cobra ni devuelve nada real).
+  // La devolución de prueba se aprueba en el momento: no devuelve nada real.
+  refund: async () => 'approved',
 };
 
 /** Arma una notificación firmada del adaptador de prueba (la usan la página de prueba, vía el servidor, y las pruebas automáticas). */
@@ -120,6 +122,11 @@ export const mercadoPagoProvider: PaymentProvider = {
     const p = await mp<MpPayment>(cfg, 'GET', `/v1/payments/${encodeURIComponent(dataId)}`);
     if (!p.external_reference) return null;
     return { eventId: `payment:${p.id}:${p.status}`, orderId: p.external_reference, outcome: mpOutcome(p.status), providerRef: String(p.id), amount: p.transaction_amount, currency: p.currency_id };
+  },
+  // Sin importe = devolución total. La clave de idempotencia hace que un reintento no devuelva dos veces.
+  async refund(providerRef, idempotencyKey, cfg) {
+    const r = await mp<{ status?: string }>(cfg, 'POST', `/v1/payments/${encodeURIComponent(providerRef)}/refunds`, {}, { 'x-idempotency-key': idempotencyKey });
+    return r.status === 'approved' ? 'approved' : 'pending';
   },
 };
 

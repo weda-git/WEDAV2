@@ -1480,6 +1480,8 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 .pl-price { display: grid; gap: 6px; }
 .pl-price strong { font-size: clamp(30px, 3vw, 42px); line-height: 1; letter-spacing: -.03em; font-weight: var(--w-medium, 500); }
 .pl-price span { font-size: var(--fs-13); opacity: .8; }
+.pl-trust { margin: 20px auto 0; max-width: 60ch; text-align: center; font-size: var(--fs-15, 15px); line-height: 1.5; color: var(--muted-foreground); text-wrap: balance; }
+.pl-trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .pl-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: var(--r-pill); background: var(--foreground); color: #fff; font-size: var(--fs-15); font-weight: var(--w-medium, 500); text-decoration: none; transition: background .2s ease; }
 .pl-cta:hover { background: #2b2c2a; }
 /* «Empezar» delineado (2026-11-20): sin el relleno oscuro, más suave; se llena apenas al pasar. */

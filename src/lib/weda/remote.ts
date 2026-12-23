@@ -497,6 +497,12 @@ export const ERROR_TEXT: Record<string, string> = {
   payments_not_configured: 'El cobro todavía no está disponible.',
   already_paid: 'Ese plan ya está pagado.',
   payment_provider_unavailable: 'Mercado Pago no respondió. Probá de nuevo en unos minutos.',
+  refund_ticket_required: 'Escribí el número de trámite.',
+  refund_note_required: 'Fuera de los 10 días hay que escribir el motivo de la devolución.',
+  order_not_refundable: 'Este pago no se puede devolver: no está pagado o ya se devolvió.',
+  refund_not_available: 'Este pago no se hizo con Mercado Pago desde Weda: devolvelo desde Mercado Pago.',
+  order_not_found: 'No encontramos ese pago.',
+  payments_disabled: 'Los pagos no están activados en este servidor.',
   incomplete: 'Completá los nombres de la pareja para publicar.',
   no_plan: 'Elegí un plan para publicar.',
   payout_required: 'Para publicar tu lista de regalos, cargá la cuenta de cada moneda en «Moneda y cobro».',
@@ -529,7 +535,12 @@ export async function refreshPayments(): Promise<void> {
 /** Empieza el pago de un plan. El monto lo calcula el servidor. Devuelve adónde ir a pagar (o el error). No marca nada como pagado. */
 export async function startCheckout(planId: string): Promise<{ ok: true; orderId: string; url: string } | { ok: false; code: string }> {
   try {
+    // R2-05 (auditoría, 2026-12-21): igual que publishRemote, esperar el guardado en curso antes de pedir el cobro. Antes, si había un guardado
+    // en vuelo, flush() volvía enseguida y el servidor revisaba los pendientes con el borrador viejo («cargá el lugar», aunque ya estaba cargado).
+    if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+    while (inFlight) await new Promise(r => setTimeout(r, 50));
     await flush();
+    if (remote.save === 'error') return { ok: false, code: remote.error ?? 'save_failed' };
     const r = await api<{ id: string; checkoutUrl: string }>('POST', '/api/checkout', { planId });
     return { ok: true, orderId: r.id, url: r.checkoutUrl };
   } catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }

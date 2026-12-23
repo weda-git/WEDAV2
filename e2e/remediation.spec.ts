@@ -56,7 +56,8 @@ test.describe('Contenido legal y comercial', () => {
       await page.goto(path, { waitUntil: 'networkidle' });
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-      await expect(page.locator('mark.legal-todo').first()).toBeVisible();             // borrador: lo pendiente se ve marcado
+      await expect(page.locator('mark.legal-todo')).toHaveCount(0);                    // sin datos a completar: la identidad pública es «Weda»
+      await expect(page.getByRole('link', { name: 'hola@weda.app' }).first()).toHaveAttribute('href', 'mailto:hola@weda.app');
     }
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('.seed-footer').getByRole('link', { name: 'Términos y condiciones' })).toHaveAttribute('href', '/terminos');

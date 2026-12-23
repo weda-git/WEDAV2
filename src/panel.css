@@ -55,7 +55,10 @@
 .pn-root input[type='date']::-webkit-datetime-edit, .pn-dialog input[type='date']::-webkit-datetime-edit { padding: 0; }
 .pn-root textarea, .pn-dialog textarea { padding: 12px 14px; min-height: 96px; resize: vertical; line-height: 1.45; }
 .pn-root input:disabled { background: rgb(59 60 58 / .05); color: var(--pn-muted); }
-.pn-field.has-error input, .pn-field.has-error select, .pn-field.has-error textarea { border-color: var(--destructive, #b3402f); }
+.pn-field.has-error input, .pn-field.has-error select:not(.pn-phone > select), .pn-field.has-error textarea { border-color: var(--destructive, #b3402f); }
+/* R2-06 (auditoría, 2026-12-21): en el WhatsApp el error es del número, no del país. El número queda en rojo también con el foco puesto
+   (el foco se lleva al campo con error y su contorno tapaba el borde rojo). */
+.pn-field.has-error input[aria-invalid='true']:focus-visible { outline-color: var(--destructive, #b3402f); }
 .pn-hint { font-size: var(--pn-fs-help); color: var(--pn-muted); }
 .pn-error { font-size: var(--pn-fs-help); color: var(--destructive, #b3402f); }
 .pn-error::before { content: '⚠ '; }
@@ -3852,3 +3855,7 @@ body:has(.pn-app), .pn-app { background: #fff; }
 .pz-msg-actions { display: grid; gap: 10px; width: 100%; max-width: 360px; margin-top: 28px; }
 .pz-msg-actions .pn-btn { min-height: 52px; border-radius: 999px; }
 .pz-wait p { margin: 0; font-size: 17px; color: var(--pz-mute); }
+
+/* R2-03 (auditoría, 2026-12-21): en celu la barra de secciones está fija abajo. Cuando el navegador lleva un control a la vista
+   (foco con teclado o lector de pantalla, o un scroll hecho por la app), lo deja por encima de la barra y no debajo. */
+@media (max-width: 1023px) { html:has(.pn-app) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); } }

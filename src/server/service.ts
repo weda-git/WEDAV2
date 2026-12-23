@@ -19,6 +19,20 @@ import { isStoredPhone } from '@/lib/weda/phone';
 import { layout, sendMail, unsubscribeUrl, verifyUnsubscribe } from './mail';
 import { providerFor, signedTestNotification, type Outcome, type VerifiedNotification } from './payments';
 
+/** DP-03 (2026-12-09): días corridos para arrepentirse de la compra de un plan, desde que se confirmó el pago. */
+export const REGRET_DAYS = 10;
+/** Por qué se devolvió una orden: `regret` dentro de los 10 días, `admin` fuera de plazo con motivo escrito (PAY-10), `provider` hecha desde Mercado Pago. */
+export type RefundReason = 'regret' | 'provider' | 'admin';
+export type AdminOrder = {
+  id: string; planId: string; amount: number; status: string; provider: string | null; providerRef: string | null;
+  createdAt: string; paidAt: string | null; refundedAt: string | null; refundReason: RefundReason | null; refundNote: string;
+  /** Días corridos desde el pago; null si no se pagó. */
+  daysSincePaid: number | null; withinRegret: boolean;
+  /** Pagada con el proveedor actual: se puede devolver desde la administración. */
+  refundable: boolean;
+  /** Se pidió la devolución y el proveedor todavía no la confirmó. */
+  refundPending: boolean;
+};
 import { externalizeImages } from './media';
 import { checkSiteAccess, hashSitePassword, siteAccessToken, SITE_PASSWORD_MAX, SITE_PASSWORD_MIN, verifySitePassword } from './site-access';
 import type { Files } from './storage';
@@ -1008,16 +1022,66 @@ export class Service {
 
   /**
    * Devolución de una orden pagada (DP-03, PAY-06). Se llama dentro de una transacción. La orden pasa a `refunded`, el sitio se baja y la
-   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. Desde 2026-12-09 la devolución la hace la dueña a mano
-   * desde Mercado Pago (los pedidos de arrepentimiento llegan por correo, ver /arrepentimiento); Weda se entera por la notificación del pago devuelto.
+   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. La devolución la pide la dueña desde la
+   * administración (PAY-10, `refundOrder`) o se hace desde Mercado Pago; en ese caso Weda se entera por la notificación del pago devuelto.
    */
-  private async markRefunded(orderId: string, reason: 'provider') {
+  private async markRefunded(orderId: string, reason: RefundReason) {
     const t = now();
     const r = (await this.db.run("UPDATE orders SET status='refunded', refunded_at=?, refund_reason=COALESCE(refund_reason, ?), updated_at=? WHERE id=? AND status='paid'", t, reason, t, orderId));
     if (Number(r.changes) === 0) return;
     const o = (await this.db.get('SELECT wedding_id, plan_id, refund_reason FROM orders WHERE id = ?', orderId)) as Row;
     (await this.db.run("UPDATE publications SET status='taken_down', updated_at=? WHERE wedding_id=? AND status='live'", t, o['wedding_id'] as string));
     (await this.track('payment_refunded', { plan_id: o['plan_id'] as string, reason: o['refund_reason'] as string }));
+  }
+
+  /** PAY-10 · CA-1: las órdenes de una cuenta, de la más nueva a la más vieja, para la ficha de la administración. */
+  async ordersForAdmin(userId: string): Promise<AdminOrder[]> {
+    const w = (await this.weddingOf(userId));
+    if (!w) return [];
+    const rows = (await this.db.all('SELECT id, plan_id, amount, status, provider, provider_ref, created_at, paid_at, refunded_at, refund_reason, refund_note FROM orders WHERE wedding_id = ? ORDER BY created_at DESC', w['id'] as string)) as Row[];
+    const provider = providerFor(this.cfg);
+    return rows.map(r => {
+      const paidAt = (r['paid_at'] as string | null) ?? null;
+      const days = paidAt ? Math.floor((Date.now() - Date.parse(paidAt)) / 86_400_000) : null;
+      const status = r['status'] as string;
+      const refundable = status === 'paid' && !!provider && r['provider'] === provider.name && !!r['provider_ref'];
+      return {
+        id: r['id'] as string, planId: r['plan_id'] as string, amount: Number(r['amount']), status,
+        provider: (r['provider'] as string | null) ?? null, providerRef: (r['provider_ref'] as string | null) ?? null,
+        createdAt: r['created_at'] as string, paidAt, refundedAt: (r['refunded_at'] as string | null) ?? null,
+        refundReason: (r['refund_reason'] as RefundReason | null) ?? null, refundNote: (r['refund_note'] as string | null) ?? '',
+        daysSincePaid: days, withinRegret: paidAt !== null && Date.now() - Date.parse(paidAt) < REGRET_DAYS * 86_400_000,
+        refundable, refundPending: status === 'paid' && r['refund_reason'] !== null && r['refund_reason'] !== undefined,
+      };
+    });
+  }
+
+  /**
+   * PAY-10 · CA-3 a CA-7: devolución total de una orden pagada, pedida por la administración. Dentro de los 10 días es un arrepentimiento;
+   * fuera, exige un motivo escrito. Se pide al proveedor FUERA de la transacción (si falla, no cambia nada) con una clave de idempotencia por orden,
+   * así un reintento no devuelve dos veces. Si el proveedor la aprueba en el momento, la orden pasa a `refunded` y el sitio se baja; si queda
+   * pendiente, la confirma la notificación del proveedor.
+   */
+  async refundOrder(userId: string, orderId: string, noteRaw: unknown): Promise<{ status: 'refunded' | 'refund_pending'; order: AdminOrder; outsideRegret: boolean }> {
+    const provider = providerFor(this.cfg);
+    if (!provider) throw conflict('payments_disabled');
+    const order = (await this.ordersForAdmin(userId)).find(o => o.id === orderId);
+    if (!order) throw notFound('order_not_found');
+    if (order.status !== 'paid') throw conflict('order_not_refundable');
+    if (!order.refundable) throw conflict('refund_not_available');
+    const note = typeof noteRaw === 'string' ? noteRaw.trim().slice(0, 500) : '';
+    const outsideRegret = !order.withinRegret;
+    if (outsideRegret && note.length < 3) throw invalid('refund_note_required');
+    const reason: RefundReason = outsideRegret ? 'admin' : 'regret';
+    let r: 'approved' | 'pending';
+    try { r = await provider.refund(order.providerRef as string, `refund-${order.id}`, this.cfg); }
+    catch (e) { console.error(`No se pudo pedir la devolución a ${provider.name}: ${e instanceof Error ? e.message : 'error'}`); throw new ApiError(502, 'payment_provider_unavailable'); }
+    (await this.db.tx('weda', async () => {
+      (await this.db.run("UPDATE orders SET refund_reason=?, refund_note=?, updated_at=? WHERE id=? AND status='paid'", reason, note || null, now(), order.id));
+      if (r === 'approved') (await this.markRefunded(order.id, reason));
+    }));
+    const updated = (await this.ordersForAdmin(userId)).find(o => o.id === orderId) as AdminOrder;
+    return { status: r === 'approved' ? 'refunded' : 'refund_pending', order: updated, outsideRegret };
   }
 
   /** SOLO adaptador de prueba: lo que hace el «proveedor» cuando la persona toca Aprobar/Rechazar/Cancelar en /pago-de-prueba. Pasa por la misma verificación. */

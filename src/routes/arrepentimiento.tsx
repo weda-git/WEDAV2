@@ -2,10 +2,11 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { pageMeta } from '@/lib/site';
 import { Check, Clock, Mail } from 'lucide-react';
 import { WedaLogo } from '@/components/weda-logo';
+import { CONTACT_EMAIL } from '@/lib/weda/contact';
 
 /* Botón de arrepentimiento (DP-03, PAY-06, CA-9). BORRADOR (2026-12-09): no fue revisado por un abogado (PA-4) y por eso la página no se indexa.
    Se pide sin iniciar sesión (PA-5), escribiendo a hola@weda.app. Desde 2026-12-09 (decisión de la dueña) no hay devolución automática desde el panel:
-   la dueña revisa cada pedido, responde con un número de trámite dentro de las 24 horas y hace la devolución desde Mercado Pago. Este link tiene que
+   la dueña revisa cada pedido, responde con un número de trámite dentro de las 24 horas y ejecuta la devolución desde la ficha de la cuenta en /admin (PAY-10). Este link tiene que
    seguir visible en el pie de todas las páginas (Res. 424/2020). */
 export const Route = createFileRoute('/arrepentimiento')({
   head: () => {
@@ -15,7 +16,7 @@ export const Route = createFileRoute('/arrepentimiento')({
   component: Regret,
 });
 
-const MAILTO = 'mailto:hola@weda.app?subject=' + encodeURIComponent('Arrepentimiento de compra')
+const MAILTO = `mailto:${CONTACT_EMAIL}?subject=` + encodeURIComponent('Arrepentimiento de compra')
   + '&body=' + encodeURIComponent('Hola, quiero arrepentirme de la compra de mi plan de Weda.\n\nCorreo de mi cuenta: \nNombres de la pareja: \n');
 
 function Regret() {
@@ -34,7 +35,7 @@ function Regret() {
 
       <section className="arr-card" aria-labelledby="arr-how">
         <h2 id="arr-how">Cómo pedirlo</h2>
-        <p>Escribinos a <a href={MAILTO}>hola@weda.app</a> con el asunto «Arrepentimiento de compra» e incluí:</p>
+        <p>Escribinos a <a href={MAILTO}>{CONTACT_EMAIL}</a> con el asunto «Arrepentimiento de compra» e incluí:</p>
         <ul className="arr-checks">
           <li><Check size={16} aria-hidden="true" /><span>El correo con el que creaste tu cuenta en Weda.</span></li>
           <li><Check size={16} aria-hidden="true" /><span>Los nombres de la pareja, como aparecen en la página.</span></li>

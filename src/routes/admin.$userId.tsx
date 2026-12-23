@@ -19,8 +19,18 @@ type Detail = {
     payout: { alias: string; changedAt: string | null } | null;
   };
   contributions: { id: string; currency?: 'ARS' | 'USD'; giverName: string; total: number; status: string; createdAt?: string; hasReceipt: boolean; message: string }[];
+  orders: Order[];
   actions: { at: string; action: string; detail: Record<string, unknown> }[];
 };
+
+type Order = {
+  id: string; planId: string; amount: number; status: string; providerRef: string | null; createdAt: string; paidAt: string | null;
+  refundedAt: string | null; refundReason: 'regret' | 'provider' | 'admin' | null; refundNote: string;
+  daysSincePaid: number | null; withinRegret: boolean; refundable: boolean; refundPending: boolean;
+};
+
+const ORDER_STATUS: Record<string, string> = { pending: 'Pendiente', paid: 'Pagado', failed: 'Rechazado', cancelled: 'Cancelado', refunded: 'Devuelto' };
+const REFUND_REASON: Record<string, string> = { regret: 'arrepentimiento', admin: 'fuera de plazo', provider: 'desde Mercado Pago' };
 
 const GUEST_STATUS: Record<string, string> = { yes: 'Asiste', no: 'No asiste', pending: 'Sin respuesta' };
 const CONTRIB_STATUS: Record<string, string> = { pending_review: 'Por revisar', confirmed: 'Confirmado', rejected: 'Rechazado' };
@@ -31,7 +41,9 @@ function AccountPage() {
   const [d, setD] = useState<Detail | null>(null);
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [dialog, setDialog] = useState<'suspend' | 'email' | null>(null);
+  const [dialog, setDialog] = useState<'suspend' | 'email' | 'refund' | null>(null);
+  const [refunding, setRefunding] = useState<Order | null>(null);
+  const [ticket, setTicket] = useState('');
   const [note, setNote] = useState('');
   const [email, setEmail] = useState('');
 
@@ -98,6 +110,33 @@ function AccountPage() {
         <p className="pn-hint">«Entrar como» dura 30 minutos y no permite cambiar el cobro, el correo, la clave ni pagar.</p>
       </section>
 
+      <section className="adm-card" aria-labelledby="adm-orders">
+        <h2 id="adm-orders">Pagos ({d.orders.length})</h2>
+        {d.orders.length ? (
+          <div className="adm-scroll"><table className="adm-table">
+            <thead><tr><th>Plan</th><th>Importe</th><th>Estado</th><th>Pagado</th><th>Operación</th><th /></tr></thead>
+            <tbody>{d.orders.map(o => (
+              <tr key={o.id}>
+                <td>{planName(o.planId)}</td>
+                <td>{money(o.amount)}</td>
+                <td>
+                  {o.refundPending ? 'Devolución en curso' : ORDER_STATUS[o.status] ?? o.status}
+                  {o.status === 'refunded' && o.refundReason && <span className="pn-muted"> · {REFUND_REASON[o.refundReason]}</span>}
+                  {o.refundNote && <span className="pn-muted"> · {o.refundNote}</span>}
+                </td>
+                <td>{o.paidAt ? <>{shortDate(o.paidAt)}<span className="pn-muted"> · hace {o.daysSincePaid} {o.daysSincePaid === 1 ? 'día' : 'días'}</span></> : '—'}</td>
+                <td>{o.providerRef ?? '—'}</td>
+                <td>{o.refundable && (
+                  <button type="button" className="pn-btn is-ghost" disabled={busy} onClick={() => { setRefunding(o); setTicket(''); setNote(''); setDialog('refund'); }}>
+                    {o.refundPending ? 'Reintentar devolución' : 'Devolver el pago'}
+                  </button>
+                )}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        ) : <p className="pn-muted">Sin pagos.</p>}
+      </section>
+
       <section className="adm-card" aria-labelledby="adm-guests">
         <h2 id="adm-guests">Invitados ({w?.guests.length ?? 0})</h2>
         {w?.guests.length ? (
@@ -137,7 +176,7 @@ function AccountPage() {
         <h2 id="adm-log">Registro de acciones</h2>
         {d.actions.length ? (
           <ul className="adm-list">{d.actions.map((x, i) => (
-            <li key={`${x.at}-${i}`} className="pn-muted">{dateTime(x.at)} · {ACTION_LABEL[x.action] ?? x.action}{typeof x.detail['to'] === 'string' ? ` (a ${x.detail['to']})` : ''}</li>
+            <li key={`${x.at}-${i}`} className="pn-muted">{dateTime(x.at)} · {ACTION_LABEL[x.action] ?? x.action}{typeof x.detail['to'] === 'string' ? ` (a ${x.detail['to']})` : ''}{typeof x.detail['ticket'] === 'string' ? ` · trámite ${x.detail['ticket']}` : ''}</li>
           ))}</ul>
         ) : <p className="pn-muted">Todavía no hay acciones.</p>}
       </section>
@@ -154,6 +193,30 @@ function AccountPage() {
             <button type="button" className="pn-btn is-danger" disabled={busy} onClick={() => { void run('suspend', 'Suspendimos la cuenta. Le avisamos por correo.', { note }); }}>Suspender</button>
             <button type="button" className="pn-btn is-ghost" onClick={() => setDialog(null)}>Cancelar</button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={dialog === 'refund' && !!refunding} onOpenChange={o => { if (!o) setDialog(null); }}>
+        <DialogContent className="pn-dialog">
+          <DialogTitle>¿Devolver {refunding ? money(refunding.amount) : ''}?</DialogTitle>
+          <DialogDescription>
+            Se le pide a Mercado Pago la devolución total del plan {refunding ? planName(refunding.planId) : ''}. Cuando se confirma, el sitio deja de estar publicado. Le avisamos a la pareja por correo.
+          </DialogDescription>
+          <p className={refunding?.withinRegret ? 'adm-msg' : 'adm-msg is-error'} role="status">
+            {refunding?.withinRegret
+              ? `Dentro de los 10 días de arrepentimiento (pagó hace ${refunding.daysSincePaid ?? 0} ${refunding.daysSincePaid === 1 ? 'día' : 'días'}).`
+              : `Fuera de los 10 días de arrepentimiento (pagó hace ${refunding?.daysSincePaid ?? 0} días). Escribí el motivo.`}
+          </p>
+          <form className="adm-field" onSubmit={e => { e.preventDefault(); if (refunding) void run(`orders/${refunding.id}/refund`, 'Listo: pedimos la devolución a Mercado Pago y le avisamos a la pareja.', { ticket, note }); }}>
+            <label htmlFor="adm-ticket">Número de trámite</label>
+            <input id="adm-ticket" maxLength={40} autoComplete="off" required value={ticket} onChange={e => setTicket(e.target.value)} />
+            <label htmlFor="adm-refund-note">{refunding?.withinRegret ? 'Nota (opcional)' : 'Motivo'}</label>
+            <textarea id="adm-refund-note" rows={2} maxLength={500} required={!refunding?.withinRegret} value={note} onChange={e => setNote(e.target.value)} />
+            <div className="adm-actions">
+              <button type="submit" className="pn-btn is-danger" disabled={busy || !ticket.trim() || (!refunding?.withinRegret && note.trim().length < 3)}>Devolver el pago</button>
+              <button type="button" className="pn-btn is-ghost" onClick={() => setDialog(null)}>Cancelar</button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
 

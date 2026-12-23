@@ -6,6 +6,7 @@ import { AppWindow, ChevronDown, CircleHelp, Eye, Gift, Heart, House, LogOut, Ma
 import { useAportesCount } from '@/lib/weda/aportes-count';
 import { asGiftTab, GIFT_TABS } from '@/lib/weda/gift-tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { dialogJustClosed } from '@/components/ui/dialog-close';
 import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/components/panel/ui';
 import { coupleLabel, publicPages, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { openPreview, OPEN_PREVIEW, type PreviewRequest } from '@/lib/weda/preview-event';
@@ -295,7 +296,7 @@ function PanelLayout() {
             <div className="pn-nav-group">
               {NAV.map(n => {
                 const link = (
-                  <Link key={n.to} to={n.to as never} activeOptions={{ exact: !!n.end }} activeProps={{ 'aria-current': 'page' }} className="pn-nav-link" title={n.label}>
+                  <Link key={n.to} to={n.to as never} activeOptions={{ exact: !!n.end }} activeProps={{ 'aria-current': 'page' }} className="pn-nav-link" title={n.label} onClick={e => { if (dialogJustClosed()) e.preventDefault(); }}>
                     <n.icon size={20} strokeWidth={1.5} aria-hidden="true" />
                     <span>{n.label}</span>
                     {n.to === '/panel/regalos' && <ChevronDown size={16} className="pn-nav-caret" aria-hidden="true" />}

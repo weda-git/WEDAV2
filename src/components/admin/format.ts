@@ -41,4 +41,5 @@ export const ACTION_LABEL: Record<string, string> = {
   impersonate_end: 'Salió de la cuenta',
   impersonated_save: 'Guardó cambios como la pareja',
   view_receipt: 'Abrió un comprobante',
+  refund: 'Devolvió un pago',
 };

@@ -8,6 +8,7 @@ import { newId, newToken, sha256 } from './security';
 import type { Service, Session } from './service';
 import { isEmail } from '@/lib/weda/logic';
 import { maskPhone } from '@/lib/weda/phone';
+import { formatMoney } from '@/lib/weda/money';
 
 type Row = Record<string, unknown>;
 const now = () => new Date().toISOString();
@@ -15,7 +16,7 @@ const now = () => new Date().toISOString();
 export const IMPERSONATION_MS = 30 * 60 * 1000;
 const PAGE = 50;
 
-export type AdminAction = 'view' | 'suspend' | 'reactivate' | 'unpublish' | 'republish' | 'change_email' | 'send_reset' | 'impersonate_start' | 'impersonate_end' | 'impersonated_save' | 'view_receipt';
+export type AdminAction = 'view' | 'suspend' | 'reactivate' | 'unpublish' | 'republish' | 'change_email' | 'send_reset' | 'impersonate_start' | 'impersonate_end' | 'impersonated_save' | 'view_receipt' | 'refund';
 
 export type AccountSummary = {
   id: string; email: string; createdAt: string; lastSignInAt: string | null;
@@ -100,6 +101,7 @@ export class Admin {
     const hasWedding = !!(await this.db.get('SELECT 1 FROM weddings WHERE owner_id::text = ?', userId));
     const wedding = hasWedding ? await this.svc.getWedding(userId) : null;
     const contributions = hasWedding ? await this.svc.listContributions(userId) : [];
+    const orders = hasWedding ? await this.svc.ordersForAdmin(userId) : [];
     const actions = ((await this.db.all('SELECT at, action, detail FROM admin_actions WHERE target_user_id::text = ? ORDER BY at DESC LIMIT 100', userId)) as Row[])
       .map(r => ({ at: r['at'] as string, action: r['action'] as string, detail: JSON.parse(r['detail'] as string) as Record<string, unknown> }));
     await this.log(admin, userId, 'view');
@@ -118,6 +120,7 @@ export class Admin {
       },
       // GIFT-15 (D8): el WhatsApp de quien regala se ve enmascarado en la administración.
       contributions: contributions.map(c => ({ ...c, giverPhone: maskPhone(c.giverPhone) })),
+      orders,
       actions,
     };
   }
@@ -178,6 +181,24 @@ export class Admin {
     await this.svc.restorePublication(userId);
     await this.log(admin, userId, 'republish');
     return { ok: true as const };
+  }
+
+  /**
+   * PAY-10: devolución total de un pago de la cuenta. Pide el número de trámite que se le dio a la pareja; fuera de los 10 días, también el motivo.
+   * Queda en el registro y se le avisa a la pareja por correo.
+   */
+  async refund(admin: Session, userId: string, orderId: string, body: Record<string, unknown>) {
+    this.require(admin);
+    const ticket = typeof body['ticket'] === 'string' ? body['ticket'].trim().slice(0, 40) : '';
+    if (!ticket) throw invalid('refund_ticket_required');
+    const email = await this.email(userId);
+    const r = await this.svc.refundOrder(userId, orderId, body['note']);
+    await this.log(admin, userId, 'refund', { order: orderId, amount: r.order.amount, ticket, result: r.status, outside_regret: r.outsideRegret });
+    const amount = formatMoney(r.order.amount, 'ARS');
+    this.notice(email, 'Te devolvimos el pago de tu plan de Weda', r.status === 'refunded'
+      ? [`Devolvimos el total de tu pago (${amount}) a través de Mercado Pago. Número de trámite: ${ticket}.`, 'Cuándo se acredita depende de tu medio de pago.', 'Tu página dejó de estar publicada. Todo lo que armaste sigue guardado en tu cuenta.']
+      : [`Pedimos a Mercado Pago la devolución del total de tu pago (${amount}). Número de trámite: ${ticket}.`, 'Cuando Mercado Pago la confirme, tu página va a dejar de estar publicada. Todo lo que armaste sigue guardado en tu cuenta.'], userId);
+    return { status: r.status, order: r.order };
   }
 
   /** CA-7: cambia el correo de ingreso y avisa a los dos correos. */
