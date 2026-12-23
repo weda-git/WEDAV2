@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weda · Auditoría de recorridos</title>
+<style>
+  :root { --ink:#1d1e19; --muted:#6e6f68; --bg:#f4f4f1; --card:#fff; --line:#e6e6e1; --ok:#4f5336; --warn:#a8732a; --bad:#a3392f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:18px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border-radius:16px; padding:18px; margin-bottom:16px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .kpi { background:var(--bg); border-radius:12px; padding:12px; }
+  .kpi b { display:block; font-size:24px; } .kpi span { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; } td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar { height:10px; background:var(--line); border-radius:6px; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:var(--ok); }
+  .stack { display:flex; height:12px; border-radius:6px; overflow:hidden; min-width:120px; }
+  .stack i:nth-child(1){background:var(--ok)} .stack i:nth-child(2){background:var(--warn)} .stack i:nth-child(3){background:var(--bad)}
+  select { font:inherit; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:#fff; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .legend { color:var(--muted); font-size:13px; } .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 4px 0 10px; }
+  .scroll { overflow-x:auto; }
+  .note { color:var(--muted); font-size:13px; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weda · Auditoría de recorridos simulados</h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="card"><div class="kpis" id="kpis"></div>
+    <p class="note">Recorridos automatizados sobre la app real con perfiles sintéticos. «Conductual» es una estimación del modelo, no tiempo de personas reales. Los errores del motor y los bloqueos de infraestructura no cuentan en las tasas.</p></section>
+
+  <section class="card"><h2>Resultado por escenario</h2>
+    <div class="legend"><i style="background:var(--ok)"></i>éxito<i style="background:var(--warn)"></i>abandono<i style="background:var(--bad)"></i>fracaso</div>
+    <div class="scroll"><table id="esc"></table></div></section>
+
+  <section class="card"><h2>Embudo</h2>
+    <div class="row"><select id="embEsc"></select></div>
+    <div class="scroll"><table id="emb"></table></div></section>
+
+  <section class="card"><h2>Segmentos</h2>
+    <div class="row"><select id="segEsc"></select><select id="segDim">
+      <option value="porArquetipo">Arquetipo</option><option value="porVariante">Variante (una sola variable)</option><option value="porDispositivo">Dispositivo</option>
+      <option value="porCanal">Canal</option><option value="porExperiencia">Experiencia digital</option><option value="porPrecio">Sensibilidad al precio</option>
+      <option value="porIntencion">Intención</option><option value="porRed">Red</option><option value="porGrupo">Grupo de arquetipo</option></select></div>
+    <div class="scroll"><table id="seg"></table></div>
+    <p class="note">Con N menor a 20 la tasa es orientativa.</p></section>
+
+  <section class="card"><h2>Fricciones más frecuentes</h2><div class="scroll"><table id="fr"></table></div></section>
+
+  <section class="card"><h2>Mobile: toques menores a 44 px por pantalla y ancho</h2><div class="scroll"><table id="mob"></table></div></section>
+</main>
+<script>
+const D = /*DATA*/null;
+const A = D.A, B = D.B;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '—').replace(/[&<>]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' })[c]);
+$('sub').textContent = `${A.total} recorridos · lotes ${A.lotes.join(', ')} · generado ${A.generado.slice(0,16).replace('T',' ')}`;
+const g = A.global;
+$('kpis').innerHTML = [
+  ['Recorridos', A.total], ['Válidos', g.validos], ['Éxito', g.tasaExito + '%'], ['Abandono', g.tasaAbandono + '%'], ['Fracaso', g.tasaFracaso + '%'],
+  ['Errores del motor', g.errorMotor], ['Bloqueos de infra', g.bloqueadoInfra],
+].map(([k, v]) => `<div class="kpi"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+const stack = v => `<div class="stack"><i style="width:${v.tasaExito||0}%"></i><i style="width:${v.tasaAbandono||0}%"></i><i style="width:${v.tasaFracaso||0}%"></i></div>`;
+const E = A.porEscenario, names = Object.keys(E);
+$('esc').innerHTML = '<tr><th>Escenario</th><th>N válidos</th><th></th><th>Éxito</th><th>Abandono</th><th>Fracaso</th><th>Conductual mediana (s)</th><th>Técnico mediana (ms)</th></tr>' +
+  names.map(k => { const v = E[k]; return `<tr><td>${k}</td><td class="n">${v.validos}</td><td>${stack(v)}</td><td class="n">${v.tasaExito}%</td><td class="n">${v.tasaAbandono}%</td><td class="n">${v.tasaFracaso}%</td><td class="n">${v.conductualS?.mediana ?? '—'}</td><td class="n">${v.tecnicoMs?.mediana ?? '—'}</td></tr>`; }).join('');
+for (const id of ['embEsc', 'segEsc']) $(id).innerHTML = names.map(k => `<option ${k === 'publicar' ? 'selected' : ''}>${k}</option>`).join('');
+function emb() { const e = E[$('embEsc').value].embudo || [];
+  $('emb').innerHTML = '<tr><th>Hito</th><th>Llegan</th><th>%</th><th></th></tr>' + e.map(h => `<tr><td>${esc(h.hito)}</td><td class="n">${h.llegan}</td><td class="n">${h.pct}%</td><td><div class="bar"><i style="width:${h.pct}%"></i></div></td></tr>`).join(''); }
+function seg() { const o = E[$('segEsc').value][$('segDim').value] || {};
+  $('seg').innerHTML = '<tr><th>Segmento</th><th>N</th><th></th><th>Éxito</th><th>Abandono</th><th>Fracaso</th><th>Conductual mediana (s)</th></tr>' +
+    Object.entries(o).sort((a, b) => b[1].validos - a[1].validos).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v.validos}</td><td>${stack(v)}</td><td class="n">${v.tasaExito ?? '—'}%</td><td class="n">${v.tasaAbandono ?? '—'}%</td><td class="n">${v.tasaFracaso ?? '—'}%</td><td class="n">${v.conductualS?.mediana ?? '—'}</td></tr>`).join(''); }
+['embEsc'].forEach(id => $(id).onchange = emb); ['segEsc', 'segDim'].forEach(id => $(id).onchange = seg); emb(); seg();
+$('fr').innerHTML = '<tr><th>Tipo</th><th>Detalle</th><th>Recorridos</th><th>Arquetipos</th><th>Escenarios</th></tr>' +
+  A.fricciones.slice(0, 40).map(f => `<tr><td>${esc(f.tipo)}</td><td>${esc(f.detalle.slice(0, 120))}</td><td class="n">${f.recorridos}</td><td class="n">${f.arquetipos}</td><td>${esc(f.escenarios.join(', '))}</td></tr>`).join('');
+const anchos = [...new Set(B.map(b => b.ancho))], pant = [...new Set(B.map(b => b.pantalla))];
+$('mob').innerHTML = `<tr><th>Pantalla</th>${anchos.map(w => `<th>${w}</th>`).join('')}</tr>` + pant.map(p => `<tr><td>${p}</td>${anchos.map(w => { const r = B.find(b => b.pantalla === p && b.ancho === w); return `<td class="n">${r ? r.toquesChicos + '/' + r.interactivos : '—'}</td>`; }).join('')}</tr>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+// Sonda: ¿un doble toque en «Agregar» (diálogo de invitado) agrega dos veces al mismo invitado?
+import { chromium } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+const c = readFileSync('auditoria-extrema/resultados/pool.jsonl', 'utf8').trim().split('\n').map(JSON.parse).filter(x => x.plan === 'Celebración')[1];
+const B = 'http://127.0.0.1:8095';
+const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const ctx = await b.newContext({ baseURL: B, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+await ctx.request.post('/api/auth/login', { data: { email: c.email, password: c.password }, headers: { origin: B, 'x-forwarded-for': '10.9.9.8' } });
+const cuenta = async () => (await (await ctx.request.get('/api/wedding')).json()).guests?.filter(g => g.last === 'Doble').length ?? 0;
+const p = await ctx.newPage();
+await p.goto('/panel/invitados'); await p.getByRole('heading', { name: 'Invitados' }).waitFor({ timeout: 30000 }); await p.waitForTimeout(2500);
+const antes = await cuenta();
+await p.getByRole('button', { name: /^Agregar( invitado)?$/ }).first().click(); await p.waitForTimeout(800);
+const d = p.getByRole('dialog');
+await d.getByLabel('Nombre', { exact: true }).fill('Toque'); await d.getByLabel('Apellido').fill('Doble');
+const sub = d.getByRole('button', { name: 'Agregar', exact: true });
+const box = await sub.boundingBox();
+await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+await p.waitForTimeout(120);
+await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+await p.waitForTimeout(4000);
+console.log(JSON.stringify({ antes, despues: await cuenta() }));
+await b.close();
