@@ -373,6 +373,11 @@
 .ed-pass-form { display: grid; gap: 14px; }
 .ed-pass-form .pn-btn { width: 100%; min-height: 48px; border-radius: 14px; }
 .pn-dialog.ed-pass-dialog .ed-pass-desc { margin: -6px 0 0; font-size: 14px; line-height: 20px; color: #6e6f68; }
+/* En celular no es hoja inferior: va en el medio de lo que se ve, así el teclado no lo tapa (el centro lo mide site-password.tsx). */
+@media (max-width: 560px) {
+  .pn-dialog.ed-pass-dialog { top: var(--ed-pass-center, 50%) !important; bottom: auto !important; left: 50% !important; right: auto !important; --tw-translate-x: -50% !important; --tw-translate-y: -50% !important; max-height: calc(var(--ed-pass-height, 100dvh) - 24px); }
+  .pn-dialog.ed-pass-dialog::before { content: none; }
+}
 
 /* Invitados en celular: «Exportar» e «Importar» van como íconos de 44 px al lado de «Agregar». En la versión compilada panel.css se carga después
    y, con la misma especificidad, los estiraba al 100 %: «Importar» quedaba fuera de la pantalla. */
