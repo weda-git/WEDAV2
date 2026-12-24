@@ -168,7 +168,7 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
     ['¿Cómo comparto mi sitio?', 'Al publicar se genera el link de tu sitio. Lo podés mandar a todos tus contactos.'],
     ['¿Cómo recibo los regalos?', 'Cargás el alias de tu cuenta en Regalos → Datos de cobro. Tus invitados eligen un regalo, te transfieren directo a esa cuenta y adjuntan el comprobante. No hay comisión: el dinero va directo a tu banco y podés validar cada regalo con su comprobante.'],
     ['¿Dónde veo los regalos que recibí?', 'En Regalos → Aportes recibidos: quién te hizo el regalo, qué regalos eligió (puede ser más de uno), el monto, la fecha y el comprobante.'],
-    ['¿Puedo editar mi sitio después de publicarlo?', 'Sí, cuando quieras. Lo que cambies se ve en tu sitio cuando lo actualizás: tocá «Publicado», arriba a la derecha, y después «Actualizar mi sitio».'],
+    ['¿Puedo editar mi sitio después de publicarlo?', 'Sí, cuando quieras. Lo que cambies se actualiza solo en tu sitio.'],
     ['¿Cuánto tiempo queda online mi sitio?', 'No vence: es un pago único, sin renovaciones. Tu sitio y tu link siguen activos y lo podés seguir usando.'],
   ];
   return (

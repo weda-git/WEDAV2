@@ -373,3 +373,7 @@
 .ed-pass-form { display: grid; gap: 14px; }
 .ed-pass-form .pn-btn { width: 100%; min-height: 48px; border-radius: 14px; }
 .pn-dialog.ed-pass-dialog .ed-pass-desc { margin: -6px 0 0; font-size: 14px; line-height: 20px; color: #6e6f68; }
+
+/* Invitados en celular: «Exportar» e «Importar» van como íconos de 44 px al lado de «Agregar». En la versión compilada panel.css se carga después
+   y, con la misma especificidad, los estiraba al 100 %: «Importar» quedaba fuera de la pantalla. */
+@media (max-width: 760px) { .pn-app .pn-cajas .pn-page-head .gl-actions .pn-btn.is-ghost { width: 44px; min-width: 44px; padding: 0; } }

@@ -532,7 +532,8 @@ function SiteEditor() {
 
       {/* Cada sección se edita en su hoja: título, para qué sirve, sus campos y «Listo» siempre a mano. */}
       <Dialog open={!!sec} onOpenChange={o => { if (!o) back(); }}>
-        <DialogContent className="pn-dialog ed-sheet" aria-describedby="ed-sheet-desc">
+        {/* Escape con una búsqueda de lugar a medias cancela la búsqueda (lo hace el campo); la hoja se cierra recién con el siguiente. */}
+        <DialogContent className="pn-dialog ed-sheet" aria-describedby="ed-sheet-desc" onEscapeKeyDown={e => { if (document.activeElement?.hasAttribute('data-searching')) e.preventDefault(); }}>
           {sec && sel && SelIcon && (
             <>
               <header className="ed-sheet-head">
