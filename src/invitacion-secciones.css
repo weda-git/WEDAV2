@@ -169,10 +169,6 @@
 .iv-sheet-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #3b3c3a; font: 600 13px/1 'Cormorant Garamond', Garamond, Georgia, serif; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; }
 .iv-sheet-link > span:first-child { padding-bottom: 3px; border-bottom: 1px solid currentColor; }
 .iv-sheet-link:focus-visible { outline: 2px solid #3b3c3a; outline-offset: 2px; }
-.iv-sheet-swatches { display: flex; flex-wrap: wrap; gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
-.iv-sheet-swatches li { display: grid; justify-items: center; gap: 8px; }
-.iv-sheet-swatches i { display: block; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(59 60 58 / .22); }
-.iv-sheet-swatches span { font: 400 15px/1.2 'Cormorant Garamond', Garamond, Georgia, serif; color: #575757; }
 .iv-sheet-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 639px) {
   .iv-sheet { left: 0; right: 0; top: auto; bottom: 0; translate: none; width: 100%; max-height: 85dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom); }

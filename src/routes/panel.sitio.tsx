@@ -10,7 +10,7 @@ import { useKeyboardState } from '@/components/panel/live-card';
 import { Field, useToast } from '@/components/panel/ui';
 import { placesEnabled } from '@/lib/weda/google-places';
 import { readImage } from '@/lib/weda/images';
-import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TITLE, defaultColors, faqRows, guideHasContent, scheduleRows, hasEventDetails, isHexColor, isSafeMapsUrl, mapsLink, DEFAULT_ORDER, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
+import { coupleLabel, resolvePhoto, photoPosition, DEFAULT_GIFTS_BUTTON, DEFAULT_GIFTS_TITLE, faqRows, guideHasContent, scheduleRows, hasEventDetails, isSafeMapsUrl, mapsLink, DEFAULT_ORDER, sitePath, spotifyEmbed, uid, validateOnboarding, coverPlace } from '@/lib/weda/logic';
 import { eventBlank, eventComplete, eventMissing } from '@/lib/weda/journey';
 import { publishes, planFor, type Feature } from '@/lib/weda/plans';
 import { openPreview } from '@/lib/weda/preview-event';
@@ -50,7 +50,7 @@ const PURPOSE: Record<SectionId, string> = {
   eventos: 'Cada momento del día: lugar, horario y cómo llegar.',
   regalos: 'Un acceso directo a tu lista de regalos.',
   rsvp: 'Un botón para que confirmen si van.',
-  dress: 'Cómo vestirse, con colores sugeridos.',
+  dress: 'Cómo vestirse.',
   texto: 'Un mensaje tuyo: un aviso, una historia, lo que quieras.',
   fotos: 'Hasta 6 fotos de ustedes, con hashtag e Instagram.',
   musica: 'Tu playlist de Spotify, para escuchar antes de la fiesta.',
@@ -354,23 +354,6 @@ function SiteEditor() {
         <Panel sec={sec}>
         <Field label="Título">{a => <input id={a.id} type="text" value={site.dressCode.title} placeholder="Elegante sport" onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, title: e.target.value } }))} />}</Field>
         <Field label="Texto" optional>{a => <textarea id={a.id} rows={3} value={site.dressCode.text} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, text: e.target.value } }))} />}</Field>
-        <label className="ed-option">
-          <span className="ed-option-text"><strong>Colores sugeridos</strong></span>
-          <span className="ed-switch"><input type="checkbox" role="switch" checked={site.dressCode.showColors} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, showColors: e.target.checked } }))} aria-label="Mostrar círculos de colores sugeridos" /><span className="ed-switch-ui" aria-hidden="true" /></span>
-        </label>
-        {site.dressCode.showColors && (
-          <div className="ed-colors-box">
-            <ul className="ed-colors">
-              {site.dressCode.colors.map((c, i) => (
-                <li key={i}>
-                  <input type="color" value={isHexColor(c.color) ? c.color : '#d9cdb8'} aria-label={`Color del círculo ${i + 1}`} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, colors: x.dressCode.colors.map((k, j) => (j === i ? { ...k, color: e.target.value } : k)) } }))} />
-                  <input type="text" value={c.name} maxLength={24} placeholder="Nombre (opcional)" aria-label={`Nombre del círculo ${i + 1}`} onChange={e => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, colors: x.dressCode.colors.map((k, j) => (j === i ? { ...k, name: e.target.value } : k)) } }))} />
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="pn-link" onClick={() => patchSite(x => ({ ...x, dressCode: { ...x.dressCode, colors: defaultColors() } }))}>Volver a los colores sugeridos</button>
-          </div>
-        )}
         </Panel>
       )}
       {sel === 'regalos' && (

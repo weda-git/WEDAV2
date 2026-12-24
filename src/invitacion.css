@@ -83,10 +83,6 @@
 .dm-root .iv-rsvp-action { display: grid; justify-items: start; gap: 12px; }
 
 /* ---------- información práctica ---------- */
-.dm-root .iv-swatches { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
-.dm-root .iv-swatches li { display: grid; justify-items: center; gap: 8px; }
-.dm-root .iv-swatches i { display: block; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(59 60 58 / .16); }
-.dm-root .iv-swatches span { font: 400 13px/1.2 var(--iv-font); color: var(--iv-muted); }
 
 /* ---------- fotos (tratamiento de las historias de la landing) ---------- */
 .dm-root .iv-section.iv-photos { background: var(--iv-section); }
@@ -486,9 +482,6 @@ html:has(.dm-root), body:has(.dm-root), .dm-root, .dm-root main, .dm-root .iv-se
 .dm-root .iv-dress .iv-eyebrow { margin: 0 0 14px; }
 .dm-root .iv-dress-title { margin: 0; font: 400 clamp(32px, 4vw, 52px)/1.1 var(--iv-font) !important; letter-spacing: -.01em; color: var(--iv-ink); text-transform: none; }
 .dm-root .iv-dress-text { margin: 16px auto 0; max-width: 44ch; font: 400 clamp(16px, 1.4vw, 19px)/1.55 var(--iv-font); color: var(--iv-muted); }
-.dm-root .iv-dress .iv-swatches { justify-content: center; gap: clamp(20px, 3vw, 40px); margin-top: 32px; }
-.dm-root .iv-dress .iv-swatches i { width: 56px; height: 56px; }
-.dm-root .iv-dress .iv-swatches span { font-size: 14px; }
 
 /* Fotos: "#AgustinaYTomas · Subí tus fotos…" más grande y centrado */
 .dm-root .iv-hashtag { flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-top: clamp(32px, 4vw, 56px); }
@@ -649,15 +642,13 @@ html:has(.dm-root.is-window)::-webkit-scrollbar { display: none; }
 .dm-root .iv-when-cell, .dm-root .iv-count-n { white-space: nowrap; }
 .dm-root .iv-dress-text, .dm-root .iv-gifts-sub, .dm-root .iv-note-text, .dm-root .iv-playlist-text { font-size: clamp(16px, .55vw + 13.5px, 22px); }
 .dm-root .iv-hashtag, .dm-root .iv-rsvp-deadline { font-size: clamp(15px, .3vw + 13.5px, 19px); }
-.dm-root .iv-swatches span, .dm-root .iv-form label { font-size: clamp(13.5px, .2vw + 12.5px, 16px); }
+.dm-root .iv-form label { font-size: clamp(13.5px, .2vw + 12.5px, 16px); }
 .dm-root .iv-closing p { font-size: clamp(17px, .6vw + 14px, 23px) !important; }
 .dm-root .iv-footer p { font-size: clamp(13.5px, .2vw + 12.5px, 16px); }
 .dm-root .iv-footer span { font-size: clamp(13px, .15vw + 12px, 15px); }
 /* Títulos y nombres: una línea cuando se puede; si no entran, dos renglones parejos y sin palabras sueltas. */
 .dm-root :where(.iv-h2, .iv-dress-title, .iv-playlist-title, .iv-cover-title, .iv-welcome-date, .iv-card-place) { text-wrap: balance; overflow-wrap: break-word; }
 
-/* Los círculos de colores llevan un borde fino para que se vean aunque el fondo de la sección tenga su mismo color. */
-.dm-root .iv-swatches i { box-shadow: 0 0 0 1px rgb(59 60 58 / .22); }
 
 /* ===== Mosaico de fotos adaptable (2026-10-28) =====
    El bloque de fotos es siempre un rectángulo completo, sin huecos, para cualquier cantidad (de 1 a 6; con más se reparte en columnas parejas).
@@ -747,9 +738,6 @@ html:has(.dm-root.is-window)::-webkit-scrollbar { display: none; }
 .dm-root .iv-dress-icon { display: grid; place-items: center; flex: none; color: var(--iv-ink); }
 .dm-root .iv-dress-head .iv-eyebrow { margin: 0 0 2px; }
 .dm-root .iv-practical .iv-dress-text { margin-top: 6px; font-size: clamp(15px, .3vw + 13.5px, 17px); }
-.dm-root .iv-dress .iv-swatches { margin-top: clamp(14px, 1.6vw, 18px); gap: clamp(12px, 2vw, 22px); }
-.dm-root .iv-dress .iv-swatches i { width: 32px; height: 32px; }
-.dm-root .iv-dress .iv-swatches span { font-size: 14px; }
 
 /* ---------- centrado de los bloques (2026-10-28, pedido de la dueña) ----------
    Cada bloque (save the date, eventos, confirmar asistencia, cierre) deja el mismo aire arriba y abajo, y el texto centrado de

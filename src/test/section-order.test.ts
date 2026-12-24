@@ -95,19 +95,11 @@ describe('dirección en la tarjeta', () => {
   });
 });
 
-describe('dress code: círculos de colores', () => {
-  it('por defecto se muestran los cuatro de siempre', () => {
+describe('dress code: sin colores sugeridos (se sacaron el 2026-12-24)', () => {
+  it('la página muestra solo el título y el texto, aunque la pareja tuviera colores guardados', () => {
     const s = emptyState();
-    expect(s.site.dressCode.showColors).toBe(true);
-    expect(siteFromState(s).dressCode.palette).toEqual(defaultColors());
-  });
-
-  it('se pueden apagar y elegir el color y el nombre de cada uno', () => {
-    const s = emptyState();
-    s.site.dressCode.colors = [{ name: 'Rosa', color: '#ffc0cb' }, { name: '', color: '#000000' }];
-    expect(siteFromState(s).dressCode.palette).toEqual([{ name: 'Rosa', color: '#ffc0cb' }, { name: '', color: '#000000' }]);
-    s.site.dressCode.showColors = false;
-    expect(siteFromState(s).dressCode.palette).toEqual([]);
+    s.site.dressCode = { ...s.site.dressCode, enabled: true, title: 'Elegante', text: 'De noche', showColors: true, colors: [{ name: 'Rosa', color: '#ffc0cb' }] };
+    expect(siteFromState(s).dressCode).toEqual({ title: 'Elegante', text: 'De noche' });
   });
 
   it('al leer datos guardados, un color inválido se descarta y sin colores válidos vuelven los de fábrica', () => {

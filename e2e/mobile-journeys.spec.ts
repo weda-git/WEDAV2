@@ -126,8 +126,8 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await closePreview(page);
   });
 
-  test('Flujo 4c: dirección corta con «Cómo llegar» a Maps, dress code con colores propios, texto libre y acceso a regalos', async ({ page }) => {
-    // Los colores de fábrica están vacíos desde el 2026-12-09 y el editor no tiene cómo sumar uno: se parte de un borrador que ya tiene cuatro.
+  test('Flujo 4c: dirección corta con «Cómo llegar» a Maps, dress code sin colores, texto libre y acceso a regalos', async ({ page }) => {
+    // Un borrador viejo puede traer colores: la opción se sacó (2026-12-24) y no se muestran en ningún lado.
     await expect.poll(async () => (await (await page.request.get('/api/wedding')).json()).draft.couple.first, { timeout: 15_000 }).not.toBe('');
     const w = await (await page.request.get('/api/wedding')).json();
     const colors = ['#6b7a5e', '#c9a58b', '#3f4a5a', '#d9cdb8'].map(color => ({ name: '', color }));
@@ -152,14 +152,10 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await expect(previewFrame(page).locator('#dia a', { hasText: /Cómo llegar/i }).first()).toHaveAttribute('href', /google\.com\/maps\/search/);
     await closePreview(page);
 
-    // Dress code: círculos de colores que se pueden apagar y cuyo color elige la pareja.
     await page.getByRole('button', { name: 'Agregar Dress code a tu sitio' }).click();
     await page.getByLabel('Título').fill('Elegante sport');
-    await page.getByLabel('Color del círculo 1').evaluate((el: HTMLInputElement) => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '#ff6699');
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await page.getByLabel('Nombre del círculo 1').fill('Rosa');
+    await expect(sheet(page).getByText(/colores/i)).toHaveCount(0);
+    await expect(sheet(page).locator('input[type=color]')).toHaveCount(0);
     await closeSection(page);
 
     // Texto libre y sección de regalos.
@@ -176,26 +172,16 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await page.goto('/sitio/lucia-y-violeta?borrador', { waitUntil: 'networkidle' });
     await expect(page.locator('.iv-agenda-addr').first()).toHaveText('Av. del Libertador 1234');
     expect(decodeURIComponent((await page.locator('.iv-agenda-map').first().getAttribute('href')) ?? '')).toContain('C1425 CABA, Argentina');
-    // El dress code es un cuadro que se abre en una ventana (2026-12-08): los círculos están adentro.
+    // El dress code es un cuadro que se abre en una ventana (2026-12-08): solo el título y el texto.
     await page.locator('#dresscode').getByRole('button').click();
-    await expect(page.getByRole('dialog').locator('.iv-sheet-swatches li')).toHaveCount(4);
-    await expect(page.getByRole('dialog').locator('.iv-sheet-swatches i').first()).toHaveCSS('background-color', 'rgb(255, 102, 153)');
+    await expect(page.getByRole('dialog')).toContainText('Elegante sport');
+    await expect(page.getByRole('dialog').getByRole('list', { name: 'Colores sugeridos' })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.locator('#texto')).toContainText('Habrá estacionamiento en el lugar.');
     await expect(page.locator('#regalos h2')).toHaveText('Si querés regalarnos algo');
     await page.getByRole('link', { name: 'Quiero regalar' }).click();
     await expect(page).toHaveURL(/\/sitio\/lucia-y-violeta\/regalos/);
-
-    // Los círculos se pueden apagar y la página los saca.
-    await page.goto('/panel/sitio', { waitUntil: 'networkidle' });
-    await openSection(page, 'Dress code');
-    await page.getByLabel('Mostrar círculos de colores sugeridos').uncheck();
-    await expect.poll(async () => (await stored(page)).site.dressCode.showColors).toBe(false);
-    await page.goto('/sitio/lucia-y-violeta?borrador', { waitUntil: 'networkidle' });
-    await page.locator('#dresscode').getByRole('button').click();
-    await expect(page.getByRole('dialog')).toContainText('Elegante sport');
-    await expect(page.locator('.iv-sheet-swatches')).toHaveCount(0);
   });
 
   test('Tipografía: en la página pública ningún título se parte en dos renglones ni hay scroll horizontal, en celulares angostos y anchos', async ({ page }) => {
