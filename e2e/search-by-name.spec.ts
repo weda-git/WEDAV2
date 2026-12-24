@@ -1,5 +1,5 @@
 // LAN-08 · Buscar un casamiento por el nombre de los novios: se publica uno, se lo busca desde /encontrar y se entra a su sitio.
-import { expect, test } from './helpers';
+import { expect, readyDraft, test } from './helpers';
 
 const PASS = 'Clave1234';
 
@@ -9,7 +9,7 @@ test('se busca a los novios por su nombre y se entra a su sitio; sin resultados 
   const api = page.request;
   expect((await api.post('/api/auth/register', { data: { email: `busqueda-${tag}@example.com`, password: PASS } })).status()).toBe(201);
   let w = await (await api.get('/api/wedding')).json();
-  const draft = { ...w.draft, onboarded: true, couple: { first, second: 'Bruno' }, date: '2027-05-08', planId: 'invitacion',
+  const draft = { ...readyDraft(w.draft), onboarded: true, couple: { first, second: 'Bruno' }, date: '2027-05-08', planId: 'invitacion',
     gifts: { ...w.draft.gifts, items: [{ id: 'g1', name: 'Cena', text: '', amount: 100000, category: 'Luna de miel', icon: 'compass' }] } };
   expect((await api.put('/api/wedding', { data: { baseRevision: w.revision, draft } })).status()).toBe(200);
   w = await (await api.get('/api/wedding')).json();

@@ -1,0 +1,379 @@
+/* =========================================================================
+   «Tu sitio» e «Invitados» en estilo cajas (2026-12-18), igual que el Inicio, Regalos y los planes:
+   fondo gris; en compu, la barra de arriba es un bloque blanco redondeado; el título va sobre el gris;
+   el contenido en cajas blancas grandes, con paneles gris claro adentro, sin bordes ni sombras. Misma letra del panel.
+   El sistema del panel fuerza fondos y bordes con !important: acá se gana con la misma fuerza, solo dentro de `.pn-cajas`.
+   ========================================================================= */
+.pn-root:has(.pn-cajas), .pn-root:has(.pn-cajas) > .pn-main { background: #f1f1ee !important; }
+.pn-cajas { --cj-ink: #1d1e1a; --cj-mute: #6e6f68; --cj-panel: #f5f5f2; --cj-panel-h: #ededE8; color: var(--cj-ink); }
+@media (min-width: 1024px) {
+  .pn-root:has(.pn-cajas) > .pn-top {
+    margin: 14px 14px 0 12px !important; height: 60px !important; min-height: 0 !important; padding: 0 10px 0 22px !important;
+    border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .pn-root:has(.pn-cajas) > .pn-main { padding: 12px 14px 24px 12px !important; }
+  .pn-app .pn-main > .pn-page.pn-cajas { max-width: none !important; margin: 0 !important; }
+}
+
+/* Título sobre el gris, con la letra del panel */
+.pn-app .pn-cajas > .pn-page-head { margin: 0 0 10px !important; padding: 14px 6px 4px !important; border: 0 !important; background: none !important; }
+.pn-app .pn-cajas > .pn-page-head h1 { margin: 0; font-family: inherit !important; font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.2 !important; font-weight: 500 !important; letter-spacing: -.02em !important; color: var(--cj-ink); }
+
+/* Botones de arriba (Exportar, Importar, Agregar): pastillas gris claro; el principal sigue en verde */
+.pn-app .pn-cajas .pn-head-actions .pn-btn.is-ghost { border: 0 !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .pn-head-actions .pn-btn { min-height: 44px; border-radius: 14px !important; }
+
+/* ---------- Tu sitio ---------- */
+.pn-app .pn-cajas.ed-page { display: grid; gap: 10px; }
+.pn-app .pn-cajas :is(.ed-hero, .ed-grid) { max-width: none !important; }
+.pn-app .pn-cajas .ed-hero { margin: 0 !important; border-radius: 20px !important; box-shadow: none !important; }
+.pn-app .pn-cajas .ed-hero-txt strong { font-family: inherit !important; font-weight: 500 !important; letter-spacing: -.02em; }
+.pn-app .pn-cajas .ed-grid { gap: 10px; }
+.pn-app .pn-cajas .ed-side { gap: 10px; }
+.pn-app .pn-cajas .ed-card { gap: 12px; padding: 18px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .ed-card-head { padding: 2px 4px 0; }
+.pn-app .pn-cajas .ed-card-head h2 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.pn-app .pn-cajas .ed-card-head p { font-size: 14px; color: var(--cj-mute); }
+/* Secciones: cada una es un panel gris claro */
+.pn-app .pn-cajas .ed-list { gap: 8px; }
+.pn-app .pn-cajas .ed-item { border: 0 !important; border-radius: 16px; background: var(--cj-panel); padding: 0 8px 0 10px; }
+.pn-app .pn-cajas .ed-item:hover { background: var(--cj-panel-h); }
+.pn-app .pn-cajas .ed-item-main:hover { background: none; }
+.pn-app .pn-cajas .ed-item-text strong { font-size: 16px; color: var(--cj-ink); }
+.pn-app .pn-cajas .ed-tile-ico { border: 0 !important; background: #fff !important; }
+.pn-app .pn-cajas .ed-chip { border: 0 !important; background: #fff !important; }
+.pn-app .pn-cajas .ed-mini:hover:not(:disabled) { background: #fff; }
+/* Sumá más secciones: paneles gris claro, sin el borde punteado */
+@media (min-width: 1024px) { .pn-app .pn-cajas .ed-tiles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+.pn-app .pn-cajas .ed-tile { min-height: 60px; border: 0 !important; border-radius: 16px; background: var(--cj-panel) !important; }
+.pn-app .pn-cajas .ed-tile:hover { background: var(--cj-panel-h) !important; }
+
+/* ---------- Invitados ---------- */
+.pn-app .pn-cajas.gi-page { display: grid; gap: 10px; }
+.pn-app .pn-cajas.gi-page > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* Pestañas: una caja blanca con la elegida en gris */
+.pn-app .pn-cajas .pn-tabs { gap: 4px !important; margin: 0 !important; padding: 6px !important; border: 0 !important; border-radius: 18px !important; background: #fff !important; }
+.pn-app .pn-cajas .pn-tabs button {
+  --type-button-size: 15px; flex: 1 0 auto; justify-content: center; min-height: 44px !important; margin: 0; padding: 0 16px;
+  border: 0 !important; border-radius: 12px !important; background: none !important; font-size: 15px !important; font-weight: 500; color: var(--cj-mute) !important; box-shadow: none !important;
+}
+.pn-app .pn-cajas .pn-tabs button:hover:not(.on) { background: var(--cj-panel) !important; color: var(--cj-ink) !important; }
+.pn-app .pn-cajas .pn-tabs button:is(.on, [aria-selected='true']) { background: #ecece7 !important; color: var(--cj-ink) !important; }
+/* Números: una caja blanca con cuatro paneles gris claro; el elegido, un poco más oscuro */
+.pn-app .pn-cajas .gl-nums { gap: 8px; padding: 8px; border-radius: 20px; background: #fff; }
+.pn-app .pn-cajas .gl-num { padding: 14px 16px 12px; border: 0 !important; border-radius: 14px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-num:hover { background: var(--cj-panel-h) !important; }
+.pn-app .pn-cajas .gl-num.on { background: #e6e6df !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-num strong { font-size: 24px; font-weight: 500; }
+.pn-app .pn-cajas .gl-num span { font-size: 13px; color: var(--cj-mute); }
+/* Buscador y filtros: caja blanca con campos gris claro */
+.pn-app .pn-cajas .gl-tools { padding: 10px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-tools :is(input, select) { border: 0 !important; border-radius: 12px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-tools :is(input, select):focus { box-shadow: inset 0 0 0 1px #c9c9c1 !important; }
+.pn-app .pn-cajas .gl-filter > span { padding-left: 4px; color: var(--cj-mute); }
+/* Lista: caja blanca con cada invitado en un panel gris claro */
+.pn-app .pn-cajas .gl-list { display: grid; gap: 6px; padding: 8px !important; border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important; }
+.pn-app .pn-cajas .gl-row { padding: 6px 6px 6px 10px; border: 0 !important; border-radius: 14px; background: var(--cj-panel); }
+.pn-app .pn-cajas .gl-row:hover { background: var(--cj-panel-h); }
+.pn-app .pn-cajas .gl-row .pn-avatar { border: 0 !important; background: #fff !important; }
+.pn-app .pn-cajas .pn-status-line { padding: 0 6px; color: var(--cj-mute); }
+/* Mesas y grupos, avisos y estados vacíos: cajas blancas sin borde, con paneles gris claro adentro */
+.pn-app .pn-cajas :is(.pn-card, .pn-empty, .pn-opnotice, .gt-board, .gt-group, .gt-card) { border: 0 !important; box-shadow: none !important; border-radius: 20px !important; }
+.pn-app .pn-cajas :is(.pn-card, .pn-empty, .pn-opnotice) { background: #fff !important; }
+/* Mesas: cada mesa es un panel gris claro; los lugares libres, blancos */
+.pn-app .pn-cajas .mt-card { border: 0 !important; border-radius: 18px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.pn-app .pn-cajas .mt-head { border-color: #e6e6e0 !important; }
+.pn-app .pn-cajas .mt-seat.is-empty { border: 0 !important; border-radius: 12px !important; background: #fff !important; }
+
+@media (max-width: 759px) {
+  .pn-app .pn-cajas > .pn-page-head { padding: 8px 4px 2px !important; }
+  .pn-app .pn-cajas :is(.ed-card, .gl-tools) { padding: 12px !important; border-radius: 18px !important; }
+  .pn-app .pn-cajas .pn-tabs { padding: 4px !important; border-radius: 16px !important; }
+  .pn-app .pn-cajas .pn-tabs button { min-height: 40px !important; font-size: 14px !important; padding: 0 10px; --type-button-size: 14px; }
+  .pn-app .pn-cajas .gl-nums { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px; padding: 6px; border-radius: 18px; }
+  .pn-app .pn-cajas .gl-num span { hyphens: none; -webkit-hyphens: none; }
+  .pn-app .pn-cajas .gl-num { padding: 10px 12px; }
+  .pn-app .pn-cajas .gl-num strong { font-size: 20px; }
+  .pn-app .pn-cajas .gl-list { padding: 6px !important; border-radius: 18px !important; }
+  .pn-app .pn-cajas .ed-tiles { gap: 8px; }
+}
+
+/* =========================================================================
+   «Tu sitio» como constructor (2026-12-18): encabezado con el avance, la próxima sección para completar, estados en palabras,
+   modo «Ordenar», cada sección en su hoja y la privacidad como una elección clara. Primero el celular.
+   ========================================================================= */
+
+/* Encabezado: el título en el mismo lugar que en las demás pantallas, con una línea que cambia según el avance */
+.pn-app .pn-cajas > .pn-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 !important; }
+.pn-app .pn-cajas .cj-sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--cj-mute); }
+.pn-cajas .cj-meter { flex: none; width: 120px; height: 6px; margin-bottom: 8px; border-radius: 99px; background: #e2e2db; overflow: hidden; }
+.pn-cajas .cj-meter > span { display: block; height: 100%; border-radius: inherit; background: #4f5336; transition: width .4s ease; }
+
+/* Tarjetas: encabezado con acción a la derecha */
+.pn-app .pn-cajas .ed-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
+.pn-cajas .ed-sort { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--cj-panel); color: var(--cj-ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.pn-cajas .ed-sort:hover { background: var(--cj-panel-h); }
+.pn-cajas .ed-sort.on { background: #4f5336; color: #fff; }
+
+/* La próxima para completar */
+.pn-cajas .ed-next { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 16px; background: #f6efdf; color: var(--cj-ink); font: inherit; text-align: left; cursor: pointer; }
+.pn-cajas .ed-next:hover { background: #f1e7d1; }
+.pn-cajas .ed-next-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: #8a6a2a; }
+.pn-cajas .ed-next-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pn-cajas .ed-next-text small { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: #8a6a2a; }
+.pn-cajas .ed-next-text strong { font-size: 16px; font-weight: 500; }
+.pn-cajas .ed-next-text span { font-size: 14px; color: #6b5a33; }
+.pn-cajas .ed-next-go { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 12px 0 14px; border-radius: 12px; background: #4f5336; color: #fff; font-size: 14px; font-weight: 500; }
+
+/* Filas: el estado dice qué muestra o qué falta */
+.pn-app .pn-cajas .ed-item { min-height: 68px; }
+.pn-app .pn-cajas .ed-item-main { gap: 12px; min-height: 68px; }
+.pn-cajas .ed-state { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13.5px; line-height: 18px; color: var(--cj-mute); }
+.pn-cajas .ed-state svg { flex: none; }
+.pn-cajas .ed-state.is-ok svg { color: #4f9a5c; }
+.pn-cajas .ed-state.is-todo { color: #8a6a2a; font-weight: 500; }
+.pn-cajas .ed-state.is-off { color: #9a9a92; }
+.pn-cajas .ed-item-text { min-width: 0; }
+.pn-cajas .ed-item-text strong { overflow-wrap: anywhere; }
+.pn-cajas .ed-item.is-todo { background: #fbf6ea; }
+.pn-cajas .ed-item.is-todo:hover { background: #f6eedb; }
+/* Modo ordenar: flechas grandes, fáciles de tocar */
+.pn-cajas .ed-steps.is-sorting .ed-item { min-height: 60px; }
+.pn-cajas .ed-steps.is-sorting .ed-item-main { min-height: 60px; }
+.pn-app .pn-cajas .ed-steps.is-sorting .ed-mini { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--cj-ink); }
+.pn-app .pn-cajas .ed-steps.is-sorting .ed-mini:disabled { opacity: .3; }
+.pn-cajas .ed-item-acts { gap: 6px; }
+.pn-cajas .ed-fixed { padding-right: 6px; font-size: 13px; color: var(--cj-mute); }
+
+/* Sumá más secciones: cada una dice para qué sirve */
+.pn-app .pn-cajas .ed-tile { align-items: center; min-height: 72px; padding: 12px 14px; }
+.pn-cajas .ed-tile-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pn-cajas .ed-tile-text strong { font-size: 15px; font-weight: 500; }
+.pn-cajas .ed-tile-text span { font-size: 13px; line-height: 17px; color: var(--cj-mute); }
+.pn-app .pn-cajas .ed-tile-plus { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--cj-ink); }
+@media (max-width: 759px) { .pn-app .pn-cajas .ed-tiles { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Privacidad: dos opciones grandes, como una elección */
+.pn-cajas .ed-privacy-opts { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 759px) { .pn-cajas .ed-privacy-opts { grid-template-columns: minmax(0, 1fr); } }
+.pn-cajas .ed-privacy-opt { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 14px; border: 0; border-radius: 16px; background: var(--cj-panel); color: var(--cj-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1.5px transparent; transition: background .15s, box-shadow .15s; }
+.pn-cajas .ed-privacy-opt:hover { background: var(--cj-panel-h); }
+.pn-cajas .ed-privacy-opt.on { background: #fff; box-shadow: inset 0 0 0 1.5px #4f5336; }
+.pn-cajas .ed-privacy-opt:focus-visible { outline: 2px solid #4f5336; outline-offset: 2px; }
+.pn-cajas .ed-privacy-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff; color: var(--cj-ink); }
+.pn-cajas .ed-privacy-opt.on .ed-privacy-ico { background: #4f5336; color: #fff; }
+.pn-cajas .ed-privacy-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pn-cajas .ed-privacy-text strong { font-size: 15.5px; font-weight: 500; }
+.pn-cajas .ed-privacy-text span { font-size: 13.5px; line-height: 18px; color: var(--cj-mute); }
+.pn-cajas .ed-privacy-radio { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #c9c9c1; background: #fff; }
+.pn-cajas .ed-privacy-opt.on .ed-privacy-radio { box-shadow: inset 0 0 0 6px #4f5336; }
+.pn-cajas .ed-privacy-form { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--cj-panel); }
+.pn-cajas .ed-privacy-on { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #eef3ea; font-size: 14px; color: #335c3c; }
+.pn-cajas .ed-privacy-on > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.pn-app .pn-cajas .ed-privacy-on .pn-btn { background: #fff !important; border: 0 !important; }
+
+/* =========================================================================
+   Hoja de cada sección. En el celular sube desde abajo y ocupa la pantalla; en la compu se abre al costado.
+   ========================================================================= */
+.pn-dialog.ed-sheet {
+  --cj-ink: #1d1e1a; --cj-mute: #6e6f68; --cj-panel: #f5f5f2; --cj-panel-h: #ededE8;
+  display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; border: 0 !important; background: #f1f1ee !important; color: var(--cj-ink);
+  overflow: hidden; box-shadow: 0 20px 60px rgb(20 20 15 / .25);
+}
+@media (max-width: 1023px) {
+  .pn-dialog.ed-sheet { top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; transform: none !important; width: 100% !important; max-width: none !important; height: calc(100dvh - 12px) !important; max-height: none !important; border-radius: 24px 24px 0 0 !important; animation: ed-sheet-up .28s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (min-width: 1024px) {
+  .pn-dialog.ed-sheet { top: 12px !important; bottom: 12px !important; right: 12px !important; left: auto !important; transform: none !important; width: min(560px, calc(100vw - 24px)) !important; max-width: none !important; height: auto !important; max-height: none !important; border-radius: 24px !important; animation: ed-sheet-in .26s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes ed-sheet-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes ed-sheet-in { from { transform: translateX(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pn-dialog.ed-sheet { animation: none !important; } }
+.ed-sheet-head { flex: none; display: flex; align-items: flex-start; gap: 12px; margin: 10px 10px 0; padding: 16px 56px 16px 16px; border-radius: 18px; background: #fff; }
+.ed-sheet-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--cj-panel); }
+.pn-dialog.ed-sheet .ed-sheet-title { margin: 0; font-family: inherit !important; font-size: 21px !important; line-height: 26px !important; font-weight: 500 !important; letter-spacing: -.01em; color: var(--cj-ink); }
+.pn-dialog.ed-sheet .ed-sheet-title .pn-plantag { margin-left: 8px; vertical-align: middle; }
+.ed-sheet-desc { margin: 3px 0 0; font-size: 14px; line-height: 20px; color: var(--cj-mute); }
+.pn-dialog.ed-sheet > button.absolute { top: 22px !important; right: 22px !important; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cj-panel); opacity: 1; }
+.pn-dialog.ed-sheet > button.absolute svg { width: 18px; height: 18px; }
+.ed-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 8px 10px 0; padding: 16px; border-radius: 18px; background: #fff; }
+.ed-sheet-fields { display: grid; gap: 14px; }
+.ed-sheet-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.ed-sheet-acts { display: flex; gap: 8px; }
+.pn-dialog.ed-sheet .ed-sheet-done { min-width: 110px; min-height: 48px; border-radius: 14px; justify-content: center; }
+.pn-dialog.ed-sheet .ed-sheet-see { min-height: 48px; border: 0 !important; border-radius: 14px; background: #fff !important; }
+.ed-sheet-remove { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #9b3a2c; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 420px) { .pn-dialog.ed-sheet .ed-sheet-see { padding: 0 12px; } .ed-sheet-acts .ed-sheet-see { font-size: 14px; } }
+
+/* Campos adentro de la hoja: paneles gris claro, sin bordes duros */
+.ed-sheet :is(input[type='text'], input[type='url'], input[type='date'], input[type='search'], select, textarea) { border-radius: 12px; }
+.ed-sheet .ed-explain { margin: 0; font-size: 14.5px; line-height: 21px; color: var(--cj-ink); }
+.ed-sheet .ed-option { margin: 0; padding: 14px 16px; border: 0 !important; border-radius: 16px; background: var(--cj-panel) !important; }
+.ed-sheet .ed-option-text > span { font-size: 13.5px; line-height: 18px; color: var(--cj-mute); }
+.ed-sheet .ed-switch input:checked + .ed-switch-ui { background: #4f5336; }
+.ed-sheet .ed-golink { justify-self: stretch; display: flex; min-height: 52px; margin: 0; padding: 0 16px; border-radius: 14px; background: var(--cj-panel); box-shadow: none; font-weight: 500; }
+.ed-sheet .ed-golink > svg:last-child { margin-left: auto; }
+/* Eventos */
+.ed-sheet .pn-evlist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ed-sheet .ed-ev { border: 0 !important; border-radius: 16px !important; background: var(--cj-panel) !important; box-shadow: none !important; }
+.ed-sheet .ed-ev-miss { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: #8a6a2a; }
+.ed-sheet .ed-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-sheet .ed-quick-chip { min-height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: #fff; color: var(--cj-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.ed-sheet .ed-quick-chip:hover { background: #e9e9e3; }
+.ed-sheet .ed-sublabel { font-size: 13px; color: var(--cj-mute); }
+.ed-sheet .ed-icons-grid.is-compact .ed-ico-opt { background: #fff; border-color: transparent; }
+.ed-sheet .ed-icons-grid.is-compact .ed-ico-opt.on { box-shadow: inset 0 0 0 1.5px #4f5336; }
+/* Fotos: la de «agregar» es un cuadro más de la grilla */
+.ed-sheet .ed-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ed-sheet .ed-photo-add button { display: grid; place-content: center; justify-items: center; gap: 4px; width: 100%; aspect-ratio: 4 / 5; border: 0; border-radius: 12px; background: var(--cj-panel); color: var(--cj-ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.ed-sheet .ed-photo-add button:hover { background: var(--cj-panel-h); }
+.ed-sheet .ed-photo-add small { font-size: 12px; font-weight: 400; color: var(--cj-mute); }
+/* Playlist: los pasos, numerados */
+.ed-sheet .ed-steps-hint { display: grid; gap: 6px; margin: 0; padding: 14px 16px 14px 34px; border-radius: 16px; background: var(--cj-panel); font-size: 14px; line-height: 20px; color: var(--cj-ink); }
+/* Cronograma, guía y preguntas: un botón ancho para sumar */
+.ed-sheet .ed-addrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: var(--cj-panel); color: var(--cj-ink); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.ed-sheet .ed-addrow:hover:not(:disabled) { background: var(--cj-panel-h); }
+.ed-sheet .ed-addrow:disabled { opacity: .5; cursor: default; }
+.ed-sheet .gi-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ed-sheet .gi-row.is-schedule { padding: 8px; border-radius: 14px; background: var(--cj-panel); grid-template-columns: 104px minmax(0, 1fr) 40px; align-items: center; }
+.ed-sheet .gi-card { padding: 14px; border: 0 !important; border-radius: 16px; background: var(--cj-panel) !important; box-shadow: none !important; }
+.ed-sheet .gi-row :is(input, select), .ed-sheet .gi-card :is(input, textarea, select), .ed-sheet .ed-ev :is(input, select) { background: #fff !important; }
+.ed-sheet .gi-chip { border: 0 !important; background: var(--cj-panel) !important; }
+@media (max-width: 520px) {
+  .pn-cajas .ed-next-go { padding: 0; width: 40px; justify-content: center; font-size: 0; }
+  .pn-cajas .ed-next-go svg { width: 18px; height: 18px; }
+  .pn-cajas .ed-next { padding: 12px; }
+}
+/* Hoja: ajustes del celular */
+.ed-sheet .ed-sheet-foot { justify-content: flex-end; }
+.ed-sheet .ed-sheet-acts { flex: 1; justify-content: flex-end; }
+@media (max-width: 759px) { .ed-sheet .ed-sheet-acts > * { flex: 1; } }
+.ed-sheet .ed-sheet-remove { justify-self: start; margin-top: 6px; }
+.ed-sheet .ed-ev-row.is-time { display: grid; grid-template-columns: minmax(0, 1fr) 136px; gap: 8px; }
+.ed-sheet .ps-box { border-color: transparent !important; border-radius: 12px; background: #fff; }
+.pn-app .ed-sheet .ps-box input, .ed-sheet .ps-box input { min-height: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding-left: 0 !important; }
+.pn-dialog.ed-sheet .ed-sheet-body { display: grid; align-content: start; gap: 14px; }
+.ed-sheet .ed-sheet-fields { align-content: start; }
+.ed-sheet .ed-sheet-fields > * { margin: 0; }
+.pn-app .pn-cajas > .pn-page-head { width: 100%; max-width: none !important; }
+/* Compu ancha: las secciones a la izquierda; la privacidad y «Sumá más» a la derecha */
+@media (min-width: 1180px) {
+  .pn-app .pn-cajas .ed-side { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
+  .pn-app .pn-cajas .ed-side > .ed-steps { grid-row: span 2; }
+  .pn-app .pn-cajas .ed-side > .ed-privacy .ed-privacy-opts { grid-template-columns: minmax(0, 1fr); }
+  .pn-app .pn-cajas .ed-side > .ed-more .ed-tiles { grid-template-columns: minmax(0, 1fr) !important; }
+}
+/* El diálogo base también lo corre con «translate» (no con «transform»): la hoja no lo usa. Se anulan las variables de Tailwind además de
+   la propiedad, porque la compilación de producción descartaba «translate: none» y la hoja quedaba centrada dos veces, fuera de pantalla
+   en la compu (auditoría 2026-12-18, F-01). */
+.pn-dialog.ed-sheet { --tw-translate-x: 0px !important; --tw-translate-y: 0px !important; translate: 0px 0px !important; scale: 1 !important; }
+
+/* =========================================================================
+   Versión minimalista (2026-12-18, pedido de la dueña): menos texto, bloques más chicos y la hoja centrada.
+   ========================================================================= */
+/* Hoja centrada (celu y compu) */
+.pn-dialog.ed-sheet {
+  top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(520px, calc(100vw - 24px)) !important; height: auto !important; max-height: min(720px, calc(100dvh - 32px)) !important;
+  border-radius: 22px !important; animation: ed-sheet-pop .22s cubic-bezier(.2, .8, .2, 1) !important;
+}
+@keyframes ed-sheet-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.ed-sheet-head { align-items: center; margin: 8px 8px 0; padding: 10px 52px 10px 10px; border-radius: 16px; }
+.ed-sheet-ico { width: 36px; height: 36px; border-radius: 11px; }
+.pn-dialog.ed-sheet .ed-sheet-title { font-size: 18px !important; line-height: 22px !important; }
+.pn-dialog.ed-sheet > button.absolute { top: 16px !important; right: 16px !important; width: 34px; height: 34px; }
+.pn-dialog.ed-sheet .ed-sheet-body { margin: 6px 8px 0; padding: 14px; border-radius: 16px; gap: 12px; }
+.ed-sheet-foot { padding: 8px; }
+.pn-dialog.ed-sheet .ed-sheet-done, .pn-dialog.ed-sheet .ed-sheet-see { min-height: 44px; }
+.ed-sheet .ed-option { padding: 10px 14px; }
+
+/* Encabezado: número chico junto a la barra */
+.pn-cajas .cj-sub { display: none; }
+.pn-app .pn-cajas > .pn-page-head { align-items: center; }
+.pn-cajas .cj-meter { margin: 0; width: 96px; }
+.pn-cajas .cj-meter::after { content: none; }
+
+/* Tarjetas más compactas */
+.pn-app .pn-cajas .ed-card { padding: 14px !important; gap: 10px !important; }
+.pn-app .pn-cajas .ed-card-head { align-items: center; }
+.pn-app .pn-cajas .ed-card-head h2 { font-size: 17px !important; line-height: 22px !important; margin: 0 !important; }
+.pn-cajas .ed-sort { min-height: 34px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+
+/* Próxima: una sola línea */
+.pn-cajas .ed-next { padding: 8px 8px 8px 12px; border-radius: 14px; gap: 10px; }
+.pn-cajas .ed-next-ico { width: 30px; height: 30px; border-radius: 9px; }
+.pn-cajas .ed-next-ico svg { width: 16px; height: 16px; }
+.pn-cajas .ed-next-text { display: flex; align-items: baseline; gap: 6px; }
+.pn-cajas .ed-next-text small { font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.pn-cajas .ed-next-text strong { font-size: 15px; }
+.pn-cajas .ed-next-go { min-height: 34px; font-size: 13.5px; border-radius: 10px; }
+
+/* Filas: nombre y, si hace falta, «Falta completar» */
+.pn-app .pn-cajas .ed-list { gap: 6px !important; }
+.pn-app .pn-cajas .ed-item, .pn-app .pn-cajas .ed-item-main { min-height: 52px !important; }
+.pn-app .pn-cajas .ed-item { border-radius: 14px !important; }
+.pn-app .pn-cajas .ed-item-main { gap: 10px; padding-top: 6px !important; padding-bottom: 6px !important; }
+.pn-cajas .ed-item .ed-tile-ico { width: 32px !important; height: 32px !important; }
+.pn-cajas .ed-item .ed-tile-ico svg { width: 18px; height: 18px; }
+.pn-cajas .ed-item-text strong { font-size: 15px !important; font-weight: 500; }
+.pn-cajas .ed-state.is-todo { font-size: 12.5px; }
+.pn-cajas .ed-ok { flex: none; margin-right: 4px; color: #4f9a5c; }
+.pn-cajas .ed-pos { width: 16px; font-size: 12px; }
+
+/* Sumá más: chips de dos o tres por fila */
+.pn-app .pn-cajas .ed-tiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 6px !important; }
+@media (max-width: 759px) { .pn-app .pn-cajas .ed-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (min-width: 1180px) { .pn-app .pn-cajas .ed-side > .ed-more .ed-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.pn-app .pn-cajas .ed-tile { min-height: 48px !important; padding: 8px 10px !important; gap: 8px !important; border-radius: 14px !important; }
+.pn-cajas .ed-tile .ed-tile-ico { width: 28px !important; height: 28px !important; }
+.pn-cajas .ed-tile .ed-tile-ico svg { width: 17px; height: 17px; }
+.pn-cajas .ed-tile-text strong { font-size: 14px; line-height: 18px; }
+.pn-app .pn-cajas .ed-tile-plus { width: 24px; height: 24px; }
+.pn-app .pn-cajas .ed-tile-plus svg { width: 14px; height: 14px; }
+
+/* Privacidad: dos botones lado a lado, también en el celu */
+.pn-cajas .ed-privacy-opts, .pn-app .pn-cajas .ed-side > .ed-privacy .ed-privacy-opts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px; }
+.pn-cajas .ed-privacy-opt { min-height: 52px; padding: 8px 10px; gap: 8px; border-radius: 14px; }
+.pn-cajas .ed-privacy-ico { width: 30px; height: 30px; border-radius: 9px; }
+.pn-cajas .ed-privacy-ico svg { width: 16px; height: 16px; }
+.pn-cajas .ed-privacy-text strong { font-size: 14px; line-height: 18px; }
+.pn-cajas .ed-privacy-radio { width: 18px; height: 18px; }
+.pn-cajas .ed-privacy-opt.on .ed-privacy-radio { box-shadow: inset 0 0 0 5px #4f5336; }
+.pn-cajas .ed-privacy-on { padding: 8px 8px 8px 12px; border-radius: 14px; font-size: 13.5px; }
+.pn-cajas .ed-privacy-form { padding: 12px; }
+@media (max-width: 520px) {
+  .pn-cajas .ed-next-go { width: 34px; padding: 0; font-size: 0 !important; justify-content: center; }
+  .pn-app .pn-cajas .ed-tile-plus { display: none !important; }
+}
+.pn-cajas .ed-tile-text strong { overflow-wrap: normal; }
+.pn-cajas .ed-privacy-radio { display: none; }
+.pn-cajas .ed-privacy-text strong { white-space: nowrap; }
+@media (min-width: 1180px) {
+  .pn-app .pn-cajas .ed-side { grid-template-rows: auto 1fr; }
+  .pn-app .pn-cajas .ed-side > .ed-more { align-self: start; }
+}
+
+/* Banner de «Tu sitio» (2026-12-18): todo el banner abre la vista previa; la contraseña, como interruptor, va en el lugar del botón. */
+.pn-app .pn-cajas .ed-hero-open { position: absolute; inset: 0; z-index: 0; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: inherit; }
+.pn-app .pn-cajas .ed-hero-open:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.pn-app .pn-cajas .ed-hero-txt { position: relative; z-index: 1; pointer-events: none; }
+.pn-app .pn-cajas .ed-hero:focus-within .ed-hero-bg { transform: none; }
+.ed-pass { position: relative; z-index: 2; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 14px; border-radius: 999px; background: rgb(255 255 255 / .95); color: #1d1e1a; font-size: 14px; font-weight: 500; }
+.ed-pass > svg { color: #4f5336; }
+.ed-pass-label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.ed-pass .ed-switch input:checked + .ed-switch-ui { background: #4f5336; }
+.ed-pass-change { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #f1f1ee; color: #1d1e1a; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.ed-pass-change:hover { background: #e7e7e1; }
+.ed-pass:not(:has(.ed-pass-change)) { padding-right: 8px; }
+/* Cuadro para elegirla: chico y centrado */
+.pn-dialog.ed-pass-dialog { width: min(400px, calc(100vw - 32px)) !important; max-width: none !important; padding: 20px !important; border: 0 !important; border-radius: 22px !important; gap: 14px !important; }
+.pn-dialog.ed-pass-dialog .ed-pass-title { margin: 0; padding-right: 36px; font-family: inherit !important; font-size: 19px !important; line-height: 24px !important; font-weight: 500 !important; }
+.ed-pass-form { display: grid; gap: 14px; }
+.ed-pass-form .pn-btn { width: 100%; min-height: 48px; border-radius: 14px; }
+.pn-dialog.ed-pass-dialog .ed-pass-desc { margin: -6px 0 0; font-size: 14px; line-height: 20px; color: #6e6f68; }
+
+/* Invitados en celular: «Exportar» e «Importar» van como íconos de 44 px al lado de «Agregar». En la versión compilada panel.css se carga después
+   y, con la misma especificidad, los estiraba al 100 %: «Importar» quedaba fuera de la pantalla. */
+@media (max-width: 760px) { .pn-app .pn-cajas .pn-page-head .gl-actions .pn-btn.is-ghost { width: 44px; min-width: 44px; padding: 0; } }

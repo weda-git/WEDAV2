@@ -4,7 +4,7 @@ import { draftFor, makeEnv, PASSWORD, saveDraft, signUp, type Client, type Env }
 import { emptyState } from '@/lib/weda/logic';
 import type { AppState } from '@/lib/weda/types';
 
-/* PAY-07 (BR-63, BR-64, BR-01): trial de 14 días desde que se crea la celebración, pausa en solo lectura al vencer sin contratar, y contratar = publicar.
+/* PAY-07 (BR-01): sin período de prueba ni pausa (decisión de la dueña, 2026-12-09). Armar es libre y sin plazo; contratar = publicar.
    Reloj controlado con `vi.setSystemTime`: nada depende de esperas reales. Las sesiones duran 30 días: después de saltos largos se vuelve a ingresar. */
 const T0 = Date.parse('2026-11-04T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -17,50 +17,25 @@ const put = async (c: Client, draft: AppState) => {
 };
 const access = async (c: Client) => (await c.get('/api/wedding')).body.access;
 const login = async (c: Client, email: string) => expect((await c.post('/api/auth/login', { email, password: PASSWORD })).status).toBe(200);
-const trialStart = async (env: Env, c: Client) => c.get('/api/wedding').then(async r => ((await env.svc.db.get('SELECT trial_started_at FROM weddings WHERE id = ?', r.body.id)) as { trial_started_at: string | null }).trial_started_at);
 
-describe('trial de 14 días (sin compuerta de pago)', () => {
+describe('sin período de prueba (sin compuerta de pago)', () => {
   let env: Env;
   beforeAll(async () => { env = await makeEnv(); });
   afterAll(() => env.close());
 
-  it('CA-1/CA-2 · registrarse (sin tarjeta) no inicia el trial; crear la celebración sí, y lo guarda el servidor', async () => {
+  it('registrarse y crear la celebración deja el proyecto en borrador, sin fecha de vencimiento', async () => {
     clock();
     const c = env.client();
-    const reg = await c.post('/api/auth/register', { email: 'trial1@correo.com', password: PASSWORD });  // solo correo y clave
+    const reg = await c.post('/api/auth/register', { email: 'borrador1@correo.com', password: PASSWORD });  // solo correo y clave
     expect(reg.status).toBe(201);
-    expect(await access(c)).toEqual({ state: 'trial', plan: null, trialEndsAt: null });
-    expect(await trialStart(env, c)).toBeNull();
-    at(T0 + 3 * DAY);                                                  // tarda en crear la celebración: el trial no corrió
-    expect((await put(c, { ...emptyState(), onboarded: false })).status).toBe(200);
-    expect(await trialStart(env, c)).toBeNull();                       // sin onboarding no hay celebración
+    expect(await access(c)).toEqual({ state: 'draft', plan: null });
     expect((await put(c, draftFor('Ana', 'Luis'))).status).toBe(200);
-    expect(await trialStart(env, c)).toBe(new Date(T0 + 3 * DAY).toISOString());
-    expect(await access(c)).toEqual({ state: 'trial', plan: null, trialEndsAt: new Date(T0 + 17 * DAY).toISOString() });
+    expect(await access(c)).toEqual({ state: 'draft', plan: null });
   });
 
-  it('CA-3/CA-4 · dura exactamente 14 días y no se reinicia (login, otro dispositivo, editar, cambiar la fecha, volver a hacer el onboarding)', async () => {
+  it('se edita todo (lista, sitio, datos) sin operar invitados ni mesas', async () => {
     clock();
-    const email = 'trial2@correo.com';
-    const a = env.client(); await signUp(a, email);
-    await saveDraft(a, draftFor('Bea', 'Tomás'));
-    const start = await trialStart(env, a);
-    expect(start).toBe(new Date(T0).toISOString());
-    at(T0 + 5 * DAY);
-    const b = env.client(); await login(b, email);                     // otro dispositivo
-    expect((await put(b, draftFor('Bea', 'Tomás', { date: '2028-01-15' }))).status).toBe(200);   // cambia la fecha de la boda
-    expect((await put(b, { ...draftFor('Bea', 'Tomás'), onboarded: true })).status).toBe(200);    // vuelve a guardar el onboarding
-    expect(await trialStart(env, b)).toBe(start);
-    at(T0 + 14 * DAY - 60_000);                                        // 13 días, 23 h, 59 min
-    expect((await access(b)).state).toBe('trial');
-    expect((await put(b, draftFor('Bea', 'Tomás', { site: { ...draftFor('Bea', 'Tomás').site, coverText: 'Último minuto' } }))).status).toBe(200);
-    at(T0 + 14 * DAY);
-    expect((await access(b)).state).toBe('paused');
-  });
-
-  it('CA-5 · durante el trial se edita todo (lista, sitio, datos), sin operar invitados ni mesas', async () => {
-    clock();
-    const c = env.client(); await signUp(c, 'trial3@correo.com');
+    const c = env.client(); await signUp(c, 'borrador2@correo.com');
     const d = draftFor('Cami', 'Lucas');
     expect((await put(c, { ...d, site: { ...d.site, coverText: 'Nos casamos', dressCode: { ...d.site.dressCode, enabled: true, title: 'Elegante' } } })).status).toBe(200);
     const w = (await c.get('/api/wedding')).body;
@@ -68,27 +43,23 @@ describe('trial de 14 días (sin compuerta de pago)', () => {
     expect([g.status, g.body.error]).toEqual([403, 'feature_requires_plan']);
   });
 
-  it('CA-7/CA-8/CA-9 · en pausa: guardar, cambiar el cobro y publicar → 403; se lee y no se borra nada, ni a los 15 meses', async () => {
+  it('meses después se sigue guardando, cambiando el cobro y publicando: nada se pausa ni se borra', async () => {
     clock();
-    const email = 'pausa@correo.com';
+    const email = 'sinplazo@correo.com';
     const c = env.client(); await signUp(c, email);
     await saveDraft(c, draftFor('Lara', 'Mateo', { site: { ...draftFor('Lara', 'Mateo').site, coverText: 'Lo que armamos' } }));
-    at(T0 + 14 * DAY + 1);
-    const save = await put(c, draftFor('Lara', 'Mateo'));
-    expect([save.status, save.body.error]).toEqual([403, 'trial_ended']);
-    const w = (await c.get('/api/wedding')).body;
-    const payout = await c.post('/api/wedding/payout', { currentPassword: PASSWORD, baseVersion: w.payout.version, alias: 'nuevo.alias.mp' });
-    expect([payout.status, payout.body.error]).toEqual([403, 'trial_ended']);
-    const pub = await c.post('/api/wedding/publish');
-    expect([pub.status, pub.body.error]).toEqual([403, 'trial_ended']);
-    at(T0 + 460 * DAY);                                                // 15 meses en pausa
+    at(T0 + 460 * DAY);                                                // 15 meses después
     const later = env.client(); await login(later, email);
+    expect(await access(later)).toEqual({ state: 'draft', plan: null });
     const r = await later.get('/api/wedding');
-    expect(r.status).toBe(200);
-    expect(r.body.access.state).toBe('paused');
     expect(r.body.draft.site.coverText).toBe('Lo que armamos');
     expect(r.body.draft.gifts.items).toHaveLength(2);
-    expect(r.body.publication).toBeNull();
+    expect((await put(later, draftFor('Lara', 'Mateo'))).status).toBe(200);
+    const w = (await later.get('/api/wedding')).body;
+    const payout = await later.post('/api/wedding/payout', { currentPassword: PASSWORD, baseVersion: w.payout.version, alias: 'nuevo.alias.mp' });
+    expect(payout.status).toBe(200);
+    const pub = await later.post('/api/wedding/publish');
+    expect(pub.status).toBe(200);
   });
 });
 
@@ -98,16 +69,16 @@ describe('contratar y publicar en un solo momento (con compuerta y pago de prueb
   afterAll(() => env.close());
   const counts = async () => (await env.svc.db.get('SELECT (SELECT count(*) FROM orders) AS orders, (SELECT count(*) FROM payment_events) AS events'));
 
-  it('CA-10/CA-12/CA-13 · con el trial vencido se contrata Celebración: el pago publica en el momento, sale de la pausa y la URL queda fija', async () => {
+  it('CA-10/CA-12/CA-13 · semanas después se contrata Celebración: el pago publica en el momento y la URL queda fija', async () => {
     clock();
     const c = env.client(); await signUp(c, 'contrata@correo.com');
     await saveDraft(c, draftFor('Ema', 'Leo'));
     at(T0 + 20 * DAY);
     const relog = env.client(); await login(relog, 'contrata@correo.com');
-    expect((await access(relog)).state).toBe('paused');
-    const ord = await relog.post('/api/checkout', { planId: 'invitacion' });  // contratar sigue disponible en pausa
+    expect((await access(relog)).state).toBe('draft');
+    expect((await relog.post('/api/wedding/publish')).body.error).toBe('payment_required');   // con la compuerta, sin pago no se publica
+    const ord = await relog.post('/api/checkout', { planId: 'invitacion' });
     expect([ord.status, ord.body.amount]).toEqual([201, 140000]);
-    expect((await relog.post('/api/wedding/publish')).body.error).toBe('trial_ended');   // sin pago, en pausa no se publica
     await relog.post(`/api/test-payments/${ord.body.id}`, { outcome: 'paid' });
     const w = (await relog.get('/api/wedding')).body;
     expect(w.access).toMatchObject({ state: 'active', plan: 'invitacion' });

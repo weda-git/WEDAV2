@@ -1,5 +1,5 @@
 // Foto de portada y datos de la pareja: se usan en el onboarding y para editar después (diálogo del resumen).
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { Field, useToast } from './ui';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -90,6 +90,22 @@ export function CoupleForm({ onDone, onCancel }: { onDone?: () => void; onCancel
   const [photo, setPhoto] = useState<PhotoChoice>(state.photo);
   const [phone, setPhone] = useState(() => splitPhone(state.couple.whatsapp ?? ''));
   const [errors, setErrors] = useState<ReturnType<typeof validateOnboarding> & { phone?: string | undefined }>({});
+  // Si los datos cambian desde otro dispositivo (el panel se pone al día solo) y acá no se tocó nada, el formulario muestra lo nuevo.
+  // Si la persona ya estaba escribiendo, no se le pisa lo que escribió.
+  const fromStore = { first: state.couple.first, firstLast: state.couple.firstLast ?? '', second: state.couple.second, secondLast: state.couple.secondLast ?? '', date: state.date ?? '', place: state.site.events[0]?.name ?? '', whatsapp: state.couple.whatsapp ?? '' };
+  const shown = useRef(fromStore);
+  const storeKey = JSON.stringify(fromStore);
+  useEffect(() => {
+    const prev = shown.current;
+    const next = JSON.parse(storeKey) as typeof fromStore;
+    const untouched = first === prev.first && firstLast === prev.firstLast && second === prev.second && secondLast === prev.secondLast && date === prev.date && place === prev.place
+      && JSON.stringify(phone) === JSON.stringify(splitPhone(prev.whatsapp));
+    shown.current = next;
+    if (!untouched) return;
+    setFirst(next.first); setFirstLast(next.firstLast); setSecond(next.second); setSecondLast(next.secondLast); setDate(next.date); setPlace(next.place); setPhone(splitPhone(next.whatsapp));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo reacciona a cambios de lo guardado, no a lo que se escribe
+  }, [storeKey]);
+  useEffect(() => { setPhoto(state.photo); }, [state.photo]);
   // La foto se guarda apenas se elige o se quita, sin esperar a «Guardar» (pedido de la dueña, 2026-11-23). El resto de los datos sigue con «Guardar».
   const choosePhoto = (p: PhotoChoice) => {
     setPhoto(p);

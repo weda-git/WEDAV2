@@ -1,4 +1,4 @@
-import { closePreview, expect, fillNamesAndContinue, nav, onboard, publishCelebration, openPreview, previewText, skipDateAndPlace, stored, test } from '../helpers';
+import { closePreview, closeSection, expect, fillNamesAndContinue, fillRequired, nav, onboard, openPreview, openSection, previewText, publishCelebration, skipDateAndPlace, stored, test } from '../helpers';
 
 /* Recorridos de compu (1280 × 800). Cada test es un perfil conductual del documento docs/e2e-coverage.md (A–J).
    Verifican resultados (contenido visible, URL, estado guardado), no solo que los botones existan. */
@@ -42,18 +42,15 @@ test.describe('Perfil A · pareja apurada: de la landing al panel en el menor n�
 
   test('el siguiente paso del Inicio es único y lleva a elegir regalos; no hay nada obligatorio antes de Publicar', async ({ page }) => {
     await onboard(page, 'Camila', 'Juan');
-    await expect(page.locator('.hx-row[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-11-21)
+    await expect(page.locator('.ic-tl-step[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-12-09)
     await page.getByRole('link', { name: 'Armar mi lista' }).click();
     await expect(page).toHaveURL(/\/panel\/regalos/);
     // Publicar está siempre a mano y abre la elección de producto.
     await topPublish(page).click();
-    await expect(publishDialog(page).getByRole('heading', { name: '¿Qué querés publicar?' })).toBeVisible();
-    // Los dos planes se eligen en un selector y hay un solo botón, el del plan elegido (diálogo con radios, PAY-01).
-    const planes = publishDialog(page).getByRole('radiogroup', { name: 'Plan' }).getByRole('radio');
-    await expect(planes).toHaveCount(2);
-    await expect(planes.filter({ hasText: 'Regalos' })).toHaveCount(1);
-    await expect(planes.filter({ hasText: 'Celebración' })).toHaveCount(1);
-    await expect(publishDialog(page).getByRole('button', { name: /^Publicar (Regalos|Celebración)$/ })).toHaveCount(1);
+    await expect(publishDialog(page).getByRole('heading', { name: '¿Cómo querés publicar?' })).toBeVisible();
+    // Los dos planes a la vista, cada uno con su botón (rediseño 2026-12-09).
+    await expect(publishDialog(page).getByRole('article')).toHaveCount(2);
+    await expect(publishDialog(page).getByRole('button', { name: /^Elegir (Regalos|Celebración)$/ })).toHaveCount(2);
   });
 });
 
@@ -61,11 +58,12 @@ test.describe('Perfil C · pareja que empieza desde cero', () => {
   test('sin fecha ni lugar: el panel lo dice y el pendiente «Definir la fecha» abre los datos y la guarda', async ({ page }) => {
     await onboard(page);
     await topPublish(page).click();
-    await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
-    // Los detalles opcionales van plegados (2026-12-01): al abrirlos nombran lo que falta con un acceso directo a cada cosa.
-    await publishDialog(page).getByText(/detalles? opcional/).click();
-    await expect(publishDialog(page).getByText('Definí la fecha del casamiento.')).toBeVisible();
-    await expect(publishDialog(page).getByText('Elegí al menos un regalo para tu lista.')).toBeVisible();
+    await publishDialog(page).getByRole('button', { name: 'Elegir Celebración', exact: true }).click();
+    // Lo obligatorio está a la vista (2026-12-07), con un acceso directo a cada cosa; mientras falte, no se puede publicar.
+    const missing = publishDialog(page).getByRole('group', { name: 'Antes de publicar' });
+    await expect(missing).toContainText('Definí la fecha del casamiento.');
+    await expect(missing).toContainText('Elegí al menos un regalo para tu lista.');
+    await expect(publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true })).toBeDisabled();
     await publishDialog(page).getByRole('link', { name: 'Definir la fecha' }).click();
     // Mejora: el acceso abre directamente «Datos del casamiento» (antes llevaba al Inicio sin más).
     await expect(page).toHaveURL(/\/panel(\?editar=datos)?$/);
@@ -78,7 +76,7 @@ test.describe('Perfil C · pareja que empieza desde cero', () => {
     await expect(page.getByText('Datos guardados.')).toBeVisible();
     await expect.poll(async () => (await stored(page)).date).toBe('2030-05-18');
     await topPublish(page).click();
-    await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
+    await expect(publishDialog(page).getByRole('heading', { name: 'Publicar Celebración', exact: true })).toBeVisible();   // recuerda el plan elegido (F-02)
     await expect(publishDialog(page).getByText('Definí la fecha del casamiento.')).toHaveCount(0);
   });
 
@@ -119,7 +117,7 @@ test.describe('Fecha y lugar opcionales: qué pasa en cada pantalla que los usa'
     // Inicio: el banner muestra solo los pasos, sin nombres ni fecha.
     await expect(page.getByRole('region', { name: /tres pasos/ })).not.toContainText('Fecha por definir');
     // El siguiente paso no depende de la fecha ni del lugar.
-    await expect(page.locator('.hx-row[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-11-21)
+    await expect(page.locator('.ic-tl-step[aria-current="step"]').getByRole('heading', { name: 'Lista de regalos' })).toBeVisible(); // paso actual (rediseño 2026-12-09)
     // Editor: la portada marca la fecha como pendiente y los eventos no inventan un lugar.
     await nav(page, 'Tu sitio').click();
     await expect(page.getByRole('button', { name: /Editar Portada.*Falta la fecha/ })).toBeVisible();
@@ -137,9 +135,8 @@ test.describe('Fecha y lugar opcionales: qué pasa en cada pantalla que los usa'
     // Publicación: la fecha figura como pendiente con acceso directo.
     await page.goto('/panel', { waitUntil: 'networkidle' });
     await topPublish(page).click();
-    await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
-    await publishDialog(page).getByText(/detalles? opcional/).click(); // plegados desde el 2026-12-01
-    await expect(publishDialog(page).getByText('Todavía no definiste la fecha', { exact: false }).or(publishDialog(page).getByText('Definí la fecha del casamiento.'))).toBeVisible();
+    await publishDialog(page).getByRole('button', { name: 'Elegir Celebración', exact: true }).click();
+    await expect(publishDialog(page).getByText('Definí la fecha del casamiento.')).toBeVisible();
     await publishDialog(page).getByRole('link', { name: 'Definir la fecha' }).click();
     // Definir fecha y lugar desde el diálogo.
     const dlg = page.getByRole('dialog', { name: 'Datos del casamiento' });
@@ -153,7 +150,7 @@ test.describe('Fecha y lugar opcionales: qué pasa en cada pantalla que los usa'
     expect(await previewText(page)).not.toMatch(/Fecha a confirmar/i);
     await closePreview(page);
     await topPublish(page).click();
-    await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
+    await expect(publishDialog(page).getByRole('heading', { name: 'Publicar Celebración', exact: true })).toBeVisible();   // recuerda el plan elegido (F-02)
     await expect(publishDialog(page).getByText('Definí la fecha del casamiento.')).toHaveCount(0);
   });
 });
@@ -236,9 +233,10 @@ test.describe('Perfil B · lo visual: editor y vista previa sincronizados', () =
   test('la portada muestra los nombres y la fecha, sin texto encima de los nombres', async ({ page }) => {
     await onboard(page, 'Lucía', 'Violeta');
     await nav(page, 'Tu sitio').click();
-    await page.getByRole('button', { name: /^Editar Portada/ }).click();
+    await openSection(page, 'Portada');
     // Sin el campo «Texto sobre los nombres» (pedido de la dueña, 2026-12-05): debajo de los nombres van la fecha y el lugar.
     await expect(page.getByLabel('Texto sobre los nombres')).toHaveCount(0);
+    await closeSection(page);
     await openPreview(page);
     await expect.poll(() => previewText(page)).toMatch(/Luc[ií]a/i);
     expect(await previewText(page)).not.toContain('Nos casamos');
@@ -368,14 +366,13 @@ test.describe('Mesas', () => {
     await page.getByRole('button', { name: 'Crear mesa' }).click();
     await page.getByRole('dialog').getByLabel('Nombre').fill('Primos');
     await page.getByRole('dialog').getByRole('button', { name: 'Crear', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^Abrir Primos/ })).toBeVisible();
+    await expect(page.getByRole('article', { name: 'Primos' })).toBeVisible();   // cada mesa es una tarjeta, sin abrir (2026-12-18)
     await page.getByRole('button', { name: /^Lista de invitados/ }).click();
     await page.getByRole('button', { name: 'Editar a Ana Gil' }).first().click();
     await page.getByRole('dialog').getByLabel('Grupo o mesa').selectOption({ label: 'Primos' });
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(async () => (await stored(page)).guests.find((g: { first: string }) => g.first === 'Ana').groupId).not.toBeNull();
     await page.getByRole('button', { name: /^Mesas y grupos/ }).click();
-    await page.getByRole('button', { name: /^Abrir Primos/ }).click();
     await page.getByRole('button', { name: /Eliminar Primos/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Eliminar|Sí/ }).last().click();
     await expect.poll(async () => (await stored(page)).guests.length).toBe(2);
@@ -407,32 +404,34 @@ test.describe('Perfil G · cambia de idea', () => {
   test('elegir un plan, volver atrás y elegir otro no publica nada hasta confirmar, y nunca dice «Pagar» sin proveedor de pagos', async ({ page }) => {
     await onboard(page);
     await topPublish(page).click();
-    await publishDialog(page).getByRole('radio', { name: /^Regalos/ }).click();   // los dos planes a la vista: se elige uno y se publica ese
-    await publishDialog(page).getByRole('button', { name: 'Publicar Regalos' }).click();
-    await expect(publishDialog(page).getByText('ARS 120.000 · pago único', { exact: false }).first()).toBeVisible();
-    await publishDialog(page).getByRole('button', { name: 'Volver', exact: true }).click();
-    await publishDialog(page).getByRole('radio', { name: /^Celebración/ }).click();
-    await publishDialog(page).getByRole('button', { name: 'Publicar Celebración' }).click();
-    await expect(publishDialog(page).getByRole('button', { name: 'Publicar', exact: true })).toBeVisible();
+    await publishDialog(page).getByRole('button', { name: 'Elegir Regalos', exact: true }).click();
+    await expect(publishDialog(page)).toContainText('120.000');
+    await publishDialog(page).getByRole('button', { name: 'Planes', exact: true }).click();
+    await publishDialog(page).getByRole('button', { name: 'Elegir Celebración', exact: true }).click();
+    await expect(publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true })).toBeVisible();
+    await expect(publishDialog(page)).toContainText('140.000');
     await expect(publishDialog(page).getByRole('button', { name: /Pagar/ })).toHaveCount(0);
     await publishDialog(page).getByRole('button', { name: 'Cerrar' }).click();
     expect((await stored(page)).publication).toBeNull();
-    // Reabrir el diálogo vuelve a la elección de producto, no al paso de pago.
+    // Reabrir sigue en el plan elegido (F-02); «Planes» vuelve a la elección.
     await topPublish(page).click();
-    await expect(publishDialog(page).getByRole('heading', { name: '¿Qué querés publicar?' })).toBeVisible();
+    await expect(publishDialog(page).getByRole('heading', { name: 'Publicar Celebración', exact: true })).toBeVisible();
+    await publishDialog(page).getByRole('button', { name: 'Planes', exact: true }).click();
+    await expect(publishDialog(page).getByRole('heading', { name: '¿Cómo querés publicar?' })).toBeVisible();
   });
 });
 
 test.describe('Perfil J · publicar cuanto antes', () => {
   test('publicar con el plan Celebración: link, estado «Publicada» y persistencia tras recargar; nunca dice que se pagó', async ({ page }) => {
     await onboard(page);
+    await fillRequired(page);
     await topPublish(page).click();
+    await publishDialog(page).getByRole('button', { name: 'Elegir Celebración', exact: true }).click();
     await publishDialog(page).getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
-    await publishDialog(page).getByRole('button', { name: 'Publicar', exact: true }).click();
-    await expect(publishDialog(page).getByRole('heading', { name: '¡Tu sitio está publicado!' })).toBeVisible({ timeout: 10000 });
-    await expect(publishDialog(page).getByText(/Pagaste|Total pagado/)).toHaveCount(0);
+    await expect(publishDialog(page).getByRole('heading', { name: '¡Felicitaciones!' })).toBeVisible({ timeout: 10000 });
+    await expect(publishDialog(page).getByText(/Pagaste|Total pagado|Pago confirmado/)).toHaveCount(0);
     await expect(publishDialog(page).getByText(/\/sitio\/lucia-y-violeta/)).toBeVisible();
-    await publishDialog(page).getByRole('button', { name: 'Listo', exact: true }).click();
+    await publishDialog(page).getByRole('button', { name: 'Cerrar' }).click();
     await expect(page.locator('.pn-top').getByRole('button', { name: 'Publicado', exact: true })).toBeVisible();
     await page.reload({ waitUntil: 'networkidle' });
     await expect(page.locator('.pn-top').getByRole('button', { name: 'Publicado', exact: true })).toBeVisible();
@@ -482,27 +481,16 @@ test.describe('Persistencia y datos extremos', () => {
   });
 });
 
-test.describe('Trial de 14 días y pausa (PAY-07)', () => {
-  test('durante la prueba no hay aviso de días; en pausa todo queda en solo lectura y se puede elegir un plan (CA-19)', async ({ page }) => {
+test.describe('Armar es libre y sin plazo (se paga para publicar, 2026-12-09)', () => {
+  test('una cuenta sin plan puede editar todo: no hay aviso de prueba ni pantallas de solo lectura', async ({ page }) => {
     await onboard(page);
-    // Sin el aviso «Prueba gratis: te quedan…» durante la prueba (pedido de la dueña, 2026-11-23).
-    await expect(page.locator('.pn-trial')).toHaveCount(0);
-    // Pausa: se simula la respuesta del servidor (el reloj del servidor no se toca desde el navegador; la regla la prueban las pruebas de servidor).
-    await page.route('**/api/wedding', async route => {
-      if (route.request().method() !== 'GET') return route.continue();
-      const res = await route.fetch();
-      const body = await res.json();
-      await route.fulfill({ response: res, json: { ...body, access: { state: 'paused', plan: null, trialEndsAt: '2020-01-15T00:00:00.000Z' } } });
-    });
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByText('Terminó tu período gratuito.')).toBeVisible();
-    await expect(page.getByText(/te quedan \d+ días/)).toHaveCount(0);
+    await expect(page.getByText(/período gratuito|prueba gratis|te quedan \d+ días/i)).toHaveCount(0);
     await nav(page, 'Regalos').click();
-    await expect(page.getByRole('button', { name: 'Crear regalo' }).first()).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Crear regalo' }).first()).toBeEnabled();
     await nav(page, 'Tu sitio').click();
-    await expect(page.locator('fieldset.pn-readonly[disabled]').first()).toBeVisible();
-    // Contratar sigue disponible: abre los planes.
-    await page.getByRole('button', { name: 'Elegir plan' }).click();
-    await expect(page.getByRole('dialog').getByRole('heading', { name: '¿Qué querés publicar?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
+    await expect(page.locator('fieldset.pn-readonly[disabled]')).toHaveCount(0);
+    await topPublish(page).click();
+    await expect(publishDialog(page).getByRole('heading', { name: '¿Cómo querés publicar?' })).toBeVisible();
   });
 });

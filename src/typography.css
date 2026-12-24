@@ -27,9 +27,9 @@
   --font-ui: 'Geist Variable', 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
-  /* Verde de acción de Weda (auditoría 2026-12-04): un solo color para el botón principal en landing, cuenta, armado y panel.
-     Con texto blanco da 4,8:1 (AA); el oliva claro #959571 daba 3,1:1 y no alcanzaba. */
-  --weda-primary: #747453; --weda-primary-h: #646446;
+  /* Verde de acción de Weda: un solo color para el botón principal en landing, cuenta, armado y panel.
+     2026-12-18 (pedido de la dueña): el verde oscuro de la marca, el mismo del panel. Con texto blanco da más de 8:1 (AAA). */
+  --weda-primary: #4f5336; --weda-primary-h: #3f432b;
 
   --type-display-size: clamp(2.5rem, 1.6197rem + 3.7559vw, 5rem);
   --type-h1-size:      clamp(2rem, 1.4718rem + 2.2535vw, 3.5rem);

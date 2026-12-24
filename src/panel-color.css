@@ -1,0 +1,48 @@
+/* =========================================================================
+   Color del panel (2026-12-18, pedido de la dueña). Un solo verde, el oscuro de la marca, y solo donde hay que actuar:
+   botones principales, interruptores prendidos, lo elegido y lo completado. Todo lo demás, neutro (blanco y grises cálidos).
+   Sin amarillos ni verdes claritos: lo pendiente se marca con texto y punto, no con fondos de color.
+   Se aplica a las páginas del panel y a sus diálogos (que se abren fuera de .pn-app).
+   ========================================================================= */
+body:has(.pn-app) {
+  --weda-primary: #4f5336; --weda-primary-h: #3f432b;
+  --weda-green: #4f5336; --weda-green-h: #3f432b;
+  --ws-brand: #4f5336; --ws-brand-h: #3f432b;
+  --wc-green: #4f5336; --wc-green-soft: #f1f1ee;
+}
+
+/* Botón principal: verde oscuro, siempre el mismo */
+body:has(.pn-app) .pn-btn:not(.is-ghost):not(.is-danger):not(.rg-alias-cta):not(.is-status),
+body:has(.pn-app) .pn-dialog .pn-btn:not(.is-ghost):not(.is-danger) { background-color: #4f5336 !important; border-color: #4f5336 !important; color: #fff !important; }
+body:has(.pn-app) .pn-btn:not(.is-ghost):not(.is-danger):not(.rg-alias-cta):not(.is-status):hover:not(:disabled),
+body:has(.pn-app) .pn-dialog .pn-btn:not(.is-ghost):not(.is-danger):hover:not(:disabled) { background-color: #3f432b !important; border-color: #3f432b !important; }
+/* Botones blancos que ya estaban pensados así (sobre fondos oscuros) */
+body:has(.pn-app) .gp .pn-btn:not(.is-ghost) { background-color: #fff !important; border-color: #fff !important; color: #4f5336 !important; }
+
+/* Interruptores y casillas: prendido = verde oscuro */
+body:has(.pn-app) .ed-switch input:checked + .ed-switch-ui { background: #4f5336 !important; }
+body:has(.pn-app) .pn-app input[type='checkbox'], body:has(.pn-app) .pn-dialog input[type='checkbox'], body:has(.pn-app) .pn-app input[type='radio'] { accent-color: #4f5336; }
+
+/* Tu sitio: sin cremas ni amarillos */
+body:has(.pn-app) .pn-cajas .ed-item.is-todo, body:has(.pn-app) .pn-cajas .ed-item.is-todo:hover { background: var(--cj-panel, #f5f5f2) !important; }
+body:has(.pn-app) .pn-cajas .ed-item.is-todo:hover { background: var(--cj-panel-h, #ededE8) !important; }
+body:has(.pn-app) .pn-cajas .ed-state.is-todo { display: inline-flex; align-items: center; gap: 6px; color: #6e6f68 !important; font-weight: 400 !important; }
+body:has(.pn-app) .pn-cajas .ed-state.is-todo::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #4f5336; }
+body:has(.pn-app) .pn-cajas .ed-ok { color: #4f5336 !important; }
+body:has(.pn-app) .pn-cajas .ed-next { background: #fff !important; box-shadow: inset 0 0 0 1.5px #e4e4de; }
+body:has(.pn-app) .pn-cajas .ed-next:hover { background: #fafaf8 !important; }
+body:has(.pn-app) .pn-cajas .ed-next-ico { background: #f1f1ee !important; color: #4f5336 !important; }
+body:has(.pn-app) .pn-cajas .ed-next-text small { color: #6e6f68 !important; }
+body:has(.pn-app) .pn-cajas .ed-privacy-on { background: #f5f5f2 !important; color: #1d1e1a !important; }
+body:has(.pn-app) .pn-cajas .ed-privacy-on svg { color: #4f5336; }
+body:has(.pn-app) .ed-sheet .ed-ev-miss { color: #6e6f68 !important; font-weight: 400 !important; }
+body:has(.pn-app) .ed-sheet .ed-icons-grid .ed-ico-opt.on { box-shadow: inset 0 0 0 1.5px #4f5336 !important; border-color: transparent !important; }
+
+/* Etiquetas de estado en todo el panel: neutras; «listo» con el verde oscuro en el texto, sin fondos de color */
+body:has(.pn-app) .ed-chip.is-ok, body:has(.pn-app) .ed-chip.is-todo, body:has(.pn-app) .ed-chip.is-off { background: #f1f1ee !important; }
+body:has(.pn-app) .ed-chip.is-ok { color: #4f5336 !important; }
+body:has(.pn-app) .ed-chip.is-todo { color: #3b3c3a !important; }
+
+/* Inicio: el paso actual en gris neutro, sin tinte verdoso; el punto de estado en verde oscuro, no ámbar */
+body:has(.pn-app) .ic-tl-step.is-current { background: #f5f5f2 !important; box-shadow: none !important; }
+body:has(.pn-app) .ic-chip i { background: #4f5336 !important; }

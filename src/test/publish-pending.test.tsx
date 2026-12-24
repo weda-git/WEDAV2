@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PublishDialog } from '@/components/panel/publish-dialog';
@@ -8,7 +8,7 @@ import { emptyState } from '@/lib/weda/logic';
 
 // El estado del servidor (sesión, publicación y «cambios sin publicar») se fija acá; el resto del módulo es el real.
 const remote = vi.hoisted(() => ({
-  state: { settled: true, user: { email: 'pareja@correo.com' }, save: 'saved', error: null, notice: null, payments: null, publication: null as null | Record<string, unknown> },
+  state: { settled: true, user: { email: 'pareja@correo.com' }, save: 'saved', error: null, notice: null, payments: null, publication: null as null | Record<string, unknown>, publishBlocked: null as string | null },
   publish: vi.fn(),
 }));
 vi.mock('@/lib/weda/remote', async orig => ({ ...(await orig<typeof import('@/lib/weda/remote')>()), useRemote: () => remote.state, publishRemote: remote.publish }));
@@ -21,31 +21,32 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); remote.publish.mockReset(); });
 
-describe('aviso de cambios sin publicar en «Tu publicación»', () => {
-  it('con cambios: lo dice y ofrece actualizar la página', async () => {
+// Lo publicado se actualiza solo (2026-12-18): «Tu publicación» ya no ofrece «Actualizar mi sitio» ni dice si hay cambios pendientes.
+describe('«Tu publicación» con actualización automática', () => {
+  afterEach(() => { remote.state.publishBlocked = null; });
+
+  it('con cambios pendientes: no ofrece actualizar a mano', () => {
     remote.state.publication = publication(true);
-    remote.publish.mockImplementation(async () => { remote.state.publication = publication(false); return { ok: true, slug: 'ana-y-leo' }; });
     render(<PublishDialog open onClose={() => {}} />);
-    expect(screen.getByText('Publicado, con cambios para actualizar')).toBeInTheDocument();
-    expect(screen.getByText(/Tenés cambios que tus invitados todavía no ven/)).toBeInTheDocument();
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Actualizar mi sitio' })); });
-    await waitFor(() => expect(screen.getByText('Listo: tu sitio ya muestra los cambios.')).toBeInTheDocument());
-    expect(remote.publish).toHaveBeenCalledOnce();
+    expect(screen.getByText('Publicado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actualizar mi sitio' })).toBeNull();
+    expect(remote.publish).not.toHaveBeenCalled();
   });
 
-  it('al día: lo dice y no ofrece volver a publicar lo mismo', () => {
+  it('al día: muestra los datos y los accesos', () => {
     remote.state.publication = publication(false);
     render(<PublishDialog open onClose={() => {}} />);
     expect(screen.getByText('Publicado')).toBeInTheDocument();
-    expect(screen.getByText(/Tu sitio ya muestra todo lo que guardaste/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Ver mi sitio/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copiar link/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Actualizar mi sitio' })).toBeNull();
   });
 
-  it('sin el dato del servidor: mantiene el botón, sin afirmar nada', () => {
-    remote.state.publication = publication(undefined);
+  it('si falta un dato obligatorio para actualizar: no muestra ningún aviso', () => {
+    remote.state.publication = publication(true);
+    remote.state.publishBlocked = 'place_required';
     render(<PublishDialog open onClose={() => {}} />);
-    expect(screen.queryByText(/Tenés cambios que/)).toBeNull();
-    expect(screen.queryByText(/Tu sitio ya muestra todo/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Actualizar mi sitio' })).toBeInTheDocument();
+    expect(screen.queryByText(/Tus invitados ven/)).toBeNull();
+    expect(screen.queryByText(/cargá el lugar/)).toBeNull();
   });
 });

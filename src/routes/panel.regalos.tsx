@@ -24,6 +24,7 @@ import { api, useRemote } from '@/lib/weda/remote';
 import type { Category } from '@/lib/demo-wedding';
 import type { ListGift, PayoutAccount } from '@/lib/weda/types';
 import '@/gift-card.css';
+import '@/panel-regalos.css';
 
 export const Route = createFileRoute('/panel/regalos')({
   validateSearch: (q: Record<string, unknown>): { tab?: GiftTab } => { const t = asGiftTab(q['tab']); return t && t !== 'lista' ? { tab: t } : {}; },
@@ -589,7 +590,7 @@ function GiftsModule() {
   const paid = hasPayout(s);
 
   return (
-    <div className="pn-page">
+    <div className="pn-page rg-cajas">
       <header className="rg-top">
         <h1 className="rg-title">Lista de regalos</h1>
       </header>

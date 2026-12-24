@@ -5,6 +5,7 @@ import { GetStarted, HomeHero } from '@/components/panel/get-started';
 import { coupleLabel } from '@/lib/weda/logic';
 import { useRemote } from '@/lib/weda/remote';
 import { useAppState } from '@/lib/weda/store';
+import '@/panel-inicio.css';
 
 
 export const Route = createFileRoute('/panel/')({
@@ -47,20 +48,22 @@ function Home() {
 
 
   return (
-    <div className="pn-page pn-journey hd-home hx-home">
-      {/* Bienvenida (2026-12-07, referencia de la dueña): estado, saludo, fecha y lugar, y los botones del momento, sobre su foto de hojas. */}
+    <div className="pn-page ic-home">
+      {/* Inicio en cajas (2026-12-09, referencia de la dueña: designbookmark.com/motion en fondo claro): bienvenida y tres pasos. */}
       <HomeHero greeting={firstVisit ? '¡Bienvenidos,' : 'Hola,'} names={coupleLabel(s.couple)} firstVisit={firstVisit} />
-
       {askWa && (
-        <section className="pn-wa-nudge" aria-label="Tu WhatsApp">
-          <p><strong>Sumá tu WhatsApp.</strong> Así podemos ayudarte rápido si necesitás algo con tu cuenta. No lo publicamos.</p>
-          <button type="button" className="pn-btn is-small" onClick={() => setEditing(true)}>Sumar mi WhatsApp</button>
-          <button type="button" className="pn-link is-muted" onClick={hideWa}>Ahora no</button>
+        <section className="ic-card ic-wa" aria-label="Tu WhatsApp">
+          <div className="ic-wa-body">
+            <h2 className="ic-t">Sumá tu WhatsApp</h2>
+            <p>Así podemos ayudarte rápido si necesitás algo con tu cuenta. No lo publicamos.</p>
+          </div>
+          <div className="ic-acts">
+            <button type="button" className="ic-btn is-small is-ghost" onClick={hideWa}>Ahora no</button>
+            <button type="button" className="ic-btn is-small" onClick={() => setEditing(true)}>Sumar mi WhatsApp</button>
+          </div>
         </section>
       )}
-
       <GetStarted />
-
       {editing && <CoupleDialog open onClose={closeEditing} />}
     </div>
   );

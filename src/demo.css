@@ -1,4 +1,4 @@
-:root { --dm-blue: #959571; }
+:root { --dm-blue: #4f5336; }
 /* Casamiento de ejemplo (rutas /ejemplo/*).
    Solo usa tokens y componentes ya definidos en styles.css (--paper, --section, --slate, --curve, .seed-button,
    .seed-hero, .duo-section, .plans-section, .plan-card, .seed-footer…). Todo lo nuevo lleva prefijo .dm- y no toca la landing. */

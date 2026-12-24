@@ -21,7 +21,7 @@ export type PaymentProvider = {
   checkoutUrl(order: { id: string; amount: number; title: string }, cfg: ServerConfig): Promise<string>;
   /** Verifica la autenticidad de la notificación (firma) y la traduce. Lanza `bad_signature` si no es válida. */
   verify(rawBody: string, headers: Headers, cfg: ServerConfig): Promise<Verified>;
-  /** Pide la devolución total de un pago. `approved`: ya está devuelto; `pending`: lo confirma una notificación posterior. */
+  /** Pide la devolución total de un pago (PAY-10). `approved`: ya está devuelto; `pending`: lo confirma una notificación posterior. */
   refund(providerRef: string, idempotencyKey: string, cfg: ServerConfig): Promise<'approved' | 'pending'>;
 };
 
@@ -40,7 +40,7 @@ export const testProvider: PaymentProvider = {
     if (typeof b['eventId'] !== 'string' || typeof b['orderId'] !== 'string' || (outcome !== 'paid' && outcome !== 'failed' && outcome !== 'cancelled' && outcome !== 'refunded')) throw new Error('bad_payload');
     return { eventId: b['eventId'], orderId: b['orderId'], outcome, providerRef: `test-${b['orderId']}` };
   },
-  // La devolución de prueba se aprueba en el momento (no cobra ni devuelve nada real).
+  // La devolución de prueba se aprueba en el momento: no devuelve nada real.
   refund: async () => 'approved',
 };
 
@@ -64,7 +64,11 @@ async function mp<T>(cfg: ServerConfig, method: 'GET' | 'POST', path: string, bo
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(MP_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`mercadopago_${res.status}`);
+  if (!res.ok) {
+    // El motivo que da Mercado Pago (sin datos del pago ni del token) para poder diagnosticar desde los registros.
+    const why = await res.json().then((b: { message?: unknown; error?: unknown }) => [b.error, b.message].filter(x => typeof x === 'string').join(': ').slice(0, 200), () => '');
+    throw new Error(`mercadopago_${res.status}${why ? ` (${why})` : ''}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -101,7 +105,7 @@ export const mercadoPagoProvider: PaymentProvider = {
       back_urls: { success: back, pending: back, failure: back },
       // Mercado Pago solo acepta la vuelta automática con direcciones https (en local no hay).
       ...(cfg.publicUrl.startsWith('https://') ? { auto_return: 'approved' } : {}),
-      notification_url: `${cfg.publicUrl}/api/webhooks/payments/mercadopago`,
+      notification_url: cfg.payments.mpNotificationUrl ?? `${cfg.publicUrl}/api/webhooks/payments/mercadopago`,
       statement_descriptor: 'WEDA',
     }, { 'x-idempotency-key': `pref-${order.id}-${order.amount}` });
     if (!pref.init_point?.startsWith('https://')) throw new Error('mercadopago_bad_preference');
@@ -119,6 +123,7 @@ export const mercadoPagoProvider: PaymentProvider = {
     if (!p.external_reference) return null;
     return { eventId: `payment:${p.id}:${p.status}`, orderId: p.external_reference, outcome: mpOutcome(p.status), providerRef: String(p.id), amount: p.transaction_amount, currency: p.currency_id };
   },
+  // Sin importe = devolución total. La clave de idempotencia hace que un reintento no devuelva dos veces.
   async refund(providerRef, idempotencyKey, cfg) {
     const r = await mp<{ status?: string }>(cfg, 'POST', `/v1/payments/${encodeURIComponent(providerRef)}/refunds`, {}, { 'x-idempotency-key': idempotencyKey });
     return r.status === 'approved' ? 'approved' : 'pending';

@@ -46,7 +46,13 @@ function Names() {
     track('event_created');
     void navigate({ to: '/crear/fecha' });
   };
-  const text = (set: (v: string) => void, key?: 'first' | 'second') => (e: React.ChangeEvent<HTMLInputElement>) => { set(e.target.value); if (key) setErrors(x => ({ ...x, [key]: undefined })); };
+  // R2-08 (auditoría, 2026-12-21): los nombres se guardan en el borrador mientras se escriben (el mismo que se guarda al tocar «Continuar»),
+  // para no perderlos si se recarga o se cierra la pestaña antes de continuar. El WhatsApp no: se guarda recién al continuar, ya validado.
+  const keep = (field: 'first' | 'firstLast' | 'second' | 'secondLast', v: string) => update(s => ({ ...s, couple: { ...s.couple, [field]: v } }));
+  const text = (set: (v: string) => void, field: 'first' | 'firstLast' | 'second' | 'secondLast') => (e: React.ChangeEvent<HTMLInputElement>) => {
+    set(e.target.value); keep(field, e.target.value);
+    if (field === 'first' || field === 'second') setErrors(x => ({ ...x, [field]: undefined }));
+  };
 
   return (
     <OnboardingShell step={1} back="/crear/cuenta" formId="ob-names" title="Conozcámonos. ¿Cómo se llaman?" side={<OnboardingPhoto src="/onboarding-nombres.webp" trimLeft />}>
@@ -56,7 +62,7 @@ function Names() {
             {a => <input id="on-first" type="text" autoComplete="given-name" value={first} onChange={text(setFirst, 'first')} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
           </Field>
           <Field id="on-first-last" label="Tu apellido">
-            {a => <input id="on-first-last" type="text" autoComplete="family-name" value={firstLast} onChange={text(setFirstLast)} aria-describedby={a.describedBy} />}
+            {a => <input id="on-first-last" type="text" autoComplete="family-name" value={firstLast} onChange={text(setFirstLast, 'firstLast')} aria-describedby={a.describedBy} />}
           </Field>
         </div>
         <p className="ob-amp" aria-hidden="true">&amp;</p>
@@ -65,7 +71,7 @@ function Names() {
             {a => <input id="on-second" type="text" autoComplete="off" value={second} onChange={text(setSecond, 'second')} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
           </Field>
           <Field id="on-second-last" label="Apellido de tu pareja">
-            {a => <input id="on-second-last" type="text" autoComplete="off" value={secondLast} onChange={text(setSecondLast)} aria-describedby={a.describedBy} />}
+            {a => <input id="on-second-last" type="text" autoComplete="off" value={secondLast} onChange={text(setSecondLast, 'secondLast')} aria-describedby={a.describedBy} />}
           </Field>
         </div>
         <PhoneField id="on-phone" label="Tu WhatsApp" hint="Para escribirte si necesitás ayuda con tu cuenta. No lo publicamos." country={phone.country} number={phone.number} error={errors.phone}

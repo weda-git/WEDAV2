@@ -56,7 +56,7 @@ export type SiteData = {
   giftsSection: { title: string; text: string; button: string };
   note: { title: string; text: string };
   rsvp: { deadline: string | null; menus: readonly { id: string; name: string }[] | null };
-  dressCode: { title: string; text: string; palette: { name: string; color: string }[] };
+  dressCode: { title: string; text: string };
   gallery: { photos: { src: string; alt: string; pos?: string | undefined }[]; hashtag: string; handle: string };
   /** `embed`: reproductor de Spotify de la playlist que pegó la pareja (sin link válido, la sección no se muestra). `link`: a dónde lleva «Agregá canciones». */
   playlist: { name: string; embed: string | null; link: string | null };
@@ -128,7 +128,7 @@ export const demoSiteData: SiteData = {
   giftsSection: { title: DEFAULT_GIFTS_TITLE, text: DEFAULT_GIFTS_TEXT, button: DEFAULT_GIFTS_BUTTON },
   note: { title: '', text: '' },
   rsvp: { deadline: demoDeadline, menus: demoMenus },
-  dressCode: demoDress,
+  dressCode: { title: demoDress.title, text: demoDress.text },
   // Fotos de la misma pareja de la portada, sin repetir la del beso (2026-11-28), más la del árbol y la mesa en el campo (2026-12-05), pedidos de la dueña.
   gallery: { photos: [
     { src: '/hero-manos.webp', alt: 'Agustina y Tomás de la mano, caminando sobre pétalos', pos: 'center 40%' },
@@ -228,7 +228,8 @@ export function siteFromState(s: AppState): SiteData {
     dateShort: date ? dateShort(date) : null,
     calendarTitle: `Casamiento de ${names}`,
     events,
-    order: normalizeOrder(s.site.order),
+    // El orden lo define Weda (2026-12-18): un orden guardado antes se ignora.
+    order: DEFAULT_ORDER,
     blocks: {
       invitation: publishes(s.planId, 'site'),
       save: s.site.saveDate,
@@ -254,7 +255,7 @@ export function siteFromState(s: AppState): SiteData {
     giftsSection: { title: s.site.giftsSection.title.trim() || DEFAULT_GIFTS_TITLE, text: s.site.giftsSection.text.trim() || DEFAULT_GIFTS_TEXT, button: s.site.giftsSection.button.trim() || DEFAULT_GIFTS_BUTTON },
     note: { title: s.site.note.title.trim(), text: s.site.note.text.trim() },
     rsvp: { deadline: s.site.rsvp.deadline && parseDate(s.site.rsvp.deadline) ? dayMonth(s.site.rsvp.deadline) : null, menus: s.site.rsvp.menus ? demoMenus : null },
-    dressCode: { title: s.site.dressCode.title.trim(), text: s.site.dressCode.text.trim(), palette: s.site.dressCode.showColors ? s.site.dressCode.colors : [] },
+    dressCode: { title: s.site.dressCode.title.trim(), text: s.site.dressCode.text.trim() },
     gallery: { photos: s.site.gallery.photos.map(p => ({ src: p.src, alt: p.alt || `${s.couple.first} y ${s.couple.second}` })), hashtag: s.site.gallery.hashtag.trim(), handle: s.site.gallery.handle.trim() },
     playlist: { name: s.site.playlist.name.trim() || `Nuestra fiesta · ${names}`, embed: spotify, link: spotifyLink(s.site.playlist.spotify) },
     message: { title: s.site.message.title.trim() || 'Que vengas ya es un regalo.', text: s.site.message.text.trim() },

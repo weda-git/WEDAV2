@@ -447,7 +447,7 @@ a:not([href]) { cursor: default; }
    ========================================================================= */
 .fd-stage { align-self: stretch; width: 100%; height: auto; padding: 0; display: block; overflow: hidden; color: var(--foreground); }
 .fd-stage svg { width: auto; height: auto; }
-.fd { --fd-t: 9s; --fd-blue: #959571; position: relative; width: 100%; height: 100%; display: grid; place-content: center; text-align: left; font-size: calc(12 * var(--px)); line-height: 1.3; }
+.fd { --fd-t: 9s; --fd-blue: #4f5336; position: relative; width: 100%; height: 100%; display: grid; place-content: center; text-align: left; font-size: calc(12 * var(--px)); line-height: 1.3; }
 .fd b { font-weight: 400; }
 .fd i { font-style: normal; }
 
@@ -1480,6 +1480,8 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 .pl-price { display: grid; gap: 6px; }
 .pl-price strong { font-size: clamp(30px, 3vw, 42px); line-height: 1; letter-spacing: -.03em; font-weight: var(--w-medium, 500); }
 .pl-price span { font-size: var(--fs-13); opacity: .8; }
+.pl-trust { margin: 20px auto 0; max-width: 60ch; text-align: center; font-size: var(--fs-15, 15px); line-height: 1.5; color: var(--muted-foreground); text-wrap: balance; }
+.pl-trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .pl-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: var(--r-pill); background: var(--foreground); color: #fff; font-size: var(--fs-15); font-weight: var(--w-medium, 500); text-decoration: none; transition: background .2s ease; }
 .pl-cta:hover { background: #2b2c2a; }
 /* «Empezar» delineado (2026-11-20): sin el relleno oscuro, más suave; se llena apenas al pasar. */
@@ -1711,3 +1713,33 @@ main:has(.closing-section) + .seed-footer { margin-top: 0; }
 }
 /* Landing: las fotos no se ofrecen para guardar (iOS: sin el menú al mantener apretado; compu: sin arrastrarlas ni seleccionarlas). */
 .lp-protect img, .lp-protect video { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* Botón de arrepentimiento: plazo destacado, dos tarjetas (cómo pedirlo y qué pasa después) y una nota final. Misma jerarquía en celular y compu. */
+.arr { display: grid; gap: 16px; }
+body:has(.arr) { background: oklch(0.977 0.004 106); }
+.arr .legal-brand { margin-bottom: 12px; }
+.arr-head h1 { margin: 0; }
+.arr-term { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px; border-radius: var(--r-md); background: var(--muted, #f1f1ef); }
+.arr-term svg { flex: none; }
+.arr-term p { margin: 0; }
+.arr-card { display: grid; gap: 12px; padding: 22px; border-radius: var(--r-lg, 16px); background: #fff; box-shadow: var(--ring-inset); }
+.legal-page .arr-card h2 { margin: 0; font-size: var(--fs-20) !important; line-height: 1.25 !important; letter-spacing: 0 !important; }
+.arr-card p { margin: 0; }
+.legal-page .arr-checks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.legal-page .arr-checks li + li { margin-top: 0; }
+.arr-checks li { display: flex; align-items: flex-start; gap: 10px; }
+.arr-checks svg { flex: none; margin-top: 5px; }
+.arr-note { color: var(--text-soft); font-size: var(--fs-14); }
+.legal-page .arr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; width: fit-content; min-height: 48px; margin-top: 4px; padding: 0 22px; border-radius: var(--r-pill); background: #3b3c3a; color: #fff; font-weight: 500; text-decoration: none; }
+.arr-btn:focus-visible { outline: 2px solid #3b3c3a; outline-offset: 3px; }
+.legal-page .arr-steps { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.legal-page .arr-steps li + li { margin-top: 0; }
+.arr-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.arr-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--muted, #f1f1ef); font-size: var(--fs-14); font-weight: 500; }
+.arr-steps strong { display: block; font-weight: 500; line-height: 1.4; padding-top: 4px; }
+.arr-steps p { color: var(--text-soft); font-size: var(--fs-15, 15px); }
+.arr-foot { margin: 4px 0 0; color: var(--text-soft); font-size: var(--fs-14); }
+@media (max-width: 520px) {
+  .arr-card { padding: 18px; }
+  .legal-page .arr-btn { justify-self: stretch; width: auto; }
+}

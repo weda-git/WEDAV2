@@ -5,8 +5,8 @@
 // Reglas (ver docs/backend-readiness.md):
 //  - Sin sesión, todo sigue como antes: borrador solo en este navegador (modo demostración).
 //  - Con sesión, el servidor es la fuente de verdad. Un guardado nunca se da por hecho hasta que el servidor responde 200.
-//  - Concurrencia optimista: cada guardado lleva la revisión que este dispositivo vio; si otro dispositivo guardó antes (409) se frena
-//    el guardado automático y se pide recargar, en vez de pisar datos.
+//  - Concurrencia optimista: cada guardado lleva la revisión que este dispositivo vio. Si otro dispositivo guardó antes (409), esta pestaña toma
+//    lo último de la cuenta y sigue guardando (no pisa lo del otro lado ni frena). Al volver a la pestaña, se trae lo último en silencio.
 //  - Los invitados viajan como operaciones (altas/cambios/bajas), no como lista completa: así no se pierden respuestas del sitio público.
 import type { Currency } from './money';
 import { useSyncExternalStore } from 'react';
@@ -15,7 +15,7 @@ import { normalizePlanId, operates, type Access } from './plans';
 import { getState, replace, reset, subscribeState } from './store';
 import type { AppState, Guest, PlanId, Publication } from './types';
 
-export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'conflict';
+export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 export type RemoteState = {
   /** false hasta que se supo si hay sesión (evita redirigir al onboarding antes de tiempo). */
   settled: boolean;
@@ -27,8 +27,10 @@ export type RemoteState = {
   notice: string | null;
   /** `pendingChanges`: lo guardado difiere de la página pública (lo calcula el servidor). Sin dato todavía: undefined. */
   publication: { status: string; planId: string; version: number; publishedAt: string; pendingChanges?: boolean | null } | null;
+  /** Lo publicado se actualiza solo al guardar (2026-12-18). Si no se pudo porque falta algo obligatorio, el código de qué falta; si no, null. */
+  publishBlocked: string | null;
   /** Cobro: si el servidor tiene un proveedor de pagos y qué plan está pagado (confirmado por el proveedor). null = todavía no se sabe. */
-  payments: { enabled: boolean; paidPlan: string | null; regret?: Regret | null } | null;
+  payments: { enabled: boolean; paidPlan: string | null } | null;
   /** Destino de cobro vigente según el servidor (solo cambia con la clave, `changePayout`). null = sin cuenta o todavía no se sabe. */
   payout: Payout | null;
   /** Cuenta en dólares vigente (GIFT-10 v2, D4). */
@@ -62,7 +64,7 @@ export async function api<T = any>(method: string, url: string, body?: unknown):
 
 /* ------------------------------------------------------------------ estado observable */
 
-let remote: RemoteState = { settled: false, user: null, save: 'idle', error: null, notice: null, publication: null, payments: null, payout: null, payoutUsd: null, pendingPayout: null, access: null, impersonating: null };
+let remote: RemoteState = { settled: false, user: null, save: 'idle', error: null, notice: null, publication: null, publishBlocked: null, payments: null, payout: null, payoutUsd: null, pendingPayout: null, access: null, impersonating: null };
 const listeners = new Set<() => void>();
 const set = (p: Partial<RemoteState>) => { remote = { ...remote, ...p }; listeners.forEach(l => l()); };
 const SERVER_REMOTE: RemoteState = remote;
@@ -87,7 +89,7 @@ let inFlight = false;
 let rerun = false;
 let retry = 0;
 let started: Promise<void> | undefined;
-let frozen = false; // tras un conflicto no se guarda automáticamente
+let frozen = false; // sesión vencida: no se guarda automáticamente
 
 const DEBOUNCE = 800;
 const BACKOFF = [3000, 10_000, 30_000, 60_000];
@@ -236,6 +238,38 @@ function isUnsyncedLocal(local: AppState, w: any, email: string): boolean {
   return localJson !== JSON.stringify(draftOf(w.draft)) && hashOf(localJson) !== meta.hash;
 }
 
+/**
+ * Toma lo último guardado en la cuenta y reemplaza lo de esta pestaña (pedido de la dueña, 2026-12-09: los avisos de «otro dispositivo» frenaban todo).
+ * Se usa al volver a la pestaña (sin cambios pendientes) y cuando un guardado choca con uno hecho en otro lado.
+ */
+function adoptServer(w: any) {
+  const email = remote.user?.email ?? getState().email;
+  replace(mergeFromServer(getState(), w, email));
+  markSynced(w);
+  baselineRef = getState();
+  writeMeta();
+  writeSent(null);
+  frozen = false;
+  set({ save: 'saved', error: null, publication: w.publication, ...(w.access ? { access: w.access as Access } : {}) });
+}
+
+let lastCheck = 0;
+/** Al volver a la pestaña: si en otro lado se guardó algo más nuevo y acá no hay cambios pendientes, se trae en silencio. */
+async function syncOnReturn(): Promise<void> {
+  if (!remote.user || !remote.settled || inFlight || timer !== undefined || remote.save === 'saving' || remote.save === 'error') return;
+  if (Date.now() - lastCheck < 5000) return;
+  lastCheck = Date.now();
+  let w: any;
+  try { w = await api('GET', '/api/wedding'); } catch { return; }
+  if (w.revision === revision || isOwnSave(w)) return;
+  if (inFlight || timer !== undefined || JSON.stringify(draftOf(getState())) !== syncedDraft) return; // se empezó a editar mientras tanto: decide el guardado
+  adoptServer(w);
+}
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void syncOnReturn(); });
+  window.addEventListener('focus', () => { void syncOnReturn(); });
+}
+
 /** Idempotente: la primera pantalla que lo necesite arranca la carga; las demás esperan la misma promesa. */
 export function ensureRemote(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
@@ -254,11 +288,6 @@ async function flush(): Promise<void> {
   if (frozen || !remote.user) return;
   if (inFlight) { rerun = true; return; }
   const local = getState();
-  // BR-64 (PAY-07): con el trial vencido y sin contratar, el servidor rechaza los guardados. No se envía nada ni se pierde lo local; se avisa una vez.
-  if (remote.access?.state === 'paused') {
-    if (!remote.notice) set({ notice: 'Terminó tu período gratuito: tu proyecto está guardado. Elegí un plan para publicarlo y seguir editando.' });
-    baselineRef = local; return;
-  }
   // BR-62: sin el plan publicado y vigente, el servidor rechaza invitados y mesas. Lo que haya local (de antes de la cuenta) no se pierde:
   // queda en este navegador y se sube cuando se habilite; el resto del borrador se guarda igual (PAY-01, riesgo R-2).
   const guestsOk = operates(remote.access, 'guests'), groupsOk = operates(remote.access, 'groups');
@@ -290,24 +319,25 @@ async function flush(): Promise<void> {
     writeMeta();
     retry = 0;
     const pub = remote.publication;
-    set({ save: 'saved', error: null, ...(r.access ? { access: r.access as Access } : {}), ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges } } : {}) });
+    // El servidor ya actualizó la página pública si correspondía (`publishedVersion`) o dice qué falta para hacerlo (`publishBlocked`).
+    set({ save: 'saved', error: null, publishBlocked: typeof r.publishBlocked === 'string' ? r.publishBlocked : null, ...(r.access ? { access: r.access as Access } : {}), ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges, ...(typeof r.publishedVersion === 'number' ? { version: r.publishedVersion } : {}) } } : {}) });
   } catch (e) {
     if (e instanceof ApiFailure && e.status === 409 && e.code === 'revision_conflict') {
       // Si la revisión nueva del servidor la causó un guardado propio que se cortó (por ejemplo, al recargar), se toma esa revisión y se sigue
-      // guardando. Si la causó otro dispositivo, se congela como siempre y se avisa.
-      const own = await api('GET', '/api/wedding').then(w => (isOwnSave(w) || JSON.stringify(draftOf(w.draft)) === draftJson ? w : null), () => null);
-      if (own) {
-        markSynced(own);
+      // guardando. Si la causó otro dispositivo, se toma lo último de la cuenta y se sigue, con un aviso chico (sin frenar el guardado).
+      const w = await api('GET', '/api/wedding').catch(() => null);
+      if (w && (isOwnSave(w) || JSON.stringify(draftOf(w.draft)) === draftJson)) {
+        markSynced(w);
         writeMeta();
         rerun = true;
         set({ save: 'saved', error: null });
+      } else if (w) {
+        adoptServer(w);
+        set({ notice: 'Actualizamos con los cambios hechos en otro dispositivo.' });
       } else {
-        frozen = true;
-        set({ save: 'conflict', error: 'revision_conflict' });
+        set({ save: 'error', error: 'network' });
+        scheduleSave(BACKOFF[0]!);
       }
-    } else if (e instanceof ApiFailure && e.status === 403 && e.code === 'trial_ended') {
-      // Venció el trial mientras el panel estaba abierto: se toma el estado del servidor y no se reintenta.
-      set({ save: 'error', error: 'trial_ended', access: remote.access ? { ...remote.access, state: 'paused', plan: null } : remote.access });
     } else if (e instanceof ApiFailure && e.status === 401) {
       frozen = true;
       set({ save: 'error', error: 'session_expired', user: null });
@@ -326,17 +356,7 @@ async function flush(): Promise<void> {
 export function retrySave() { retry = 0; scheduleSave(0); }
 
 /** Hay cambios sin confirmar por el servidor (para avisar antes de cerrar la pestaña). */
-export const hasUnsaved = () => !!remote.user && (remote.save === 'saving' || remote.save === 'error' || remote.save === 'conflict' || timer !== undefined);
-
-/** Descarta lo local y vuelve a cargar lo del servidor (después de un conflicto). El borrador local queda en una copia aparte. */
-export async function reloadFromServer(): Promise<void> {
-  const local = getState();
-  try { window.localStorage.setItem(BACKUP_KEY, JSON.stringify(local)); } catch { /* ver nota arriba */ }
-  frozen = false;
-  set({ save: 'idle', error: null, settled: false });
-  await attach(remote.user?.email ?? local.email);
-  set({ notice: 'Recargamos lo último guardado en tu cuenta. Tus cambios sin guardar quedaron en una copia aparte.' });
-}
+export const hasUnsaved = () => !!remote.user && (remote.save === 'saving' || remote.save === 'error' || timer !== undefined);
 
 /** Después de un pago: el servidor ya publicó (BR-01, PAY-07). Trae publicación, acceso y URL sin tocar el borrador. */
 export async function refreshPublication(): Promise<{ published: boolean }> {
@@ -411,11 +431,11 @@ export async function publishRemote(): Promise<{ ok: true; slug: string } | { ok
     if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
     while (inFlight) await new Promise(r => setTimeout(r, 50));
     await flush();
-    if (remote.save === 'error' || remote.save === 'conflict') return { ok: false, code: remote.error ?? 'save_failed' };
+    if (remote.save === 'error') return { ok: false, code: remote.error ?? 'save_failed' };
     const r = await api<{ slug: string; planId: string; version: number; access?: Access }>('POST', '/api/wedding/publish');
     replace(adoptPublication({ ...getState(), slug: r.slug }, { status: 'live', planId: r.planId, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString() }));
     baselineRef = getState();
-    set({ ...(r.access ? { access: r.access } : {}), publication: { status: 'live', planId: r.planId, version: r.version, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString(), pendingChanges: false } });
+    set({ publishBlocked: null, ...(r.access ? { access: r.access } : {}), publication: { status: 'live', planId: r.planId, version: r.version, publishedAt: remote.publication?.publishedAt ?? new Date().toISOString(), pendingChanges: false } });
     scheduleSave(0); // con las operaciones ya habilitadas, sube lo que hubiera quedado solo en este navegador
     return { ok: true, slug: r.slug };
   } catch (e) {
@@ -437,13 +457,17 @@ export async function changePayout(data: PayoutData, currentPassword: string, cu
   const base = currency === 'USD' ? remote.payoutUsd : remote.payout;
   if (!remote.user || !base) return { ok: false, code: 'session_expired' };
   try {
-    const r = await api<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null }>('POST', '/api/wedding/payout', { ...data, currency, currentPassword, baseVersion: base.version });
+    const r = await api<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null; publishBlocked?: string }>('POST', '/api/wedding/payout', { ...data, currency, currentPassword, baseVersion: base.version });
     const pub = remote.publication;
-    set({ payout: r.payout, payoutUsd: r.payoutUsd, pendingPayout: currency === 'ARS' ? null : remote.pendingPayout, ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges } } : {}) });
+    set({ payout: r.payout, payoutUsd: r.payoutUsd, pendingPayout: currency === 'ARS' ? null : remote.pendingPayout, publishBlocked: r.publishBlocked ?? null, ...(pub && typeof r.pendingChanges === 'boolean' ? { publication: { ...pub, pendingChanges: r.pendingChanges } } : {}) });
     replace(withPayoutUsd(withPayout(getState(), r.payout), r.payoutUsd));
     return { ok: true };
   } catch (e) {
     if (e instanceof ApiFailure && e.status === 401) return { ok: false, code: 'session_expired' };
+    // Cambiaron en otro dispositivo: se traen los datos vigentes para que la persona los revise y vuelva a guardar (sin recargar la página).
+    if (e instanceof ApiFailure && e.code === 'payout_changed') {
+      try { const w = await api('GET', '/api/wedding'); replace(adoptPayout(getState(), w.payout as Payout, (w.payoutUsd as Payout | undefined) ?? null)); } catch { /* queda el mensaje */ }
+    }
     return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' };
   }
 }
@@ -469,13 +493,16 @@ export const ERROR_TEXT: Record<string, string> = {
   weak_password: 'Usá 8 o más caracteres, con mayúsculas, minúsculas y un número.',
   too_many_attempts: 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
   session_expired: 'Tu sesión venció. Ingresá de nuevo para seguir guardando.',
-  revision_conflict: 'Este casamiento se modificó desde otro dispositivo.',
   payment_required: 'Falta el pago del plan para publicar.',
   payments_not_configured: 'El cobro todavía no está disponible.',
   already_paid: 'Ese plan ya está pagado.',
   payment_provider_unavailable: 'Mercado Pago no respondió. Probá de nuevo en unos minutos.',
-  regret_window_closed: 'Ya pasaron los 10 días para arrepentirte de la compra.',
-  regret_not_available: 'Para esta compra la devolución se pide escribiendo a hola@weda.app.',
+  refund_ticket_required: 'Escribí el número de trámite.',
+  refund_note_required: 'Fuera de los 10 días hay que escribir el motivo de la devolución.',
+  order_not_refundable: 'Este pago no se puede devolver: no está pagado o ya se devolvió.',
+  refund_not_available: 'Este pago no se hizo con Mercado Pago desde Weda: devolvelo desde Mercado Pago.',
+  order_not_found: 'No encontramos ese pago.',
+  payments_disabled: 'Los pagos no están activados en este servidor.',
   incomplete: 'Completá los nombres de la pareja para publicar.',
   no_plan: 'Elegí un plan para publicar.',
   payout_required: 'Para publicar tu lista de regalos, cargá la cuenta de cada moneda en «Moneda y cobro».',
@@ -488,37 +515,32 @@ export const ERROR_TEXT: Record<string, string> = {
   invalid_cbu: 'El CBU tiene 22 números.',
   invalid_bank: 'El nombre del banco es demasiado largo.',
   invalid_holder: 'El nombre del titular es demasiado largo.',
-  payout_changed: 'Tus datos de cobro cambiaron desde otro dispositivo. Recargá la página para ver los vigentes.',
+  payout_changed: 'Tus datos de cobro se actualizaron desde otro dispositivo. Revisalos y, si hace falta, guardá de nuevo.',
   payout_unchanged: 'Son los mismos datos que ya tenías.',
   invalid_currency: 'Esa moneda no está disponible en esta lista.',
   too_many_changes: 'Ya cambiaste tus datos de cobro 3 veces hoy. Por seguridad, probá de nuevo mañana.',
   feature_requires_plan: 'Esto se habilita al publicar con Celebración.',
   plan_change_pending: 'Por ahora el plan no se puede cambiar después de contratarlo.',
-  trial_ended: 'Terminó tu período gratuito. Tu proyecto está guardado: elegí un plan para publicarlo y seguir editando.',
 };
 export const errorText = (code: string | null) => (code && ERROR_TEXT[code]) || 'Algo salió mal de nuestro lado. Probá de nuevo en un rato.';
 
 /* ------------------------------------------------------------------ pagos (el servidor decide: la interfaz solo pregunta y redirige) */
 
-/** Botón de arrepentimiento (DP-03): monto a devolver, hasta cuándo se puede pedir y si ya se pidió. null = no corresponde. */
-export type Regret = { amount: number; until: string; requested: boolean };
-
-/** Vuelve a preguntar al servidor si hay cobro configurado, qué plan está pagado y si todavía se puede pedir la devolución. */
+/** Vuelve a preguntar al servidor si hay cobro configurado y qué plan está pagado. */
 export async function refreshPayments(): Promise<void> {
-  try { const r = await api<{ payments: boolean; paidPlan: string | null; regret?: Regret | null }>('GET', '/api/payments'); set({ payments: { enabled: r.payments, paidPlan: r.paidPlan, regret: r.regret ?? null } }); }
+  try { const r = await api<{ payments: boolean; paidPlan: string | null }>('GET', '/api/payments'); set({ payments: { enabled: r.payments, paidPlan: r.paidPlan } }); }
   catch { set({ payments: null }); }
-}
-
-/** Pide la devolución total del plan (botón de arrepentimiento). El servidor la pide a Mercado Pago; no se marca nada acá. */
-export async function requestRegret(): Promise<{ ok: true; status: 'refunded' | 'refund_pending' } | { ok: false; code: string }> {
-  try { const r = await api<{ status: 'refunded' | 'refund_pending' }>('POST', '/api/regret'); await refreshPayments(); return { ok: true, status: r.status }; }
-  catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }
 }
 
 /** Empieza el pago de un plan. El monto lo calcula el servidor. Devuelve adónde ir a pagar (o el error). No marca nada como pagado. */
 export async function startCheckout(planId: string): Promise<{ ok: true; orderId: string; url: string } | { ok: false; code: string }> {
   try {
+    // R2-05 (auditoría, 2026-12-21): igual que publishRemote, esperar el guardado en curso antes de pedir el cobro. Antes, si había un guardado
+    // en vuelo, flush() volvía enseguida y el servidor revisaba los pendientes con el borrador viejo («cargá el lugar», aunque ya estaba cargado).
+    if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+    while (inFlight) await new Promise(r => setTimeout(r, 50));
     await flush();
+    if (remote.save === 'error') return { ok: false, code: remote.error ?? 'save_failed' };
     const r = await api<{ id: string; checkoutUrl: string }>('POST', '/api/checkout', { planId });
     return { ok: true, orderId: r.id, url: r.checkoutUrl };
   } catch (e) { return { ok: false, code: e instanceof ApiFailure ? e.code : 'network' }; }

@@ -1,10 +1,7 @@
-import { expect, nav, onboard, test } from '../helpers';
+import { closeSection, expect, nav, onboard, openSection, sheet, test } from '../helpers';
 
 /* Constructor «Tu sitio» en compu (1024, 1280 y 1440 px): una sola columna, sin vista previa dentro del editor.
-   Desde el 2026-12-02 cada sección se despliega en su lugar, debajo de su fila (acordeón), igual que en el celular:
-   no hay barra fija ni pantalla aparte; se cierra con «Listo» o tocando la fila otra vez. */
-
-const inline = (page: import('@playwright/test').Page) => page.locator('.ed-inline');
+   Desde el 2026-12-18 cada sección se edita en su propia hoja, centrada en la pantalla. */
 
 for (const width of [1024, 1280, 1440]) {
   test.describe(`Constructor en compu a ${width} px`, () => {
@@ -26,19 +23,16 @@ for (const width of [1024, 1280, 1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
 
-    test('al editar, la sección se abre debajo de su fila y «Listo» queda a la vista con el formulario largo', async ({ page }) => {
-      const eventos = page.getByRole('button', { name: /^Editar Eventos/ });
-      await eventos.click();
-      await expect(eventos).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('.ed-list li').filter({ has: eventos }).locator('.ed-inline')).toHaveCount(1);
-      if ((await page.locator('#sec-ceremonia').getAttribute('aria-expanded')) !== 'true') await page.locator('#sec-ceremonia').click();
-      const done = inline(page).getByRole('button', { name: 'Listo', exact: true });
-      await done.scrollIntoViewIfNeeded();
-      const d = (await done.boundingBox())!;
+    test('al editar, la sección se abre en una hoja centrada y entera, con «Listo» a la vista (F-01)', async ({ page }) => {
+      await openSection(page, 'Eventos');
+      await expect.poll(async () => {
+        const b = (await sheet(page).boundingBox())!;
+        return Math.abs(b.x + b.width / 2 - width / 2) <= 2 && Math.abs(b.y + b.height / 2 - 430) <= 2 && b.y >= 0 && b.y + b.height <= 860;
+      }).toBe(true);
+      const d = (await sheet(page).getByRole('button', { name: 'Listo', exact: true }).boundingBox())!;
       expect(d.y).toBeGreaterThanOrEqual(0);
       expect(d.y + d.height).toBeLessThanOrEqual(860);
-      await done.click();
-      await expect(inline(page)).toHaveCount(0);
+      await closeSection(page);
       await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
     });
   });
@@ -48,13 +42,9 @@ test('pasar de celular a compu con una sección abierta la mantiene abierta', as
   await page.setViewportSize({ width: 390, height: 844 });
   await onboard(page);
   await nav(page, 'Tu sitio').click();
-  const rsvp = page.getByRole('button', { name: /^Editar Confirmación/ });
-  await rsvp.click();
-  await expect(rsvp).toHaveAttribute('aria-expanded', 'true');
-  await page.setViewportSize({ width: 1280, height: 860 });
-  await expect(rsvp).toHaveAttribute('aria-expanded', 'true');
-  await expect(inline(page)).toHaveCount(1);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(rsvp).toHaveAttribute('aria-expanded', 'true');
-  await expect(inline(page)).toHaveCount(1);
+  await openSection(page, 'Confirmación');
+  for (const [width, height] of [[1280, 860], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(sheet(page)).toHaveAccessibleName('Confirmación de asistencia');
+  }
 });

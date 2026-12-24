@@ -87,16 +87,16 @@ describe('aporte libre', () => {
     expect((await o.get('/api/contributions')).body.contributions).toHaveLength(1);
   });
 
-  it('cambiarlo en el borrador no afecta a los invitados hasta publicar (CA-3)', async () => {
+  // PUB-09 (2026-12-18): con la página publicada, guardar el borrador la actualiza sola. Lo que ven los invitados es lo último guardado.
+  it('cambiarlo en el borrador llega a los invitados al guardarse (PUB-09)', async () => {
     const draft = withFree(draftFor('Lu', 'Fede'), true, 10000);
     const { o, slug } = await couple('libre-pub@correo.com', draft);
     const g = env.client();
     await saveDraft(o, withFree(draft, true, 50000));
-    expect((await g.post(`/api/public/${slug}/contributions`, body({ freeAmount: 20000 }))).status).toBe(201); // vale el mínimo publicado (10.000)
+    expect((await g.post(`/api/public/${slug}/contributions`, body({ freeAmount: 20000 }))).body.error).toBe('invalid_free_amount'); // ya vale el mínimo nuevo
+    expect((await g.post(`/api/public/${slug}/contributions`, body({ freeAmount: 60000 }))).status).toBe(201);
     await saveDraft(o, withFree(draft, false));
-    expect((await g.post(`/api/public/${slug}/contributions`, body({ freeAmount: 20000 }))).status).toBe(201); // sigue habilitado en lo publicado
-    expect((await o.post('/api/wedding/publish')).status).toBe(200);
-    expect((await g.post(`/api/public/${slug}/contributions`, body({ freeAmount: 20000 }))).body.error).toBe('free_amount_disabled');
+    expect((await g.post(`/api/public/${slug}/contributions`, body({ freeAmount: 60000 }))).body.error).toBe('free_amount_disabled');
   });
 
   it('la página pública dice si está habilitado y el mínimo, pero ningún dato de aportes (CA-9)', async () => {

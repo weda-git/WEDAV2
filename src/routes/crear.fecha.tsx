@@ -33,6 +33,10 @@ function DateAndPlace() {
     setPlace(state.site.events[0]?.name ?? '');
   }, [hydrated, state]);
 
+  // R2-07 (auditoría, 2026-12-21): una fecha completa y válida se guarda en el borrador al elegirla (el mismo que se guarda al continuar),
+  // para que no se pierda al recargar o al volver y avanzar. Una fecha pasada o a medio escribir no se guarda: se valida al continuar.
+  const keepDate = (v: string) => { if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= todayIso()) update(s => ({ ...s, date: v })); };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const noDate = unknown;
@@ -51,7 +55,7 @@ function DateAndPlace() {
     <OnboardingShell step={2} back="/crear" formId="ob-date" title="¿Cuándo y dónde?" side={<OnboardingPhoto src="/onboarding-fecha.webp" />}>
       <form id="ob-date" onSubmit={submit} noValidate className="pn-form">
         <Field id="on-date" label="Fecha del casamiento" error={errors.date}>
-          {a => <input id="on-date" type="date" min={todayIso()} value={date} disabled={unknown} onChange={e => { setDate(e.target.value); setErrors(x => ({ ...x, date: undefined })); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
+          {a => <input id="on-date" type="date" min={todayIso()} value={date} disabled={unknown} onChange={e => { setDate(e.target.value); keepDate(e.target.value); setErrors(x => ({ ...x, date: undefined })); }} aria-invalid={a.invalid} aria-describedby={a.describedBy} />}
         </Field>
         <label className="pn-check ob-nodate"><input type="checkbox" checked={unknown} onChange={e => { setUnknown(e.target.checked); if (e.target.checked) setDate(''); setErrors({}); }} /><span>Todavía no la sabemos</span></label>
         <Field id="on-place" label="Lugar del casamiento" optional>

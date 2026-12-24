@@ -72,7 +72,7 @@
 .hd-date { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--ws-t-2); color: var(--ws-ink-2); }
 
 /* Progreso: tres puntos arriba y lo que sigue abajo, en una sola tarjeta verde. */
-.gp { display: grid; gap: 14px; padding: 16px; border-radius: var(--ws-r-card); background: var(--ws-brand); color: #fff; box-shadow: 0 8px 22px rgb(116 116 83 / .28); }
+.gp { display: grid; gap: 14px; padding: 16px; border-radius: var(--ws-r-card); background: var(--ws-brand); color: #fff; box-shadow: 0 8px 22px rgb(79 83 54 / .28); }
 .gp-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; position: relative; }
 .gp-steps li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: var(--ws-t-label); color: rgb(255 255 255 / .7); }
 .gp-steps li:not(:last-child)::after { content: ''; position: absolute; top: 12px; left: calc(50% + 16px); right: calc(-50% + 16px); height: 2px; border-radius: 2px; background: rgb(255 255 255 / .28); }
@@ -588,7 +588,7 @@
 .pn-app .hs-item.is-current .hs-body p { font-size: 14.5px !important; color: #55574e !important; }
 .pn-app .hs-item.is-current .hs-mark { background: #fff !important; color: var(--ws-brand) !important; box-shadow: inset 0 0 0 2px var(--ws-brand) !important; font-weight: 600; }
 .pn-app .hs-item > .hs-actions { grid-column: 2; margin-top: 12px; }
-.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { flex: 0 0 auto; min-height: 46px; padding: 0 20px; background: var(--ws-brand) !important; color: #fff !important; border-radius: 999px; box-shadow: 0 6px 16px rgb(116 116 83 / .25) !important; font-weight: 500; }
+.pn-app .hs-item.is-current .hs-cta, .pn-app .hs-item.is-current .hs-cta.is-goal { flex: 0 0 auto; min-height: 46px; padding: 0 20px; background: var(--ws-brand) !important; color: #fff !important; border-radius: 999px; box-shadow: 0 6px 16px rgb(79 83 54 / .25) !important; font-weight: 500; }
 .pn-app .hs-item.is-current .hs-cta:hover:not(:disabled) { background: #66664a !important; }
 .pn-app .hs-item.is-current .hs-actions .pn-btn.is-ghost { background: #fff; color: var(--ws-ink); box-shadow: inset 0 0 0 1px var(--ws-line); }
 
@@ -643,7 +643,7 @@
 .pn-app .hs-side { min-height: 40px; }
 
 /* Paso actual: bloque oliva, texto blanco, botón blanco. */
-.pn-app .hs-item.is-current { margin: 4px 0 !important; padding: 12px 10px 14px !important; background: var(--ws-brand) !important; box-shadow: 0 10px 24px rgb(116 116 83 / .28) !important; }
+.pn-app .hs-item.is-current { margin: 4px 0 !important; padding: 12px 10px 14px !important; background: var(--ws-brand) !important; box-shadow: 0 10px 24px rgb(79 83 54 / .28) !important; }
 .pn-app .hs-item.is-current .hs-body h3 { color: #fff !important; font-size: 17px !important; }
 .pn-app .hs-item.is-current .hs-body p { color: rgb(255 255 255 / .88) !important; font-size: 14px !important; line-height: 1.4 !important; }
 .pn-app .hs-item.is-current .hs-mark { background: #fff !important; color: var(--ws-brand) !important; box-shadow: 0 0 0 4px rgb(255 255 255 / .22) !important; }

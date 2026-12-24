@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { draftFor, makeEnv, PASSWORD, PNG, publishWith, saveDraft, signUp, storedFiles, eventually, type Env } from './helpers';
 import { MARKETING_CONSENT_VERSION } from '@/lib/weda/consent';
+import { DEFAULT_ORDER } from '@/lib/weda/logic';
 import { unsubscribeToken } from '@/server/mail';
 
 let env: Env;
@@ -85,22 +86,20 @@ describe('publicación y sitio público', () => {
     expect(text).not.toContain('pub@correo.com');
   });
 
-  it('los cambios sin publicar no aparecen hasta publicar de nuevo', async () => {
+  it('con la página en línea, guardar un cambio lo publica solo (PUB-09)', async () => {
     const owner = env.client(); await owner.post('/api/auth/login', { email: 'pub@correo.com', password: PASSWORD });
-    await saveDraft(owner, draftFor('Camila', 'Lucas', { site: { ...draftFor('a', 'b').site, coverText: 'Texto nuevo sin publicar' } }));
-    const anon = env.client();
-    expect(JSON.stringify((await anon.get('/api/public/camila-y-lucas')).body)).not.toContain('Texto nuevo sin publicar');
-    await owner.post('/api/wedding/publish');
-    expect((await anon.get('/api/public/camila-y-lucas')).body.site.coverText).toBe('Texto nuevo sin publicar');
+    const r = await saveDraft(owner, draftFor('Camila', 'Lucas', { site: { ...draftFor('a', 'b').site, coverText: 'Texto nuevo' } }));
+    expect(r.publishBlocked).toBeUndefined();
+    expect((await env.client().get('/api/public/camila-y-lucas')).body.site.coverText).toBe('Texto nuevo');
   });
 
-  it('el orden de las secciones que eligió la pareja se guarda y llega a lo publicado', async () => {
+  // SITE-02 (decisión de la dueña, 2026-12-18): el orden de las secciones lo define Weda. Un orden que traiga el borrador (por ejemplo, uno guardado antes) se ignora en lo publicado.
+  it('el orden de las secciones es el de Weda, aunque el borrador traiga otro', async () => {
     const owner = env.client(); await signUp(owner, 'orden@correo.com');
     const base = draftFor('Olga', 'Raúl');
     await saveDraft(owner, { ...base, site: { ...base.site, order: ['musica', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos'] } });
-    expect((await owner.get('/api/wedding')).body.draft.site.order).toEqual(['fecha', 'musica', 'guia', 'faq', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos', 'cronograma', 'mensaje']);   // el orden se normaliza al guardar: «Save the date» entra primero si no estaba y las secciones nuevas (cronograma, guía, preguntas: SITE-10) se suman junto a su vecina del orden por defecto
     const slug = (await owner.post('/api/wedding/publish')).body.slug;
-    expect((await env.client().get(`/api/public/${slug}`)).body.site.order).toEqual(['fecha', 'musica', 'guia', 'faq', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos', 'cronograma', 'mensaje']);
+    expect((await env.client().get(`/api/public/${slug}`)).body.site.order).toEqual(DEFAULT_ORDER);
   });
 
   it('slug inexistente → 404; despublicada → 410; republicar la vuelve a abrir', async () => {

@@ -1,4 +1,4 @@
-import { closePreview, expect, nav, onboard, publishCelebration, openPreview, previewFrame, previewText, stored, test } from './helpers';
+import { closePreview, closeSection, expect, nav, navAfterSheet, onboard, openPreview, openSection, previewFrame, previewText, publishCelebration, sheet, stored, test } from './helpers';
 
 test.describe('Recorridos del panel en celular (390 px)', () => {
   test.beforeEach(async ({ page }) => { await onboard(page); });
@@ -55,8 +55,8 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await expect(page.getByRole('region', { name: 'Cuenta en pesos' }).getByText('Falta cargarla')).toBeVisible();
 
     // Se puede seguir sin completar el cobro.
-    await nav(page, 'Tu sitio').click();
-    await expect(page.getByRole('heading', { name: 'Tu sitio' })).toBeVisible();
+    await navAfterSheet(page, 'Tu sitio');
+    await expect(page.getByRole('heading', { name: 'Tu sitio', exact: true })).toBeVisible();
     await nav(page, 'Regalos').click();
 
     // La cuenta se carga a la vista en «Moneda y cobro»: «Guardar cuenta» y se confirma (la primera vez no pide la clave).
@@ -79,18 +79,19 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     // Primero la estructura de la invitación; los campos de una sección aparecen recién al elegirla.
     await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
     await expect(page.getByLabel('Nombre del lugar')).toHaveCount(0);
-    await page.getByRole('button', { name: /^Editar Eventos/ }).click();
-    // La primera fila de eventos ya viene abierta.
-    if ((await page.locator('#sec-ceremonia').getAttribute('aria-expanded')) !== 'true') await page.locator('#sec-ceremonia').click();
+    await openSection(page, 'Eventos');
     await page.getByLabel('Nombre del evento').fill('Ceremonia');
     await page.getByLabel('Nombre del lugar').fill('Parroquia San Isidro');
     await page.getByLabel('Dirección').fill('Calle 123, Ciudad');
     await expect(page.locator('#sec-ceremonia')).toContainText('Ceremonia');
 
+    await closeSection(page);
+
     // La vista previa abre la página real en un pop-up con salida clara y refleja lo escrito.
     await openPreview(page);
     await expect.poll(() => previewText(page)).toContain('Parroquia San Isidro');
     await closePreview(page);
+    await openSection(page, 'Eventos');
     await expect(page.getByLabel('Nombre del lugar')).toHaveValue('Parroquia San Isidro');
     await page.reload({ waitUntil: 'networkidle' });
     expect((await stored(page)).site.events[0].name).toBe('Parroquia San Isidro');
@@ -100,40 +101,44 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await nav(page, 'Tu sitio').click();
     const inPreview = async () => { await openPreview(page); await previewFrame(page).locator('.iv-cover-img').waitFor(); const n = await previewFrame(page).locator('#confirmar').count(); await closePreview(page); return n; };
     await expect.poll(inPreview).toBe(1);
-    await page.getByRole('button', { name: 'Quitar Confirmación de tu sitio' }).click();
+    await openSection(page, 'Confirmación');
+    await sheet(page).getByRole('button', { name: 'Quitar de tu sitio' }).click();
+    await expect(sheet(page)).toHaveCount(0);
     // Pasa a «Para agregar» (reversible) y la página ya no la muestra.
     await expect(page.getByRole('button', { name: 'Agregar Confirmación a tu sitio' })).toBeVisible();
     await expect.poll(inPreview).toBe(0);
     await page.getByRole('button', { name: 'Agregar Confirmación a tu sitio' }).click();
-    // Se despliega en su lugar, debajo de su fila (2026-12-02).
-    await expect(page.getByRole('button', { name: /^Editar Confirmación/ })).toHaveAttribute('aria-expanded', 'true');
+    // Al sumarla se abre su hoja.
+    await expect(sheet(page)).toHaveAccessibleName('Confirmación de asistencia');
+    await closeSection(page);
     await expect.poll(inPreview).toBe(1);
   });
 
-  test('Flujo 4b: reordenar secciones cambia el orden de la página y se conserva al recargar', async ({ page }) => {
+  test('Flujo 4b: el orden de las secciones es el de Weda: no hay controles para cambiarlo (SITE-02)', async ({ page }) => {
     await nav(page, 'Tu sitio').click();
     await page.getByRole('button', { name: 'Agregar Dress code a tu sitio' }).click();
     await page.getByLabel('Título').fill('Elegante sport');
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
-    const order = async () => { await openPreview(page); await previewFrame(page).locator('.iv-cover-img').waitFor(); const ids = await previewFrame(page).locator('#confirmar, #dresscode').evaluateAll(els => els.map(e => e.id)); await closePreview(page); return ids; };
-    await expect.poll(order).toEqual(['confirmar', 'dresscode']);
-    await page.getByRole('button', { name: 'Subir Dress code' }).click();
-    await expect.poll(order).toEqual(['dresscode', 'confirmar']);
-    await expect.poll(async () => (await stored(page)).site.order.slice(0, 5)).toEqual(['fecha', 'eventos', 'regalos', 'dress', 'rsvp']);   // «Save the date» va primero por defecto
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect.poll(order).toEqual(['dresscode', 'confirmar']);
+    await closeSection(page);
+    await expect(page.getByRole('button', { name: /^(Ordenar|Subir|Bajar)/ })).toHaveCount(0);
+    await openPreview(page);
+    await previewFrame(page).locator('.iv-cover-img').waitFor();
+    await expect.poll(() => previewFrame(page).locator('#confirmar, #dresscode').evaluateAll(els => els.map(e => e.id))).toEqual(['confirmar', 'dresscode']);
+    await closePreview(page);
   });
 
-  test('Flujo 4c: dirección corta con «Cómo llegar» a Maps, dress code con colores propios, texto libre y acceso a regalos', async ({ page }) => {
+  test('Flujo 4c: dirección corta con «Cómo llegar» a Maps, dress code sin colores, texto libre y acceso a regalos', async ({ page }) => {
+    // Un borrador viejo puede traer colores: la opción se sacó (2026-12-24) y no se muestran en ningún lado.
+    await expect.poll(async () => (await (await page.request.get('/api/wedding')).json()).draft.couple.first, { timeout: 15_000 }).not.toBe('');
+    const w = await (await page.request.get('/api/wedding')).json();
+    const colors = ['#6b7a5e', '#c9a58b', '#3f4a5a', '#d9cdb8'].map(color => ({ name: '', color }));
+    expect((await page.request.put('/api/wedding', { data: { baseRevision: w.revision, draft: { ...w.draft, site: { ...w.draft.site, dressCode: { ...w.draft.site.dressCode, colors } } } } })).status()).toBe(200);
     await page.goto('/panel/regalos', { waitUntil: 'networkidle' });
     await page.getByRole('tab', { name: 'Catálogo' }).click();
     await page.getByRole('list', { name: 'Packs de regalos' }).getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Luna de miel' }) }).getByRole('button', { name: /^Agregar el pack/ }).click();
-    await nav(page, 'Tu sitio').click();
+    await navAfterSheet(page, 'Tu sitio');
 
     // Eventos: la tarjeta muestra solo calle y altura; «Cómo llegar» usa la dirección completa y hay un acceso a Google Maps para fijar el lugar.
-    await page.getByRole('button', { name: /^Editar Eventos/ }).click();
-    // Los eventos arrancan cerrados (2026-10-28): se abre el que se quiere editar.
-    await page.locator('#sec-ceremonia').click();
+    await openSection(page, 'Eventos');
     await page.getByLabel('Nombre del evento').fill('Ceremonia');
     await page.getByLabel('Nombre del lugar').fill('Parroquia San Isidro');
     await page.getByLabel('Dirección').fill('Av. del Libertador 1234, C1425 CABA, Argentina');
@@ -141,50 +146,42 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     // Sin clave de Google: sin texto de ayuda sobre la tarjeta ni campo para pegar un enlace; «Cómo llegar» busca nombre + dirección.
     await expect(page.getByText(/En la tarjeta se ve/)).toHaveCount(0);
     await expect(page.getByLabel('Enlace de Google Maps')).toHaveCount(0);
+    await closeSection(page);
     // «Probar el enlace» se sacó en el rediseño de «Tu sitio» (2026-11-25): «Cómo llegar» se comprueba en la vista previa.
     await openPreview(page);
     await expect(previewFrame(page).locator('#dia a', { hasText: /Cómo llegar/i }).first()).toHaveAttribute('href', /google\.com\/maps\/search/);
     await closePreview(page);
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
 
-    // Dress code: círculos de colores que se pueden apagar y cuyo color elige la pareja.
     await page.getByRole('button', { name: 'Agregar Dress code a tu sitio' }).click();
     await page.getByLabel('Título').fill('Elegante sport');
-    await page.getByLabel('Color del círculo 1').evaluate((el: HTMLInputElement) => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '#ff6699');
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await page.getByLabel('Nombre del círculo 1').fill('Rosa');
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
+    await expect(sheet(page).getByText(/colores/i)).toHaveCount(0);
+    await expect(sheet(page).locator('input[type=color]')).toHaveCount(0);
+    await closeSection(page);
 
     // Texto libre y sección de regalos.
     await page.getByRole('button', { name: 'Agregar Texto libre a tu sitio' }).click();
     await page.getByLabel('Título').fill('Un aviso');
-    await page.locator('.ed-inline').getByLabel('Mensaje').fill('Habrá estacionamiento en el lugar.');
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
-    await page.getByRole('button', { name: /^Editar Regalos/ }).click();
+    await sheet(page).getByLabel('Mensaje').fill('Habrá estacionamiento en el lugar.');
+    await closeSection(page);
+    await openSection(page, 'Regalos');
     await page.getByLabel('Título').fill('Si querés regalarnos algo');
     await page.getByLabel('Texto del botón').fill('Quiero regalar');
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
+    await closeSection(page);
     await expect.poll(async () => (await stored(page)).site.giftsSection.button).toBe('Quiero regalar');
 
     await page.goto('/sitio/lucia-y-violeta?borrador', { waitUntil: 'networkidle' });
-    await expect(page.locator('.iv-card-addr').first()).toHaveText('Av. del Libertador 1234');
-    expect(decodeURIComponent((await page.locator('.iv-card-map').first().getAttribute('href')) ?? '')).toContain('C1425 CABA, Argentina');
-    await expect(page.locator('.iv-swatches li')).toHaveCount(4);
-    await expect(page.locator('.iv-swatches i').first()).toHaveCSS('background-color', 'rgb(255, 102, 153)');
+    await expect(page.locator('.iv-agenda-addr').first()).toHaveText('Av. del Libertador 1234');
+    expect(decodeURIComponent((await page.locator('.iv-agenda-map').first().getAttribute('href')) ?? '')).toContain('C1425 CABA, Argentina');
+    // El dress code es un cuadro que se abre en una ventana (2026-12-08): solo el título y el texto.
+    await page.locator('#dresscode').getByRole('button').click();
+    await expect(page.getByRole('dialog')).toContainText('Elegante sport');
+    await expect(page.getByRole('dialog').getByRole('list', { name: 'Colores sugeridos' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.locator('#texto')).toContainText('Habrá estacionamiento en el lugar.');
     await expect(page.locator('#regalos h2')).toHaveText('Si querés regalarnos algo');
     await page.getByRole('link', { name: 'Quiero regalar' }).click();
     await expect(page).toHaveURL(/\/sitio\/lucia-y-violeta\/regalos/);
-
-    // Los círculos se pueden apagar y la página los saca.
-    await page.goto('/panel/sitio', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /^Editar Dress code/ }).click();
-    await page.getByLabel('Mostrar círculos de colores sugeridos').uncheck();
-    await expect.poll(async () => (await stored(page)).site.dressCode.showColors).toBe(false);
-    await page.goto('/sitio/lucia-y-violeta?borrador', { waitUntil: 'networkidle' });
-    await expect(page.locator('.iv-swatches')).toHaveCount(0);
   });
 
   test('Tipografía: en la página pública ningún título se parte en dos renglones ni hay scroll horizontal, en celulares angostos y anchos', async ({ page }) => {
@@ -192,8 +189,9 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
       await page.setViewportSize({ width: w, height: 844 });
       await page.goto('/ejemplo', { waitUntil: 'networkidle' });
       await page.waitForTimeout(600);
+      // El título de la playlist queda afuera: se compone a propósito en renglones cortos (`.is-split`, 15 letras de ancho).
       const r = await page.evaluate(() => {
-        const multi = [...document.querySelectorAll('.iv-cover-title, .iv-h2, .iv-dress-title, .iv-playlist-title, .iv-welcome-date')].filter(e => {
+        const multi = [...document.querySelectorAll('.iv-cover-title, .iv-h2, .iv-dress-title, .iv-welcome-date')].filter(e => {
           const b = e.getBoundingClientRect(), cs = getComputedStyle(e); return b.width > 0 && b.height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) > 1.5;
         }).map(e => (e as HTMLElement).innerText);
         return { multi, overflow: document.documentElement.scrollWidth > innerWidth };
@@ -226,7 +224,7 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
 
     // Un «Deshacer» pendiente no sobrevive a un cambio de pantalla: no puede pisar cambios posteriores.
     await expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible();
-    await nav(page, 'Inicio').click();
+    await navAfterSheet(page, 'Inicio');
     await expect(page.getByRole('button', { name: 'Deshacer' })).toHaveCount(0);
 
     await nav(page, 'Invitados').click();
@@ -273,7 +271,6 @@ test.describe('Recorridos del panel en celular (390 px)', () => {
     await page.locator('.pn-top').getByRole('button', { name: 'Publicar', exact: true }).click();
     const links: Record<string, string> = {};
     for (const plan of ['Regalos', 'Celebración']) {
-      await page.getByRole('dialog').getByRole('radio', { name: new RegExp(`^${plan}`) }).click();   // los dos planes como opciones (2026-12-01)
       links[plan] = (await page.getByRole('link', { name: new RegExp(`Ver cómo queda con ${plan} \\(`) }).getAttribute('href'))!;
     }
     await page.keyboard.press('Escape');

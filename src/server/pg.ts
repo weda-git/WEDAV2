@@ -324,6 +324,13 @@ export const PG_MIGRATIONS: string[] = [
   ALTER TABLE orders ADD COLUMN refunded_at TEXT;
   ALTER TABLE orders ADD COLUMN refund_reason TEXT CHECK (refund_reason IN ('regret','provider'));
   `,
+  // 10 · PAY-10 (2026-12-21, aprobado por la dueña): devoluciones ejecutadas desde la administración. `admin`: devolución fuera de los 10 días
+  // (por ejemplo, el servicio no se prestó como se ofreció), con su motivo escrito en `refund_note`. Amplía un CHECK y agrega una columna.
+  `
+  ALTER TABLE orders DROP CONSTRAINT orders_refund_reason_check;
+  ALTER TABLE orders ADD CONSTRAINT orders_refund_reason_check CHECK (refund_reason IN ('regret','provider','admin'));
+  ALTER TABLE orders ADD COLUMN refund_note TEXT;
+  `,
 ];
 
 /** Corre las migraciones pendientes, en orden y una sola vez, con un candado para que dos procesos no las corran a la vez (CA-3). */

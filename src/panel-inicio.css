@@ -1,0 +1,274 @@
+/* =========================================================================
+   Inicio en cajas (2026-12-09). Referencia de la dueña: designbookmark.com/motion, pasada a fondo claro.
+   Lo que se toma de ahí: cajas de radio 20 con 8 px de margen interno y un tono de diferencia con el fondo (sin bordes ni sombras);
+   adentro, paneles de radio 14; el texto chico en 13 px; títulos de peso 500; botones redondeados y parejos.
+   Dos cajas, una debajo de la otra: la bienvenida (con la foto de hojas elegida por la dueña) y los tres pasos en vertical.
+   ========================================================================= */
+.ic-home {
+  --ic-card: #ffffff;        /* caja */
+  --ic-panel: #f5f5f2;       /* paneles adentro de la caja */
+  --ic-soft: #ebebe7;        /* hover de botones */
+  --ic-ink: #1d1e1a;
+  --ic-mute: #6e6f68;
+  --ic-faint: #a3a49c;
+  --ic-green: var(--weda-primary);
+  --ic-green-h: var(--weda-primary-h);
+}
+.pn-root:has(.ic-home), .pn-root:has(.ic-home) > .pn-main { background: #f1f1ee !important; }
+.pn-app .pn-page.ic-home { display: grid; gap: 12px; max-width: 1080px; width: 100%; color: var(--ic-ink); }
+
+/* ---------- Caja ---------- */
+.ic-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 8px; border-radius: 20px; background: var(--ic-card); }
+
+/* ---------- Bloque 1 · Bienvenida ---------- */
+.ic-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: start; align-content: end; gap: 8px;
+  min-height: 168px; padding: 20px 18px; border-radius: 14px; background: #3c3f2b;
+}
+@media (min-width: 1024px) { .ic-hero { min-height: 190px; padding: 28px 32px; } }
+.ic-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/inicio-hojas.webp') center 50% / cover no-repeat; }
+.ic-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(28 30 20 / .7), rgb(28 30 20 / .15) 75%); }
+.pn-app .pn-main .ic-home h1.ic-title {
+  margin: 0; font-size: 28px !important; line-height: 34px !important; font-weight: 500 !important; letter-spacing: -.02em !important;
+  color: #fff !important; text-wrap: balance;
+}
+@media (min-width: 1024px) { .pn-app .pn-main .ic-home h1.ic-title { font-size: 36px !important; line-height: 42px !important; } }
+.ic-hero-meta { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; font-size: 15px; line-height: 22px; color: rgb(255 255 255 / .82); }
+.ic-hero-meta > span + span::before { content: '·'; margin: 0 10px; color: rgb(255 255 255 / .5); }
+.ic-chip { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: rgb(255 255 255 / .92); font-size: 13px; color: var(--ic-ink); white-space: nowrap; }
+.ic-chip i { width: 7px; height: 7px; border-radius: 50%; background: #c9962a; }
+.ic-chip.is-live i { background: #3d8a55; }
+
+/* ---------- Bloque 2 · Tu casamiento en tres pasos: guía 1, 2, 3 en línea de tiempo, uno debajo del otro ---------- */
+.ic-steps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 12px 2px; }
+.ic-steps-head p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); }
+.pn-app .pn-main .ic-home h2.ic-t { margin: 0; font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; letter-spacing: -.01em !important; color: var(--ic-ink); }
+.ic-count { flex: none; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--ic-panel); font-size: 13px; line-height: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.ic-tl { display: grid; margin: 0; padding: 0; list-style: none; }
+/* Cada paso: círculo · texto · acción a la derecha. La línea une cada círculo con el siguiente. */
+.ic-tl-step { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 12px; border-radius: 14px; }
+.ic-tl-step:not(:last-child)::before { content: ''; position: absolute; left: 27px; top: calc(50% + 18px); height: calc(100% - 36px); width: 2px; border-radius: 2px; background: #dcdcd6; }
+.ic-tl-step.is-done:not(:last-child)::before { background: var(--ic-green); }
+/* El paso que toca, resaltado: un panel claro con borde, para ver de un vistazo dónde estás. */
+.ic-tl-step.is-current { background: #f6f6f1; box-shadow: inset 0 0 0 1px #e3e3db; padding-top: 16px; padding-bottom: 16px; }
+.ic-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #d6d6d0; font-size: 14px; font-weight: 500; color: var(--ic-faint); font-variant-numeric: tabular-nums; }
+.ic-tl-step.is-done .ic-dot { background: var(--ic-green); box-shadow: none; color: #fff; }
+.ic-tl-step.is-current .ic-dot { background: var(--ic-ink); box-shadow: none; color: #fff; }
+.ic-tl-body { display: grid; justify-items: start; gap: 1px; min-width: 0; }
+.ic-tag { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ic-faint); }
+.ic-tl-step.is-current .ic-tag { color: var(--ic-green); }
+.pn-app .pn-main .ic-home .ic-tl-step h3 { margin: 0; font-size: 16px !important; line-height: 22px !important; font-weight: 500 !important; letter-spacing: -.01em !important; color: var(--ic-ink) !important; }
+.pn-app .pn-main .ic-home .ic-tl-step.is-next h3 { color: var(--ic-mute) !important; }
+.ic-tl-body p { margin: 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); overflow-wrap: anywhere; }
+.ic-tl-acts { display: flex; align-items: center; gap: 8px; }
+.ic-tl-acts .ic-btn { min-height: 40px; padding: 0 18px; }
+.ic-link { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--ic-ink); text-decoration: none; cursor: pointer; }
+.ic-home .ic-link { --type-button-size: 13px; }
+.ic-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ic-link:focus-visible { outline: 2px solid var(--ic-ink); outline-offset: 2px; border-radius: 4px; }
+
+/* Pasos hechos: una línea con el título, lo que quedó listo (en compu) y «Editar». */
+.ic-tl-step.is-done .ic-tl-body { display: flex; align-items: baseline; gap: 12px; }
+.ic-tl-step.is-done .ic-tag { display: none; }
+.ic-tl-step.is-done p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 759px) {
+  /* Celu: el botón del paso que toca va debajo del texto, a lo ancho. */
+  .ic-tl-step.is-current { grid-template-columns: 32px minmax(0, 1fr); align-items: start; row-gap: 12px; }
+  .ic-tl-step.is-current .ic-tl-acts { grid-column: 2; }
+  .ic-tl-step.is-current .ic-tl-acts .ic-btn { flex: 1 1 auto; }
+  .ic-tl-step.is-done p { display: none; }
+}
+
+/* ---------- Botones ---------- */
+.ic-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ic-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 12px; background: #fff; color: var(--ic-ink);
+  font: inherit; font-weight: 500; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color .15s ease, transform .1s ease;
+}
+/* La regla global de <button> (typography.css) usa var(--type-button-size) con una especificidad altísima: se ajusta la variable acá. */
+.ic-home .ic-btn { --type-button-size: 14px; font-size: 14px; letter-spacing: 0; }
+.ic-tl-acts .ic-btn { min-height: 40px; padding: 0 16px; }
+.ic-home .ic-btn.is-small { --type-button-size: 13px; font-size: 13px; }
+.ic-btn:hover { background: var(--ic-soft); }
+.ic-btn:active { transform: scale(.98); }
+.ic-btn:focus-visible { outline: 2px solid var(--ic-ink); outline-offset: 2px; }
+.ic-btn.is-primary { background: var(--ic-green); color: #fff; }
+.ic-btn.is-primary:hover { background: var(--ic-green-h); }
+.ic-btn.is-ghost { background: transparent; color: var(--ic-mute); }
+.ic-btn.is-ghost:hover { background: var(--ic-panel); color: var(--ic-ink); }
+@media (min-width: 1024px) { .ic-btn { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .ic-btn:active { transform: none; } }
+
+/* ---------- WhatsApp ---------- */
+.ic-wa { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 14px 14px 20px; }
+.ic-wa-body { flex: 1 1 280px; }
+.ic-wa-body p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ic-mute); }
+.ic-wa .ic-btn.is-small:not(.is-ghost) { background: var(--ic-panel); }
+.ic-wa .ic-btn.is-small:not(.is-ghost):hover { background: var(--ic-soft); }
+@media (max-width: 759px) { .ic-wa .ic-acts { flex: 1 1 100%; } }
+@media (max-width: 759px) { .ic-hero-meta { gap: 2px 14px; } .ic-hero-meta > span + span::before { content: none; } }
+
+/* Celu: que entre todo en una pantalla. */
+@media (max-width: 759px) {
+  .ic-hero { min-height: 0; padding: 18px 18px 16px; gap: 6px; }
+  .pn-app .pn-main .ic-home h1.ic-title { font-size: 24px !important; line-height: 30px !important; }
+  .ic-hero-meta { font-size: 14px; line-height: 20px; }
+  .ic-steps-head { padding: 8px 10px 2px; }
+  .ic-steps-head p { display: none; }
+}
+
+/* ---------- Compu: el Inicio ocupa toda la pantalla, sin scroll ----------
+   La barra de arriba pasa a ser un bloque blanco redondeado como la barra lateral, separado de ella; el contenido usa todo el ancho
+   y el alto que queda, y el banner crece para llenar el espacio libre. */
+@media (min-width: 1024px) {
+  .pn-root.pn-app:has(.ic-home) { height: 100dvh; min-height: 0 !important; grid-template-rows: auto minmax(0, 1fr) !important; overflow: hidden; }
+  .pn-root:has(.ic-home) > .pn-top {
+    margin: 14px 14px 0 12px !important; height: 60px !important; min-height: 0 !important; padding: 0 10px 0 22px !important;
+    border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .pn-root:has(.ic-home) > .pn-main { min-height: 0; height: 100%; padding: 12px 14px 14px 12px !important; overflow-y: auto; }
+  .pn-app .pn-main > .pn-page.ic-home { display: flex; flex-direction: column; gap: 12px; height: 100%; max-width: none !important; margin: 0 !important; }
+}
+
+/* ---------- Lo importante es la guía (pedido de la dueña, 2026-12-09) ----------
+   El banner queda chico y fijo; la caja de los tres pasos crece hasta llenar la pantalla, en compu y en celu.
+   Los tres pasos reparten el alto en partes iguales y la línea une el centro de cada círculo con el siguiente. */
+.ic-home { --ic-dot: 32px; --ic-gap: 6px; }
+.ic-hero-card, .ic-wa { flex: none; }
+.ic-steps-card { flex: 1 1 auto; min-height: 0; }
+.ic-tl { flex: 1 1 auto; grid-template-rows: repeat(3, minmax(min-content, 1fr)); gap: var(--ic-gap); padding: 4px 0 0; }
+.ic-tl-step, .ic-tl-step.is-current { padding: 14px 16px; }
+.ic-tl-step:not(:last-child)::before { left: calc(16px + var(--ic-dot) / 2 - 1px); top: calc(50% + var(--ic-dot) / 2 + 3px); height: calc(100% - var(--ic-dot) - 6px + var(--ic-gap)); }
+.ic-dot { width: var(--ic-dot); height: var(--ic-dot); }
+.ic-tl-step { grid-template-columns: var(--ic-dot) minmax(0, 1fr) auto; }
+.ic-tl-step.is-current { align-content: center; }
+
+@media (min-width: 1024px) {
+  .ic-home { --ic-dot: 40px; --ic-gap: 8px; }
+  .ic-hero { height: clamp(150px, 22vh, 210px); min-height: 0; }
+  .ic-steps-card { padding: 10px; }
+  .ic-steps-head { padding: 12px 14px 6px; }
+  .pn-app .pn-main .ic-home h2.ic-t { font-size: 20px !important; line-height: 26px !important; }
+  .ic-steps-head p { font-size: 14px; line-height: 20px; }
+  .ic-count { height: 30px; line-height: 30px; padding: 0 12px; font-size: 14px; }
+  .ic-tl-step, .ic-tl-step.is-current { padding: 18px 22px; column-gap: 20px; }
+  .ic-tl-step:not(:last-child)::before { left: calc(22px + var(--ic-dot) / 2 - 1px); }
+  .ic-dot { font-size: 16px; }
+  .ic-dot svg { width: 20px; height: 20px; }
+  .pn-app .pn-main .ic-home .ic-tl-step h3 { font-size: 19px !important; line-height: 26px !important; }
+  .ic-tl-body p { font-size: 14px; line-height: 20px; }
+  .ic-tag { font-size: 13px; }
+  .ic-link { font-size: 14px; }
+  .ic-home .ic-link { --type-button-size: 14px; }
+  .ic-tl-acts .ic-btn { min-height: 46px; padding: 0 22px; border-radius: 14px; }
+  .ic-home .ic-tl-acts .ic-btn { --type-button-size: 15px; font-size: 15px; }
+}
+
+/* Celu y tablet: el Inicio ocupa exactamente la pantalla entre la barra de arriba y la de abajo. */
+@media (max-width: 1023px) {
+  .pn-root.pn-app:has(.ic-home) { height: 100dvh; min-height: 0 !important; grid-template-rows: auto minmax(0, 1fr) !important; overflow: hidden; }
+  .pn-root:has(.ic-home) > .pn-main { min-height: 0; height: 100%; padding-bottom: 12px !important; overflow-y: auto; }
+  .pn-app .pn-main > .pn-page.ic-home { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+}
+@media (max-width: 759px) {
+  .ic-home { --ic-gap: 4px; }
+  .ic-tl-step, .ic-tl-step.is-current { padding: 12px 14px; }
+  .ic-tl-step:not(:last-child)::before { left: calc(14px + var(--ic-dot) / 2 - 1px); }
+  .ic-steps-head p { display: block; }
+  /* Con lugar de sobra, los pasos hechos también dicen qué quedó listo. */
+  .ic-tl-step.is-done .ic-tl-body { display: grid; gap: 1px; }
+  .ic-tl-step.is-done p { display: block; white-space: normal; }
+}
+/* La lista toma el alto que le deja la caja (base 0): así cada paso mide lo suyo y el sobrante se reparte, sin agrandar la caja. */
+.ic-steps-card > .ic-tl { flex: 1 1 0; min-height: 0; }
+@media (max-width: 759px) {
+  .ic-hero { padding: 16px 16px 14px; }
+  .pn-app .pn-main .ic-home h1.ic-title { font-size: 23px !important; line-height: 28px !important; }
+}
+/* Celus bajos (tipo iPhone SE): se esconde lo secundario para que entre todo sin scroll. */
+@media (max-width: 759px) and (max-height: 740px) {
+  .ic-steps-head p, .ic-tl-step.is-done p { display: none; }
+  .ic-hero { gap: 4px; padding: 14px 16px 12px; }
+}
+
+/* Otra regla del panel le pone 24 px de separación a las páginas: acá, banner y pasos van a 12 px (10 en celu). */
+.pn-app .pn-main > .pn-page.ic-home { gap: 12px !important; }
+@media (max-width: 759px) { .pn-app .pn-main > .pn-page.ic-home { gap: 10px !important; } }
+
+/* Rosquita de avance (como la del Inicio anterior): pista clara, arco verde y «2/3» en el centro. */
+.ic-ring { flex: none; width: 52px; height: 52px; margin: -4px -2px -6px 0; }
+.ic-ring-track { fill: none; stroke: #ecebe5; stroke-width: 4; }
+.ic-ring-fill { fill: none; stroke: var(--ic-green); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.ic-ring text { font-size: 14px; font-weight: 700; fill: var(--ic-ink); font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { .ic-ring { width: 60px; height: 60px; } }
+@media (max-width: 759px) { .ic-ring { width: 46px; height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .ic-ring-fill { transition: none; } }
+
+/* Compu: los pasos no se estiran más de 112 px cada uno, así no quedan muy separados en pantallas altas;
+   el alto que sobra se reparte parejo arriba y abajo de la lista. */
+@media (min-width: 1024px) {
+  .ic-tl { grid-template-rows: repeat(3, minmax(min-content, 112px)); align-content: center; padding: 0; }
+}
+@media (min-width: 1024px) {
+  /* Cada paso mide según el alto de la pantalla (entre 96 y 150 px): juntos, sin huecos grandes ni arriba ni abajo. */
+  .ic-tl { grid-template-rows: repeat(3, minmax(min-content, clamp(96px, 15vh, 150px))); }
+}
+@media (min-width: 1024px) {
+  /* Los pasos van juntos, cada uno con su alto natural; el alto que sobra lo toma el banner (con un mínimo de 150 px). */
+  .ic-tl { grid-template-rows: none; grid-auto-rows: auto; align-content: start; padding-top: 6px; }
+  .ic-steps-card { flex: none; }
+  .ic-steps-card > .ic-tl { flex: none; }
+  .ic-hero-card { flex: 1 1 auto; min-height: 0; }
+  .ic-hero { height: 100%; min-height: 150px; }
+}
+@media (min-width: 1024px) {
+  /* Punto medio: el banner crece con la pantalla pero con tope; los pasos van juntos, con más aire propio,
+     y el poco alto que sobra queda parejo arriba y abajo de la lista. */
+  .ic-hero-card { flex: none; }
+  .ic-hero { height: clamp(150px, 26vh, 250px); }
+  .ic-steps-card { flex: 1 1 auto; }
+  .ic-steps-card > .ic-tl { flex: 1 1 0; align-content: center; padding-top: 0; }
+  .ic-tl-step, .ic-tl-step.is-current { padding-top: clamp(14px, 2.4vh, 26px); padding-bottom: clamp(14px, 2.4vh, 26px); }
+}
+@media (min-width: 1024px) {
+  .ic-tl-step, .ic-tl-step.is-current { padding-top: clamp(14px, 3.6vh, 36px); padding-bottom: clamp(14px, 3.6vh, 36px); }
+  .ic-hero { height: clamp(150px, 27vh, 260px); }
+}
+
+/* Compu: el título de la guía con más presencia (pedido de la dueña, 2026-12-09). */
+@media (min-width: 1024px) {
+  .ic-steps-head { align-items: center; padding: 18px 22px 10px; }
+  .pn-app .pn-main .ic-home h2.ic-t { font-size: 28px !important; line-height: 34px !important; letter-spacing: -.02em !important; }
+  .ic-steps-head p { margin-top: 4px; font-size: 16px; line-height: 24px; }
+  .ic-ring { width: 68px; height: 68px; margin: 0; }
+  .ic-ring text { font-size: 13px; }
+}
+
+/* Compu: la guía crece con el ancho de la pantalla, para que en pantallas grandes los pasos sigan siendo protagonistas
+   (en 1024 px queda igual que antes; en 1440 px, todo un tercio más grande). */
+@media (min-width: 1024px) {
+  .ic-home { --ic-dot: clamp(40px, 3.4vw, 52px); }
+  .pn-app .pn-main .ic-home h2.ic-t { font-size: clamp(28px, 2.6vw, 40px) !important; line-height: 1.2 !important; }
+  .ic-steps-head p { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.45; }
+  .ic-ring { width: clamp(68px, 5.6vw, 84px); height: clamp(68px, 5.6vw, 84px); }
+  .ic-dot { font-size: clamp(16px, 1.3vw, 19px); }
+  .ic-dot svg { width: clamp(20px, 1.6vw, 24px); height: clamp(20px, 1.6vw, 24px); }
+  .pn-app .pn-main .ic-home .ic-tl-step h3 { font-size: clamp(19px, 1.75vw, 26px) !important; line-height: 1.3 !important; }
+  .ic-tl-body p { font-size: clamp(14px, 1.15vw, 17px); line-height: 1.45; }
+  .ic-tag { font-size: clamp(13px, 1vw, 15px); line-height: 1.4; }
+  .ic-link { font-size: clamp(14px, 1.1vw, 16px); }
+  .ic-home .ic-link { --type-button-size: clamp(14px, 1.1vw, 16px); }
+  .ic-tl-acts .ic-btn { min-height: clamp(46px, 3.6vw, 56px); padding: 0 clamp(22px, 1.8vw, 30px); }
+  .ic-home .ic-tl-acts .ic-btn { --type-button-size: clamp(15px, 1.15vw, 17px); font-size: clamp(15px, 1.15vw, 17px); }
+  .ic-tl-step, .ic-tl-step.is-current { column-gap: clamp(20px, 1.8vw, 28px); padding-left: clamp(22px, 1.8vw, 28px); padding-right: clamp(22px, 1.8vw, 28px); }
+  .ic-tl-step:not(:last-child)::before { left: calc(clamp(22px, 1.8vw, 28px) + var(--ic-dot) / 2 - 1px); }
+  .ic-steps-head { padding: clamp(18px, 1.8vw, 28px) clamp(22px, 1.8vw, 28px) 8px; }
+  .pn-app .pn-main .ic-home h1.ic-title { font-size: clamp(36px, 2.8vw, 44px) !important; line-height: 1.15 !important; }
+}
+/* Compus de pantalla baja (tipo 1280 × 720): el banner cede un poco de alto para que la guía entre sin scroll. */
+@media (min-width: 1024px) and (max-height: 780px) { .ic-hero { height: clamp(140px, 22vh, 200px); } }

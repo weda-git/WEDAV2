@@ -1,7 +1,7 @@
 // Dominio de Weda en el servidor. TODA la autorización vive acá: cada función que toca datos privados recibe el `userId`
 // ya autenticado y filtra por él; ninguna confía en un identificador que venga del cliente. No depende de HTTP (ver api.ts).
 import { timingSafeEqual } from 'node:crypto';
-import { normalizeName, publicSite, sanitizeDraft, type DraftState } from './draft';
+import { normalizeName, publicSite, sanitizeDraft, storedDraft, type DraftState } from './draft';
 import { norm } from '@/lib/weda/logic';
 import type { Db } from './db';
 import { ApiError, conflict, forbidden, invalid, notFound, unauthorized } from './errors';
@@ -9,7 +9,7 @@ import { newId, newToken, RateLimiter, sha256 } from './security';
 import type { Accounts, Authenticated } from './accounts';
 import type { ServerConfig } from './config';
 import { cleanCbu, emptyState, FREE_AMOUNT_LABEL, isEmail, maskAlias, maskCbu, MAX_AMOUNT, MIN_AMOUNT, slugify, strongPassword, validateAlias, validateCbu } from '@/lib/weda/logic';
-import { planById, isPlanId, normalizePlanId, operates, planForOperation, planRank, publishes, TRIAL_DAYS, type Access, type Operation } from '@/lib/weda/plans';
+import { planById, isPlanId, normalizePlanId, operates, planForOperation, planRank, publishes, type Access, type Operation } from '@/lib/weda/plans';
 import { hasPayout } from '@/lib/weda/publish';
 import type { Guest, PlanId } from '@/lib/weda/types';
 import type { SiteData } from '@/lib/weda/site-model';
@@ -21,6 +21,18 @@ import { providerFor, signedTestNotification, type Outcome, type VerifiedNotific
 
 /** DP-03 (2026-12-09): días corridos para arrepentirse de la compra de un plan, desde que se confirmó el pago. */
 export const REGRET_DAYS = 10;
+/** Por qué se devolvió una orden: `regret` dentro de los 10 días, `admin` fuera de plazo con motivo escrito (PAY-10), `provider` hecha desde Mercado Pago. */
+export type RefundReason = 'regret' | 'provider' | 'admin';
+export type AdminOrder = {
+  id: string; planId: string; amount: number; status: string; provider: string | null; providerRef: string | null;
+  createdAt: string; paidAt: string | null; refundedAt: string | null; refundReason: RefundReason | null; refundNote: string;
+  /** Días corridos desde el pago; null si no se pagó. */
+  daysSincePaid: number | null; withinRegret: boolean;
+  /** Pagada con el proveedor actual: se puede devolver desde la administración. */
+  refundable: boolean;
+  /** Se pidió la devolución y el proveedor todavía no la confirmó. */
+  refundPending: boolean;
+};
 import { externalizeImages } from './media';
 import { checkSiteAccess, hashSitePassword, siteAccessToken, SITE_PASSWORD_MAX, SITE_PASSWORD_MIN, verifySitePassword } from './site-access';
 import type { Files } from './storage';
@@ -234,7 +246,7 @@ export class Service {
       id: wid,
       revision: w['revision'] as number,
       slug: (w['slug'] as string | null) ?? null,
-      draft: (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid)),
+      draft: (await this.withPayout(storedDraft(w['draft'] as string), wid)),
       guests: (await this.guestsOf(wid)),
       publication: pub ? { status: pub['status'] as string, planId: pub['plan_id'] as string, version: pub['version'] as number, publishedAt: pub['published_at'] as string, pendingChanges: (await this.pendingChanges(w)) } : null,
       payout: (await this.activePayout(wid)),
@@ -253,7 +265,7 @@ export class Service {
     const pub = (await this.db.get('SELECT plan_id, snapshot FROM publications WHERE wedding_id = ?', wid)) as Row | undefined;
     if (!pub || !slug) return null;
     // Con el destino de cobro vigente, como lo publicaría `publish`: cambiar el alias (con clave) enciende el aviso; un alias que viaje en el borrador no.
-    const draft = (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid));
+    const draft = (await this.withPayout(storedDraft(w['draft'] as string), wid));
     let planId = pub['plan_id'] as PlanId;
     try { planId = (await this.entitledPlan(wid, draft.planId)); } catch { /* sin plan o sin pago: publicar fallaría; se compara con el plan publicado */ }
     return JSON.stringify(publicSite(draft, planId, slug)) !== (pub['snapshot'] as string);
@@ -273,11 +285,11 @@ export class Service {
     // Un mismo id dos veces en un pedido: gana el último (como cuando se guardaba de a uno). Postgres no deja tocar la misma fila dos veces en un lote.
     const upserts = [...new Map(parseGuestInputs(input.guests?.upsert).map(g => [g.id, g] as const)).values()];
     const removes = Array.isArray(input.guests?.remove) ? (input.guests!.remove as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(0, 5000) : [];
-    return this.db.tx('weda', async () => {
+    let savedWid = '';
+    const res = await this.db.tx('weda', async () => {
       const w = (await this.ensureWedding(userId));
       const wid = w['id'] as string;
       if (w['revision'] !== input.baseRevision) throw new ApiError(409, 'revision_conflict', String(w['revision']));
-      (await this.assertNotPaused(wid));
       // BR-62: el contenido se guarda siempre; las operaciones de gestión (invitados, mesas) solo con el plan publicado y vigente. Todo o nada.
       if (upserts.length > 0 || removes.length > 0) (await this.assertOperates(wid, 'guests'));
       const before = sanitizeDraft(JSON.parse(w['draft'] as string));
@@ -286,8 +298,6 @@ export class Service {
       const next = (w['revision'] as number) + 1;
       // El destino de cobro que mande el cliente se descarta: solo cambia por changePayout (con clave).
       (await this.db.run('UPDATE weddings SET draft = ?, revision = ?, updated_at = ? WHERE id = ?', JSON.stringify((await this.withPayout(draft, wid))), next, t, wid));
-      // BR-63: el trial empieza al crear la celebración (onboarding con los dos nombres), una sola vez. Ni el login, ni otro dispositivo, ni editar lo reinician.
-      if (draft.onboarded && draft.couple.first.trim() && draft.couple.second.trim()) (await this.db.run('UPDATE weddings SET trial_started_at = ? WHERE id = ? AND trial_started_at IS NULL', t, wid));
       // Invitados en lotes (auditoría 2026-12-04): antes eran dos consultas por invitado contra la base remota.
       // 1) Ningún id puede ser de otro casamiento. 2) Alta o cambio en una sola sentencia por lote (ON CONFLICT no toca created_at).
       for (const part of chunks(upserts, GUEST_BATCH)) {
@@ -299,8 +309,28 @@ export class Service {
             group_id=EXCLUDED.group_id, source=EXCLUDED.source, updated_at=EXCLUDED.updated_at WHERE guests.wedding_id = EXCLUDED.wedding_id`, ...params));
       }
       for (const part of chunks(removes, GUEST_BATCH)) (await this.db.run(`DELETE FROM guests WHERE wedding_id = ? AND id IN (${part.map(() => '?').join(',')})`, wid, ...part));
+      savedWid = wid;
       return { revision: next, guests: (await this.guestsOf(wid)), pendingChanges: (await this.pendingChanges({ ...w, draft: JSON.stringify(draft) })), access: (await this.access(wid)) };
     });
+    return this.autoUpdatePublished(savedWid, res);
+  }
+
+  /**
+   * Actualización automática de lo publicado (decisión de la dueña, 2026-12-18; reemplaza el botón «Actualizar mi sitio»): si la página está en
+   * línea y lo guardado cambia lo que ve un invitado, se vuelve a publicar en el momento, con las mismas reglas que publicar a mano.
+   * Si falta algo obligatorio (por ejemplo el lugar), la página pública queda como estaba y se informa qué falta (`publishBlocked`).
+   * Nunca hace fallar el guardado. Una página dada de baja no se vuelve a publicar sola.
+   */
+  private async autoUpdatePublished<T extends { pendingChanges: boolean | null; access: unknown }>(wid: string, res: T): Promise<T & { publishBlocked?: string; publishedVersion?: number }> {
+    if (!wid || res.pendingChanges !== true) return res;
+    const pub = (await this.db.get('SELECT status FROM publications WHERE wedding_id = ?', wid)) as Row | undefined;
+    if (pub?.['status'] !== 'live') return res;
+    try {
+      const p = await this.publishWedding(wid, { requirePayout: true, auto: true });
+      return { ...res, pendingChanges: false, access: p.access, publishedVersion: p.version };
+    } catch (e) {
+      return { ...res, publishBlocked: e instanceof ApiError ? e.code : 'publish_failed' };
+    }
   }
 
   /* ------------------------------------------------------------------ destino de cobro (GIFT-14, BR-30) */
@@ -327,7 +357,7 @@ export class Service {
    * Nunca edita una versión: agrega la siguiente. Avisa por correo al dueño (con los datos enmascarados), también en la primera carga.
    * Los invitados lo ven recién al publicar los cambios (la página pública es una copia).
    */
-  async changePayout(s: Session, input: Row): Promise<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null }> {
+  async changePayout(s: Session, input: Row): Promise<{ payout: Payout; payoutUsd: Payout; pendingChanges: boolean | null; publishBlocked?: string }> {
     const next = parsePayout(input);
     // GIFT-10 v2 (D4): cada moneda tiene su cuenta, con sus versiones; la clave, el límite diario y el aviso valen igual para las dos.
     const currency: Currency = input['currency'] === undefined ? 'ARS' : isCurrency(input['currency']) ? input['currency'] : (() => { throw invalid('invalid_currency'); })();
@@ -340,7 +370,6 @@ export class Service {
     if (isChange && !(await this.accounts.checkPassword(s.userId, s.email, password))) throw invalid('wrong_password');
     const prev = await this.db.tx('weda', async () => {
       const wid = (await this.ensureWedding(s.userId))['id'] as string;
-      (await this.assertNotPaused(wid));
       const cur = (await this.activePayout(wid, currency));
       if (cur.version !== baseVersion) throw conflict('payout_changed', String(cur.version));
       if (cur.alias === next.alias && cur.bank === next.bank && cur.cbu === next.cbu && cur.holder === next.holder) throw invalid('payout_unchanged');
@@ -354,7 +383,10 @@ export class Service {
     this.payoutLimiter.reset(s.userId);
     void this.mailPayoutChanged(s.email, prev, next, currency);
     const w = (await this.ensureWedding(s.userId));
-    return { payout: (await this.activePayout(w['id'] as string)), payoutUsd: (await this.activePayout(w['id'] as string, 'USD')), pendingChanges: (await this.pendingChanges(w)) };
+    // La cuenta nueva llega sola a la página publicada, como cualquier otro cambio (2026-12-18).
+    const res = { payout: (await this.activePayout(w['id'] as string)), payoutUsd: (await this.activePayout(w['id'] as string, 'USD')), pendingChanges: (await this.pendingChanges(w)), access: null as unknown };
+    const { access: _a, ...out } = await this.autoUpdatePublished(w['id'] as string, res);
+    return out;
   }
 
   private mailPayoutChanged(to: string, prev: Payout, next: { alias: string; bank: string; cbu: string; holder: string }, currency: Currency) {
@@ -381,34 +413,23 @@ export class Service {
    * - `active`: publicada (con la compuerta de pago, con una orden pagada de ese plan). Sin vencimiento: sigue activa indefinidamente (BR-65).
    *   Bajar la página no la cierra (PAY-01, supuesto S-1).
    * - `paid_unpublished`: pago confirmado y publicación pendiente o fallida; se reintenta sin cobrar. No opera.
-   * - `trial`: 14 días desde que se creó la celebración (BR-63); sin `trial_started_at` todavía, el trial no empezó.
-   * - `paused`: venció el trial sin contratar (BR-64). Solo lectura; los datos se conservan.
+   * - `draft`: todavía sin plan contratado. Se arma sin límite de tiempo (sin período de prueba ni pausa desde el 2026-12-09, decisión de la dueña).
    * Sin compuerta (desarrollo y pruebas, IC-17) la publicación alcanza para `active`. El plan del borrador nunca cuenta.
    */
   private async access(wid: string): Promise<Access> {
     const paid = ((await this.db.all("SELECT plan_id FROM orders WHERE wedding_id = ? AND status = 'paid'", wid)) as Row[]).map(r => normalizePlanId(r['plan_id'] as PlanId));
     const pub = (await this.db.get('SELECT plan_id FROM publications WHERE wedding_id = ?', wid)) as Row | undefined;
-    const w = (await this.db.get('SELECT trial_started_at FROM weddings WHERE id = ?', wid)) as Row;
-    const started = (w['trial_started_at'] as string | null) ?? null;
-    const trialEndsAt = started ? new Date(Date.parse(started) + TRIAL_DAYS * 86_400_000).toISOString() : null;
     const plan = pub ? normalizePlanId(pub['plan_id'] as PlanId) : null;
     // Publicado sin una orden pagada de su plan (por ejemplo, antes de encender la compuerta): no opera.
-    if (plan && (!this.cfg.requirePaidOrder || paid.includes(plan))) return { state: 'active', plan, trialEndsAt };
-    if (paid.length) return { state: 'paid_unpublished', plan: null, trialEndsAt };
-    if (trialEndsAt && Date.parse(trialEndsAt) <= Date.now()) return { state: 'paused', plan: null, trialEndsAt };
-    return { state: 'trial', plan: null, trialEndsAt };
+    if (plan && (!this.cfg.requirePaidOrder || paid.includes(plan))) return { state: 'active', plan };
+    if (paid.length) return { state: 'paid_unpublished', plan: null };
+    return { state: 'draft', plan: null };
   }
 
   /** Rechaza la operación si el plan publicado no la incluye (403). Las lecturas no pasan por acá. Sin vencimiento posterior a publicar (BR-65). */
   private async assertOperates(wid: string, op: Operation) {
     const a = (await this.access(wid));
-    if (a.state === 'paused') throw new ApiError(403, 'trial_ended');
     if (!operates(a, op)) throw new ApiError(403, 'feature_requires_plan', `${op}:${planForOperation(op)?.id ?? ''}`);
-  }
-
-  /** BR-64: con el trial vencido y sin contratar, la celebración se lee pero no se edita. Contratar (checkout) sigue disponible. */
-  private async assertNotPaused(wid: string) {
-    if ((await this.access(wid)).state === 'paused') throw new ApiError(403, 'trial_ended');
   }
 
   /** Plan con el que se publica: el que el servidor puede respaldar. Con `requirePaidOrder`, el de la orden pagada; si no, el elegido en el borrador. */
@@ -434,7 +455,7 @@ export class Service {
    * Es la misma regla que muestra el panel (`publishSummary().blockers`).
    */
   private async assertPublishReady(wid: string, draft?: DraftState) {
-    const d = draft ?? (await this.withPayout(JSON.parse(((await this.db.get('SELECT draft FROM weddings WHERE id = ?', wid)) as Row)['draft'] as string) as DraftState, wid));
+    const d = draft ?? (await this.withPayout(storedDraft(((await this.db.get('SELECT draft FROM weddings WHERE id = ?', wid)) as Row)['draft'] as string), wid));
     if (!(d.gifts?.items?.length > 0)) throw conflict('gifts_required');
     if (!hasPayout(d)) throw conflict('payout_required');
     if (!d.date) throw conflict('date_required');
@@ -447,13 +468,11 @@ export class Service {
    * Publica (o publica los cambios de) una celebración. La usan la pareja y, al confirmarse un pago, el propio servidor (BR-01: contratar y publicar
    * son un único momento). Todo o nada: si falla, no escribe y se puede reintentar sin volver a cobrar (DP-25).
    */
-  private async publishWedding(wid: string, opts: { requirePayout?: boolean } = {}) {
+  private async publishWedding(wid: string, opts: { requirePayout?: boolean; auto?: boolean } = {}) {
     return this.db.tx('weda', async () => {
       const w = (await this.db.get('SELECT * FROM weddings WHERE id = ?', wid)) as Row;
-      const draft = (await this.withPayout(JSON.parse(w['draft'] as string) as DraftState, wid));
+      const draft = (await this.withPayout(storedDraft(w['draft'] as string), wid));
       if (!draft.couple.first.trim() || !draft.couple.second.trim()) throw conflict('incomplete', 'couple_names');
-      // Con el trial vencido solo se publica contratando: con la compuerta, la orden pagada ya saca de la pausa; sin ella, no se publica (BR-64).
-      (await this.assertNotPaused(wid));
       const planId = (await this.entitledPlan(wid, draft.planId));
       if (opts.requirePayout) (await this.assertPublishReady(wid, draft));
       let slug = w['slug'] as string | null;
@@ -476,19 +495,17 @@ export class Service {
       else (await this.db.run("INSERT INTO publications (wedding_id,status,plan_id,snapshot,version,published_at,updated_at,expires_at) VALUES (?,?,?,?,?,?,?,NULL)", wid, 'live', planId, JSON.stringify(snapshot), 1, t, t));
       // El plan publicado pasa a ser el del borrador (F-P1): una sola fuente para lo que se muestra como incluido. No cambia la revisión.
       (await this.db.run("UPDATE weddings SET draft = jsonb_set(draft::jsonb, '{planId}', to_jsonb(?::text))::text WHERE id = ?", planId, wid));
-      (await this.track('publication_completed', { plan_id: planId, is_republish: !!prev }));
+      if (!opts.auto) (await this.track('publication_completed', { plan_id: planId, is_republish: !!prev })); // la actualización automática no cuenta como publicación
       return { slug, planId, version: ((prev?.['version'] as number | undefined) ?? 0) + 1, access: (await this.access(wid)) };
     });
   }
 
   /**
    * ADM-01: vuelve a poner en línea la última versión publicada, sin publicar los cambios del borrador (la administración no publica por la pareja).
-   * Respeta la pausa del trial (BR-64) como cualquier publicación.
    */
   async restorePublication(userId: string) {
     const w = (await this.weddingOf(userId));
     if (!w) throw notFound();
-    (await this.assertNotPaused(w['id'] as string));
     const r = (await this.db.run("UPDATE publications SET status='live', updated_at=? WHERE wedding_id=? AND status='taken_down'", now(), w['id'] as string));
     if (Number(r.changes) === 0) throw conflict('not_taken_down');
   }
@@ -872,7 +889,7 @@ export class Service {
     const w = (await this.ensureWedding(userId));
     const plan = planById(planIdRaw)!;
     (await this.assertNoPlanChange(w['id'] as string, plan.id));
-    if ((await this.access(w['id'] as string)).state !== 'paused') (await this.assertPublishReady(w['id'] as string));
+    (await this.assertPublishReady(w['id'] as string));
     const id = newId('ord');
     const t = now();
     (await this.db.run("INSERT INTO orders (id,wedding_id,plan_id,amount,status,created_at,updated_at) VALUES (?,?,?,?,'pending',?,?)", id, w['id'] as string, plan.id, plan.price, t, t));
@@ -901,12 +918,9 @@ export class Service {
   /** Para el panel: hay cobro configurado y qué plan está pagado. Sin proveedor, `payments: false` (publicar no cobra). */
   async paymentInfo(userId: string) {
     const w = (await this.weddingOf(userId));
-    const regret = w ? (await this.regretOrder(w['id'] as string)) : null;
     return {
       payments: this.cfg.payments.provider !== 'none',
       paidPlan: w ? (await this.paidPlan(w['id'] as string)) : null,
-      // Botón de arrepentimiento (DP-03): solo dentro de los 10 días y si el pago se hizo con el proveedor actual.
-      regret: regret && regret.provider === this.cfg.payments.provider && regret.providerRef ? { amount: regret.amount, until: regret.until, requested: regret.requested } : null,
     };
   }
 
@@ -923,8 +937,7 @@ export class Service {
       const wid = w['id'] as string;
       const plan = planById(planIdRaw)!;
       (await this.assertNoPlanChange(wid, plan.id));
-      // En pausa (trial vencido) no se puede cargar la cuenta: contratar no la exige; se carga después y se publica con «Actualizar».
-      if ((await this.access(wid)).state !== 'paused') (await this.assertPublishReady(wid));
+      (await this.assertPublishReady(wid));
       // Sin mejoras ni cobros adicionales (D-05): se cobra el precio completo del plan, una sola vez.
       const amount = plan.price;
       const open = (await this.db.get("SELECT id FROM orders WHERE wedding_id = ? AND plan_id = ? AND amount = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1", wid, plan.id, amount)) as Row | undefined;
@@ -1009,9 +1022,10 @@ export class Service {
 
   /**
    * Devolución de una orden pagada (DP-03, PAY-06). Se llama dentro de una transacción. La orden pasa a `refunded`, el sitio se baja y la
-   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. El motivo que ya estaba (arrepentimiento pedido) se respeta.
+   * celebración vuelve a la prueba o a la pausa según su fecha (BR-64), con los datos intactos. La devolución la pide la dueña desde la
+   * administración (PAY-10, `refundOrder`) o se hace desde Mercado Pago; en ese caso Weda se entera por la notificación del pago devuelto.
    */
-  private async markRefunded(orderId: string, reason: 'regret' | 'provider') {
+  private async markRefunded(orderId: string, reason: RefundReason) {
     const t = now();
     const r = (await this.db.run("UPDATE orders SET status='refunded', refunded_at=?, refund_reason=COALESCE(refund_reason, ?), updated_at=? WHERE id=? AND status='paid'", t, reason, t, orderId));
     if (Number(r.changes) === 0) return;
@@ -1020,33 +1034,54 @@ export class Service {
     (await this.track('payment_refunded', { plan_id: o['plan_id'] as string, reason: o['refund_reason'] as string }));
   }
 
-  /** La orden pagada más reciente, si todavía está dentro de los días de arrepentimiento (DP-03). */
-  private async regretOrder(wid: string) {
-    const o = (await this.db.get("SELECT id, amount, paid_at, provider, provider_ref, refund_reason FROM orders WHERE wedding_id = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 1", wid)) as Row | undefined;
-    if (!o || !o['paid_at']) return null;
-    const until = Date.parse(o['paid_at'] as string) + REGRET_DAYS * 86_400_000;
-    if (until <= Date.now()) return null;
-    return { id: o['id'] as string, amount: Number(o['amount']), until: new Date(until).toISOString(), provider: (o['provider'] as string | null) ?? null, providerRef: (o['provider_ref'] as string | null) ?? null, requested: o['refund_reason'] === 'regret' };
+  /** PAY-10 · CA-1: las órdenes de una cuenta, de la más nueva a la más vieja, para la ficha de la administración. */
+  async ordersForAdmin(userId: string): Promise<AdminOrder[]> {
+    const w = (await this.weddingOf(userId));
+    if (!w) return [];
+    const rows = (await this.db.all('SELECT id, plan_id, amount, status, provider, provider_ref, created_at, paid_at, refunded_at, refund_reason, refund_note FROM orders WHERE wedding_id = ? ORDER BY created_at DESC', w['id'] as string)) as Row[];
+    const provider = providerFor(this.cfg);
+    return rows.map(r => {
+      const paidAt = (r['paid_at'] as string | null) ?? null;
+      const days = paidAt ? Math.floor((Date.now() - Date.parse(paidAt)) / 86_400_000) : null;
+      const status = r['status'] as string;
+      const refundable = status === 'paid' && !!provider && r['provider'] === provider.name && !!r['provider_ref'];
+      return {
+        id: r['id'] as string, planId: r['plan_id'] as string, amount: Number(r['amount']), status,
+        provider: (r['provider'] as string | null) ?? null, providerRef: (r['provider_ref'] as string | null) ?? null,
+        createdAt: r['created_at'] as string, paidAt, refundedAt: (r['refunded_at'] as string | null) ?? null,
+        refundReason: (r['refund_reason'] as RefundReason | null) ?? null, refundNote: (r['refund_note'] as string | null) ?? '',
+        daysSincePaid: days, withinRegret: paidAt !== null && Date.now() - Date.parse(paidAt) < REGRET_DAYS * 86_400_000,
+        refundable, refundPending: status === 'paid' && r['refund_reason'] !== null && r['refund_reason'] !== undefined,
+      };
+    });
   }
 
   /**
-   * Botón de arrepentimiento (DP-03, CA-6 y CA-7): dentro de los 10 días corridos desde que se confirmó el pago, la pareja pide la devolución total.
-   * Weda la pide al proveedor; si el proveedor la aprueba en el momento se aplica ya, y si no, la confirma su notificación.
+   * PAY-10 · CA-3 a CA-7: devolución total de una orden pagada, pedida por la administración. Dentro de los 10 días es un arrepentimiento;
+   * fuera, exige un motivo escrito. Se pide al proveedor FUERA de la transacción (si falla, no cambia nada) con una clave de idempotencia por orden,
+   * así un reintento no devuelve dos veces. Si el proveedor la aprueba en el momento, la orden pasa a `refunded` y el sitio se baja; si queda
+   * pendiente, la confirma la notificación del proveedor.
    */
-  async requestRegret(userId: string) {
+  async refundOrder(userId: string, orderId: string, noteRaw: unknown): Promise<{ status: 'refunded' | 'refund_pending'; order: AdminOrder; outsideRegret: boolean }> {
     const provider = providerFor(this.cfg);
-    if (!provider) throw notFound();
-    const w = (await this.weddingOf(userId));
-    if (!w) throw notFound();
-    const o = (await this.regretOrder(w['id'] as string));
-    if (!o) throw conflict('regret_window_closed');
-    if (o.provider !== provider.name || !o.providerRef) throw conflict('regret_not_available');
+    if (!provider) throw conflict('payments_disabled');
+    const order = (await this.ordersForAdmin(userId)).find(o => o.id === orderId);
+    if (!order) throw notFound('order_not_found');
+    if (order.status !== 'paid') throw conflict('order_not_refundable');
+    if (!order.refundable) throw conflict('refund_not_available');
+    const note = typeof noteRaw === 'string' ? noteRaw.trim().slice(0, 500) : '';
+    const outsideRegret = !order.withinRegret;
+    if (outsideRegret && note.length < 3) throw invalid('refund_note_required');
+    const reason: RefundReason = outsideRegret ? 'admin' : 'regret';
     let r: 'approved' | 'pending';
-    try { r = await provider.refund(o.providerRef, `regret-${o.id}`, this.cfg); }
+    try { r = await provider.refund(order.providerRef as string, `refund-${order.id}`, this.cfg); }
     catch (e) { console.error(`No se pudo pedir la devolución a ${provider.name}: ${e instanceof Error ? e.message : 'error'}`); throw new ApiError(502, 'payment_provider_unavailable'); }
-    if (r === 'approved') { (await this.db.tx('weda', async () => { (await this.db.run("UPDATE orders SET refund_reason='regret' WHERE id=? AND status='paid'", o.id)); (await this.markRefunded(o.id, 'regret')); })); return { status: 'refunded' as const }; }
-    (await this.db.run("UPDATE orders SET refund_reason='regret', updated_at=? WHERE id=? AND status='paid'", now(), o.id));
-    return { status: 'refund_pending' as const };
+    (await this.db.tx('weda', async () => {
+      (await this.db.run("UPDATE orders SET refund_reason=?, refund_note=?, updated_at=? WHERE id=? AND status='paid'", reason, note || null, now(), order.id));
+      if (r === 'approved') (await this.markRefunded(order.id, reason));
+    }));
+    const updated = (await this.ordersForAdmin(userId)).find(o => o.id === orderId) as AdminOrder;
+    return { status: r === 'approved' ? 'refunded' : 'refund_pending', order: updated, outsideRegret };
   }
 
   /** SOLO adaptador de prueba: lo que hace el «proveedor» cuando la persona toca Aprobar/Rechazar/Cancelar en /pago-de-prueba. Pasa por la misma verificación. */

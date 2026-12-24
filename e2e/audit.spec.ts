@@ -1,4 +1,4 @@
-import { expect, onboard, stored, test } from './helpers';
+import { expect, onboard, publishCelebration, stored, test } from './helpers';
 import type { Page } from '@playwright/test';
 
 /* Auditoría UX y conversión (2026-10-28). Escenarios ejecutados de docs/auditoria-ux-conversion/personas-and-scenarios.md que no cubría otra prueba.
@@ -52,7 +52,9 @@ test.describe('Persona D · celular: sin scroll lateral en las medidas del brief
 });
 
 test.describe('Persona K · publicar cuanto antes: el camino mínimo, contado', () => {
+  test.use({ autoCurrency: false });                                       // la pregunta de la moneda también se cuenta
   test('K-01: de la landing a la página publicada — acciones contadas', async ({ page }) => {
+    test.setTimeout(120_000);
     let actions = 0;
     const act = async (fn: () => Promise<unknown>) => { await fn(); actions += 1; };
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -67,50 +69,52 @@ test.describe('Persona K · publicar cuanto antes: el camino mínimo, contado', 
     await act(() => page.fill('#on-phone', '11 5555 4444'));
     await act(() => page.getByRole('button', { name: 'Continuar' }).click());
     await page.waitForURL(/\/crear\/fecha/);
-    // ONB-06: la fecha es obligatoria salvo «Todavía no la sabemos».
-    await act(() => page.getByLabel('Todavía no la sabemos').check());
+    // Fecha y lugar: obligatorios para publicar (2026-12-07); lo más corto es cargarlos acá.
+    await act(() => page.locator('input[type=date]').fill('2030-05-18'));
+    await act(() => page.fill('#on-place', 'Quinta Los Álamos'));
     await act(() => page.getByRole('button', { name: 'Continuar' }).click());
     await page.waitForURL(/\/crear\/foto/);
     await act(() => page.getByRole('button', { name: 'Omitir por ahora' }).click());
     await page.waitForURL(/\/panel/);
+    // Un regalo y la cuenta para recibirlo: también obligatorios.
+    await act(() => page.getByRole('link', { name: 'Armar mi lista' }).click());
+    await act(() => page.getByRole('tab', { name: 'Catálogo' }).click());
+    await act(() => page.getByRole('list', { name: 'Packs de regalos' }).getByRole('button', { name: /^Agregar el pack/ }).first().click());
+    await act(() => page.getByRole('dialog', { name: '¿En qué moneda armás tu lista?' }).getByRole('radio', { name: /^Pesos/ }).click());
+    await act(() => page.getByRole('tab', { name: /Moneda y cobro/ }).click());
+    const acc = page.getByRole('region', { name: 'Cuenta en pesos' });
+    await act(() => acc.getByLabel('Alias').fill('ana.leo.mp'));
+    await act(() => acc.getByRole('button', { name: 'Guardar cuenta' }).click());
+    await act(() => acc.getByRole('button', { name: 'Confirmar', exact: true }).click());
+    await expect(acc.getByText('Configurada')).toBeVisible();
     await act(() => page.locator('.pn-top').getByRole('button', { name: 'Publicar', exact: true }).click());
-    await act(() => page.getByRole('button', { name: 'Publicar Celebración', exact: true }).click());
-    await act(() => page.getByRole('dialog').getByRole('button', { name: 'Publicar', exact: true }).click());
-    await expect(page.getByRole('heading', { name: '¡Tu sitio está publicado!' })).toBeVisible({ timeout: 15_000 });
-    // Medido el 2026-10-28: 12 acciones. Desde el 2026-11-23 (ONB-06): 14, por el WhatsApp obligatorio y «Todavía no la sabemos»
-    // (5 campos escritos y 9 toques), 5 pantallas (cuenta, nombres, fecha, foto, panel) + el diálogo. Si cambia, actualizar conversion-and-friction.md.
-    expect(actions).toBe(14);
+    await act(() => page.getByRole('dialog').getByRole('button', { name: 'Elegir Celebración', exact: true }).click());
+    await act(() => page.getByRole('dialog').getByRole('button', { name: 'Publicar Celebración', exact: true }).click());
+    await expect(page.getByRole('heading', { name: '¡Felicitaciones!' })).toBeVisible({ timeout: 15_000 });
+    // 2026-10-28: 12 acciones. 2026-11-23 (ONB-06): 14. Desde el 2026-12-07 publicar exige fecha, lugar, un regalo y la cuenta: 23.
+    expect(actions).toBe(23);
     await expect.poll(async () => (await stored(page)).slug).toMatch(/^ana-y-leo/); // el guardado local es diferido
   });
 });
 
 test.describe('Persona T · pareja con la página publicada que vuelve a editar', () => {
-  test('T-02: lo editado después de publicar se ve recién con «Actualizar mi página», y el link no cambia', async ({ page, context }) => {
+  test('T-02: lo editado después de publicar llega solo a los invitados, sin tocar nada, y el link no cambia (PUB-09)', async ({ page, context }) => {
     await onboard(page, 'Lucía', 'Violeta');
-    const top = page.locator('.pn-top');
-    await top.getByRole('button', { name: 'Publicar', exact: true }).click();
-    await page.getByRole('button', { name: 'Publicar Celebración', exact: true }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Publicar', exact: true }).click();
-    await expect(page.getByRole('heading', { name: '¡Tu sitio está publicado!' })).toBeVisible({ timeout: 15_000 });
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
-    const slug = (await stored(page)).slug as string;
+    const slug = await publishCelebration(page);
+    const guest = await context.newPage();
+    await guest.goto(`/sitio/${slug}`, { waitUntil: 'networkidle' });
+    await expect(guest.locator('body')).toContainText(/Violeta/);
     // Cambiar los nombres en el panel.
     await page.goto('/panel?editar=datos', { waitUntil: 'networkidle' });
     const dlg = page.getByRole('dialog', { name: 'Datos del casamiento' });
     await dlg.getByLabel('Nombre de tu pareja').fill('Vera');
     await dlg.getByRole('button', { name: 'Guardar' }).click();
-    await expect.poll(async () => (await stored(page)).couple.second).toBe('Vera');
-    // La pública sigue mostrando lo publicado.
-    const guest = await context.newPage();
-    await guest.goto(`/sitio/${slug}`, { waitUntil: 'networkidle' });
-    await expect(guest.locator('body')).toContainText(/Violeta/);
-    // El estado «Publicada» avisa que hay cambios; «Actualizar mi página» los muestra, con el mismo link.
-    await top.getByRole('button', { name: /^Publicado: hay cambios/ }).click();
-    await expect(page.getByText('Tenés cambios que tus invitados todavía no ven.', { exact: false })).toBeVisible();
-    await page.getByRole('button', { name: 'Actualizar mi sitio' }).click();
-    await expect(page.getByText('Listo: tu sitio ya muestra los cambios.')).toBeVisible({ timeout: 15_000 });
-    expect((await stored(page)).slug).toBe(slug);
+    await expect.poll(async () => JSON.stringify(await (await page.request.get(`/api/public/${slug}`)).json()), { timeout: 15_000 }).toContain('Vera');
     await guest.reload({ waitUntil: 'networkidle' });
     await expect(guest.locator('body')).toContainText(/Vera/);
+    expect((await (await page.request.get('/api/wedding')).json()).slug).toBe(slug);
+    // Sin avisos ni botón para actualizar.
+    await expect(page.locator('.pn-top').getByRole('button', { name: 'Publicado', exact: true })).toBeVisible();
+    await expect(page.getByText(/versión anterior|Actualizar mi sitio/)).toHaveCount(0);
   });
 });

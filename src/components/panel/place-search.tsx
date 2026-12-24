@@ -75,6 +75,7 @@ export function PlaceSearch({ confirmed, onPick }: {
         <MapPin size={18} aria-hidden="true" />
         <input
           id={`${id}-q`} type="text" value={q ?? shown} autoComplete="off" placeholder="Buscá el salón, la iglesia o la dirección"
+          data-searching={q !== null || undefined}
           role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list"
           aria-activedescendant={open && hi >= 0 ? `${id}-opt-${hi}` : undefined} aria-describedby={`${id}-help`}
           onFocus={e => { if (q === null && confirmed) e.currentTarget.select(); }}

@@ -1,7 +1,7 @@
 // Recorridos contra el BACKEND REAL (servidor + base de datos SQLite temporal): sin mocks de autorización ni de persistencia.
 // Cada test usa correos únicos. Solo se interceptan las llamadas para SIMULAR UNA RED CAÍDA (la falla es del cliente, no del servidor).
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
-import { publishCelebration } from './helpers';
+import { publishCelebration, readyDraft } from './helpers';
 
 const PASS = 'Clave1234';
 const uniq = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.com`;
@@ -38,10 +38,11 @@ async function prepareAndPublish(api: APIRequestContext) {
   // El panel guarda en segundo plano: se espera a que el servidor ya tenga los nombres del onboarding.
   await expect.poll(async () => (await (await api.get('/api/wedding')).json()).draft.couple.first, { timeout: 15_000 }).not.toBe('');
   const w = await (await api.get('/api/wedding')).json();
-  const draft = { ...w.draft, planId: 'completo', gifts: { ...w.draft.gifts, alias: 'ana.luis.mp', items: [
+  const ready = readyDraft(w.draft);                                      // fecha y lugar: obligatorios para publicar
+  const draft = { ...ready, planId: 'completo', gifts: { ...w.draft.gifts, alias: 'ana.luis.mp', items: [
     { id: 'g1', name: 'Cena frente al mar', text: '', amount: 180000, category: 'Luna de miel', icon: 'compass' },
     { id: 'g2', name: 'Spa para dos', text: '', amount: 300000, category: 'Luna de miel', icon: 'compass' },
-  ] }, site: { ...w.draft.site, rsvp: { ...w.draft.site.rsvp, enabled: true } } };
+  ] }, site: { ...ready.site, rsvp: { ...ready.site.rsvp, enabled: true } } };
   expect((await api.put('/api/wedding', { data: { baseRevision: w.revision, draft } })).status()).toBe(200);
   // El alias no viaja en el borrador: se carga aparte, con la clave (GIFT-14).
   expect((await api.post('/api/wedding/payout', { data: { alias: 'ana.luis.mp', currentPassword: PASS, baseVersion: w.payout.version } })).status()).toBe(200);
@@ -135,7 +136,7 @@ test.describe('sitio publicado, confirmaciones y regalos', () => {
 
     const openRsvp = async (pg: Page) => {
       await pg.getByRole('button', { name: 'Abrir el menú' }).click();
-      await pg.locator('.menu-row', { hasText: 'RSVP' }).click();
+      await pg.locator('.menu-row', { hasText: /asistencia/i }).click();
     };
     const confirm = async () => {
       await openRsvp(page);

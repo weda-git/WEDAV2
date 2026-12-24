@@ -21,12 +21,11 @@ describe('sin compuerta de pago (desarrollo y pruebas): opera lo publicado', () 
   afterAll(() => env.close());
 
   it('CA-2 · sin publicar: el contenido se guarda; invitados y mesas → 403; el plan del borrador no cuenta (CA-6)', async () => {
-    const o = env.client(); await signUp(o, 'trial@correo.com');
+    const o = env.client(); await signUp(o, 'borrador@correo.com');
     const d = draftFor('Ana', 'Luis', { planId: 'invitacion' });
     const ok = await put(o, { ...d, site: { ...d.site, message: { ...d.site.message, enabled: true, text: 'Gracias' } } });
     expect(ok.status).toBe(200);
-    expect(ok.body.access).toMatchObject({ state: 'trial', plan: null });                // el trial de 14 días ya empezó (PAY-07, BR-63)
-    expect(typeof ok.body.access.trialEndsAt).toBe('string');
+    expect(ok.body.access).toEqual({ state: 'draft', plan: null });                      // sin período de prueba (2026-12-09)
     const g = await put(o, d, { upsert: [guest('inv-1')] });
     expect([g.status, g.body.error, g.body.detail]).toEqual([403, 'feature_requires_plan', 'guests:invitacion']);
     expect((await put(o, d, { remove: ['inv-1'] })).status).toBe(403);

@@ -1,27 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { Check, ExternalLink, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { Loader2 } from 'lucide-react';
+import { Published } from '@/components/panel/publish-flow';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { usePlans } from '@/components/panel/ui';
-import { formatPrice, planById } from '@/lib/weda/plans';
+import { formatPriceWithSign, planById } from '@/lib/weda/plans';
 import { publishPaid } from '@/lib/weda/payments';
-import { sitePath } from '@/lib/weda/logic';
 import { errorText, getOrder, publishRemote, refreshPayments, refreshPublication, useRemote, type OrderStatus } from '@/lib/weda/remote';
-import { update, useAppState } from '@/lib/weda/store';
+import { update } from '@/lib/weda/store';
 import type { PlanId } from '@/lib/weda/types';
 
 /* Vuelta del checkout. La URL trae el id de la orden, pero llegar acá NO prueba nada: se pregunta al servidor, que solo marca «pagada» con una
    notificación verificada del proveedor. Mientras está pendiente, se vuelve a preguntar unas veces. Pagada, el servidor ya publicó en el mismo momento
    (BR-01, PAY-07): se muestra la página. Si la publicación falló, «Publicar mi sitio» la reintenta con el mismo pago (DP-25). */
 export const Route = createFileRoute('/panel/pago')({
-  validateSearch: (q: Record<string, unknown>): { orden?: string } => (typeof q['orden'] === 'string' ? { orden: q['orden'] } : {}),
+  validateSearch: (q: Record<string, unknown>): { orden?: string; vista?: string } => ({
+    ...(typeof q['orden'] === 'string' ? { orden: q['orden'] } : {}),
+    ...(typeof q['vista'] === 'string' ? { vista: q['vista'] } : {}),
+  }),
   component: PaymentReturn,
 });
 
 const POLL_MS = 3000, POLL_MAX = 20;
 
 function PaymentReturn() {
-  const { orden } = Route.useSearch();
-  const s = useAppState();
+  const { orden, vista } = Route.useSearch();
+  const navigate = useNavigate();
+  const toHome = () => void navigate({ to: '/panel' });
   const { user, settled } = useRemote();
   const plans = usePlans();
   const [order, setOrder] = useState<OrderStatus | null>(null);
@@ -59,51 +64,64 @@ function PaymentReturn() {
   };
 
   const plan = order ? planById(order.planId as PlanId) : null;
+  const price = order ? formatPriceWithSign(order.amount).replace(/^ARS /, '') : '';
+  // Rediseño 2026-12-09: una sola cosa por pantalla, grande y en el centro; al publicarse, la pantalla de «ya está en línea».
+  // Solo en desarrollo: /panel/pago?vista=publicado|regalos muestra la pantalla de «publicado» sin pagar, para diseñarla.
+  if (import.meta.env.DEV && (vista === 'publicado' || vista === 'regalos')) {
+    return <div className="pn-page pz-page"><h1 className="pn-sr">Tu pago</h1><Done planId={vista === 'regalos' ? 'regalos' : 'invitacion'} paid={vista === 'regalos' ? 120000 : 140000} onClose={toHome} /></div>;
+  }
   return (
-    <div className="pn-page">
-      <header className="pn-page-head">
-        <div>
-          <h1>Tu pago</h1>
-          <p className="pn-sub">{plan ? `Plan ${plan.name} · ${formatPrice(order!.amount)}` : 'Estado del pago'}</p>
-        </div>
-      </header>
-      <section className="pn-pay-status" aria-live="polite">
-        {!orden && <p className="pn-note">No encontramos el pago. Si empezaste uno, abrí «Publicar» para retomarlo.</p>}
-        {orden && settled && !user && <p className="pn-note">Ingresá a tu cuenta para ver el estado del pago. <Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="pn-link">Ingresar</Link></p>}
-        {error && <p className="pn-banner" role="alert">{error}</p>}
-        {orden && user && !order && !error && <p className="pn-muted" role="status"><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Consultando el pago…</p>}
-        {order?.status === 'pending' && (
-          <>
-            <h2>Esperando la confirmación del pago</h2>
-            <p className="pn-muted">Todavía no recibimos la confirmación. Si ya pagaste, puede tardar unos minutos. No vuelvas a pagar.</p>
-            <button type="button" className="pn-btn is-ghost" onClick={() => { setPolls(0); void check(); }}>Revisar de nuevo</button>
-          </>
-        )}
-        {order?.status === 'paid' && pub === 'checking' && <p className="pn-muted" role="status"><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Publicando tu sitio…</p>}
-        {order?.status === 'paid' && (pub === 'idle' || pub === 'busy') && (
-          <>
-            <h2><Check size={20} aria-hidden="true" /> Pago confirmado</h2>
-            <p className="pn-muted">Tu pago está confirmado, pero todavía no pudimos publicar tu sitio. Probá de nuevo: no se vuelve a cobrar y el link no cambia.</p>
-            <button type="button" className="pn-btn" disabled={pub === 'busy'} aria-busy={pub === 'busy'} onClick={publish}>
-              {pub === 'busy' ? <><Loader2 size={16} className="pn-spin" aria-hidden="true" /> Publicando…</> : 'Publicar mi sitio'}
-            </button>
-          </>
-        )}
-        {pub === 'done' && (
-          <>
-            <h2><Check size={20} aria-hidden="true" /> ¡Tu sitio está publicado!</h2>
-            <p className="pn-muted">Pago confirmado. Ya lo puede abrir cualquiera que tenga el link, y podés seguir editándolo cuando quieras.</p>
-            <a className="pn-btn" href={sitePath(s)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Ver mi sitio<span className="pn-sr"> (se abre en otra pestaña)</span></a>
-          </>
-        )}
-        {(order?.status === 'failed' || order?.status === 'cancelled') && (
-          <>
-            <h2>{order.status === 'failed' ? 'El pago no se aprobó' : 'Cancelaste el pago'}</h2>
-            <p className="pn-muted">Tu sitio no se publicó. Podés intentarlo de nuevo cuando quieras.</p>
-            <button type="button" className="pn-btn" onClick={plans.open}>Volver a intentar</button>
-          </>
-        )}
-      </section>
+    <div className="pn-page pz-page">
+      <h1 className="pn-sr">Tu pago</h1>
+      {pub === 'done' && order ? <Done planId={order.planId as PlanId} paid={order.amount} onClose={toHome} /> : (
+        <section className="pz-state" aria-live="polite">
+          {!orden && <Msg title="No encontramos el pago" text="Si empezaste a pagar, volvé a «Publicar» para retomarlo." action={<button type="button" className="pn-btn pz-cta" onClick={plans.open}>Ir a publicar</button>} />}
+          {orden && settled && !user && <Msg title="Ingresá para ver tu pago" text="El estado del pago se ve desde tu cuenta." action={<Link to="/crear/cuenta" search={{ modo: 'ingresar' }} className="pn-btn pz-cta">Ingresar</Link>} />}
+          {error && <p className="pn-banner" role="alert">{error}</p>}
+          {orden && user && !order && !error && <Wait text="Consultando tu pago…" />}
+          {order?.status === 'pending' && (
+            <Msg title="Esperando la confirmación de Mercado Pago" text={`Si ya pagaste ${price}, puede tardar unos minutos: tu página se publica sola cuando llega. No vuelvas a pagar.`}
+              action={<button type="button" className="pn-btn is-ghost" onClick={() => { setPolls(0); void check(); }}>Revisar de nuevo</button>} wait={polls < POLL_MAX} />
+          )}
+          {order?.status === 'paid' && pub === 'checking' && <Wait text="Pago confirmado. Publicando tu página…" />}
+          {order?.status === 'paid' && (pub === 'idle' || pub === 'busy') && (
+            <Msg title="Tu pago está confirmado" text="Todavía no pudimos publicar tu página. Probá de nuevo: no se vuelve a cobrar y el link no cambia."
+              action={<button type="button" className="pn-btn pz-cta" disabled={pub === 'busy'} aria-busy={pub === 'busy'} onClick={publish}>{pub === 'busy' ? <><Loader2 size={18} className="pn-spin" aria-hidden="true" /> Publicando…</> : 'Publicar mi página'}</button>} />
+          )}
+          {(order?.status === 'failed' || order?.status === 'cancelled') && (
+            <Msg title={order.status === 'failed' ? 'El pago no se aprobó' : 'El pago no se completó'} text={`No se hizo ningún cobro y tu página sigue guardada como borrador${plan ? ` para publicar con ${plan.name}` : ''}.`}
+              action={<><button type="button" className="pn-btn pz-cta" onClick={plans.open}>Volver a intentar</button><Link to="/panel" className="pn-btn is-ghost">Volver al panel</Link></>} />
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** «¡Felicitaciones!» como un aviso que aparece encima: al cerrarlo (cruz, Escape o tocando afuera) quedás en el Inicio. */
+function Done({ planId, paid, onClose }: { planId: PlanId; paid: number; onClose: () => void }) {
+  return (
+    <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
+      <DialogContent className="pn-dialog pz is-done">
+        <DialogTitle className="pn-sr">Tu página está publicada</DialogTitle>
+        <DialogDescription className="pn-sr">Pago confirmado. Ya pueden compartir su link.</DialogDescription>
+        <Published planId={planId} paid={paid} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Wait({ text }: { text: string }) {
+  return <div className="pz-wait" role="status"><Loader2 size={28} className="pn-spin" aria-hidden="true" /><p>{text}</p></div>;
+}
+
+function Msg({ title, text, action, wait }: { title: string; text: string; action: ReactNode; wait?: boolean }) {
+  return (
+    <div className="pz-msg">
+      {wait && <Loader2 size={28} className="pn-spin" aria-hidden="true" />}
+      <h2 className="pz-title">{title}</h2>
+      <p className="pz-sub">{text}</p>
+      <div className="pz-msg-actions">{action}</div>
     </div>
   );
 }

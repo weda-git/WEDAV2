@@ -41,10 +41,10 @@ describe('orden de las secciones', () => {
     expect(sanitize(base).site.order).toEqual(['fecha', 'eventos', 'cronograma', 'regalos', 'rsvp', 'dress', 'texto', 'musica', 'guia', 'faq', 'fotos', 'mensaje']);
   });
 
-  it('la página pública recibe el orden de la pareja', () => {
+  it('la página pública usa el orden de Weda, no uno guardado', () => {
     const s = emptyState();
     s.site.order = ['musica', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos'];
-    expect(siteFromState(s).order).toEqual(['fecha', 'musica', 'guia', 'faq', 'fotos', 'texto', 'dress', 'rsvp', 'regalos', 'eventos', 'cronograma', 'mensaje']);
+    expect(siteFromState(s).order).toEqual(DEFAULT_ORDER);
   });
 });
 
@@ -67,12 +67,11 @@ describe('«Save the date» es una sección más del orden (la portada sigue sie
     expect(new Set(o).size).toBe(o.length);
   });
 
-  it('el orden con «Save the date» movido se guarda, se lee y llega a la página pública', () => {
+  it('la página pública usa siempre el orden de Weda, aunque haya un orden viejo guardado', () => {
     const s = emptyState();
     s.site.order = moveBlock(DEFAULT_ORDER, 'fecha', 1, () => true);
     const back = sanitize(JSON.parse(JSON.stringify(s)));
-    expect(back.site.order.slice(0, 3)).toEqual(['eventos', 'fecha', 'cronograma']);
-    expect(siteFromState(back).order.slice(0, 3)).toEqual(['eventos', 'fecha', 'cronograma']);
+    expect(siteFromState(back).order).toEqual(DEFAULT_ORDER);
   });
 });
 
@@ -96,19 +95,11 @@ describe('dirección en la tarjeta', () => {
   });
 });
 
-describe('dress code: círculos de colores', () => {
-  it('por defecto se muestran los cuatro de siempre', () => {
+describe('dress code: sin colores sugeridos (se sacaron el 2026-12-24)', () => {
+  it('la página muestra solo el título y el texto, aunque la pareja tuviera colores guardados', () => {
     const s = emptyState();
-    expect(s.site.dressCode.showColors).toBe(true);
-    expect(siteFromState(s).dressCode.palette).toEqual(defaultColors());
-  });
-
-  it('se pueden apagar y elegir el color y el nombre de cada uno', () => {
-    const s = emptyState();
-    s.site.dressCode.colors = [{ name: 'Rosa', color: '#ffc0cb' }, { name: '', color: '#000000' }];
-    expect(siteFromState(s).dressCode.palette).toEqual([{ name: 'Rosa', color: '#ffc0cb' }, { name: '', color: '#000000' }]);
-    s.site.dressCode.showColors = false;
-    expect(siteFromState(s).dressCode.palette).toEqual([]);
+    s.site.dressCode = { ...s.site.dressCode, enabled: true, title: 'Elegante', text: 'De noche', showColors: true, colors: [{ name: 'Rosa', color: '#ffc0cb' }] };
+    expect(siteFromState(s).dressCode).toEqual({ title: 'Elegante', text: 'De noche' });
   });
 
   it('al leer datos guardados, un color inválido se descarta y sin colores válidos vuelven los de fábrica', () => {

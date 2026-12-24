@@ -1,0 +1,81 @@
+/* =========================================================================
+   Regalos en estilo cajas (rediseño 2026-12-09, igual que el Inicio y los planes):
+   fondo gris; en compu, la barra de arriba es un bloque blanco redondeado separado de la barra lateral;
+   el título va sobre el gris, las pestañas en una caja blanca y el contenido de cada pestaña en otra caja blanca,
+   con paneles gris claro adentro (buscador, botones, tarjetas). Misma letra del panel.
+   ========================================================================= */
+.pn-root:has(.rg-cajas), .pn-root:has(.rg-cajas) > .pn-main { background: #f1f1ee !important; }
+.rg-cajas { --rg-ink: #1d1e1a; --rg-mute: #6e6f68; --rg-panel: #f5f5f2; --rg-line: #e6e6e0; display: grid; gap: 10px; color: var(--rg-ink); }
+@media (min-width: 1024px) {
+  .pn-root:has(.rg-cajas) > .pn-top {
+    margin: 14px 14px 0 12px !important; height: 60px !important; min-height: 0 !important; padding: 0 10px 0 22px !important;
+    border: 0 !important; border-radius: 20px !important; background: #fff !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .pn-root:has(.rg-cajas) > .pn-main { padding: 12px 14px 24px 12px !important; }
+  .pn-app .pn-main > .pn-page.rg-cajas { max-width: none !important; margin: 0 !important; }
+}
+
+/* Título sobre el gris */
+.rg-cajas .rg-top { margin: 0; padding: 14px 6px 4px; }
+.pn-app .rg-cajas h1.rg-title.rg-title { margin: 0; font-family: inherit !important; font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.2 !important; font-weight: 500 !important; letter-spacing: -.02em !important; color: var(--rg-ink); }
+
+/* Pestañas: una caja blanca con la elegida en gris */
+.rg-cajas .pn-tabs.rg-tabs { gap: 4px; margin: 0; padding: 6px; border: 0 !important; border-radius: 18px; background: #fff; }
+.rg-cajas .pn-tabs.rg-tabs button {
+  --type-button-size: 15px; flex: 1 0 auto; justify-content: center; min-height: 44px; margin: 0; padding: 0 16px;
+  border: 0 !important; border-radius: 12px; background: none; font-size: 15px; font-weight: 500; color: var(--rg-mute); box-shadow: none !important;
+}
+.rg-cajas .pn-tabs.rg-tabs button:hover:not(.on) { color: var(--rg-ink); background: var(--rg-panel); }
+.rg-cajas .pn-tabs.rg-tabs button.on { background: #ecece7 !important; color: var(--rg-ink); }
+
+/* Contenido de la pestaña: otra caja blanca */
+.rg-cajas > .pn-tabpanel { min-width: 0; margin: 0; padding: 10px; border-radius: 20px; background: #fff; }
+
+/* Mi lista: herramientas en paneles gris claro, sin bordes */
+.rg-cajas .ml-tools { gap: 8px; margin-bottom: 10px; }
+.rg-cajas .ml-search { min-height: 48px; border: 0; border-radius: 14px; background: var(--rg-panel); color: var(--rg-mute); }
+.rg-cajas .ml-search:focus-within { box-shadow: inset 0 0 0 1px #c9c9c1; }
+.rg-cajas .ml-tools-right { gap: 8px; }
+.rg-cajas .ml-cur, .rg-cajas .ml-ideas { --type-button-size: 14px; min-height: 48px; border: 0; border-radius: 14px; background: var(--rg-panel); font-size: 14px; font-weight: 500; }
+.rg-cajas .ml-cur:hover, .rg-cajas .ml-ideas:hover { background: #ebebe6; }
+.rg-cajas .pn-btn.ml-create { --type-button-size: 14px; min-height: 48px; border-radius: 14px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+
+/* Tarjetas de regalo: paneles gris claro dentro de la caja blanca */
+.rg-cajas .ml-grid { gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.rg-cajas .ml-card { padding: 8px; border: 0; border-radius: 18px; background: var(--rg-panel); }
+.rg-cajas .ml-card:hover { border: 0; box-shadow: none; background: #ededE8; }
+.rg-cajas .ml-photo { border-radius: 12px; background: #e9e9e3; color: #a9aaa1; }
+.rg-cajas .ml-btns button { width: 36px; height: 36px; box-shadow: none; }
+.rg-cajas .ml-price { box-shadow: none; font-size: 13px; }
+.rg-cajas .ml-body { padding: 12px 6px 6px; }
+.rg-cajas .ml-name { font-size: 16px; font-weight: 500; color: var(--rg-ink); }
+.rg-cajas .ml-meta { font-size: 13.5px; color: var(--rg-mute); }
+
+@media (max-width: 759px) {
+  .rg-cajas { gap: 8px; }
+  .rg-cajas .rg-top { padding: 8px 4px 2px; }
+  .rg-cajas .pn-tabs.rg-tabs { padding: 4px; border-radius: 16px; }
+  .rg-cajas .pn-tabs.rg-tabs button { flex: 1 0 auto; padding: 0 12px; min-height: 40px; font-size: 14px; --type-button-size: 14px; }
+  .rg-cajas > .pn-tabpanel { padding: 8px; border-radius: 18px; }
+  .rg-cajas .ml-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rg-cajas .ml-card { padding: 6px; border-radius: 14px; }
+  .rg-cajas .ml-name { font-size: 15px; }
+}
+
+/* El sistema del panel fuerza fondos y bordes con !important: acá se gana con la misma fuerza, solo dentro de Regalos. */
+.pn-app .rg-cajas .pn-tabs.rg-tabs { padding: 6px !important; gap: 4px !important; border-radius: 18px !important; background: #fff !important; }
+.pn-app .rg-cajas .pn-tabs.rg-tabs button { min-height: 44px !important; border-radius: 12px !important; font-size: 15px !important; color: var(--rg-mute) !important; }
+.pn-app .rg-cajas .pn-tabs.rg-tabs button:is(.on, [aria-selected='true']) { background: #ecece7 !important; color: var(--rg-ink) !important; box-shadow: none !important; }
+.pn-app .rg-cajas .ml-card { border: 0 !important; background: var(--rg-panel) !important; box-shadow: none !important; }
+.pn-app .rg-cajas .ml-card:hover { background: #ededE8 !important; }
+@media (max-width: 759px) { .pn-app .rg-cajas .pn-tabs.rg-tabs { padding: 4px !important; } .pn-app .rg-cajas .pn-tabs.rg-tabs button { min-height: 40px !important; font-size: 14px !important; } }
+/* Catálogo, aportes y cobro: las tarjetas de adentro también son paneles gris claro, sin borde ni sombra. */
+.pn-app .rg-cajas :is(.rg-pack, .pn-card, .cb-table, .cb-stats, .mc-card, .rg-alias-banner) { border: 0 !important; background: var(--rg-panel) !important; box-shadow: none !important; }
+.pn-app .rg-cajas :is(.rg-pack, .pn-card, .mc-card) :is(.ml-photo, img) { border-radius: 12px; }
+/* Aportes: el aviso del plan, los totales, el buscador y los botones también en gris claro, sin borde. */
+.pn-app .rg-cajas :is(.pn-opnotice, .cb-sum2 > li, .cb-search, .cb-pill) { border: 0 !important; background: var(--rg-panel) !important; box-shadow: none !important; }
+.pn-app .rg-cajas :is(.pn-opnotice, .cb-sum2 > li) { border-radius: 16px !important; }
+.pn-app .rg-cajas .cb-search { border-radius: 14px !important; }
+.pn-app .rg-cajas .cb-seg { background: var(--rg-panel) !important; }
+.pn-app .rg-cajas .cb-seg button.on { background: #fff !important; }

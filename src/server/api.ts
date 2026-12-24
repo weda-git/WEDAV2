@@ -203,6 +203,11 @@ async function route(req: Request, cfg: ServerConfig, injected: Service | undefi
         if (d === 'republish') return json(200, await admin.republish(me, c));
         if (d === 'email') return json(200, await admin.changeEmail(me, c, (await readJson(req))['email']));
         if (d === 'reset') return json(200, await admin.sendReset(me, c));
+        // PAY-10: devolución de un pago. Nunca «entrando como» una pareja (CA-8).
+        if (d === 'orders' && e && f === 'refund') {
+          if (cookieOf(req, AS_COOKIE) && (await impersonated())) throw new ApiError(403, 'not_allowed_as_admin');
+          return json(200, await admin.refund(me, c, e, await readJson(req)));
+        }
         if (d === 'impersonate') {
           const r = await admin.startImpersonation(me, c);
           return json(200, { expiresAt: r.expiresAt }, { 'set-cookie': setAsCookie(cfg, r.token) });
@@ -263,8 +268,6 @@ async function route(req: Request, cfg: ServerConfig, injected: Service | undefi
       const body = await readJson(req);
       return json(200, (await svc.recordClientEvent(body['name'], body['props'])));
     }
-    // Botón de arrepentimiento (DP-03, PAY-06): devolución total dentro de los 10 días del pago.
-    if (a === 'regret' && !b && method === 'POST') return json(200, (await svc.requestRegret((await session()).userId)));
     if (a === 'checkout' && method === 'POST') { const body = await readJson(req); return json(201, (await svc.startCheckout((await session()).userId, body['planId']))); }
     // Solo con WEDA_PAYMENTS_PROVIDER=test (si no, 404): lo que hace el «proveedor» de prueba al aprobar, rechazar o cancelar.
     if (a === 'test-payments' && b && method === 'POST') { const body = await readJson(req); return json(200, (await svc.completeTestPayment((await session()).userId, b, body['outcome']))); }

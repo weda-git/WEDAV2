@@ -43,10 +43,10 @@ test.describe('Landing · celular 390 px', () => {
     }
   });
 
-  test('el pie lleva solo a la lista de regalos y a la información (términos, privacidad y contacto)', async ({ page }) => {
+  test('el pie lleva solo a la lista de regalos y a la información (términos, privacidad, arrepentimiento y contacto)', async ({ page }) => {
     await goLanding(page);
     const links = await page.locator('.seed-footer .footer-nav a').allInnerTexts();
-    expect(links).toEqual(['Lista de regalos', 'Términos y condiciones', 'Privacidad', 'hola@weda.app']);
+    expect(links).toEqual(['Lista de regalos', 'Términos y condiciones', 'Privacidad', 'Botón de arrepentimiento', 'hola@weda.app']);
     expect(await page.locator('.seed-footer .footer-head').allInnerTexts()).toEqual(['PRODUCTO', 'LEGAL', 'CONTACTO']);
     await page.locator('.seed-footer').getByRole('link', { name: 'Lista de regalos' }).click();
     await expect(page).toHaveURL(/\/lista-de-regalos$/);
@@ -99,7 +99,7 @@ test.describe('Landing · celular 390 px', () => {
     await expect(page.getByRole('button', { name: 'Ver lo que incluye' })).toHaveCount(0);   // nada que abrir: todo a la vista
     await expect(cards.nth(1).locator('.pl-inherit')).toContainText('Todo lo de Regalos');
     const all = await cards.allInnerTexts();
-    for (const t of ['Lista de regalos', 'Sitio con tu invitación', 'Confirmación de asistencia', 'Invitados y mesas', 'Música, fotos y mensaje final', 'Pago único', 'sin renovaciones']) expect(all.join('\n')).toContain(t);
+    for (const t of ['Lista de regalos', 'Sitio de tu casamiento', 'Confirmación de asistencia', 'Invitados y mesas', 'Música, fotos y mensaje final', 'Pago único', 'sin renovaciones']) expect(all.join('\n')).toContain(t);
     expect(all.join('\n')).not.toMatch(/Publicada \d|vence/);
   });
 

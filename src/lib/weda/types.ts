@@ -116,7 +116,8 @@ export type SiteConfig = {
   saveDateText: string;
   countdown: boolean;
   rsvp: { enabled: boolean; /** AAAA-MM-DD o vacío */ deadline: string; menus: boolean };
-  /** `showColors`: si se muestran los círculos de colores sugeridos; `colors`: cuáles (cada color y su nombre los elige la pareja). */
+  /** `showColors` y `colors`: círculos de colores sugeridos. La opción se sacó (pedido de la dueña, 2026-12-24): no se editan ni se muestran;
+   *  se conservan para no perder lo que alguna pareja ya había elegido. */
   dressCode: { enabled: boolean; title: string; text: string; showColors: boolean; colors: Swatch[] };
   /** Acceso a la lista de regalos dentro de la invitación: título, texto y botón (que lleva a la página de regalos). La lista se arma en «Regalos». */
   giftsSection: { enabled: boolean; title: string; text: string; button: string };

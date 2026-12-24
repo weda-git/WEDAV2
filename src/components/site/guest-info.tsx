@@ -54,11 +54,6 @@ function GuideContent({ part }: { part: GuidePart }) {
       <div className="iv-sheet-item">
         {dressCode.title && <h3 className="iv-sheet-name">{dressCode.title}</h3>}
         {note && <p className="iv-sheet-text">{note}</p>}
-        {dressCode.palette.length > 0 && (
-          <ul className="iv-sheet-swatches" aria-label="Colores sugeridos">
-            {dressCode.palette.map((c, i) => <li key={`${c.color}-${i}`}><i style={{ background: c.color }} aria-hidden="true" />{c.name && <span>{c.name}</span>}</li>)}
-          </ul>
-        )}
       </div>
     );
   }

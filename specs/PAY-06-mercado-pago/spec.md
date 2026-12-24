@@ -22,6 +22,7 @@ Hoy Weda no cobra: en producción no hay proveedor configurado y cualquier parej
 ## Decisiones de la funcionalidad
 - **2026-12-09, dueña:** el cobro es con **Mercado Pago Checkout Pro**. La pareja paga en la página de Mercado Pago y Weda nunca ve datos de tarjetas.
 - **2026-12-09, dueña:** hay **botón de arrepentimiento** con devolución total dentro de los **10 días corridos** desde que se confirmó el pago.
+- **2026-12-09, dueña (cambio):** el arrepentimiento ya no es automático desde el panel. Se pide por correo desde `/arrepentimiento` (link visible en el pie, como pide la Res. 424/2020); la dueña revisa, responde con un número de trámite en 24 h y devuelve a mano desde Mercado Pago. Weda se entera por la notificación del pago devuelto. Motivo: más control y fricción; además, la devolución por API respondía 401 con las credenciales de prueba.
 
 ## Criterios de aceptación
 | # | Criterio | Regla | Cómo se verifica |
@@ -31,8 +32,8 @@ Hoy Weda no cobra: en producción no hay proveedor configurado y cualquier parej
 | CA-3 | Cada notificación se procesa una sola vez, aunque Mercado Pago la repita | PAY-05 | Prueba: dos notificaciones iguales, un solo cambio |
 | CA-4 | Con el pago confirmado, el sitio se publica con el plan pagado; la vuelta del navegador desde Mercado Pago no cuenta como pago | BR-01 | Prueba de servidor y E2E de `/panel/pago` |
 | CA-5 | Un pago pendiente (por ejemplo, efectivo en Rapipago) deja la orden pendiente; si después se aprueba, se publica en ese momento | PAY-07 | Prueba con `pending` seguido de `approved` |
-| CA-6 | Dentro de los 10 días del pago, la pareja ve en el panel el **botón de arrepentimiento**. Al confirmarlo, Weda pide a Mercado Pago la devolución total, la orden pasa a `refunded`, el sitio se despublica y la celebración vuelve a la prueba o a la pausa según su fecha (BR-63, BR-64), con sus datos guardados | DP-03, BR-64 | Prueba de servidor; recorrido con credenciales de prueba |
-| CA-7 | Pasados los 10 días, el botón no aparece y el servidor rechaza el pedido | DP-03 | Prueba con fecha simulada |
+| CA-6 | *(Cambiada 2026-12-09, dueña)* Dentro de los 10 días del pago, la pareja pide el arrepentimiento escribiendo a hola@weda.app desde la página `/arrepentimiento` (enlazada en el pie). La dueña responde con un número de trámite dentro de las 24 horas y hace la devolución total desde Mercado Pago. Cuando llega la notificación del pago devuelto, la orden pasa a `refunded`, el sitio se despublica y la celebración vuelve a la prueba o a la pausa según su fecha (BR-63, BR-64), con sus datos guardados. El panel no tiene botón de devolución automática | DP-03, BR-64 | Prueba de servidor (devolución desde MP); recorrido con credenciales de prueba |
+| CA-7 | Pasados los 10 días no hay devolución; lo decide la dueña al revisar el pedido (ya no hay control automático en el servidor) | DP-03 | Revisión manual |
 | CA-8 | Una devolución o un contracargo hechos desde Mercado Pago, aunque no sea desde Weda, también marcan la orden como `refunded` y despublican | DP-03 | Prueba de notificación `refunded` / `charged_back` |
 | CA-9 | En el pie del sitio hay un enlace visible **«Botón de arrepentimiento»** que explica cómo pedirlo, también sin iniciar sesión | DP-03 | Recorrido en el navegador |
 | CA-10 | Ninguna credencial de Mercado Pago llega al navegador ni a los registros; el adaptador de prueba sigue sin poder activarse en producción | MV-03 | Revisión de código y prueba de configuración |
@@ -63,8 +64,8 @@ Hoy Weda no cobra: en producción no hay proveedor configurado y cualquier parej
 | CA-1 | `payments-mercadopago.test.ts` «CA-1» (API simulada). Falta el recorrido con credenciales de prueba |
 | CA-2, CA-3, CA-4 | `payments-mercadopago.test.ts` «CA-2 y CA-3» |
 | CA-5 | `payments-mercadopago.test.ts` «CA-5» |
-| CA-6 | `payments-mercadopago.test.ts` «CA-6», «pendiente» y «si Mercado Pago falla» |
-| CA-7 | `payments-mercadopago.test.ts` «CA-7» |
+| CA-6 | `payments-mercadopago.test.ts` «una devolución hecha a mano desde Mercado Pago…» y «el panel ya no puede pedir devoluciones automáticas» |
+| CA-7 | Sin prueba automática: lo decide la dueña |
 | CA-8 | `payments-mercadopago.test.ts` «CA-8» |
 | CA-9 | `/arrepentimiento` y enlace en el pie (`site-footer.tsx`). Falta revisarlo en el navegador |
 | CA-10 | `payments-mercadopago.test.ts` «CA-1» (sin token en la respuesta) y `config.ts` (obligatorias con `mercadopago`) |

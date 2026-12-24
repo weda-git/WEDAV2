@@ -6,14 +6,16 @@ import { AppWindow, ChevronDown, CircleHelp, Eye, Gift, Heart, House, LogOut, Ma
 import { useAportesCount } from '@/lib/weda/aportes-count';
 import { asGiftTab, GIFT_TABS } from '@/lib/weda/gift-tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { dialogJustClosed } from '@/components/ui/dialog-close';
 import { PlansProvider, PreviewFrame, ToastProvider, usePlans } from '@/components/panel/ui';
 import { coupleLabel, publicPages, resolvePhoto, sitePath } from '@/lib/weda/logic';
 import { openPreview, OPEN_PREVIEW, type PreviewRequest } from '@/lib/weda/preview-event';
-import { formatPrice, PLANS, TRIAL_DAYS } from '@/lib/weda/plans';
-import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemote, reloadFromServer, retrySave, useRemote } from '@/lib/weda/remote';
+import { formatPrice, PLANS } from '@/lib/weda/plans';
+import { ensureRemote, errorText, hasUnsaved, dismissNotice, logout, publishRemote, retrySave, useRemote } from '@/lib/weda/remote';
 import { useAppSelector, useAppState, useHydrated, useStorageFull } from '@/lib/weda/store';
 import { isLive } from '@/lib/weda/payments';
 import { WedaLogo, WedaMark } from '@/components/weda-logo';
+import '@/panel-color.css';
 import { ImpersonationBar } from '@/components/admin/impersonation-bar';
 
 export const Route = createFileRoute('/panel')({
@@ -161,13 +163,12 @@ function PublishButton() {
 function HelpDialog({ onClose }: { onClose: () => void }) {
   const prices = PLANS.map(p => `${p.name} ${formatPrice(p.price)}`).join(', ');
   const faq: [string, string][] = [
-    ['¿Cuánto cuesta y cuándo pago?', `Tenés ${TRIAL_DAYS} días para armar todo gratis, sin tarjeta. Cuando está listo, elegís un plan y pagás una sola vez: ${prices}. Al confirmarse el pago, tu sitio se publica.`],
-    ['¿Qué pasa si no contrato en esos días?', 'Tu proyecto queda guardado y en pausa: lo podés ver, pero no editar ni publicar. Elegís un plan cuando quieras y seguís desde donde lo dejaste.'],
+    ['¿Cuánto cuesta y cuándo pago?', `Armar tu sitio es gratis y sin tarjeta, sin límite de tiempo. Cuando está listo, elegís un plan y pagás una sola vez: ${prices}. Al confirmarse el pago, tu sitio se publica.`],
     ['¿Puedo cambiar de plan después de publicar?', 'Por ahora no: el plan que elegís al publicar no se puede cambiar después de contratarlo.'],
     ['¿Cómo comparto mi sitio?', 'Al publicar se genera el link de tu sitio. Lo podés mandar a todos tus contactos.'],
     ['¿Cómo recibo los regalos?', 'Cargás el alias de tu cuenta en Regalos → Datos de cobro. Tus invitados eligen un regalo, te transfieren directo a esa cuenta y adjuntan el comprobante. No hay comisión: el dinero va directo a tu banco y podés validar cada regalo con su comprobante.'],
     ['¿Dónde veo los regalos que recibí?', 'En Regalos → Aportes recibidos: quién te hizo el regalo, qué regalos eligió (puede ser más de uno), el monto, la fecha y el comprobante.'],
-    ['¿Puedo editar mi sitio después de publicarlo?', 'Sí, cuando quieras. Lo que cambies se ve en tu sitio cuando lo actualizás: tocá «Publicado», arriba a la derecha, y después «Actualizar mi sitio».'],
+    ['¿Puedo editar mi sitio después de publicarlo?', 'Sí, cuando quieras. Lo que cambies se actualiza solo en tu sitio.'],
     ['¿Cuánto tiempo queda online mi sitio?', 'No vence: es un pago único, sin renovaciones. Tu sitio y tu link siguen activos y lo podés seguir usando.'],
   ];
   return (
@@ -193,9 +194,6 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
 /* Estado del guardado en la cuenta: nunca dice «guardado» sin que el servidor lo haya confirmado. Sin sesión no muestra nada (modo demostración). */
 function SyncBanner() {
   const r = useRemote();
-  if (r.save === 'conflict') return (
-    <p className="pn-banner" role="alert">{errorText('revision_conflict')} Para no pisar esos cambios, dejamos de guardar acá. <button type="button" className="pn-link" onClick={() => { void reloadFromServer(); }}>Recargar lo guardado</button></p>
-  );
   if (r.save === 'error') return (
     <p className="pn-banner" role="alert">No pudimos guardar tus últimos cambios en tu cuenta ({errorText(r.error)}) Siguen en este navegador y vamos a reintentar. <button type="button" className="pn-link" onClick={retrySave}>Reintentar ahora</button></p>
   );
@@ -204,38 +202,24 @@ function SyncBanner() {
   return null;
 }
 
-/* Trial y pausa (PAY-07, BR-63, BR-64): solo cuando el período gratuito terminó, que el proyecto quedó guardado (durante la prueba no se muestra nada desde el 2026-11-23). El estado lo
-   calcula el servidor (`access`); acá solo se muestra, sin ventanas que interrumpan. Sin cuenta (borrador local) no hay trial que mostrar. */
-function TrialBanner() {
-  const access = useRemote().access;
-  const plans = usePlans();
-  if (!access?.trialEndsAt || (access.state !== 'trial' && access.state !== 'paused')) return null;
-  if (access.state === 'paused') return (
-    <p className="pn-banner is-info pn-trial-end" role="status"><strong>Terminó tu período gratuito.</strong> Tu proyecto está guardado. Elegí un plan para publicarlo y seguir editando. <button type="button" className="pn-link" onClick={plans.open}>Elegir plan</button></p>
-  );
-  // Sin el aviso «Prueba gratis: te quedan…» durante la prueba (pedido de la dueña, 2026-11-23). Queda solo el aviso de cuando terminó.
-  return null;
-}
-
 /* Cambios sin publicar (auditoría 2026-12-04): con el sitio publicado y cambios que el servidor todavía no muestra, una franja en todo el panel
    avisa que los invitados ven la versión anterior y deja actualizar ahí mismo (lo mismo que «Actualizar mi sitio» en «Tu publicación»). */
+/**
+ * Lo publicado se actualiza solo (decisión de la dueña, 2026-12-18): no hay botón «Actualizar mi sitio». El servidor republica al guardar; si al
+ * entrar todavía hay diferencias (por ejemplo, de antes de este cambio), se actualiza una vez acá, sin preguntar. Solo se muestra algo cuando no se
+ * pudo porque falta un dato obligatorio, no se muestra nada: los invitados siguen viendo la última versión completa.
+ */
 function PendingBanner() {
   const remote = useRemote();
   const live = useAppSelector(s => isLive(s)) && !!remote.user;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  if (!live || remote.publication?.pendingChanges !== true) return null;
-  const refresh = () => {
-    setBusy(true); setError(null);
-    void publishRemote().then(r => { setBusy(false); if (!r.ok) setError(errorText(r.code)); });
-  };
-  return (
-    <div className="pn-pending" role="status">
-      <p><strong>Tus invitados todavía ven la versión anterior.</strong> Actualizá tu sitio para que vean tus últimos cambios. El link no cambia.</p>
-      <button type="button" className="pn-btn" disabled={busy} aria-busy={busy} onClick={refresh}>{busy ? 'Actualizando…' : 'Actualizar mi sitio'}</button>
-      {error && <p className="pn-pending-error" role="alert">{error}</p>}
-    </div>
-  );
+  const tried = useRef(false);
+  const pending = live && remote.publication?.pendingChanges === true;
+  useEffect(() => {
+    if (!pending || tried.current || remote.publishBlocked) return;
+    tried.current = true;
+    void publishRemote();
+  }, [pending, remote.publishBlocked]);
+  return null; // sin ningún aviso (pedido de la dueña, 2026-12-18): lo que falta ya lo dice el paso «Tu sitio» del Inicio
 }
 
 /** Embudo: avances que se ven en el panel (una vez por navegador). Sin efecto si la analítica está apagada (analytics.ts). */
@@ -312,7 +296,7 @@ function PanelLayout() {
             <div className="pn-nav-group">
               {NAV.map(n => {
                 const link = (
-                  <Link key={n.to} to={n.to as never} activeOptions={{ exact: !!n.end }} activeProps={{ 'aria-current': 'page' }} className="pn-nav-link" title={n.label}>
+                  <Link key={n.to} to={n.to as never} activeOptions={{ exact: !!n.end }} activeProps={{ 'aria-current': 'page' }} className="pn-nav-link" title={n.label} onClick={e => { if (dialogJustClosed()) e.preventDefault(); }}>
                     <n.icon size={20} strokeWidth={1.5} aria-hidden="true" />
                     <span>{n.label}</span>
                     {n.to === '/panel/regalos' && <ChevronDown size={16} className="pn-nav-caret" aria-hidden="true" />}
@@ -333,13 +317,9 @@ function PanelLayout() {
         <main id="main" className="pn-main">
           <ImpersonationBar />
           <SyncBanner />
-          <TrialBanner />
           <PendingBanner />
           {full && <p className="pn-banner" role="alert">No hay más lugar para guardar fotos en este navegador. Quitá alguna foto: los últimos cambios no se guardaron.</p>}
-          {/* BR-64: en pausa todo el panel queda en solo lectura (se ve, no se edita); contratar sigue disponible desde «Elegir plan» y «Publicar». */}
-          {remote.access?.state === 'paused'
-            ? <fieldset className="pn-readonly" disabled><legend className="pn-sr">Solo lectura: terminó el período gratuito</legend><Outlet /></fieldset>
-            : <Outlet />}
+          <Outlet />
         </main>
       </div>
       {help && <HelpDialog onClose={() => setHelp(false)} />}

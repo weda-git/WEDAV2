@@ -32,7 +32,6 @@ test.describe('Eventos: buscar el lugar con Google', () => {
     await onboard(page);
     await nav(page, 'Tu sitio').click();
     await page.getByRole('button', { name: /^Editar Eventos/ }).click();
-    if ((await page.locator('#sec-ceremonia').getAttribute('aria-expanded')) !== 'true') await page.locator('#sec-ceremonia').click();
     // Ya no hay campo para pegar un enlace ni texto sobre lo que muestra la tarjeta.
     await expect(page.getByLabel('Enlace de Google Maps')).toHaveCount(0);
     await expect(page.getByText(/En la tarjeta se ve/)).toHaveCount(0);
@@ -59,6 +58,9 @@ test.describe('Eventos: buscar el lugar con Google', () => {
     await expect(options).toHaveCount(1);
     await box.press('Escape');
     await expect(box).toHaveValue('Av. Centenario 1');
+    // Ese Escape cancela solo la búsqueda; el siguiente, sin buscar nada, cierra la hoja.
+    await box.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('si no encuentra el lugar, lo dice y no cambia nada', async ({ page }) => {
@@ -66,7 +68,6 @@ test.describe('Eventos: buscar el lugar con Google', () => {
     await onboard(page);
     await nav(page, 'Tu sitio').click();
     await page.getByRole('button', { name: /^Editar Eventos/ }).click();
-    if ((await page.locator('#sec-ceremonia').getAttribute('aria-expanded')) !== 'true') await page.locator('#sec-ceremonia').click();
     await page.getByRole('combobox', { name: 'Ubicación' }).fill('zzzz');
     await expect(page.getByText('No encontramos ese lugar.', { exact: false })).toBeVisible();
     expect((await stored(page)).site.events[0].mapsUrl).toBe('');
