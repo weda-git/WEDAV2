@@ -1,12 +1,28 @@
 // SITE-09 · Contraseña del sitio (interruptor en el banner de «Tu sitio»): pedir contraseña para ver la invitación y la lista de regalos.
 // La contraseña no se guarda en el borrador ni se vuelve a mostrar: va directo al servidor, que guarda solo el hash.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
 import { Lock } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Field, useToast } from '@/components/panel/ui';
 import { api, ApiFailure, useRemote } from '@/lib/weda/remote';
 
 const MIN = 4, MAX = 64;
+
+/** Centro y alto de lo que se ve de verdad, como variables CSS. En iPhone el teclado tapa la página sin achicarla:
+ *  con `top: 50%` el cuadro quedaría en parte detrás. Sin `visualViewport`, el CSS usa el centro de la pantalla. */
+function useVisibleArea(active: boolean): CSSProperties | undefined {
+  const [area, setArea] = useState<{ center: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const measure = () => setArea({ center: Math.round(vv.offsetTop + vv.height / 2), height: Math.round(vv.height) });
+    measure();
+    vv.addEventListener('resize', measure);
+    vv.addEventListener('scroll', measure);
+    return () => { vv.removeEventListener('resize', measure); vv.removeEventListener('scroll', measure); };
+  }, [active]);
+  return area ? { '--ed-pass-center': `${area.center}px`, '--ed-pass-height': `${area.height}px` } as CSSProperties : undefined;
+}
 
 /** Contraseña del sitio como un interruptor (2026-12-18, pedido de la dueña): va en el banner de «Tu sitio».
  *  Prender abre un cuadro para elegirla; apagar la quita; con la contraseña puesta, «Cambiar» abre el mismo cuadro. */
@@ -19,6 +35,7 @@ export function SitePasswordSwitch() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const signedIn = !!remote.user;
+  const visibleArea = useVisibleArea(editing);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -71,7 +88,7 @@ export function SitePasswordSwitch() {
         {on && <button type="button" className="ed-pass-change" onClick={() => setEditing(true)} disabled={busy}>Cambiar</button>}
       </div>
       <Dialog open={editing} onOpenChange={o => { if (!o) close(); }}>
-        <DialogContent className="pn-dialog ed-pass-dialog">
+        <DialogContent className="pn-dialog ed-pass-dialog" style={visibleArea}>
           <DialogTitle className="ed-pass-title">{on ? 'Cambiar contraseña' : 'Poner contraseña'}</DialogTitle>
           <DialogDescription className="ed-pass-desc">Tus invitados deberán ingresarla para acceder a tu sitio.</DialogDescription>
           <form onSubmit={save} noValidate className="ed-pass-form">
