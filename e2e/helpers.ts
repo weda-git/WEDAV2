@@ -66,28 +66,68 @@ export async function skipDateAndPlace(page: Page) {
   await page.waitForURL(/\/crear\/foto/);
 }
 
+type DraftEvent = { enabled: boolean; title: string; name: string; address: string };
+/** El borrador con lo que el servidor exige para publicar (los tres pasos, 2026-12-07): al menos un regalo, la fecha y el lugar de un momento.
+ *  Solo completa lo que falta. La cuenta para recibir los regalos va aparte (`fillRequired`). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function readyDraft(d: any) {
+  const events = d.site.events as DraftEvent[];
+  const hasPlace = events.some(e => e.enabled && e.title.trim() && (e.name.trim() || e.address.trim()));
+  return {
+    ...d, date: d.date ?? '2030-03-16',
+    gifts: { ...d.gifts, items: d.gifts.items.length ? d.gifts.items : [{ id: 'g-e2e', name: 'Cena', text: '', amount: 100000, category: 'Luna de miel', icon: 'compass' }] },
+    site: { ...d.site, events: hasPlace ? events : events.map((e, i) => (i === 0 ? { ...e, enabled: true, title: e.title || 'Ceremonia', name: 'Quinta Los Álamos' } : e)) },
+  };
+}
+
+/** Completa por la API todo lo obligatorio para publicar y recarga. El panel abierto también guarda: ante un conflicto se relee y se reintenta. */
+export async function fillRequired(page: Page, extra: Record<string, unknown> = {}) {
+  const wedding = async () => (await page.request.get('/api/wedding')).json();
+  await expect.poll(async () => (await wedding()).draft.couple.first, { timeout: 15_000 }).not.toBe('');
+  await expect(async () => {
+    const w = await wedding();
+    expect((await page.request.put('/api/wedding', { data: { baseRevision: w.revision, draft: { ...readyDraft(w.draft), ...extra } } })).status()).toBe(200);
+  }).toPass({ timeout: 15_000 });
+  // Publicar exige la cuenta de cada moneda que muestra la lista (2026-11-29): si falta, se carga como la primera vez (sin clave).
+  const w = await wedding();
+  const mode = w.draft.gifts.currency ?? 'ARS';
+  for (const currency of (mode === 'both' ? ['ARS', 'USD'] : [mode]) as ('ARS' | 'USD')[]) {
+    const p = currency === 'USD' ? w.payoutUsd : w.payout;
+    if (p?.alias) continue;
+    expect((await page.request.post('/api/wedding/payout', { data: { currency, baseVersion: p?.version ?? 0, alias: currency === 'USD' ? 'pareja.dolares' : 'pareja.pesos', bank: '', cbu: '' } })).status()).toBe(200);
+  }
+  await page.reload({ waitUntil: 'networkidle' });
+}
+
 /** Publica con Celebración por la API (sin compuerta de pago en desarrollo alcanza con publicar) y recarga: operar invitados y mesas
  *  exige Celebración publicada y vigente (BR-62, PAY-01). Usar después de `onboard`. */
 export async function publishCelebration(page: Page) {
-  await expect.poll(async () => (await (await page.request.get('/api/wedding')).json()).draft.couple.first, { timeout: 15_000 }).not.toBe('');
-  const w = await (await page.request.get('/api/wedding')).json();
-  expect((await page.request.put('/api/wedding', { data: { baseRevision: w.revision, draft: { ...w.draft, planId: 'invitacion' } } })).status()).toBe(200);
-  // Publicar una lista de regalos exige la cuenta de cada moneda que muestra (2026-11-29): si falta, se carga como la primera vez (sin clave).
-  if (w.draft.gifts.items.length) {
-    const mode = w.draft.gifts.currency ?? 'ARS';
-    for (const currency of (mode === 'both' ? ['ARS', 'USD'] : [mode]) as ('ARS' | 'USD')[]) {
-      const p = currency === 'USD' ? w.payoutUsd : w.payout;
-      if (p?.alias) continue;
-      expect((await page.request.post('/api/wedding/payout', { data: { currency, baseVersion: p?.version ?? 0, alias: currency === 'USD' ? 'pareja.dolares' : 'pareja.pesos', bank: '', cbu: '' } })).status()).toBe(200);
-    }
-  }
+  await fillRequired(page, { planId: 'invitacion' });
   const r = await page.request.post('/api/wedding/publish');
   expect(r.status()).toBe(200);
+  const { slug } = await r.json();                                         // el slug real (con cuentas únicas puede llevar sufijo)
   await page.reload({ waitUntil: 'networkidle' });
-  return (await r.json()).slug as string;                                  // el slug real (con cuentas únicas puede llevar sufijo)
+  await expect.poll(async () => (await stored(page)).slug).toBe(slug);     // el guardado local es diferido: la vista previa lo lee de ahí
+  return slug as string;
 }
 
 export const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Secciones del panel' }).getByRole('link', { name });
+/** Ir a otra sección justo después de cerrar una hoja: la barra ignora los toques de los primeros 400 ms, a propósito (R2-04). */
+export async function navAfterSheet(page: Page, name: string) {
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await nav(page, name).click();
+}
+/** La hoja donde se edita una sección de «Tu sitio» (2026-12-18): se abre en el medio y se cierra con «Listo», la cruz o Escape. */
+export const sheet = (page: Page) => page.getByRole('dialog');
+export async function openSection(page: Page, label: string) {
+  await page.getByRole('button', { name: new RegExp(`^Editar ${label}\\.`) }).click();
+  await expect(sheet(page)).toBeVisible();
+}
+export async function closeSection(page: Page) {
+  await sheet(page).getByRole('button', { name: 'Listo', exact: true }).click();
+  await expect(sheet(page)).toHaveCount(0);
+}
 export const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('weda-app') ?? '{}'));
 /** El iframe de la vista previa (el pop-up «Vista previa»). En «Tu página» hay además la ventana en vivo (`.lc-frame`), por eso no alcanza con `iframe`. */
 export const previewFrame = (page: Page) => page.getByRole('dialog').frameLocator('iframe');

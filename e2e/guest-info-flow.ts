@@ -25,7 +25,7 @@ export async function guestInfoJourney(page: Page, shots?: string) {
   await page.getByRole('button', { name: 'Agregar momento' }).click();
   await page.getByLabel('Momento 3', { exact: true }).fill('Desayuno');
   await page.getByLabel('Hora del momento 3').selectOption('04:00');
-  if (shots) await page.locator('.ed-inline').screenshot({ path: `${shots}-cronograma.png` });
+  if (shots) await page.getByRole('dialog').screenshot({ path: `${shots}-cronograma.png` });
   await page.getByRole('button', { name: 'Listo', exact: true }).click();
 
   // Guía: un alojamiento; un link que no es https avisa y no se publica.
@@ -35,7 +35,7 @@ export async function guestInfoJourney(page: Page, shots?: string) {
   await page.getByLabel(/^Zona o distancia/).fill('A 5 minutos');
   await page.getByLabel(/^Link/).first().fill('http://hotel.com');
   await expect(page.getByText('Pegá un link completo que empiece con https://')).toBeVisible();
-  if (shots) await page.locator('.ed-inline').screenshot({ path: `${shots}-guia.png` });
+  if (shots) await page.getByRole('dialog').screenshot({ path: `${shots}-guia.png` });
   await page.getByRole('button', { name: 'Listo', exact: true }).click();
 
   // Preguntas: una sugerida sin respuesta no se muestra; con respuesta, sí.
@@ -44,7 +44,7 @@ export async function guestInfoJourney(page: Page, shots?: string) {
   await expect(page.getByText('Sin respuesta no aparece en tu sitio.')).toBeVisible();
   await page.getByRole('button', { name: '¿Puedo ir con chicos?' }).click();
   await page.getByLabel('Respuesta').last().fill('Sí, son bienvenidos.');
-  if (shots) await page.locator('.ed-inline').screenshot({ path: `${shots}-preguntas.png` });
+  if (shots) await page.getByRole('dialog').screenshot({ path: `${shots}-preguntas.png` });
   await page.getByRole('button', { name: 'Listo', exact: true }).click();
 
   // La vista previa muestra lo mismo (CA-2).

@@ -1,81 +1,74 @@
 import type { Page } from '@playwright/test';
-import { expect, nav, onboard, stored, test } from './helpers';
+import { closeSection, expect, nav, onboard, openSection, sheet, stored, test } from './helpers';
 
-/* Constructor «Tu sitio» en el celular. Desde el 2026-12-02 cada sección se despliega en su lugar, debajo de su fila (acordeón): no hay barra
-   fija ni pantalla aparte; se cierra con «Listo» o tocando la fila otra vez. Estas pruebas miden posiciones reales en pantalla. */
+/* Constructor «Tu sitio» en el celular. Desde el 2026-12-18 cada sección se edita en su propia hoja, que se abre en el medio; se cierra con
+   «Listo», la cruz o Escape. El orden de las secciones es fijo. Estas pruebas miden posiciones reales en pantalla. */
 
-const row = (page: Page, name: RegExp) => page.getByRole('button', { name });
-const inline = (page: Page) => page.locator('.ed-inline');
-const done = (page: Page) => inline(page).getByRole('button', { name: 'Listo', exact: true });
+const done = (page: Page) => sheet(page).getByRole('button', { name: 'Listo', exact: true });
+const structure = (page: Page) => page.getByRole('heading', { name: 'Tus secciones', exact: true });
 
 /** ¿El elemento está dentro de la pantalla visible? */
 async function onScreen(page: Page, loc: ReturnType<Page['locator']>) {
   const b = await loc.boundingBox();
-  const vh = page.viewportSize()!.height;
-  return !!b && b.y >= 0 && b.y + b.height <= vh;
+  const vp = page.viewportSize()!;
+  return !!b && b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width && b.y + b.height <= vp.height;
 }
 
-test.describe('Constructor en el celular: secciones que se despliegan en su lugar', () => {
+test.describe('Constructor en el celular: cada sección en su hoja', () => {
   test.beforeEach(async ({ page }) => {
     await onboard(page);
     await nav(page, 'Tu sitio').click();
-    await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
+    await expect(structure(page)).toBeVisible();
   });
 
-  test('una sección se abre debajo de su fila, «Listo» está al pie y la cierra sin salir de la lista', async ({ page }) => {
-    await row(page, /^Editar Eventos/).click();
-    await expect(row(page, /^Editar Eventos/)).toHaveAttribute('aria-expanded', 'true');
-    await expect(inline(page)).toHaveCount(1);
-    // El formulario queda debajo de su fila.
-    await expect(page.locator('.ed-list li').filter({ has: row(page, /^Editar Eventos/) }).locator('.ed-inline')).toHaveCount(1);
-    await done(page).scrollIntoViewIfNeeded();
+  test('una sección se abre en su hoja, entera en pantalla, con «Listo» a la vista; se cierra con «Listo» o con Escape', async ({ page }) => {
+    await openSection(page, 'Eventos');
+    await expect(sheet(page)).toHaveAccessibleName('Eventos del día');
+    await expect.poll(() => onScreen(page, sheet(page))).toBe(true);   // recién abierta se está animando
     expect(await onScreen(page, done(page))).toBe(true);
-    await done(page).click();
-    await expect(inline(page)).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
-    // Tocar la fila otra vez también la cierra.
-    await row(page, /^Editar Eventos/).click();
-    await expect(inline(page)).toHaveCount(1);
-    await row(page, /^Editar Eventos/).click();
-    await expect(inline(page)).toHaveCount(0);
+    await closeSection(page);
+    await expect(structure(page)).toBeVisible();
+    await openSection(page, 'Eventos');
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toHaveCount(0);
   });
 
   test('editar no prende ni apaga la sección; quitar es una acción aparte, reversible, y no borra lo cargado', async ({ page }) => {
     const rsvpOn = async () => (await stored(page)).site.rsvp.enabled as boolean;
     expect(await rsvpOn()).toBe(true);
-    await row(page, /^Editar Confirmación/).click();
-    await expect(row(page, /^Editar Confirmación/)).toHaveAttribute('aria-expanded', 'true');
-    await done(page).click();
+    await openSection(page, 'Confirmación');
+    await closeSection(page);
     expect(await rsvpOn()).toBe(true);                         // abrir y cerrar la edición no cambia si se muestra
 
     // Agregar Texto libre abre su edición; escribir, quitarla y volver a agregarla conserva el texto.
     await page.getByRole('button', { name: 'Agregar Texto libre a tu sitio' }).click();
-    await inline(page).getByLabel('Título').fill('Un aviso');
+    await sheet(page).getByLabel('Título').fill('Un aviso');
     // «Quitar de tu sitio» es un botón aparte de «Listo»: no se superponen.
-    const remove = page.getByRole('button', { name: 'Quitar de tu sitio' });
+    const remove = sheet(page).getByRole('button', { name: 'Quitar de tu sitio' });
+    await remove.scrollIntoViewIfNeeded();
     const r = (await remove.boundingBox())!, d = (await done(page).boundingBox())!;
     expect(r.x + r.width <= d.x || d.x + d.width <= r.x || r.y + r.height <= d.y || d.y + d.height <= r.y).toBe(true);
     await remove.click();
-    await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
+    await expect(sheet(page)).toHaveCount(0);
     await expect.poll(async () => (await stored(page)).site.note.enabled).toBe(false);
     await page.getByRole('button', { name: 'Agregar Texto libre a tu sitio' }).click();
-    await expect(inline(page).getByLabel('Título')).toHaveValue('Un aviso');
+    await expect(sheet(page).getByLabel('Título')).toHaveValue('Un aviso');
   });
 
-  test('un texto largo se guarda y se ve en la sección abierta, sin scroll lateral', async ({ page }) => {
+  test('un texto largo se guarda y se ve en la hoja abierta, sin scroll lateral', async ({ page }) => {
     await page.getByRole('button', { name: 'Agregar Texto libre a tu sitio' }).click();
     const long = 'Les pedimos llegar temprano porque el camino de tierra se pone difícil de noche. '.repeat(10).trim();
-    await inline(page).getByLabel('Mensaje').fill(long);
+    await sheet(page).getByLabel('Mensaje').fill(long);
     await expect.poll(async () => (await stored(page)).site.note.text).toBe(long);
-    await expect(row(page, /^Editar Texto libre/)).toHaveAttribute('aria-expanded', 'true');
+    expect(await onScreen(page, done(page))).toBe(true);
+    expect(await sheet(page).evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
   test('con un campo enfocado (como al pasar de campo con el teclado), el campo queda a la vista', async ({ page }) => {
-    await row(page, /^Editar Eventos/).click();
-    if ((await page.locator('#sec-ceremonia').getAttribute('aria-expanded')) !== 'true') await page.locator('#sec-ceremonia').click();
+    await openSection(page, 'Eventos');
     for (const label of ['Nombre del evento', 'Nombre del lugar', 'Dirección']) {
-      const field = page.getByLabel(label);
+      const field = sheet(page).getByLabel(label);
       await field.focus();
       await page.waitForTimeout(250);
       expect(await onScreen(page, field), `«${label}» dentro de la pantalla`).toBe(true);
@@ -87,8 +80,8 @@ test.describe('Constructor en el celular: secciones que se despliegan en su luga
     await page.getByLabel('Título').fill('Elegante sport');
     await expect.poll(async () => (await stored(page)).site.dressCode.title).toBe('Elegante sport');
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { name: 'Tus secciones', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Editar Dress code/ })).toContainText('Completa');
+    await expect(structure(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Editar Dress code. Elegante sport' })).toBeVisible();   // lista: el estado dice lo cargado
   });
 
   test('recargar con un guardado en camino no congela el panel: lo que se cambia después también se guarda (2026-11-27)', async ({ page }) => {
@@ -111,10 +104,10 @@ test.describe('Constructor en el celular: secciones que se despliegan en su luga
       await page.waitForTimeout(300);
       const cut = await page.locator('.ed-list .ed-item-text strong').evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       expect(cut).toEqual([]);
-      await page.getByRole('button', { name: /^Editar Confirmación/ }).click();
-      await done(page).scrollIntoViewIfNeeded();
-      const r = (await done(page).boundingBox())!; expect(r.x + r.width).toBeLessThanOrEqual(width); expect(r.height).toBeGreaterThanOrEqual(44);
-      await expect(row(page, /^Editar Confirmación/)).toHaveAttribute('aria-expanded', 'true');
+      await openSection(page, 'Confirmación');
+      await expect.poll(() => onScreen(page, sheet(page))).toBe(true);
+      expect(await onScreen(page, done(page))).toBe(true);
+      expect((await done(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }

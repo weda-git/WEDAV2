@@ -5,10 +5,16 @@ import type { Page } from '@playwright/test';
 // guardado en esa cuenta. La autenticación y el aislamiento entre cuentas se prueban en e2e/backend.spec.ts.
 
 const signupByEmail = async (page: Page, mail = 'nueva@example.com') => {
-  await page.goto('/crear/cuenta', { waitUntil: 'networkidle' });
+  await goAccount(page, '/crear/cuenta');
   await page.fill('#ac-email', mail);
   await page.fill('#ac-pass', 'Clave1234');
   await page.getByRole('button', { name: 'Registrarme', exact: true }).click();
+};
+/** La pantalla de cuenta muestra la landing de fondo y su video puede mantener la red ocupada: se espera poco y se sigue con el formulario a la vista. */
+const goAccount = async (page: Page, path: string) => {
+  await page.goto(path, { waitUntil: 'load' });
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined);
+  await expect(page.locator('#ac-email')).toBeVisible();
 };
 const couple = async (page: Page) => (await stored(page)).couple;
 
@@ -42,7 +48,7 @@ test.describe('Cuenta · el evento guardado se conserva', () => {
 
   test('5. evento completo → ingresar: va al panel, sin repetir el onboarding', async ({ page }) => {
     await onboard(page);
-    await page.goto('/crear/cuenta?modo=ingresar', { waitUntil: 'networkidle' });
+    await goAccount(page, '/crear/cuenta?modo=ingresar');
     await page.fill('#ac-email', 'lucia@example.com');
     await page.fill('#ac-pass', 'Clave1234');
     await page.getByRole('button', { name: 'Ingresar', exact: true }).click();

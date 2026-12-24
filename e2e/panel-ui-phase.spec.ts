@@ -134,11 +134,12 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     // Solo los campos de la sección elegida.
     await expect(page.getByLabel('Tu nombre')).toHaveCount(0);
     await page.getByLabel('Título').fill('Elegante sport');
-    // El campo en edición queda por encima de la barra inferior.
+    // El campo en edición queda por encima del pie de la hoja («Ver cómo queda» y «Listo»).
     const field = (await page.getByLabel('Título').boundingBox())!;
-    const bottomNav = (await page.locator('.pn-side').boundingBox())!;
-    expect(field.y + field.height).toBeLessThanOrEqual(bottomNav.y);
+    const foot = (await page.locator('.ed-sheet-foot').boundingBox())!;
+    expect(field.y + field.height).toBeLessThanOrEqual(foot.y);
     await expect.poll(async () => (await stored(page)).site.dressCode.title).toBe('Elegante sport'); // el guardado local es diferido (se vuelca al ocultar o cerrar la pestaña)
+    await page.getByRole('button', { name: 'Listo', exact: true }).click();
     // La vista previa es la página real en un pop-up y se cierra con Escape (en el editor ya no hay ventana propia: rediseño 2026-11-25).
     await openPreview(page);
     await expect.poll(() => previewFrame(page).locator('#dresscode').count()).toBe(1);
@@ -146,10 +147,12 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await previewFrame(page).locator('#dresscode').getByRole('button').click();
     await expect(previewFrame(page).getByRole('dialog')).toContainText('Elegante sport');
     await previewFrame(page).getByRole('dialog').press('Escape');
-    await closePreview(page);
+    await expect(previewFrame(page).getByRole('dialog')).toHaveCount(0);
+    // El foco quedó dentro de la página embebida, que no le pasa Escape al panel: se cierra con la cruz.
+    await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Editar Dress code. Elegante sport' }).click();   // lista: el estado dice lo cargado
     await expect(page.getByLabel('Título')).toHaveValue('Elegante sport');
-    await page.getByRole('button', { name: 'Listo', exact: true }).click();
-    await expect(page.getByRole('button', { name: /Editar Dress code. Completa/ })).toBeVisible();
   });
 
   test('Diálogos: «Datos del casamiento» deja sus botones a la vista aunque el contenido sea largo', async ({ page }) => {
@@ -192,11 +195,14 @@ test.describe('Panel · invitados, mesas y editor (390 px)', () => {
     await page.goto('/panel/vista-previa', { waitUntil: 'networkidle' });
     await page.locator('.pn-top').getByRole('button', { name: 'Publicar', exact: true }).click();
     const dlg = page.getByRole('dialog');
-    await expect(dlg.getByRole('heading', { name: '¿Qué querés publicar?' })).toBeVisible();
-    // Los dos planes a la vista como opciones (2026-12-01); el elegido muestra «Ver cómo queda» y su precio.
-    await expect(dlg.getByRole('radio')).toHaveCount(2);
-    await expect(dlg.getByRole('link', { name: /Ver cómo queda con/ })).toHaveCount(1);
-    await expect(dlg.getByText('Recomendado')).toHaveCount(1);
+    await expect(dlg.getByRole('heading', { name: '¿Cómo querés publicar?' })).toBeVisible();
+    // Los dos planes a la vista (2026-12-09), cada uno con su precio, su botón y «Ver cómo queda».
+    for (const [plan, price] of [['Regalos', '120.000'], ['Celebración', '140.000']] as const) {
+      const card = dlg.getByRole('article', { name: plan });
+      await expect(card).toContainText(price);
+      await expect(card.getByRole('button', { name: `Elegir ${plan}`, exact: true })).toBeAttached();
+      await expect(card.getByRole('link', { name: /Ver cómo queda con/ })).toBeAttached();
+    }
     const box = (await dlg.boundingBox())!;
     expect(box.x).toBe(0);
     expect(Math.round(box.y + box.height)).toBe(844);
