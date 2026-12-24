@@ -382,3 +382,31 @@
 /* Invitados en celular: «Exportar» e «Importar» van como íconos de 44 px al lado de «Agregar». En la versión compilada panel.css se carga después
    y, con la misma especificidad, los estiraba al 100 %: «Importar» quedaba fuera de la pantalla. */
 @media (max-width: 760px) { .pn-app .pn-cajas .pn-page-head .gl-actions .pn-btn.is-ghost { width: 44px; min-width: 44px; padding: 0; } }
+
+/* Hoja de una sección: alturas y bordes parejos (2026-12-24, pedido de la dueña) */
+/* El asa es de las hojas pegadas abajo: acá quedaba tapada y corría el encabezado 8 px hacia arriba. */
+.pn-dialog.ed-sheet::before { content: none; }
+.pn-dialog.ed-sheet > button.absolute { top: 19px !important; }
+/* iPhone dibuja los <select> con su propio alto e ignora min-height: sin apariencia nativa miden igual que los demás campos. */
+.pn-dialog.ed-sheet select { -webkit-appearance: none; appearance: none; height: var(--pn-h-ctl); padding: 0 30px 0 12px; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6c64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center !important; }
+/* Eventos: el ícono va adentro de su bloque, alineado con los campos. */
+.ed-sheet .ed-ev .pn-ev-head { gap: 12px; min-height: 56px; padding: 8px 12px; }
+.ed-sheet .ed-ev .ed-ev-ico { width: 40px; height: 40px; }
+.ed-sheet .ed-ev .ed-ev-body { padding: 4px 12px 12px; }
+.ed-sheet .ed-ev-row { align-items: end; }
+.ed-sheet .ed-ev .ps-box { border-color: var(--pn-line-s) !important; }
+.ed-sheet .ed-ev .ps-box:focus-within { border-color: var(--pn-ink) !important; }
+.ed-sheet .ed-ev .ps-label { color: var(--text-main) !important; font-weight: 450; }
+@media (min-width: 640px) { .ed-sheet .ed-ev .ps-label { font-weight: 500; } }
+/* La ayuda del buscador vacía no ocupa un renglón. */
+.ed-sheet .ps > .pn-hint:empty { position: absolute; }
+/* Los diez íconos, en filas completas: dos de cinco en celular, una de diez en compu. */
+.ed-sheet .ed-ev .ed-icons-grid.is-compact { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.ed-sheet .ed-ev .ed-icons-grid.is-compact .ed-ico-opt { width: 100%; }
+@media (max-width: 639px) {
+  .ed-sheet .ed-ev .ed-icons-grid.is-compact { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .ed-sheet .ed-ev .ed-icons-grid.is-compact .ed-ico-opt { height: 44px; }
+}
+@media (max-width: 359px) { .ed-sheet .ed-ev-row.is-time { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+.pn-dialog.ed-sheet .gi-row.is-schedule { grid-template-columns: 112px minmax(0, 1fr) 40px; }
+.pn-dialog.ed-sheet .gi-row.is-schedule select { padding: 0 26px 0 10px; background-position: right 8px center !important; }
